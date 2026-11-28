@@ -123,7 +123,9 @@ namespace FantaLandia.EditorTools
                 case HairStyle.Mullet:
                 case HairStyle.Spiky:
                     b.AddRounded(new Vector3(0f, H + 0.008f, -0.004f), new Vector3(W + 0.024f, 0.055f, D + 0.024f), h, 0.018f);
-                    if (style != HairStyle.Spiky) b.AddRounded(new Vector3(W * 0.08f, H + 0.03f, D * 0.3f), new Vector3(W * 0.7f, 0.04f, 0.06f), h, 0.012f);
+                    if (style != HairStyle.Spiky) // il ciuffo davanti: si muove un po' camminando e girando la testa
+                        f.Piece(new Vector3(W * 0.08f, H + 0.03f, D * 0.3f - 0.03f), -12f, 10f, 12f, 70f)
+                         .AddRounded(new Vector3(W * 0.08f, H + 0.03f, D * 0.3f), new Vector3(W * 0.7f, 0.04f, 0.06f), h, 0.012f);
                     b.AddRounded(new Vector3(0f, H * 0.72f, -face - 0.009f), new Vector3(W + 0.024f, H * 0.55f, 0.03f), h, 0.01f);
                     for (int c = -1; c <= 1; c += 2)
                     {
@@ -239,8 +241,7 @@ namespace FantaLandia.EditorTools
                     break;
                 case Top.Hoodie: // cappuccio dietro al collo e lacci
                     b.AddRounded(new Vector3(0f, H + 0.02f, -D * 0.35f), new Vector3(W * 0.6f, 0.09f, 0.1f), c1, 0.02f);
-                    for (int c = -1; c <= 1; c += 2) b.Add(new Vector3(c * 0.03f, H * 0.8f, front + 0.002f), new Vector3(0.008f, 0.11f, 0.004f), c2);
-                    break;
+                    break; // i lacci pendono e si muovono: li aggiunge Laces()
                 case Top.Cardigan: // aperto davanti: maglia chiara sotto, bottoni
                     b.Add(new Vector3(0f, H * 0.5f, front), new Vector3(0.07f, H, 0.004f), c2);
                     for (float y = 0.04f; y < H; y += 0.07f) b.Add(new Vector3(0.05f, y, front + 0.002f), new Vector3(0.012f, 0.012f, 0.004f), Cloth(o.topColor, 0.6f));
@@ -527,20 +528,25 @@ namespace FantaLandia.EditorTools
                 Transform knee = Joint(rig, shin, hip, new Vector3(0f, -s.thighLen, 0f));
                 Transform ankle = Joint(rig, foot, knee, new Vector3(0f, -s.shinLen, 0f));
 
-                Layers(shoulder, UpperArm(s, m), null, meshes, $"{s.id} {upper}", ClothUpperArm(s));
-                Layers(elbow, Forearm(s, m), null, meshes, $"{s.id} {fore}", ClothForearm(s));
+                Outfit ow = s.outfit;
+                bool longPants = ow != null && ow.bottom != Bottom.None && ow.bottom != Bottom.Shorts;
+                Layers(shoulder, UpperArm(s, m), null, meshes, $"{s.id} {upper}", ClothUpperArm(s), ow != null && ow.LongSleeves ? Cloth(ow.topColor) : null);
+                Layers(elbow, Forearm(s, m), null, meshes, $"{s.id} {fore}", ClothForearm(s), ow != null && ow.LongSleeves ? Cloth(ow.topColor) : null);
                 Layers(wrist, Hand(s, m), null, meshes, $"{s.id} {hand}");
-                Layers(hip, Thigh(s, m), null, meshes, $"{s.id} {thigh}", ClothThigh(s));
-                Layers(knee, Shin(s, m), null, meshes, $"{s.id} {shin}", ClothShin(s));
+                Layers(hip, Thigh(s, m), null, meshes, $"{s.id} {thigh}", ClothThigh(s), longPants ? Cloth(ow.bottomColor) : null);
+                Layers(knee, Shin(s, m), null, meshes, $"{s.id} {shin}", ClothShin(s), longPants ? Cloth(ow.bottomColor) : null);
                 Layers(ankle, Foot(s, m, side), null, meshes, $"{s.id} {foot}", ClothFoot(s, side));
             }
 
             // --- busto e testa
             PelvisLayers(s, m, out BoxMesh pelvisSkin, out BoxMesh pelvisUnder);
-            Layers(hips, pelvisSkin, pelvisUnder, meshes, $"{s.id} Pelvis", ClothPelvis(s));
-            Layers(spine, Abdomen(s, m), null, meshes, $"{s.id} Abdomen", ClothAbdomen(s));
+            Outfit oc = s.outfit;
+            bool topOn = oc != null && oc.top != Top.None;
+            Layers(hips, pelvisSkin, pelvisUnder, meshes, $"{s.id} Pelvis", ClothPelvis(s), oc != null && oc.bottom != Bottom.None ? Cloth(oc.bottomColor) : null);
+            Layers(spine, Abdomen(s, m), null, meshes, $"{s.id} Abdomen", ClothAbdomen(s), topOn ? Cloth(oc.topColor) : null);
             ChestLayers(s, m, out BoxMesh chestSkin, out BoxMesh chestUnder);
-            Layers(chest, chestSkin, chestUnder, meshes, $"{s.id} Chest", ClothChest(s));
+            Layers(chest, chestSkin, chestUnder, meshes, $"{s.id} Chest", ClothChest(s), topOn ? Cloth(oc.topColor) : null);
+            Laces(s, root, chest, hips, meshes);
             Layers(neck, Neck(s, m), null, meshes, $"{s.id} Neck");
             Layers(head, Head(s, m, out FaceParts faceParts), null, meshes, $"{s.id} Head", ClothHead(s));
             Transform headClothes = head.Find("Abbigliamento");
@@ -594,11 +600,67 @@ namespace FantaLandia.EditorTools
             return t;
         }
 
-        static void Layers(Transform joint, BoxMesh skin, BoxMesh under, List<Mesh> meshes, string meshName, BoxMesh clothes = null)
+        /// <summary>
+        /// Gli strati di una parte del corpo. 'covered': se i vestiti la coprono tutta, la pelle sotto prende il colore
+        /// della stoffa e l'intimo si nasconde (piegando le articolazioni, tra un pezzo di vestito e l'altro non si vede
+        /// più una striscia di pelle).
+        /// </summary>
+        static void Layers(Transform joint, BoxMesh skin, BoxMesh under, List<Mesh> meshes, string meshName, BoxMesh clothes = null, Material covered = null)
         {
             Visual(joint, "Pelle", skin, meshes, meshName + " Pelle");
             Visual(joint, "Intimo", under, meshes, meshName + " Intimo");
             Visual(joint, "Abbigliamento", clothes, meshes, meshName + " Abbigliamento");
+            if (covered == null || clothes == null || clothes.IsEmpty) return;
+            var skinT = joint.Find("Pelle");
+            if (skinT != null)
+            {
+                var r = skinT.GetComponent<MeshRenderer>();
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++) mats[i] = covered;
+                r.sharedMaterials = mats;
+            }
+            var underT = joint.Find("Intimo");
+            if (underT != null) underT.GetComponent<MeshRenderer>().enabled = false;
+        }
+
+        /// <summary>
+        /// I lacci che pendono e si muovono: quelli del cappuccio della felpa (sul petto) e quelli della tuta (in vita).
+        /// Sono pezzi a parte, appesi in alto, con la stessa fisica dei capelli (oscillano camminando e girandosi).
+        /// </summary>
+        static void Laces(Shape s, GameObject root, Transform chest, Transform hips, List<Mesh> meshes)
+        {
+            Outfit o = s.outfit;
+            if (o == null) return;
+            if (o.top == Top.Hoodie)
+            {
+                float front = s.chestD * 0.5f + 0.022f + 0.004f, top = s.chestH * 0.8f + 0.055f;
+                for (int c = -1; c <= 1; c += 2)
+                    Lace(root, chest, $"{s.id} Laccio felpa {(c < 0 ? "sx" : "dx")}", new Vector3(c * 0.03f, top, front), 0.11f, Cloth(o.topColor2), meshes);
+            }
+            if (o.bottom == Bottom.Sweatpants)
+            {
+                float front = s.pelvisD * 0.5f + 0.02f, top = s.pelvisH * 0.5f - 0.02f;
+                for (int c = -1; c <= 1; c += 2)
+                    Lace(root, hips, $"{s.id} Laccio tuta {(c < 0 ? "sx" : "dx")}", new Vector3(c * 0.022f, top, front), 0.08f, Cloth(new Color(0.92f, 0.92f, 0.9f)), meshes);
+            }
+        }
+
+        static void Lace(GameObject root, Transform parent, string name, Vector3 pivot, float length, Material mat, List<Mesh> meshes)
+        {
+            var b = new BoxMesh(pivot);
+            b.Add(pivot + new Vector3(0f, -length * 0.5f, 0f), new Vector3(0.008f, length, 0.005f), mat);
+            b.Add(pivot + new Vector3(0f, -length - 0.006f, 0f), new Vector3(0.012f, 0.014f, 0.008f), mat); // il puntale
+            var go = new GameObject(name.Substring(name.IndexOf(' ') + 1));
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pivot;
+            Mesh mesh = b.Build(name);
+            meshes.Add(mesh);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterials = b.Materials;
+            var hp = root.AddComponent<HairPhysics>();
+            hp.hair = go.transform;
+            hp.stiffness = 22f; hp.damping = 2.6f; hp.inertia = 1.6f; hp.gravity = 1f;
+            hp.minForward = -40f; hp.maxBackward = 4f; hp.maxAngle = 45f; hp.breeze = 3f; // in avanti sì, dentro il petto no
         }
 
         static void Visual(Transform joint, string layer, BoxMesh b, List<Mesh> meshes, string meshName)
@@ -710,6 +772,17 @@ namespace FantaLandia.EditorTools
             /// <summary>Capelli che pendono (lunghi, coda, mullet): oscillano con la fisica dei capelli.</summary>
             public BoxMesh hairDyn;
             public Vector3 hairDynPos;
+
+            /// <summary>Altri pezzi che si muovono (il ciuffo davanti): mesh, perno, limiti avanti/indietro, ampiezza, rigidità.</summary>
+            public readonly List<(BoxMesh mesh, Vector3 pivot, float minF, float maxB, float maxA, float stiff)> extra =
+                new List<(BoxMesh, Vector3, float, float, float, float)>();
+
+            public BoxMesh Piece(Vector3 pivot, float minF, float maxB, float maxA, float stiff)
+            {
+                var b = new BoxMesh(pivot);
+                extra.Add((b, pivot, minF, maxB, maxA, stiff));
+                return b;
+            }
 
             public BoxMesh Dyn(Vector3 pivot)
             {
@@ -867,7 +940,18 @@ namespace FantaLandia.EditorTools
             if (f.hairDyn != null && !f.hairDyn.IsEmpty)
             {
                 Transform hair = FacePart(headSkin, "Capelli mobili", f.hairDyn, f.hairDynPos, meshes, id);
-                root.AddComponent<HairPhysics>().hair = hair;
+                var hp = root.AddComponent<HairPhysics>();
+                hp.hair = hair;
+                hp.stiffness = 40f; hp.damping = 4.5f; hp.inertia = 1.2f; // più vivi: oscillano di più e si fermano più piano
+            }
+            for (int i = 0; i < f.extra.Count; i++)
+            {
+                var e = f.extra[i];
+                if (e.mesh.IsEmpty) continue;
+                var hp = root.AddComponent<HairPhysics>();
+                hp.hair = FacePart(headSkin, "Ciuffo mobile " + (i + 1), e.mesh, e.pivot, meshes, id);
+                hp.minForward = e.minF; hp.maxBackward = e.maxB; hp.maxAngle = e.maxA; hp.stiffness = e.stiff;
+                hp.gravity = 0.25f; hp.inertia = 0.7f; hp.breeze = 1.5f;
             }
             root.AddComponent<FaceAnimator>();
         }

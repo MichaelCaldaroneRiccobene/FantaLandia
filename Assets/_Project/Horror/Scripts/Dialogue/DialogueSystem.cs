@@ -149,6 +149,9 @@ namespace FantaLandia.Horror.Dialogue
         /// <summary>True durante qualsiasi conversazione (anche camminando): niente corsa, niente accovacciarsi.</summary>
         public static bool IsTalking => instance != null && instance.active;
 
+        /// <summary>Spazio in basso (pixel) occupato da un'altra interfaccia (la manopola della radio): le frasi salgono sopra.</summary>
+        public static float ReserveBottom;
+
         /// <summary>
         /// Frase di sottofondo (non blocca): compare per qualche secondo nei sottotitoli.
         /// Con 'overhead' (chiacchiere dei personaggi, non rivolte a Muark) non va nei sottotitoli in basso:
@@ -505,7 +508,7 @@ namespace FantaLandia.Horror.Dialogue
             nameStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(23 * sc), richText = true, font = hand };
             textStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(26 * sc), wordWrap = true, richText = true, font = hand };
             choiceStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(23 * sc), alignment = TextAnchor.MiddleLeft, richText = true, font = hand };
-            barkStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(21 * sc), alignment = TextAnchor.MiddleCenter, richText = true, font = hand };
+            barkStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(21 * sc), alignment = TextAnchor.MiddleCenter, richText = true, font = hand, wordWrap = true };
             hintStyle = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleLeft, richText = true, font = hand };
         }
 
@@ -520,16 +523,21 @@ namespace FantaLandia.Horror.Dialogue
 
             // frasi di sottofondo (sopra i sottotitoli, con un'ombra morbida)
             DrawOverheadBarks();
-            float by = Screen.height - (showing ? 190f * sc : 80f);
+            // le frasi si impilano dal basso; le lunghe vanno a capo (con un pannello scuro dietro) senza uscire dallo schermo,
+            // e stanno sopra i sottotitoli o sopra la manopola della radio quando c'è
+            float bottom = Screen.height - Mathf.Max(showing ? 190f * sc : 80f, ReserveBottom) + 30f * sc;
             for (int i = barks.Count - 1; i >= 0; i--)
             {
                 var b = barks[i];
                 if (b.overhead || !FantaLandia.Horror.UI.GameSettings.Subtitles) continue;
                 float a = Mathf.Clamp01((b.until - Time.time) * 1.5f);
                 string bhex = ColorUtility.ToHtmlStringRGB(b.speaker.color);
-                Rect r = new Rect(x, by, w, 30f * sc);
-                FantaLandia.Horror.UI.UiStyle.Shadowed(r, $"<color=#{bhex}>{FantaLandia.Horror.UI.Loc.T(b.speaker.name)}</color>  {b.text}", barkStyle, new Color(1f, 1f, 1f, a));
-                by -= 30f * sc;
+                string line = $"<color=#{bhex}>{FantaLandia.Horror.UI.Loc.T(b.speaker.name)}</color>  {b.text}";
+                float h = Mathf.Max(30f * sc, barkStyle.CalcHeight(new GUIContent(StripColors(line)), w - 24f) + 8f);
+                Rect r = new Rect(x, bottom - h, w, h);
+                FantaLandia.Horror.UI.UiStyle.Panel(new Rect(r.x - 4f, r.y - 2f, r.width + 8f, r.height + 4f), new Color(0.02f, 0.03f, 0.05f, 0.55f * a), 10);
+                FantaLandia.Horror.UI.UiStyle.Shadowed(new Rect(r.x + 12f, r.y + 4f, r.width - 24f, r.height - 8f), line, barkStyle, new Color(1f, 1f, 1f, a));
+                bottom -= h + 8f;
             }
 
             if (!showing || FantaLandia.Horror.UI.NotebookMenu.IsOpen) return;

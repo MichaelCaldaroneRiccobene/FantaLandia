@@ -19,6 +19,10 @@ namespace FantaLandia.Characters.Body
         [Tooltip("Quanto i capelli seguono la gravità quando la testa si inclina (0..1)")]
         public float gravity = 0.6f;
         public float maxAngle = 40f;
+        [Tooltip("Limiti della piega in avanti/indietro (gradi): i capelli dietro non entrano nella testa, i lacci non entrano nel petto")]
+        public float minForward = -8f, maxBackward = 40f;
+        [Tooltip("Un filo d'aria e il respiro: i capelli non sono mai del tutto fermi (gradi)")]
+        public float breeze = 2.5f;
 
         Quaternion rest;
         Vector3 lastPos, lastVel;
@@ -52,6 +56,9 @@ namespace FantaLandia.Characters.Body
             // gravità: la punta tende verso il basso del mondo
             tx += -Mathf.Asin(Mathf.Clamp(g.z, -1f, 1f)) * Mathf.Rad2Deg * gravity;
             tz += Mathf.Asin(Mathf.Clamp(g.x, -1f, 1f)) * Mathf.Rad2Deg * gravity;
+            float seed = GetInstanceID() * 0.137f;
+            tx += (Mathf.PerlinNoise(Time.time * 0.6f, seed) - 0.5f) * 2f * breeze;
+            tz += (Mathf.PerlinNoise(seed, Time.time * 0.5f) - 0.5f) * 2f * breeze;
             Vector2 target = new Vector2(Mathf.Clamp(tx, -maxAngle, maxAngle), Mathf.Clamp(tz, -maxAngle, maxAngle));
 
             angVel += (stiffness * (target - angle) - damping * angVel) * dt;
@@ -59,7 +66,8 @@ namespace FantaLandia.Characters.Body
             angle.x = Mathf.Clamp(angle.x, -maxAngle, maxAngle);
             angle.y = Mathf.Clamp(angle.y, -maxAngle, maxAngle);
             // i capelli dietro non entrano nella testa: verso l'avanti si piegano poco
-            if (angle.x < -8f) { angle.x = -8f; angVel.x = Mathf.Max(0f, angVel.x); }
+            if (angle.x < minForward) { angle.x = minForward; angVel.x = Mathf.Max(0f, angVel.x); }
+            if (angle.x > maxBackward) { angle.x = maxBackward; angVel.x = Mathf.Min(0f, angVel.x); }
 
             hair.localRotation = rest * Quaternion.Euler(angle.x, 0f, angle.y);
         }

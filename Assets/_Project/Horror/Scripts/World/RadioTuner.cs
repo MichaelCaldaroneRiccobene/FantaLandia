@@ -204,6 +204,8 @@ namespace FantaLandia.Horror.World
 
         void Update()
         {
+            // le frasi (anche quelle della radio) vanno sopra la manopola, non dietro
+            DialogueSystem.ReserveBottom = InUse ? (150f + 150f) * Mathf.Clamp(Screen.height / 1080f, 0.6f, 2f) + 20f : 0f;
             if (InUse)
             {
                 float turn = GameInput.MouseDelta.x * 0.012f * GameSettings.Sensitivity + GameInput.Scroll * 0.2f;
@@ -309,6 +311,8 @@ namespace FantaLandia.Horror.World
             if (Camera.main == null || Vector3.Distance(Camera.main.transform.position, transform.position) < 7f)
                 DialogueSystem.Caption(line.who, line.text, st.lineLength + 0.8f);
         }
+
+        void OnDestroy() => DialogueSystem.ReserveBottom = 0f;
 
         // ------------------------------------------------------------------ la manopola (a schermo, mentre la si tiene in mano)
 
