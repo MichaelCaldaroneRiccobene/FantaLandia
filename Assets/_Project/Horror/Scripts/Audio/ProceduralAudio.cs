@@ -728,6 +728,53 @@ namespace FantaLandia.Horror.Audio
             }, 513);
         }
 
+        /// <summary>
+        /// Musica lenta e malinconica per il finale: pianoforte che arpeggia La minore – Fa – Do – Mi (60 bpm),
+        /// una melodia semplice sopra e un tappeto d'archi morbido sotto. 16 secondi, in loop.
+        /// </summary>
+        public static AudioClip SadMusic()
+        {
+            return Build("musica_triste", 16f, (d, r) =>
+            {
+                int[][] chords = { new[] { 45, 52, 57, 60, 64 }, new[] { 41, 48, 53, 57, 60 }, new[] { 48, 55, 60, 64, 67 }, new[] { 40, 47, 52, 56, 59 } };
+                int[] melody = { 76, 74, 72, 71, 69, 72, 71, 68 }; // due note per accordo
+                for (int c = 0; c < 4; c++)
+                {
+                    float t0 = c * 4f;
+                    // il tappeto: le tre note centrali dell'accordo, che entrano piano e sfumano
+                    for (int k = 1; k < 4; k++)
+                    {
+                        float f = Midi(chords[c][k]);
+                        for (int i = (int)(t0 * Rate); i < (int)((t0 + 4.4f) * Rate) && i < d.Length; i++)
+                        {
+                            float t = i / (float)Rate - t0;
+                            float env = Mathf.Clamp01(t / 1.2f) * Mathf.Clamp01((4.4f - t) / 1.2f);
+                            d[i] += (Mathf.Sin(2f * Mathf.PI * f * t) + 0.3f * Mathf.Sin(2f * Mathf.PI * f * 2.003f * t)) * env * 0.05f;
+                        }
+                    }
+                    // l'arpeggio del pianoforte: basso, quinta, ottava, terza (un colpo al secondo, poi metà)
+                    int[] order = { 0, 1, 2, 3, 2, 4, 3, 1 };
+                    for (int n = 0; n < order.Length; n++) Piano(d, t0 + n * 0.5f, Midi(chords[c][order[n]]), n == 0 ? 0.32f : 0.18f, 2.6f);
+                    for (int n = 0; n < 2; n++) Piano(d, t0 + n * 2f + 0.02f, Midi(melody[c * 2 + n]), 0.26f, 3.2f);
+                }
+                LowPass(d, 5000f);
+            }, 520);
+        }
+
+        /// <summary>Una nota di pianoforte: attacco secco, armoniche che si spengono prima della fondamentale.</summary>
+        static void Piano(float[] d, float start, float f, float amp, float length)
+        {
+            int s0 = (int)(start * Rate);
+            for (int i = s0; i < s0 + (int)(length * Rate) && i < d.Length; i++)
+            {
+                float t = (i - s0) / (float)Rate;
+                float v = Mathf.Sin(2f * Mathf.PI * f * t) * Mathf.Exp(-t * 1.6f)
+                        + 0.45f * Mathf.Sin(2f * Mathf.PI * f * 2f * t) * Mathf.Exp(-t * 3f)
+                        + 0.2f * Mathf.Sin(2f * Mathf.PI * f * 3f * t) * Mathf.Exp(-t * 5f);
+                d[i] += v * amp * Mathf.Clamp01(t / 0.004f);
+            }
+        }
+
         public static float Midi(int note) => 440f * Mathf.Pow(2f, (note - 69) / 12f);
 
         // ------------------------------------------------------------------ voci "alla Animal Crossing"

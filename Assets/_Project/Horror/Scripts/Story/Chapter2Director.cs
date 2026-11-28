@@ -520,7 +520,7 @@ namespace FantaLandia.Horror.Story
             if (pizzaBoy != null) StartCoroutine(BoyWaits());
 
             Vector3 door = frontDoor.transform.position + new Vector3(0.45f, 1.5f, -0.4f);
-            float deadline = Time.time + 120f;
+            float deadline = Time.time + 60f; // un minuto, poi è troppo tardi
             float nextPlea = Time.time + 9f;
             int plea = 0;
             string[] pleas = { "fattorino|Per favore! Mi sentite?!", "fattorino|Aprite! Vi prego, aprite!", "fattorino|Sono il fattorino! Le pizze! Vi prego!", "fattorino|Sta arrivando qualcosa... APRITE!" };
@@ -680,7 +680,7 @@ namespace FantaLandia.Horror.Story
             if (pizzaBoy != null) pizzaBoy.gameObject.SetActive(false);
             // il sangue: verso la casa (e Muark), tutto intorno, e una pozza sotto il masso
             Vector3 toHouse = (player.position + Vector3.up * 1.2f - bloodFrom).normalized;
-            BloodFx.Spray(bloodMaterial, bloodFrom, toHouse, 90, 9f, 55f, 1.2f);
+            BloodFx.Spray(bloodMaterial, bloodFrom, toHouse, 70, 3.5f, 55f, 1.1f); // il grosso resta fuori, sulla soglia e sul portico
             BloodFx.Spray(bloodMaterial, bloodFrom, Vector3.up, 50, 6f, 175f);
             BloodFx.Spray(bloodMaterial, bloodFrom + Vector3.up * 0.4f, Vector3.down, 25, 3f, 80f, 1.4f);
             BloodFx.Pool(bloodMaterial, at + new Vector3(0.6f, 0f, 1.2f), 1.6f);
@@ -821,6 +821,7 @@ namespace FantaLandia.Horror.Story
                 yield return Actor(tom).WalkTo(front + Vector3.right * 0.5f, Gait.Walk, 8f);
                 yield return Actor(tom).FaceTowards(radio.transform.position, 0.4f);
                 radio.PoweredOn = true;
+                HoldLook(tom, radio.transform, 0.3f); // Tom guarda la radio, non Muark
                 radio.SetMilitaryMessage(
                     (Speakers.Military, "...a tutti i civili ancora presenti nella zona di Maple Grove."),
                     (Speakers.Military, "Abbandonate immediatamente l'area. Ripeto: abbandonate immediatamente l'area."),
@@ -833,6 +834,7 @@ namespace FantaLandia.Horror.Story
                 Shake(0.2f, 0.3f);
                 yield return new WaitForSeconds(1.4f);
                 radio.PoweredOn = false;
+                HoldLook(tom, null, 0f);
             }
             yield return Talk(DialogueSystem.Conversation()
                 .Say(Speakers.Tom, "No, no, no! Torna su! Cazzo!")
@@ -878,7 +880,9 @@ namespace FantaLandia.Horror.Story
                 yield return Actor(tom).WalkTo(tomTorch.position + (tom.transform.position - tomTorch.position).normalized * 0.6f, Gait.Walk, 6f);
                 tomTorch.gameObject.SetActive(false);
             }
-            HorrorAudio.PlayAt(ProceduralAudio.Click(), Eye(tom), 0.7f);
+            // il clic forte dell'interruttore della torcia
+            HorrorAudio.PlayAt(ProceduralAudio.Click(), Eye(tom), 1f, 0.75f, 20f);
+            HorrorAudio.PlayAt(ProceduralAudio.Click(), Eye(tom), 0.8f, 0.55f, 20f);
             TomFlashlight();
             yield return Talk(DialogueSystem.Conversation()
                 .Say(Speakers.Tom, "Ascoltatemi. Ce ne andiamo. Adesso.")
@@ -927,12 +931,27 @@ namespace FantaLandia.Horror.Story
             doorPoint.position = backDoor.transform.position + Vector3.up * 1.5f;
             HoldLook(tom, doorPoint, 0.6f);
             yield return Actor(tom).FaceTowards(backDoor.transform.position, 0.4f);
-            for (int i = 0; i < 2; i++)
+            // tre pugni sulla porta incastrata
+            var tomAnim = tom.GetComponentInChildren<ProceduralBodyAnimator>();
+            for (int i = 0; i < 3; i++)
             {
-                HorrorAudio.PlayAt(ProceduralAudio.Thud(), backDoor.transform.position + Vector3.up, 1f, 0.85f);
-                Shake(0.2f, 0.25f);
-                if (i == 0) DialogueSystem.Bark(Speakers.Tom, "Dai... dai, apriti!", Eye(tom), true);
-                yield return new WaitForSeconds(1.3f);
+                if (i == 1) DialogueSystem.Bark(Speakers.Tom, "Dai... dai, apriti!", Eye(tom), true);
+                Vector3 hit = backDoor.transform.position + Vector3.up * 1.35f + (tom.transform.position - backDoor.transform.position).normalized * 0.1f;
+                for (float t = 0f; t < 0.55f; t += Time.deltaTime)
+                {
+                    // il braccio si carica e colpisce
+                    float k = t < 0.3f ? t / 0.3f : 1f - (t - 0.3f) / 0.25f;
+                    Vector3 back = tom.transform.position + Vector3.up * 1.3f + tom.transform.right * 0.25f - tom.transform.forward * 0.05f;
+                    if (tomAnim != null) tomAnim.SetExternalHandIK(1, Vector3.Lerp(back, hit, t < 0.3f ? (t / 0.3f) * (t / 0.3f) : 1f), tom.transform.right + Vector3.down * 0.4f, Mathf.Clamp01(k * 2f), null);
+                    if (t >= 0.3f && t - Time.deltaTime < 0.3f)
+                    {
+                        HorrorAudio.PlayAt(ProceduralAudio.Thud(), hit, 1f, 1.1f);
+                        HorrorAudio.PlayAt(ProceduralAudio.KnockOnce(i % 3), hit, 1f, 0.7f, 20f);
+                        Shake(0.18f, 0.2f);
+                    }
+                    yield return null;
+                }
+                yield return new WaitForSeconds(i == 1 ? 0.9f : 0.45f);
             }
             backDoor.Unlock();
             backDoor.Open(-1);
@@ -1022,7 +1041,7 @@ namespace FantaLandia.Horror.Story
             tomLight.spotAngle = 52f;
             tomLight.innerSpotAngle = 22f;
             tomLight.range = 16f;
-            tomLight.intensity = 3.2f;
+            tomLight.intensity = 9.6f; // tre volte una torcia normale: è l'unica luce che hanno
             tomLight.color = new Color(1f, 0.92f, 0.78f);
             tomLight.shadows = LightShadows.Soft;
         }
@@ -1218,6 +1237,20 @@ namespace FantaLandia.Horror.Story
 
         // ================================================================== 11. epilogo: il notiziario sulla TV crepata
 
+        AudioSource sadMusic;
+
+        /// <summary>Una musica lenta e malinconica (pianoforte e un tappeto d'archi), dal notiziario fino alla chiusura del gioco.</summary>
+        IEnumerator SadMusic(float fadeIn)
+        {
+            if (sadMusic == null) sadMusic = HorrorAudio.CreateLoop(transform, ProceduralAudio.SadMusic(), 0f, false);
+            sadMusic.Play();
+            for (float t = 0f; ; t += Time.deltaTime)
+            {
+                sadMusic.volume = Mathf.Clamp01(t / fadeIn) * 0.32f * GameSettings.Music;
+                yield return null;
+            }
+        }
+
         IEnumerator Epilogue()
         {
             Lock(true);
@@ -1234,6 +1267,7 @@ namespace FantaLandia.Horror.Story
             if (fpc != null) fpc.SetLook(tvView.eulerAngles.y, 12f);
             droneTarget = 0f;
             AudioListener.volume = 1f;
+            StartCoroutine(SadMusic(6f));
             if (tv != null) { tv.powered = true; tv.newsScene = 5; tv.SetChannel(TvChannel.Static); }
             yield return new WaitForSeconds(1f);
             for (float t = 1f; t > 0f; t -= Time.deltaTime / 4f) { fade = t; yield return null; }
@@ -1283,8 +1317,7 @@ namespace FantaLandia.Horror.Story
                 "@logo",
                 "<size=96><b>Guys Night</b></size>",
                 "<size=20>Muark · Tom · Roy · Jef</size>\n<size=16>e il ragazzo delle pizze, che ha fatto in tempo a dire grazie</size>",
-                "<size=18>Nel prossimo capitolo...</size>\n\n<size=26>A nord.</size>",
-                "<size=22>Grazie per aver giocato</size>",
+                "<size=60>Grazie per aver giocato</size>",
             };
             foreach (var card in cards)
             {

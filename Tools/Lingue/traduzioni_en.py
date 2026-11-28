@@ -442,4 +442,5 @@ UI.update({
 "muoviti": "move", "corri": "run", "abbassati": "crouch", "interagisci": "interact", "torcia": "flashlight",
 "salta una battuta": "skip a line", "il taccuino": "the notebook",
 "presenta": "presents",
+"<size=60>Grazie per aver giocato</size>": "<size=60>Thanks for playing</size>",
 })

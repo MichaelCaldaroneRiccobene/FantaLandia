@@ -943,7 +943,7 @@ namespace FantaLandia.Horror.EditorTools
             Place(VoxelFurniture.Get("Banco da lavoro"), b, new Vector3(0.2f, FB, 10.4f), 180f);
             BuildCellarClutter(b);
             if (ch2) BuildBunker(b);
-            foreach (Vector3 p in new[] { new Vector3(-3f, F0 - S, 3f), new Vector3(0f, F0 - S, 8f), new Vector3(4.5f, F0 - S, 7f) })
+            foreach (Vector3 p in new[] { new Vector3(-3f, F0 - S, 3f), new Vector3(0f, F0 - S, 8f), new Vector3(4.5f, F0 - S, 7f), new Vector3(4.4f, F0 - S - 0.2f, 2.4f) }) // l'ultima: in fondo alla scala
             {
                 // nel capitolo 2 la lampadina pende da un filo (oscilla con le scosse) ed è accesa: va il generatore
                 Transform hang = b;
@@ -976,7 +976,7 @@ namespace FantaLandia.Horror.EditorTools
             Material damp = M("Macchia umido", "#4c4a44");
             Material beam = M("Trave", "#3a2a1c");
             Material pipe = M("Tubo", "#5a5650", 0.5f);
-            Material puddle = M("Pozza", "#0b0d10", 0.97f);
+            Material puddle = M("Pozza", "#08090b", 0.6f); // meno lucida: rifletteva le lampadine come uno specchio
             Material plank = M("Asse vecchia", "#4e3a26");
             Material mattress = M("Materasso macchiato", "#8a8270");
             const float ix0 = X0 + 0.3f, ix1 = X1 - 0.3f, iz0 = Z0 + 0.3f, iz1 = Z1 - 0.3f;
@@ -1110,8 +1110,8 @@ namespace FantaLandia.Horror.EditorTools
 
             // pozza d'acqua sotto la caldaia e assi vecchie per terra
             // pozza d'acqua sotto la caldaia: forma irregolare, lucida (riflette le lampadine), con un alone di cemento bagnato
-            HorrorVisuals.Puddle(b, new Vector3(4.95f, FB + 0.0065f, 9.25f), 0.62f, 3, puddle, M("Cemento bagnato", "#3a3936", 0.55f));
-            HorrorVisuals.Puddle(b, new Vector3(3.95f, FB + 0.0065f, 8.75f), 0.25f, 7, puddle, M("Cemento bagnato", "#3a3936", 0.55f));
+            HorrorVisuals.Puddle(b, new Vector3(4.95f, FB + 0.0065f, 9.25f), 0.62f, 3, puddle, M("Cemento bagnato", "#2e2d2a", 0.3f));
+            HorrorVisuals.Puddle(b, new Vector3(3.95f, FB + 0.0065f, 8.75f), 0.25f, 7, puddle, M("Cemento bagnato", "#2e2d2a", 0.3f));
             for (int i = 0; i < 7; i++)
             {
                 var p = new Vector2(Mathf.Lerp(ix0 + 0.5f, ix1 - 0.5f, R()), Mathf.Lerp(iz0 + 0.5f, iz1 - 0.5f, R()));

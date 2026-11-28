@@ -594,6 +594,9 @@ namespace FantaLandia.Horror.Dialogue
             foreach (var b in barks)
             {
                 if (!b.overhead) continue;
+                // segue chi parla mentre si muove (se è un personaggio), altrimenti resta dov'era
+                var who = NpcSpeaker.Find(b.speaker.id);
+                if (who != null && who.isActiveAndEnabled) b.position = who.EyePoint;
                 Vector3 world = b.position + Vector3.up * 0.45f;
                 // (dal viewport: con l'effetto retrò la camera disegna in un'immagine piccola e i pixel non sono quelli dello schermo)
                 Vector3 vp = cam.WorldToViewportPoint(world);

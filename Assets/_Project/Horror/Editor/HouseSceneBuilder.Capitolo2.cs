@@ -733,7 +733,7 @@ namespace FantaLandia.Horror.EditorTools
                         // ai bordi della cella sempre trasparente (niente righe con il filtro)
                         if (x < 2 || y < 2 || x > C - 3 || y > C - 3) best = 0f;
                         float edge = Mathf.Clamp01(1f - best * 3f);
-                        px[(oy + y) * S + ox + x] = new Color(Mathf.Lerp(0.36f, 0.2f, edge), 0.015f, 0.012f, best > 0f ? 1f : 0f);
+                        px[(oy + y) * S + ox + x] = new Color(Mathf.Lerp(0.26f, 0.13f, edge), 0.01f, 0.008f, best > 0f ? 1f : 0f);
                     }
             }
             tex.SetPixels(px);
@@ -752,7 +752,7 @@ namespace FantaLandia.Horror.EditorTools
             m.SetFloat("_AlphaClip", 1f);
             m.SetFloat("_Cutoff", 0.5f);
             m.EnableKeyword("_ALPHATEST_ON");
-            m.SetFloat("_Smoothness", 0.8f);
+            m.SetFloat("_Smoothness", 0.35f); // umido ma non a specchio (al buio rifletteva tutta la luna)
             m.SetFloat("_Metallic", 0f);
             m.SetOverrideTag("RenderType", "TransparentCutout");
             m.renderQueue = (int)RenderQueue.AlphaTest;
