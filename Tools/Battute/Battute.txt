@@ -38,10 +38,10 @@ CAPITOLO 1 - LA STORIA
 [031] Taccuino (OBIETTIVO): Stare con gli altri in salotto (Stramboide)
 [032] Tom: Muark! Vieni in salotto, dai!
 [033] Roy: Muark, dove sei finito? Vieni qua!
-[034] Tom: Eccoci qua. Beh, quasi tutti: Jef è ancora in bagno a cagare.
+[034] Tom: Eccoci qua. Beh, quasi tutti Jef è ancora in bagno a cagare.
 [035] Roy: Ancora?
 [036] Tom: Ho ordinato due pizze.
-[037] Muark (SCELTA): Che pizze hai preso?
+[037] Muark (SCELTA): Che pizze hai pigliato?
 [038] Muark (SCELTA): Speriamo che arrivi presto, ho una fame...
 [039] Tom: Una salame piccante e una con l'ananas. Quella è per Jef.
 [040] Roy: Che merda.
@@ -83,21 +83,21 @@ CAPITOLO 1 - LA STORIA
 [076] Roy: Muark, non restare lì fuori da solo!
 [077] Tom: Ma che... c'è solo statica.
 [078] Roy: Cambia canale, dai!
-[079] Tom: Ci sto provando! Canale 4... canale 7...
-[080] Tom: Niente. Sono tutti così. Nessun segnale.
+[079] Tom: Ci sto provando!...
+[080] Tom: Niente. Sono tutti così. Non c'è segnale.
 [081] Jef: ...
 [082] Taccuino (OBIETTIVO): Raggiungere gli altri in salotto (Vai vicino ai tuoi amici frocione)
 [083] Tom: Muark?! Dove sei? Vieni qui, in salotto!
 [084] Roy: Muark! Non si vede niente, torna qui!
 [085] Roy: Merda, un blackout?
-[086] Tom: È saltata la corrente... Guardate fuori: è buio tutto il quartiere.
+[086] Tom: È saltata la corrente... Guardate fuori è buio tutto il quartiere.
 [087] Tom: Ve lo dico io: sono i terroristi. Prima l'esplosione, adesso questo.
 [088] Roy: Terroristi? Sono gli alieni, amico. Fidati.
 [089] Muark (SCELTA): Siete rincoglioniti.
-[090] Muark (SCELTA): Jef, tu che ne pensi?
+[090] Muark (SCELTA): Jef, che dici?
 [091] Roy: Cazzo, può essere.
-[092] Jef: ...
-[093] Tom: Jef?
+[092] Jef: Un mostro.
+[093] Tom: Cosa?
 [094] Jef: ...
 [095] Tom: Aspettate! In cantina c'è il generatore d'emergenza.
 [096] Roy: Grande! Vai.
@@ -135,274 +135,261 @@ CAPITOLO 1 - LA STORIA
 [128] Muark: ...Ragazzi? Siete voi?
 [129] Muark: Topi. Sono solo topi. Grossi topi.
 [130] Muark: Chi c'è?!
-[131] Muark: ...La radio? Ma è staccata.
-[132] Muark: No, no, no... non adesso.
-[133] Taccuino (OBIETTIVO): Guardare il notiziario con gli altri (Oh... Lore)
-[134] Roy: Muark! Il notiziario! Sbrigati!
-[135] Tom: Muark, vieni qui! Subito!
-[136] Tom: Shh! Guarda...
-[137] TV: Interrompiamo le trasmissioni per un'edizione straordinaria.
-[138] TV: Questa sera, poco dopo le nove, una forte esplosione ha colpito la zona est di Maple Grove.
-[139] TV: Le cause non sono ancora note. Le linee elettriche e telefoniche di tutta la contea sono fuori uso.
-[140] TV: Le autorità raccomandano ai residenti di restare in casa, di chiudere porte e finestre e di non uscire per nessun motivo fino a domattina.
-[141] TV: Ripetiamo: non uscite di casa. Non aprite a nessuno.
-[142] Roy: Ok... ok. Adesso ho paura sul serio.
-[143] Tom: Non aprite a nessuno?! Che vuol dire "non aprite a nessuno"?!
-[144] Roy: E adesso che facciamo?!
-[145] Tom: Chiudiamo tutto. Porte, finestre, tutto. E aspettiamo domattina.
-[146] Jef: Non è stata un'esplosione.
-[147] Tom: Cosa? Jef... che stai dicendo?
-[148] Jef: ...
-[149] Taccuino (OBIETTIVO): Sopravvivere fino a domattina (Non credo che ce la farai bro)
-[150] Tom: Sta arrivando questa pizza o no?
-[151] Tom: Questo cartone lo guardavo da piccolo.
-[152] Tom: Ricordatemi di comprare altre birre.
-[153] Roy: Ehi Tom, hai ancora quel videogioco dei ninja?
-[154] Roy: Scommetto che il fattorino si è perso.
-[155] Roy: Jef è ancora in bagno? Chiamate un idraulico.
-[156] Jef: Hmm.
-[157] Jef: Forse.
-[158] Tom: Muark? Tutto bene là sotto?
-[159] Tom: Che silenzio... non mi piace.
-[160] Tom: Il frigo si sta scaldando. Meglio finire le birre.
-[161] Roy: Qualcuno ha delle candele?
-[162] Roy: Ragazzi, avete sentito anche voi?
-[163] Roy: Non vedo niente là fuori. Niente di niente.
-[164] Jef: ...Sentite?
-[165] Jef: Non è normale.
-[166] Tom: Ehi, quella è la mia poltrona! ...Vabbè, per stasera.
-[167] Roy: Mi hai rubato il posto, eh?
-[168] Tom: Muark? Che ci fai di sopra? La festa è qui sotto!
+[131] Taccuino (OBIETTIVO): Guardare il notiziario con gli altri (Oh... Lore)
+[132] Roy: Muark! Il notiziario! Sbrigati!
+[133] Tom: Muark, vieni qui! Subito!
+[134] Tom: Shh! Guarda...
+[135] TV: Interrompiamo le trasmissioni per un'edizione straordinaria.
+[136] TV: Questa sera, poco dopo le nove, una forte esplosione ha colpito la zona est di Maple Grove.
+[137] TV: Le cause non sono ancora note. Le linee elettriche e telefoniche di tutta la contea sono fuori uso.
+[138] TV: Le autorità raccomandano ai residenti di restare in casa, di chiudere porte e finestre e di non uscire per nessun motivo fino a domattina.
+[139] TV: Ripetiamo: non uscite di casa. Non aprite a nessuno.
+[140] Roy: Ok... ok. cazzo succede?.
+[141] Tom: Non aprite a nessuno?! Che cazzo vuol dire "non aprite a nessuno"?!
+[142] Roy: E mo che famo?!
+[143] Tom: Chiudiamo tutto. Porte, finestre, tutto. E andiamo in cantina.
+[144] Jef: Non è stata un'esplosione.
+[145] Tom: Cosa? Jef... che Cazzo stai dicendo?
+[146] Jef: Un Mostro...
+[147] Taccuino (OBIETTIVO): Sopravvivere fino a domattina (Non credo che ce la farai bro)
+[148] Tom: Questo cartone lo guardavo da piccolo.
+[149] Tom: Ricordatemi di comprare altre birre.
+[150] Roy: Ehi Tom, hai ancora quel videogioco dei ninja?
+[151] Roy: Scommetto che il fattorino si è perso.
+[152] Roy: Jef è ancora in bagno? Chiamate un idraulico.
+[153] Jef: Hmm.
+[154] Jef: Forse.
+[155] Tom: Muark? Tutto bene là sotto?
+[156] Tom: Che silenzio... non mi piace.
+[157] Roy: Qualcuno ha delle candele?
+[158] Roy: Ragazzi, avete sentito anche voi?
+[159] Roy: Non vedo niente là fuori. Niente di niente.
+[160] Jef: ...Sentite?
+[161] Jef: Non è normale.
+[162] Tom: Ehi, quella è la mia poltrona! ...Vabbè, per stasera.
+[163] Roy: Mi hai rubato il posto, eh pezzente?
+[164] Tom: Muark? Che ci fai di sopra coglione? La festa è qui sotto!
 
 ======================================================================
 CARTONE IN TV: LUCIA E IL BUIO
 ======================================================================
-[169] Gufo: Lucia e il buio.
-[170] Gufo: C'era una volta, in un prato vicino al bosco, una piccola lucciola di nome Lucia.
-[171] Lucia: Che bel tramonto! Peccato che dopo arrivi la notte...
-[172] Tasso: Ciao Lucia! Perché quella faccia triste?
-[173] Lucia: Ciao Tasso. Io ho paura del buio. Quando il sole va giù, mi nascondo sotto una foglia.
-[174] Tasso: Ma tu sei una lucciola! Tu fai luce!
-[175] Tasso: Guarda le altre lucciole: ogni sera accendono il prato come un albero di Natale!
-[176] Lucia: Loro sono grandi e coraggiose. Io sono piccola e fifona.
-[177] Lucia: Una lucina così piccola? Non serve a niente.
-[178] Gufo: Quella sera, ai margini del bosco, qualcuno piangeva.
-[179] Rana: Aiuto! Mi sono persa! Non trovo più lo stagno!
-[180] Rana: Stavo inseguendo una farfalla... e adesso è tutto uguale. Alberi, alberi e ancora alberi!
-[181] Tasso: È la piccola Rana! Si è persa nel bosco!
-[182] Lucia: Nel bosco? Ma tra poco sarà buio pesto...
-[183] Tasso: Io ho il naso buono, ma al buio non vedo niente. Vieni con me?
-[184] Lucia: Io... io ho paura.
-[185] Tasso: Anch'io ho un po' paura. Ma se andiamo insieme, la paura diventa più piccola.
-[186] Gufo: Il sole se ne andò, e il bosco diventò nero come l'inchiostro.
-[187] Lucia: Tasso? Dove sei? Non ti vedo!
-[188] Tasso: Ahia! Ho sbattuto il naso contro un albero!
-[189] Tasso: Sono qui! Lucia, accendi la tua luce!
-[190] Lucia: Va bene... ci provo.
-[191] Gufo: Lucia tremava come una foglia. Ma pensò alla piccola Rana, sola nel bosco.
-[192] Gufo: E la codina di Lucia si accese. Piccola piccola, ma calda.
-[193] Tasso: Ti vedo! E vedo anche il sentiero!
-[194] Lucia: Davvero? La mia lucina basta?
-[195] Gufo: Uhu! Chi va là, a quest'ora?
-[196] Tasso: Signor Gufo! Cerchiamo la piccola Rana, si è persa.
-[197] Gufo: L'ho sentita vicino ai giunchi, oltre il grande sasso. Seguite il ruscello.
-[198] Tasso: Grande sasso, ruscello, giunchi. Ricordatevelo, eh!
-[199] Lucia: Io me lo ricordo! Andiamo!
-[200] Lucia: Grazie, signor Gufo!
-[201] Gufo: E tu, piccola luce, non spegnerti. Al buio, anche una scintilla è una stella.
-[202] Rana: C'è qualcuno? Ho tanta paura...
-[203] Lucia: Rana! Siamo noi! Guarda la mia luce!
-[204] Rana: Sono qui! Sopra la ninfea!
-[205] Rana: Una stella che vola! Allora non sono sola!
-[206] Tasso: Vieni, piccola. Ti riportiamo a casa.
-[207] Rana: Ma il bosco è così buio...
-[208] Lucia: Stammi vicina. Io faccio luce, tu segui me.
-[209] Gufo: E così, in fila, attraversarono il bosco. Lucia davanti, Rana in mezzo e Tasso dietro.
-[210] Rana: Lucia, tu non hai paura del buio?
-[211] Lucia: Un po' sì. Ma adesso ho una cosa più importante da fare.
-[212] Tasso: Questo si chiama coraggio.
-[213] Rana: Il grande sasso! Ecco il ruscello!
-[214] Tasso: E sento già l'odore dello stagno. Ci siamo quasi!
-[215] Rana: Mamma! Papà! Sono a casa!
-[216] Rana: Lei è Lucia, e mi ha fatto luce per tutto il bosco!
-[217] Gufo: Quella notte, tutte le lucciole del prato vennero a vedere la piccola luce che aveva salvato la Rana.
-[218] Lucia: Sapete una cosa? Il buio non mi fa più così paura.
-[219] Tasso: E perché?
-[220] Lucia: Perché ho capito che anche la luce più piccola può aiutare qualcuno a tornare a casa.
-[221] Gufo: Anche la luce più piccola può aiutare chi si è perso nel buio. Fine.
+[165] Gufo: Lucia e il buio.
+[166] Gufo: C'era una volta, in un prato vicino al bosco, una piccola lucciola di nome Lucia.
+[167] Lucia: Che bel tramonto! Peccato che dopo arrivi la notte...
+[168] Tasso: Ciao Lucia! Perché quella faccia triste?
+[169] Lucia: Ciao Tasso. Io ho paura del buio. Quando il sole va giù, mi nascondo sotto una foglia.
+[170] Tasso: Ma tu sei una lucciola! Tu fai luce!
+[171] Tasso: Guarda le altre lucciole: ogni sera accendono il prato come un albero di Natale!
+[172] Lucia: Loro sono grandi e coraggiose. Io sono piccola e fifona.
+[173] Lucia: Una lucina così piccola? Non serve a niente.
+[174] Gufo: Quella sera, ai margini del bosco, qualcuno piangeva.
+[175] Rana: Aiuto! Mi sono persa! Non trovo più lo stagno!
+[176] Rana: Stavo inseguendo una farfalla... e adesso è tutto uguale. Alberi, alberi e ancora alberi!
+[177] Tasso: È la piccola Rana! Si è persa nel bosco!
+[178] Lucia: Nel bosco? Ma tra poco sarà buio pesto...
+[179] Tasso: Io ho il naso buono, ma al buio non vedo niente. Vieni con me?
+[180] Lucia: Io... io ho paura.
+[181] Tasso: Anch'io ho un po' paura. Ma se andiamo insieme, la paura diventa più piccola.
+[182] Gufo: Il sole se ne andò, e il bosco diventò nero come l'inchiostro.
+[183] Lucia: Tasso? Dove sei? Non ti vedo!
+[184] Tasso: Ahia! Ho sbattuto il naso contro un albero!
+[185] Tasso: Sono qui! Lucia, accendi la tua luce!
+[186] Lucia: Va bene... ci provo.
+[187] Gufo: Lucia tremava come una foglia. Ma pensò alla piccola Rana, sola nel bosco.
+[188] Gufo: E la codina di Lucia si accese. Piccola piccola, ma calda.
+[189] Tasso: Ti vedo! E vedo anche il sentiero!
+[190] Lucia: Davvero? La mia lucina basta?
+[191] Gufo: Uhu! Chi va là, a quest'ora?
+[192] Tasso: Signor Gufo! Cerchiamo la piccola Rana, si è persa.
+[193] Gufo: L'ho sentita vicino ai giunchi, oltre il grande sasso. Seguite il ruscello.
+[194] Tasso: Grande sasso, ruscello, giunchi. Ricordatevelo, eh!
+[195] Lucia: Io me lo ricordo! Andiamo!
+[196] Lucia: Grazie, signor Gufo!
+[197] Gufo: E tu, piccola luce, non spegnerti. Al buio, anche una scintilla è una stella.
+[198] Rana: C'è qualcuno? Ho tanta paura...
+[199] Lucia: Rana! Siamo noi! Guarda la mia luce!
+[200] Rana: Sono qui! Sopra la ninfea!
+[201] Rana: Una stella che vola! Allora non sono sola!
+[202] Tasso: Vieni, piccola. Ti riportiamo a casa.
+[203] Rana: Ma il bosco è così buio...
+[204] Lucia: Stammi vicina. Io faccio luce, tu segui me.
+[205] Gufo: E così, in fila, attraversarono il bosco. Lucia davanti, Rana in mezzo e Tasso dietro.
+[206] Rana: Lucia, tu non hai paura del buio?
+[207] Lucia: Un po' sì. Ma adesso ho una cosa più importante da fare.
+[208] Tasso: Questo si chiama coraggio.
+[209] Rana: Il grande sasso! Ecco il ruscello!
+[210] Tasso: E sento già l'odore dello stagno. Ci siamo quasi!
+[211] Rana: Mamma! Papà! Sono a casa!
+[212] Rana: Lei è Lucia, e mi ha fatto luce per tutto il bosco!
+[213] Gufo: Quella notte, tutte le lucciole del prato vennero a vedere la piccola luce che aveva salvato la Rana.
+[214] Lucia: Sapete una cosa? Il buio non mi fa più così paura.
+[215] Tasso: E perché?
+[216] Lucia: Perché ho capito che anche la luce più piccola può aiutare qualcuno a tornare a casa.
+[217] Gufo: Anche la luce più piccola può aiutare chi si è perso nel buio. Fine.
 
 ======================================================================
 VICINI (PRIMA DELL'ESPLOSIONE)
 ======================================================================
-[222] Frank: Martha, hai chiuso il gas?
-[223] Martha: Sì Frank, come ogni sera.
-[224] Frank: Questi ragazzi di Tom fanno sempre tardi.
-[225] Gary: Linda, la partita è finita?
-[226] Linda: Ma ti pare l'ora, Gary?
-[227] Gary: Bella serata, comunque.
+[218] Frank: Martha, hai chiuso il gas?
+[219] Martha: Sì Frank, come ogni sera.
+[220] Frank: Questi ragazzi di Tom fanno sempre tardi.
+[221] Gary: Linda, la partita è finita?
+[222] Linda: Ma ti pare l'ora, Gary?
+[223] Gary: Bella serata, comunque.
 
 ======================================================================
 RICHIAMI QUANDO TI ALLONTANI
 ======================================================================
-[228] Tom: Ehi Muark!
-[229] Muark (SCELTA): Ciao!
-[230] Muark (SCELTA): Ho portato la birra.
-[231] Amici: Ehi, Muark! Dove vai?
-[232] Amici: Muark? Ti sto parlando!
-[233] Amici: Ehi! Torna qui, dai.
+[224] Tom: Ehi Muark!
+[225] Muark (SCELTA): Ciao!
+[226] Muark (SCELTA): Ho portato la birra.
+[227] Amici: Ehi, Muark! Dove vai?
+[228] Amici: Muark? Ti sto parlando!
+[229] Amici: Ehi! Torna qui, dai.
 
 ======================================================================
 QUANDO STAI ADDOSSO A QUALCUNO
 ======================================================================
-[234] Amici: Ehi, spazio vitale!
-[235] Amici: Mi stai addosso, amico.
-[236] Amici: ...Sì?
+[230] Amici: Ehi, spazio vitale!
+[231] Amici: Mi stai addosso, amico.
+[232] Amici: ...Sì?
 
 ======================================================================
 GENERATORE
 ======================================================================
-[237] Muark: Dai...
-[238] Muark: Avanti, parti!
-[239] Muark: Ti prego, ti prego...
+[233] Muark: Dai...
+[234] Muark: Avanti, parti!
+[235] Muark: Ti prego, ti prego...
 
 ======================================================================
 CAPITOLO 2 - LA STORIA
 ======================================================================
-[240] Roy: Te l'avevo detto di chiamare qualcuno.
-[241] Tom: E chi? I telefoni sono morti, Roy.
-[242] Roy: Potevamo andare via in macchina. Subito.
-[243] Tom: In macchina dove? Hai visto il cielo?
-[244] Roy: Meglio che stare chiusi qui sotto come topi.
-[245] Tom: Abbassa la voce.
-[246] Roy: Abbassala tu.
-[247] Tom: Quando finisce la benzina del generatore restiamo al buio. Lo sai, vero?
-[248] Roy: Grazie, Tom. Molto rassicurante.
-[249] Tom: Muark. Quella radio funziona ancora?
-[250] Muark (SCELTA): Proviamo.
-[251] Muark (SCELTA): Se non l'hai rotta tu, sì.
-[252] Tom: Molto divertente. Accendila.
-[253] Tom: Trova qualcuno. Chiunque. Dobbiamo sapere cosa succede là fuori.
-[254] Taccuino (OBIETTIVO): Sintonizzare la radio (Gira la manopola, genio)
-[255] Muark: La radio... devo trovare una stazione.
-[256] Tom: Gira piano, Muark. Le stazioni sono tra una tacca e l'altra.
-[257] Roy: Prova più in alto, verso il cento.
-[258] Tom: Continua a cercare. Ci sarà qualcun altro.
-[259] Muark: Ci dev'essere qualcun altro, su questa radio.
-[260] Roy: "Oh mio Dio"? Cosa ha visto?
-[261] Tom: Restare in casa. Come se avessimo scelta.
-[262] Roy: Alto come un palazzo?! Ma che cazzo dice quello?
-[263] Jef: Dice la verità.
-[264] Roy: Martello Sette? Che cazzo vuol dire Martello Sette?
-[265] Tom: Evacuare a nord... e noi come ci arriviamo? A piedi?
-[266] Roy: Che cazzo era quello?!
-[267] Tom: Zitti! State zitti!
-[268] Jef: ...Se n'è andato.
-[269] Fattorino: AIUTO!! APRITE!!
-[270] Fattorino: Vi prego! C'è qualcuno?! Aprite!
-[271] Roy: C'è qualcuno alla porta...
-[272] Tom: Non aprite a nessuno. L'ha detto la TV.
-[273] Roy: È un ragazzo, Tom! È solo un ragazzo!
-[274] Tom: E allora vai tu, Roy. Vai su tu.
-[275] Roy: Io? Sei matto?
-[276] Jef: Io non ci vado.
-[277] Muark (SCELTA): Vado io.
-[278] Muark (SCELTA): Cazzo... vado io.
-[279] Tom: Muark, no! Sei impazzito?
-[280] Roy: Muark... stai attento, ok?
-[281] Muark: ...Vado io. Non possiamo lasciarlo lì.
-[282] Tom: Apri, fallo entrare e chiudi subito. Subito, hai capito?
-[283] Taccuino (OBIETTIVO): Aprire la porta d'ingresso (Il coraggioso del gruppo)
-[284] Muark: La porta d'ingresso... devo aprirgli.
-[285] Roy: Muark! Il ragazzo! Sbrigati!
-[286] Fattorino: Per favore! Mi sentite?!
-[287] Fattorino: Aprite! Vi prego, aprite!
-[288] Fattorino: Sono il fattorino! Le pizze! Vi prego!
-[289] Fattorino: Sta arrivando qualcosa... APRITE!
-[290] Muark: Oh, cazzo... la casa...
-[291] Muark: Il piano di sopra... non c'è più.
-[292] Fattorino: Grazie! Grazie, cazzo... pensavo che nessuno...
-[293] Fattorino: Le avete ordinate voi, le pizze? Ho girato tutta la sera...
-[294] Fattorino: Là fuori c'è qualcosa. Dovete farmi entrare, subito, prima che...
-[295] Fattorino: ...Cos'è questo rumore?
-[296] Muark: ...Cosa... cos'è successo...
-[297] Muark: Il ragazzo... dov'è il ragazzo...
-[298] Muark: Devo... devo tornare giù.
-[299] Fattorino: No... no, no! NO!
-[300] Muark: No... no, no, no!
-[301] Muark: Era lì fuori... e io... devo tornare giù.
-[302] Roy: ...L'ha preso.
-[303] Tom: Non c'era niente da fare. Niente.
-[304] Taccuino (OBIETTIVO): Tornare in cantina dagli altri (Corri, cazzo)
-[305] Muark: Devo tornare giù dagli altri.
-[306] Tom: Muark?! MUARK! Rispondi!
-[307] Tom: Muark! Cristo santo... sei coperto di sangue!
-[308] Roy: Di chi è quel sangue? Muark? Di chi è?
-[309] Muark: Il ragazzo... era lì, mi ha detto grazie... e poi... un masso enorme... dal cielo...
-[310] Muark: Non c'è più. Non c'è più niente.
-[311] Roy: Muark! Hai sentito quel botto?
-[312] Muark: Il ragazzo... non ho fatto in tempo...
-[313] Jef: Non c'è più.
-[314] Jef: Siediti, Muark. Siediti.
-[315] Tom: Respira. Respira, ok? Sei qui con noi.
-[316] Roy: Ok... ok, e adesso? Adesso che facciamo?
-[317] Tom: La radio. Fammi provare.
-[318] Militare: ...a tutti i civili ancora presenti nella zona di Maple Grove.
-[319] Militare: Abbandonate immediatamente l'area. Ripeto: abbandonate immediatamente l'area.
-[320] Militare: Questa zona non è sicura. Non è sic...
-[321] Tom: No, no, no! Torna su! Cazzo!
-[322] Roy: Abbandonare l'area? E come? Là fuori ci sono quelle cose!
-[323] Tom: Restare qui sotto è peggio, Roy!
-[324] Roy: E Muark? L'hai visto com'è ridotto?
-[325] Jef: Smettetela.
-[326] Roy: No, no, no... non adesso!
-[327] Tom: Merda. Il generatore è a secco.
-[328] Tom: Ascoltatemi. Ce ne andiamo. Adesso.
-[329] Tom: Prendiamo la macchina di mia madre e andiamo a nord, come ha detto la radio.
-[330] Roy: ...Ok. Ok.
-[331] Tom: State dietro di me. Muark, ce la fai a camminare?
-[332] Muark (SCELTA): Sì... credo.
-[333] Muark (SCELTA): Non ho scelta, no?
-[334] Tom: No. Nessuno di noi ce l'ha.
-[335] Taccuino (OBIETTIVO): Seguire Tom (Resta vicino alla luce)
-[336] Tom: Muark, di qua! Stammi dietro!
-[337] Roy: Muark, dai! Non restare indietro al buio!
-[338] Tom: Non si passa... c'è quel masso al posto della porta!
-[339] Roy: Il ragazzo è lì sotto. Vero, Muark? È lì sotto.
-[340] Roy: Cristo... il ragazzo era lì.
-[341] Tom: Dal retro. Usciamo in giardino e giriamo dal lato della casa.
-[342] Tom: Dai... dai, apriti!
-[343] Taccuino (OBIETTIVO): Uscire in giardino con gli altri
-[344] Roy: Sentite? Da quella parte...
-[345] Tom: Zitti.
-[346] Roy: Oh... mio... Dio...
-[347] Tom: Non muovetevi. Non... non respirate.
-[348] Jef: ATTENTI!
-[349] TV: ...continua la nostra edizione straordinaria. Sono le sei del mattino.
-[350] TV: Questa notte, poco dopo le nove, qualcosa è uscito dal sottosuolo, sotto la vecchia centrale elettrica di Maple Grove.
-[351] TV: Queste immagini sono state riprese da un nostro elicottero, poco prima che perdessimo il contatto.
-[352] TV: La creatura, alta più di sessanta metri, ha attraversato la città da est a ovest, scagliando detriti per chilometri.
-[353] TV: Con lei, dalle fognature, sono uscite centinaia di creature più piccole.
-[354] TV: L'esercito ha istituito una zona di esclusione di quindici chilometri.
-[355] TV: Chi si trova ancora all'interno deve dirigersi verso nord, lungo la Route 9, fino a Fort Jackson.
-[356] TV: Le operazioni militari sono in corso. Il Pentagono non ha rilasciato dichiarazioni.
-[357] TV: Non abbiamo ancora un numero delle vittime. Si parla di migliaia di dispersi.
-[358] TV: Se ci state ascoltando... non restate dove siete. Andate a nord.
-[359] TV: Ripetiamo: andate a n...
+[236] Roy: Cazzo cazzo cazzo.
+[237] Tom: Roy datti una calmata cazzo.
+[238] Roy: Non mi piace stare qui OK!?.
+[239] Tom: Cazzo neache a me, ma è il posto più sicuro ora!.
+[240] Roy: Cazzo.
+[241] Tom: Abbassa la voce.
+[242] Roy: Abbassala tu.
+[243] Tom: Merda non se c'è abbastanza benzina.
+[244] Roy: Grande cazzo.
+[245] Tom: Credo che la radio funziona ancora.
+[246] Muark (SCELTA): Provo.
+[247] Muark (SCELTA): Cazzo speriamo!.
+[248] Tom: Accendila.
+[249] Tom: Speriamo che dicono qualcosa di utile.
+[250] Taccuino (OBIETTIVO): Sintonizzare la radio (Gira la manopola, genio)
+[251] Muark: La radio... devo trovare una stazione.
+[252] Tom: Gira piano, Muark. Le stazioni sono tra una tacca e l'altra.
+[253] Roy: Prova più in alto, verso il cento.
+[254] Roy: "Oh mio Dio"? Cazzo ha visto?
+[255] Tom: Restare in casa. Cazzo che genio.
+[256] Roy: Alto come un palazzo?! Ma che cazzo dice quello?
+[257] Jef: Dice quello che vede.
+[258] Roy: Martello Sette? Che cazzo vuol dire Martello Sette?
+[259] Tom: Evacuare a nord... e noi come cazzo ci andiamo?
+[260] Roy: Che cazzo era quello?!
+[261] Tom: Zitti! Cazzo zitti!
+[262] Jef: ...Se n'è andato.
+[263] Fattorino: AIUTO!! APRITE!!
+[264] Fattorino: Vi prego! C'è qualcuno?! Aprite!
+[265] Roy: C'è qualcuno alla porta...
+[266] Tom: Non aprite a nessuno. L'ha detto la TV.
+[267] Roy: Cazzo ha bisogno di aiuto, Tom!
+[268] Tom: E allora vai tu, Roy.
+[269] Roy: Io? Sei Scemo?
+[270] Jef: Io non ci vado.
+[271] Muark (SCELTA): Vado io.
+[272] Muark (SCELTA): Cazzo... vado io.
+[273] Tom: Muark, no! Sei impazzito?
+[274] Roy: Muark... stai attento, ok?
+[275] Muark: ...Vado io. Non possiamo lasciarlo lì.
+[276] Tom: Apri, fallo entrare e chiudi subito. Subito, hai capito?
+[277] Taccuino (OBIETTIVO): Aprire la porta d'ingresso (Il Coglione eccolo signori)
+[278] Muark: La porta d'ingresso... devo aprirgli.
+[279] Roy: Muark! Il ragazzo! Sbrigati!
+[280] Fattorino: Per favore! Mi sentite?!
+[281] Fattorino: Aprite! Vi prego, aprite!
+[282] Fattorino: Sono il fattorino! Le pizze! Vi prego!
+[283] Fattorino: Sta arrivando qualcosa... APRITE!
+[284] Muark: Oh, cazzo... la casa... meno male non è la mia
+[285] Muark: Il piano di sopra...
+[286] Fattorino: Grazie! Grazie, cazzo... pensavo che nessuno...
+[287] Fattorino: Merda ero con ste pizze in mano... non sapevo dove andare...
+[288] Fattorino: Là fuori c'è qualcosa. Devi farmi entrare, prima che...
+[289] Fattorino: ...Cazzo è questo rumore?
+[290] Muark: ...Cazzo...Cazzo...
+[291] Muark: Merda... Merda.
+[292] Muark: Devo... devo tornare giù.
+[293] Fattorino: No... no, no! NO!
+[294] Muark: No... no, no, no!
+[295] Muark: Era lì fuori... e io... devo tornare giù.
+[296] Roy: ...L'ha preso.
+[297] Tom: Non c'era niente da fare. Niente.
+[298] Taccuino (OBIETTIVO): Tornare in cantina dagli altri (Corri, cazzo)
+[299] Muark: Devo tornare giù dagli altri.
+[300] Tom: Muark?! MUARK! Rispondi!
+[301] Tom: Muark! Cristo santo... sei coperto di sangue!
+[302] Roy: Cazzo è successo?
+[303] Muark: Un cazzo di coso è... è poi buum!
+[304] Muark: Non lo so..
+[305] Roy: Cosa cazzo è stato?
+[306] Muark: Io... non ne sono sicuro.
+[307] Jef: Tranquillo.
+[308] Jef: Siediti, Muark. Siediti.
+[309] Tom: Respira. Respira, ok? Sei qui con noi.
+[310] Roy: Ok... ok, e adesso? Adesso che facciamo?
+[311] Tom: La radio. Fammi ritentare.
+[312] Militare: ...a tutti i civili ancora presenti nella zona di Maple Grove.
+[313] Militare: Abbandonate immediatamente l'area. Ripeto abbandonate immediatamente l'area.
+[314] Militare: Questa zona non è sicura. Non è sic...
+[315] Tom: No, no, no! Torna su! Cazzo!
+[316] Roy: Abbandonare l'area? E come? Là fuori?!
+[317] Tom: Restare qui sotto è peggio, Roy!
+[318] Roy: E Muark? L'hai visto com'è ridotto?
+[319] Jef: Smettetela.
+[320] Roy: No, no, no... non adesso!
+[321] Tom: Merda. Il generatore è a secco.
+[322] Tom: Ascoltatemi. Ce ne andiamo. Adesso.
+[323] Tom: Prendiamo la macchina di mia madre e andiamo a nord, come ha detto la radio.
+[324] Roy: ...Ok. Ok.
+[325] Tom: State dietro di me. Muark, ce la fai a camminare?
+[326] Muark (SCELTA): Sì... credo.
+[327] Muark (SCELTA): Non ho scelta, no?
+[328] Tom: Cazzo andiamo.
+[329] Taccuino (OBIETTIVO): Seguire Tom (Potresti muorire amico)
+[330] Tom: Statemi dietro!
+[331] Tom: Non si passa... c'è quel masso al posto della porta!
+[332] Roy: Il ragazzo è lì sotto?.
+[333] Roy: Cristo... il fattorino era lì.
+[334] Tom: Dal retro. Usciamo in giardino e giriamo dal lato della casa.
+[335] Tom: Dai... dai, apriti!
+[336] Taccuino (OBIETTIVO): Uscire in giardino con gli altri ( ;/ )
+[337] Roy: Sentite? Da quella parte...
+[338] Tom: Zitti.
+[339] Roy: Oh... mio... Dio...
+[340] Tom: Non muovetevi. Non... non respirate.
+[341] Jef: ATTENTI In ALTO!
+[342] TV: ...continua la nostra edizione straordinaria. Sono le sei del mattino.
+[343] TV: Questa notte, poco dopo le nove, qualcosa è uscito dal sottosuolo, sotto la vecchia centrale elettrica di Maple Grove.
+[344] TV: Queste immagini sono state riprese da un nostro elicottero, poco prima che perdessimo il contatto.
+[345] TV: La creatura, alta più di sessanta metri, ha attraversato la città da est a ovest, scagliando detriti per chilometri.
+[346] TV: Con lei, dalle fognature, sono uscite centin....
 
 ======================================================================
 CAPITOLO 2 - LA RADIO IN CANTINA
 ======================================================================
-[360] Radio: ...WMGR, novantasei e sette. Edizione straordinaria.
-[361] Radio: Ripetiamo: le autorità chiedono a tutti i residenti di Maple Grove di restare in casa.
-[362] Radio: Non uscite. Non usate le auto. Le strade verso est sono chiuse.
-[363] Radio: Vi terremo aggiornati appena... un momento. Cos'è questo rumore? Cosa... Oh mio Dio...
-[364] Radioamatore: ...qualcuno mi sente? Qui radioamatore, Maple Grove nord. Qualcuno mi sente?
-[365] Radioamatore: L'ho visto dalla finestra. Vicino alla vecchia centrale. Una cosa alta come un palazzo.
-[366] Radioamatore: Si muove. Cammina. Giuro su Dio, cammina.
-[367] Radioamatore: E dalle fogne escono cose più piccole. Tante. Corrono a quattro zampe.
-[368] Radioamatore: Se mi sentite, spegnete le luci. Non fate rumore. Non...
-[369] Militare: ...a tutte le unità, qui Comando Nord. Codice Martello Sette. Ripeto: Martello Sette.
-[370] Militare: Settore Maple Grove: perimetro compromesso.
-[371] Militare: Evacuazione dei civili verso nord, Route 9. Punto di raccolta: Fort Jackson.
-[372] Militare: Fine messaggio. Il messaggio si ripete.
+[347] Radio: ...WMGR, novantasei e sette. Edizione straordinaria.
+[348] Radio: Ripetiamo: le autorità chiedono a tutti i residenti di Maple Grove di restare in casa.
+[349] Radio: Non uscite. Non usate le auto. Le strade verso est sono chiuse.
+[350] Radio: Vi terremo aggiornati appena... un momento. Cos'è questo rumore? Cosa... Oh mio Dio...
+[351] Radioamatore: ...qualcuno mi sente? Qui radioamatore, Maple Grove nord. Qualcuno mi sente?
+[352] Radioamatore: L'ho visto dalla finestra. Vicino alla vecchia centrale. Una cosa alta come un palazzo.
+[353] Radioamatore: Si muove. Cammina. Giuro su Dio, cammina.
+[354] Radioamatore: E dalle fogne escono cose più piccole. Tante. Corrono a quattro zampe.
+[355] Radioamatore: Se mi sentite, spegnete le luci. Non fate rumore. Non...
+[356] Militare: ...a tutte le unità, qui Comando Nord. Codice Martello Sette. Ripeto: Martello Sette.
+[357] Militare: Settore Maple Grove: perimetro compromesso.
+[358] Militare: Evacuazione dei civili verso nord, Route 9. Punto di raccolta: Fort Jackson.
+[359] Militare: Fine messaggio. Il messaggio si ripete.
 

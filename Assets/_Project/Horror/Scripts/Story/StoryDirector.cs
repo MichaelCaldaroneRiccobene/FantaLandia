@@ -355,10 +355,10 @@ namespace FantaLandia.Horror.Story
             calm = false;
             yield return Gather();
             yield return Talk(DialogueSystem.Conversation()
-                .Say(Speakers.Tom, "Eccoci qua. Beh, quasi tutti: Jef è ancora in bagno a cagare.")
+                .Say(Speakers.Tom, "Eccoci qua. Beh, quasi tutti Jef è ancora in bagno a cagare.")
                 .Say(Speakers.Roy, "Ancora?")
                 .Say(Speakers.Tom, "Ho ordinato due pizze.")
-                .Choice(new[] { "Che pizze hai preso?", "Speriamo che arrivi presto, ho una fame..." }, i =>
+                .Choice(new[] { "Che pizze hai pigliato?", "Speriamo che arrivi presto, ho una fame..." }, i =>
                 {
                     if (i == 0) DialogueSystem.Insert((Speakers.Tom, "Una salame piccante e una con l'ananas. Quella è per Jef."),
                                                       (Speakers.Roy, "Che merda."));
@@ -593,9 +593,9 @@ namespace FantaLandia.Horror.Story
                 .Say(Speakers.Tom, "Ma che... c'è solo statica.")
                 .Do(() => StartCoroutine(ChannelSurf(3)))
                 .Say(Speakers.Roy, "Cambia canale, dai!")
-                .Say(Speakers.Tom, "Ci sto provando! Canale 4... canale 7...")
+                .Say(Speakers.Tom, "Ci sto provando!...")
                 .Do(() => StartCoroutine(ChannelSurf(4)))
-                .Say(Speakers.Tom, "Niente. Sono tutti così. Nessun segnale.")
+                .Say(Speakers.Tom, "Niente. Sono tutti così. Non c'è segnale.")
                 .Say(Speakers.Jef, "..."), tom);
             yield return new WaitForSeconds(6f);
             for (float w = 0f; w < 30f && !PlayerOnGroundFloor; w += Time.deltaTime) yield return null;
@@ -622,13 +622,13 @@ namespace FantaLandia.Horror.Story
 
             yield return Talk(DialogueSystem.Conversation()
                 .Say(Speakers.Roy, "Merda, un blackout?")
-                .Say(Speakers.Tom, "È saltata la corrente... Guardate fuori: è buio tutto il quartiere.")
+                .Say(Speakers.Tom, "È saltata la corrente... Guardate fuori è buio tutto il quartiere.")
                 .Say(Speakers.Tom, "Ve lo dico io: sono i terroristi. Prima l'esplosione, adesso questo.")
                 .Say(Speakers.Roy, "Terroristi? Sono gli alieni, amico. Fidati.")
-                .Choice(new[] { "Siete rincoglioniti.", "Jef, tu che ne pensi?" }, i =>
+                .Choice(new[] { "Siete rincoglioniti.", "Jef, che dici?" }, i =>
                 {
                     if (i == 0) DialogueSystem.Insert((Speakers.Roy, "Cazzo, può essere."));
-                    else DialogueSystem.Insert((Speakers.Jef, "..."), (Speakers.Tom, "Jef?"), (Speakers.Jef, "..."));
+                    else DialogueSystem.Insert((Speakers.Jef, "Un mostro."), (Speakers.Tom, "Cosa?"), (Speakers.Jef, "..."));
                 }, 8f)
                 .Say(Speakers.Tom, "Aspettate! In cantina c'è il generatore d'emergenza.")
                 .Say(Speakers.Roy, "Grande! Vai.")
@@ -798,7 +798,7 @@ namespace FantaLandia.Horror.Story
                     yield return new WaitForSeconds(1.6f);
                     HorrorAudio.PlayAt(ProceduralAudio.Click(), rp, 0.7f, 0.7f, 12f);
                     yield return new WaitForSeconds(0.8f);
-                    DialogueSystem.Bark(Speakers.Muark, "...La radio? Ma è staccata.");
+                    // (battuta tolta)
                     break;
                 }
                 case 4: // la torcia sfarfalla
@@ -806,7 +806,7 @@ namespace FantaLandia.Horror.Story
                     {
                         flashlight.Flicker(1.6f);
                         yield return new WaitForSeconds(1.8f);
-                        DialogueSystem.Bark(Speakers.Muark, "No, no, no... non adesso.");
+                        // (battuta tolta)
                     }
                     break;
             }
@@ -869,13 +869,13 @@ namespace FantaLandia.Horror.Story
                 .Say(Speakers.Tv, "Le cause non sono ancora note. Le linee elettriche e telefoniche di tutta la contea sono fuori uso.")
                 .Say(Speakers.Tv, "Le autorità raccomandano ai residenti di restare in casa, di chiudere porte e finestre e di non uscire per nessun motivo fino a domattina.")
                 .Say(Speakers.Tv, "Ripetiamo: non uscite di casa. Non aprite a nessuno.")
-                .Say(Speakers.Roy, "Ok... ok. Adesso ho paura sul serio.")
-                .Say(Speakers.Tom, "Non aprite a nessuno?! Che vuol dire \"non aprite a nessuno\"?!")
-                .Say(Speakers.Roy, "E adesso che facciamo?!")
-                .Say(Speakers.Tom, "Chiudiamo tutto. Porte, finestre, tutto. E aspettiamo domattina.")
+                .Say(Speakers.Roy, "Ok... ok. cazzo succede?.")
+                .Say(Speakers.Tom, "Non aprite a nessuno?! Che cazzo vuol dire \"non aprite a nessuno\"?!")
+                .Say(Speakers.Roy, "E mo che famo?!")
+                .Say(Speakers.Tom, "Chiudiamo tutto. Porte, finestre, tutto. E andiamo in cantina.")
                 .Say(Speakers.Jef, "Non è stata un'esplosione.")
-                .Say(Speakers.Tom, "Cosa? Jef... che stai dicendo?")
-                .Say(Speakers.Jef, "..."), tom);
+                .Say(Speakers.Tom, "Cosa? Jef... che Cazzo stai dicendo?")
+                .Say(Speakers.Jef, "Un Mostro..."), tom);
 
             // la TV perde il segnale, poi il buio
             if (tv != null) tv.SetChannel(TvChannel.Static);
@@ -931,13 +931,13 @@ namespace FantaLandia.Horror.Story
         // frasi di sottofondo degli amici, seduti al loro posto (con la luce / al buio)
         static readonly string[] ChatterLight =
         {
-            "tom|Sta arrivando questa pizza o no?", "tom|Questo cartone lo guardavo da piccolo.", "tom|Ricordatemi di comprare altre birre.",
+            "tom|Questo cartone lo guardavo da piccolo.", "tom|Ricordatemi di comprare altre birre.",
             "roy|Ehi Tom, hai ancora quel videogioco dei ninja?", "roy|Scommetto che il fattorino si è perso.", "roy|Jef è ancora in bagno? Chiamate un idraulico.",
             "jef|Hmm.", "jef|Forse.",
         };
         static readonly string[] ChatterDark =
         {
-            "tom|Muark? Tutto bene là sotto?", "tom|Che silenzio... non mi piace.", "tom|Il frigo si sta scaldando. Meglio finire le birre.",
+            "tom|Muark? Tutto bene là sotto?", "tom|Che silenzio... non mi piace.",
             "roy|Qualcuno ha delle candele?", "roy|Ragazzi, avete sentito anche voi?", "roy|Non vedo niente là fuori. Niente di niente.",
             "jef|...Sentite?", "jef|Non è normale.",
         };
@@ -1134,7 +1134,7 @@ namespace FantaLandia.Horror.Story
                 {
                     complained = true;
                     if (m == tom) DialogueSystem.Bark(Speakers.Tom, "Ehi, quella è la mia poltrona! ...Vabbè, per stasera.", Eye(m));
-                    else if (m == roy) DialogueSystem.Bark(Speakers.Roy, "Mi hai rubato il posto, eh?", Eye(m));
+                    else if (m == roy) DialogueSystem.Bark(Speakers.Roy, "Mi hai rubato il posto, eh pezzente?", Eye(m));
                 }
                 if (target == null)
                 {
@@ -1255,7 +1255,7 @@ namespace FantaLandia.Horror.Story
             if (calm && !saidUpstairs && PlayerUpstairs && tom.IsSeated && (house == null || house.powered))
             {
                 saidUpstairs = true;
-                DialogueSystem.Bark(Speakers.Tom, "Muark? Che ci fai di sopra? La festa è qui sotto!", Eye(tom));
+                DialogueSystem.Bark(Speakers.Tom, "Muark? Che ci fai di sopra coglione? La festa è qui sotto!", Eye(tom));
             }
 
             // sirene: più forti fuori, attutite in casa

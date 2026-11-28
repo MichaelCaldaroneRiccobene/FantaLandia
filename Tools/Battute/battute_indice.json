@@ -2,7 +2,7 @@
  {
   "n": 1,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 165,
+  "line": 167,
   "speaker": "taccuino",
   "text": "Bussare alla porta di Tom (Muoviti si gela coglione)",
   "kind": "obiettivo"
@@ -10,7 +10,7 @@
  {
   "n": 2,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 166,
+  "line": 168,
   "speaker": "muark",
   "text": "Dovrei bussare alla porta di Tom.",
   "kind": "battuta"
@@ -18,7 +18,7 @@
  {
   "n": 3,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 167,
+  "line": 169,
   "speaker": "muark",
   "text": "Allora, busso o resto qui al freddo?",
   "kind": "battuta"
@@ -26,7 +26,7 @@
  {
   "n": 4,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 181,
+  "line": 183,
   "speaker": "tom",
   "text": "Arrivo, arrivo cazzo!",
   "kind": "battuta"
@@ -34,7 +34,7 @@
  {
   "n": 5,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 193,
+  "line": 195,
   "speaker": "tom",
   "text": "Muark! Finalmente, pensavo ti fossi perso.",
   "kind": "battuta"
@@ -42,7 +42,7 @@
  {
   "n": 6,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 194,
+  "line": 196,
   "speaker": "muark",
   "text": "Ho portato la birra cazzo.",
   "kind": "scelta"
@@ -50,7 +50,7 @@
  {
   "n": 7,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 194,
+  "line": 196,
   "speaker": "muark",
   "text": "Scusa, c'era un traffico assurdo.",
   "kind": "scelta"
@@ -58,7 +58,7 @@
  {
   "n": 8,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 196,
+  "line": 198,
   "speaker": "tom",
   "text": "Grande! Mettila sull'isola in cucina, dai.",
   "kind": "battuta"
@@ -66,7 +66,7 @@
  {
   "n": 9,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 197,
+  "line": 199,
   "speaker": "tom",
   "text": "Traffico? Abiti a due isolati frocio...",
   "kind": "battuta"
@@ -74,7 +74,7 @@
  {
   "n": 10,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 198,
+  "line": 200,
   "speaker": "tom",
   "text": "Dai, entra. La birra mettila sull'isola in cucina.",
   "kind": "battuta"
@@ -82,7 +82,7 @@
  {
   "n": 11,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 199,
+  "line": 201,
   "speaker": "tom",
   "text": "Muark? Tutto bene? Sembri una fighetta congelata.",
   "kind": "battuta"
@@ -90,7 +90,7 @@
  {
   "n": 12,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 200,
+  "line": 202,
   "speaker": "tom",
   "text": "Dai, entra. La birra mettila sull'isola in cucina.",
   "kind": "battuta"
@@ -98,7 +98,7 @@
  {
   "n": 13,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 201,
+  "line": 203,
   "speaker": "tom",
   "text": "Jef è in bagno. Da mezz'ora. Che rincoglionito.",
   "kind": "battuta"
@@ -106,7 +106,7 @@
  {
   "n": 14,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 203,
+  "line": 205,
   "speaker": "taccuino",
   "text": "Posare la birra in cucina (Deficiente)",
   "kind": "obiettivo"
@@ -114,7 +114,7 @@
  {
   "n": 15,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 204,
+  "line": 206,
   "speaker": "tom",
   "text": "Muark, la birra! In cucina, sull'isola. Dai cazzo!",
   "kind": "battuta"
@@ -122,7 +122,7 @@
  {
   "n": 16,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 205,
+  "line": 207,
   "speaker": "muark",
   "text": "Prima mollo la birra in cucina.",
   "kind": "battuta"
@@ -130,7 +130,7 @@
  {
   "n": 17,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 242,
+  "line": 244,
   "speaker": "tom",
   "text": "Muark, vai a vedere tu? Io non c'ho cazzi.",
   "kind": "battuta"
@@ -138,7 +138,7 @@
  {
   "n": 18,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 247,
+  "line": 249,
   "speaker": "taccuino",
   "text": "Andare ad aprire la porta (Ma va)",
   "kind": "obiettivo"
@@ -146,7 +146,7 @@
  {
   "n": 19,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 259,
+  "line": 261,
   "speaker": "tom",
   "text": "Muark! La porta! Cazzo!",
   "kind": "battuta"
@@ -154,7 +154,7 @@
  {
   "n": 20,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 260,
+  "line": 262,
   "speaker": "tom",
   "text": "Stanno ancora bussando... Coglione...",
   "kind": "battuta"
@@ -162,7 +162,7 @@
  {
   "n": 21,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 274,
+  "line": 276,
   "speaker": "muark",
   "text": "...C'è qualcuno?",
   "kind": "battuta"
@@ -170,7 +170,7 @@
  {
   "n": 22,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 278,
+  "line": 280,
   "speaker": "muark",
   "text": "Raga, non c'è nessuno!",
   "kind": "battuta"
@@ -178,7 +178,7 @@
  {
   "n": 23,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 279,
+  "line": 281,
   "speaker": "tom",
   "text": "Saranno i ragazzini dei Kowalski. Chiudi, dai, che entra il freddo.",
   "kind": "battuta"
@@ -186,7 +186,7 @@
  {
   "n": 24,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 290,
+  "line": 292,
   "speaker": "roy",
   "text": "BUUU!!",
   "kind": "battuta"
@@ -194,7 +194,7 @@
  {
   "n": 25,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 296,
+  "line": 298,
   "speaker": "roy",
   "text": "AH AH AH! Dovevi vedere la tua faccia, testa di cazzo!",
   "kind": "battuta"
@@ -202,7 +202,7 @@
  {
   "n": 26,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 297,
+  "line": 299,
   "speaker": "muark",
   "text": "Roy! Mi hai fatto prendere un colpo!",
   "kind": "scelta"
@@ -210,7 +210,7 @@
  {
   "n": 27,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 297,
+  "line": 299,
   "speaker": "muark",
   "text": "Sei un cazzone. Entra, dai.",
   "kind": "scelta"
@@ -218,7 +218,7 @@
  {
   "n": 28,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 299,
+  "line": 301,
   "speaker": "roy",
   "text": "Lo so, lo so. Sono un fottuto GENIO.",
   "kind": "battuta"
@@ -226,7 +226,7 @@
  {
   "n": 29,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 300,
+  "line": 302,
   "speaker": "roy",
   "text": "Vaffanculo anche a te.",
   "kind": "battuta"
@@ -234,7 +234,7 @@
  {
   "n": 30,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 302,
+  "line": 304,
   "speaker": "roy",
   "text": "Allora? Ho sentito che c'è la pizza. Dov'è la pizza?",
   "kind": "battuta"
@@ -242,7 +242,7 @@
  {
   "n": 31,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 346,
+  "line": 348,
   "speaker": "taccuino",
   "text": "Stare con gli altri in salotto (Stramboide)",
   "kind": "obiettivo"
@@ -250,7 +250,7 @@
  {
   "n": 32,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 347,
+  "line": 349,
   "speaker": "tom",
   "text": "Muark! Vieni in salotto, dai!",
   "kind": "battuta"
@@ -258,7 +258,7 @@
  {
   "n": 33,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 348,
+  "line": 350,
   "speaker": "roy",
   "text": "Muark, dove sei finito? Vieni qua!",
   "kind": "battuta"
@@ -266,15 +266,15 @@
  {
   "n": 34,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 356,
+  "line": 358,
   "speaker": "tom",
-  "text": "Eccoci qua. Beh, quasi tutti: Jef è ancora in bagno a cagare.",
+  "text": "Eccoci qua. Beh, quasi tutti Jef è ancora in bagno a cagare.",
   "kind": "battuta"
  },
  {
   "n": 35,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 357,
+  "line": 359,
   "speaker": "roy",
   "text": "Ancora?",
   "kind": "battuta"
@@ -282,7 +282,7 @@
  {
   "n": 36,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 358,
+  "line": 360,
   "speaker": "tom",
   "text": "Ho ordinato due pizze.",
   "kind": "battuta"
@@ -290,15 +290,15 @@
  {
   "n": 37,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 359,
+  "line": 361,
   "speaker": "muark",
-  "text": "Che pizze hai preso?",
+  "text": "Che pizze hai pigliato?",
   "kind": "scelta"
  },
  {
   "n": 38,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 359,
+  "line": 361,
   "speaker": "muark",
   "text": "Speriamo che arrivi presto, ho una fame...",
   "kind": "scelta"
@@ -306,7 +306,7 @@
  {
   "n": 39,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 361,
+  "line": 363,
   "speaker": "tom",
   "text": "Una salame piccante e una con l'ananas. Quella è per Jef.",
   "kind": "battuta"
@@ -314,7 +314,7 @@
  {
   "n": 40,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 362,
+  "line": 364,
   "speaker": "roy",
   "text": "Che merda.",
   "kind": "battuta"
@@ -322,7 +322,7 @@
  {
   "n": 41,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 363,
+  "line": 365,
   "speaker": "roy",
   "text": "Anch'io. Mi mangerei il pianeta Terra.",
   "kind": "battuta"
@@ -330,7 +330,7 @@
  {
   "n": 42,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 389,
+  "line": 391,
   "speaker": "tom",
   "text": "Cazzo è stato?!",
   "kind": "battuta"
@@ -338,7 +338,7 @@
  {
   "n": 43,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 390,
+  "line": 392,
   "speaker": "roy",
   "text": "Veniva da dietro! Dal giardino!",
   "kind": "battuta"
@@ -346,7 +346,7 @@
  {
   "n": 44,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 391,
+  "line": 393,
   "speaker": "tom",
   "text": "Andiamo a vedere, presto!",
   "kind": "battuta"
@@ -354,7 +354,7 @@
  {
   "n": 45,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 397,
+  "line": 399,
   "speaker": "taccuino",
   "text": "Vedere cos'è successo, in giardino (Oh, la trama si infittisce)",
   "kind": "obiettivo"
@@ -362,7 +362,7 @@
  {
   "n": 46,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 398,
+  "line": 400,
   "speaker": "tom",
   "text": "Muark! Qui fuori, in fondo al giardino!",
   "kind": "battuta"
@@ -370,7 +370,7 @@
  {
   "n": 47,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 399,
+  "line": 401,
   "speaker": "roy",
   "text": "Muark, vieni a vedere! Presto!",
   "kind": "battuta"
@@ -378,7 +378,7 @@
  {
   "n": 48,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 462,
+  "line": 464,
   "speaker": "martha",
   "text": "Oh santo cielo, Frank, guarda quel fumo...",
   "kind": "battuta"
@@ -386,7 +386,7 @@
  {
   "n": 49,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 462,
+  "line": 464,
   "speaker": "frank",
   "text": "Torna dentro, Martha! Potrebbe esplodere ancora!",
   "kind": "battuta"
@@ -394,7 +394,7 @@
  {
   "n": 50,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 463,
+  "line": 465,
   "speaker": "martha",
   "text": "E se è la fabbrica? Ci abita la figlia dei Parker là vicino!",
   "kind": "battuta"
@@ -402,7 +402,7 @@
  {
   "n": 51,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 463,
+  "line": 465,
   "speaker": "frank",
   "text": "Chiamo lo sceriffo. Dov'è il telefono?",
   "kind": "battuta"
@@ -410,7 +410,7 @@
  {
   "n": 52,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 464,
+  "line": 466,
   "speaker": "gary",
   "text": "Linda! Prendi la videocamera!",
   "kind": "battuta"
@@ -418,7 +418,7 @@
  {
   "n": 53,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 464,
+  "line": 466,
   "speaker": "linda",
   "text": "Gary, non è il momento!",
   "kind": "battuta"
@@ -426,7 +426,7 @@
  {
   "n": 54,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 465,
+  "line": 467,
   "speaker": "gary",
   "text": "Ehi Tom! Avete sentito anche voi?",
   "kind": "battuta"
@@ -434,7 +434,7 @@
  {
   "n": 55,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 465,
+  "line": 467,
   "speaker": "linda",
   "text": "Sento le sirene... stanno arrivando.",
   "kind": "battuta"
@@ -442,7 +442,7 @@
  {
   "n": 56,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 497,
+  "line": 499,
   "speaker": "tom",
   "text": "Guardate là... quanto fumo cazzo!",
   "kind": "battuta"
@@ -450,7 +450,7 @@
  {
   "n": 57,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 498,
+  "line": 500,
   "speaker": "roy",
   "text": "Sarà saltata una conduttura del gas.",
   "kind": "battuta"
@@ -458,7 +458,7 @@
  {
   "n": 58,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 499,
+  "line": 501,
   "speaker": "muark",
   "text": "Sembra vicino...",
   "kind": "scelta"
@@ -466,7 +466,7 @@
  {
   "n": 59,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 499,
+  "line": 501,
   "speaker": "muark",
   "text": "Speriamo che non ci rovini la festa.",
   "kind": "scelta"
@@ -474,7 +474,7 @@
  {
   "n": 60,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 501,
+  "line": 503,
   "speaker": "tom",
   "text": "Verso la vecchia centrale, dietro Elm Street.",
   "kind": "battuta"
@@ -482,7 +482,7 @@
  {
   "n": 61,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 502,
+  "line": 504,
   "speaker": "roy",
   "text": "Muark, un po' di empatia... cazzo!",
   "kind": "battuta"
@@ -490,7 +490,7 @@
  {
   "n": 62,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 505,
+  "line": 507,
   "speaker": "gary",
   "text": "Ehi, Tom! L'avete sentita anche voi?!",
   "kind": "battuta"
@@ -498,7 +498,7 @@
  {
   "n": 63,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 506,
+  "line": 508,
   "speaker": "tom",
   "text": "Sì, Gary! Sai cos'è successo?",
   "kind": "battuta"
@@ -506,7 +506,7 @@
  {
   "n": 64,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 507,
+  "line": 509,
   "speaker": "gary",
   "text": "Non ne ho idea! Ha tremato tutta la casa!",
   "kind": "battuta"
@@ -514,7 +514,7 @@
  {
   "n": 65,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 508,
+  "line": 510,
   "speaker": "martha",
   "text": "Frank dice che è il gas. Frank dice sempre che è il gas.",
   "kind": "battuta"
@@ -522,7 +522,7 @@
  {
   "n": 66,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 540,
+  "line": 542,
   "speaker": "muark",
   "text": "Prima vediamo cosa sta succedendo.",
   "kind": "battuta"
@@ -530,7 +530,7 @@
  {
   "n": 67,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 563,
+  "line": 565,
   "speaker": "jef",
   "text": "Che succede? Ho sentito un botto.",
   "kind": "battuta"
@@ -538,7 +538,7 @@
  {
   "n": 68,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 564,
+  "line": 566,
   "speaker": "muark",
   "text": "Non lo so. C'è stata un'esplosione.",
   "kind": "scelta"
@@ -546,7 +546,7 @@
  {
   "n": 69,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 564,
+  "line": 566,
   "speaker": "muark",
   "text": "Jef! Sei vivo! Pensavamo fossi caduto nel water.",
   "kind": "scelta"
@@ -554,7 +554,7 @@
  {
   "n": 70,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 566,
+  "line": 568,
   "speaker": "jef",
   "text": "...Un'esplosione.",
   "kind": "battuta"
@@ -562,7 +562,7 @@
  {
   "n": 71,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 567,
+  "line": 569,
   "speaker": "jef",
   "text": "Molto divertente.",
   "kind": "battuta"
@@ -570,7 +570,7 @@
  {
   "n": 72,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 567,
+  "line": 569,
   "speaker": "roy",
   "text": "Ti sei perso Muark che se la faceva addosso, amico.",
   "kind": "battuta"
@@ -578,7 +578,7 @@
  {
   "n": 73,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 569,
+  "line": 571,
   "speaker": "tom",
   "text": "Torniamo dentro. Magari in TV dicono qualcosa.",
   "kind": "battuta"
@@ -586,7 +586,7 @@
  {
   "n": 74,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 576,
+  "line": 578,
   "speaker": "taccuino",
   "text": "Tornare dentro con gli altri (Fighette)",
   "kind": "obiettivo"
@@ -594,7 +594,7 @@
  {
   "n": 75,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 577,
+  "line": 579,
   "speaker": "tom",
   "text": "Muark, rientra! Dai.",
   "kind": "battuta"
@@ -602,7 +602,7 @@
  {
   "n": 76,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 578,
+  "line": 580,
   "speaker": "roy",
   "text": "Muark, non restare lì fuori da solo!",
   "kind": "battuta"
@@ -610,7 +610,7 @@
  {
   "n": 77,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 591,
+  "line": 593,
   "speaker": "tom",
   "text": "Ma che... c'è solo statica.",
   "kind": "battuta"
@@ -618,7 +618,7 @@
  {
   "n": 78,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 593,
+  "line": 595,
   "speaker": "roy",
   "text": "Cambia canale, dai!",
   "kind": "battuta"
@@ -626,23 +626,23 @@
  {
   "n": 79,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 594,
+  "line": 596,
   "speaker": "tom",
-  "text": "Ci sto provando! Canale 4... canale 7...",
+  "text": "Ci sto provando!...",
   "kind": "battuta"
  },
  {
   "n": 80,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 596,
+  "line": 598,
   "speaker": "tom",
-  "text": "Niente. Sono tutti così. Nessun segnale.",
+  "text": "Niente. Sono tutti così. Non c'è segnale.",
   "kind": "battuta"
  },
  {
   "n": 81,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 597,
+  "line": 599,
   "speaker": "jef",
   "text": "...",
   "kind": "battuta"
@@ -650,7 +650,7 @@
  {
   "n": 82,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 614,
+  "line": 616,
   "speaker": "taccuino",
   "text": "Raggiungere gli altri in salotto (Vai vicino ai tuoi amici frocione)",
   "kind": "obiettivo"
@@ -658,7 +658,7 @@
  {
   "n": 83,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 615,
+  "line": 617,
   "speaker": "tom",
   "text": "Muark?! Dove sei? Vieni qui, in salotto!",
   "kind": "battuta"
@@ -666,7 +666,7 @@
  {
   "n": 84,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 616,
+  "line": 618,
   "speaker": "roy",
   "text": "Muark! Non si vede niente, torna qui!",
   "kind": "battuta"
@@ -674,7 +674,7 @@
  {
   "n": 85,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 622,
+  "line": 624,
   "speaker": "roy",
   "text": "Merda, un blackout?",
   "kind": "battuta"
@@ -682,15 +682,15 @@
  {
   "n": 86,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 623,
+  "line": 625,
   "speaker": "tom",
-  "text": "È saltata la corrente... Guardate fuori: è buio tutto il quartiere.",
+  "text": "È saltata la corrente... Guardate fuori è buio tutto il quartiere.",
   "kind": "battuta"
  },
  {
   "n": 87,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 624,
+  "line": 626,
   "speaker": "tom",
   "text": "Ve lo dico io: sono i terroristi. Prima l'esplosione, adesso questo.",
   "kind": "battuta"
@@ -698,7 +698,7 @@
  {
   "n": 88,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 625,
+  "line": 627,
   "speaker": "roy",
   "text": "Terroristi? Sono gli alieni, amico. Fidati.",
   "kind": "battuta"
@@ -706,7 +706,7 @@
  {
   "n": 89,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 626,
+  "line": 628,
   "speaker": "muark",
   "text": "Siete rincoglioniti.",
   "kind": "scelta"
@@ -714,15 +714,15 @@
  {
   "n": 90,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 626,
+  "line": 628,
   "speaker": "muark",
-  "text": "Jef, tu che ne pensi?",
+  "text": "Jef, che dici?",
   "kind": "scelta"
  },
  {
   "n": 91,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 628,
+  "line": 630,
   "speaker": "roy",
   "text": "Cazzo, può essere.",
   "kind": "battuta"
@@ -730,23 +730,23 @@
  {
   "n": 92,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 629,
+  "line": 631,
   "speaker": "jef",
-  "text": "...",
+  "text": "Un mostro.",
   "kind": "battuta"
  },
  {
   "n": 93,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 629,
+  "line": 631,
   "speaker": "tom",
-  "text": "Jef?",
+  "text": "Cosa?",
   "kind": "battuta"
  },
  {
   "n": 94,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 629,
+  "line": 631,
   "speaker": "jef",
   "text": "...",
   "kind": "battuta"
@@ -754,7 +754,7 @@
  {
   "n": 95,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 631,
+  "line": 633,
   "speaker": "tom",
   "text": "Aspettate! In cantina c'è il generatore d'emergenza.",
   "kind": "battuta"
@@ -762,7 +762,7 @@
  {
   "n": 96,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 632,
+  "line": 634,
   "speaker": "roy",
   "text": "Grande! Vai.",
   "kind": "battuta"
@@ -770,7 +770,7 @@
  {
   "n": 97,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 633,
+  "line": 635,
   "speaker": "tom",
   "text": "Io? Neanche morto. Facciamo così: sasso, carta, forbice. Chi perde va giù.",
   "kind": "battuta"
@@ -778,7 +778,7 @@
  {
   "n": 98,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 634,
+  "line": 636,
   "speaker": "tom",
   "text": "Muark, tu contro di me. Pronto? Sasso... carta... forbice!",
   "kind": "battuta"
@@ -786,7 +786,7 @@
  {
   "n": 99,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 635,
+  "line": 637,
   "speaker": "muark",
   "text": "Sasso!",
   "kind": "scelta"
@@ -794,7 +794,7 @@
  {
   "n": 100,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 635,
+  "line": 637,
   "speaker": "muark",
   "text": "Carta!",
   "kind": "scelta"
@@ -802,7 +802,7 @@
  {
   "n": 101,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 635,
+  "line": 637,
   "speaker": "muark",
   "text": "Fottiti!",
   "kind": "scelta"
@@ -810,7 +810,7 @@
  {
   "n": 102,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 638,
+  "line": 640,
   "speaker": "tom",
   "text": "Carta! Carta batte sasso.",
   "kind": "battuta"
@@ -818,7 +818,7 @@
  {
   "n": 103,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 638,
+  "line": 640,
   "speaker": "tom",
   "text": "Forbice! Forbice batte carta.",
   "kind": "battuta"
@@ -826,7 +826,7 @@
  {
   "n": 104,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 638,
+  "line": 640,
   "speaker": "tom",
   "text": "Gli scorbutici vanno in cantina, sono le regole della casa.",
   "kind": "battuta"
@@ -834,7 +834,7 @@
  {
   "n": 105,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 640,
+  "line": 642,
   "speaker": "roy",
   "text": "Muark va in cantina! Muark va in cantina!",
   "kind": "battuta"
@@ -842,7 +842,7 @@
  {
   "n": 106,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 641,
+  "line": 643,
   "speaker": "tom",
   "text": "Troppo lento! Hai perso a tavolino.",
   "kind": "battuta"
@@ -850,7 +850,7 @@
  {
   "n": 107,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 642,
+  "line": 644,
   "speaker": "roy",
   "text": "Muark va in cantina! Muark va in cantina!",
   "kind": "battuta"
@@ -858,7 +858,7 @@
  {
   "n": 108,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 643,
+  "line": 645,
   "speaker": "muark",
   "text": "Cazzo!",
   "kind": "scelta"
@@ -866,7 +866,7 @@
  {
   "n": 109,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 643,
+  "line": 645,
   "speaker": "muark",
   "text": "Va bene, va bene... ci vado io.",
   "kind": "scelta"
@@ -874,7 +874,7 @@
  {
   "n": 110,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 645,
+  "line": 647,
   "speaker": "tom",
   "text": "Le regole sono regole.",
   "kind": "battuta"
@@ -882,7 +882,7 @@
  {
   "n": 111,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 646,
+  "line": 648,
   "speaker": "tom",
   "text": "Bravo. Così si fa.",
   "kind": "battuta"
@@ -890,7 +890,7 @@
  {
   "n": 112,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 648,
+  "line": 650,
   "speaker": "tom",
   "text": "C'è una torcia sul bancone della cucina. La porta della cantina è quella accanto all'isola.",
   "kind": "battuta"
@@ -898,7 +898,7 @@
  {
   "n": 113,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 649,
+  "line": 651,
   "speaker": "jef",
   "text": "Stai attento, laggiù, non cadere e non fartela addosso.",
   "kind": "battuta"
@@ -906,7 +906,7 @@
  {
   "n": 114,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 684,
+  "line": 686,
   "speaker": "taccuino",
   "text": "Prendere la torcia in cucina (Si inizia)",
   "kind": "obiettivo"
@@ -914,7 +914,7 @@
  {
   "n": 115,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 685,
+  "line": 687,
   "speaker": "tom",
   "text": "La torcia è sul bancone in cucina, Muark.",
   "kind": "battuta"
@@ -922,7 +922,7 @@
  {
   "n": 116,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 686,
+  "line": 688,
   "speaker": "roy",
   "text": "Che c'è, Muark? Hai paura del buio?",
   "kind": "battuta"
@@ -930,7 +930,7 @@
  {
   "n": 117,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 691,
+  "line": 693,
   "speaker": "taccuino",
   "text": "Scendere in cantina (Allora...)",
   "kind": "obiettivo"
@@ -938,7 +938,7 @@
  {
   "n": 118,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 692,
+  "line": 694,
   "speaker": "tom",
   "text": "Muark? La cantina è da quella parte, accanto all'isola.",
   "kind": "battuta"
@@ -946,7 +946,7 @@
  {
   "n": 119,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 693,
+  "line": 695,
   "speaker": "roy",
   "text": "Ehi, il generatore non si accende da solo!",
   "kind": "battuta"
@@ -954,7 +954,7 @@
  {
   "n": 120,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 696,
+  "line": 698,
   "speaker": "taccuino",
   "text": "Accendere il generatore (...)",
   "kind": "obiettivo"
@@ -962,7 +962,7 @@
  {
   "n": 121,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 697,
+  "line": 699,
   "speaker": "muark",
   "text": "Il generatore... cerca quella lucina rossa.",
   "kind": "battuta"
@@ -970,7 +970,7 @@
  {
   "n": 122,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 698,
+  "line": 700,
   "speaker": "muark",
   "text": "Tira la corda e torna su, Muark. Facile.",
   "kind": "battuta"
@@ -978,7 +978,7 @@
  {
   "n": 123,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 712,
+  "line": 714,
   "speaker": "muark",
   "text": "Sì! Ce l'ho fatta.",
   "kind": "battuta"
@@ -986,7 +986,7 @@
  {
   "n": 124,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 715,
+  "line": 717,
   "speaker": "taccuino",
   "text": "Tornare di sopra dagli altri (Beh, non è successo niente)",
   "kind": "obiettivo"
@@ -994,7 +994,7 @@
  {
   "n": 125,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 716,
+  "line": 718,
   "speaker": "roy",
   "text": "Muark! Sali, presto!",
   "kind": "battuta"
@@ -1002,7 +1002,7 @@
  {
   "n": 126,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 717,
+  "line": 719,
   "speaker": "muark",
   "text": "Devo tornare di sopra.",
   "kind": "battuta"
@@ -1010,7 +1010,7 @@
  {
   "n": 127,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 721,
+  "line": 723,
   "speaker": "roy",
   "text": "Muark! Vieni, presto! C'è il notiziario!",
   "kind": "battuta"
@@ -1018,7 +1018,7 @@
  {
   "n": 128,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 765,
+  "line": 767,
   "speaker": "muark",
   "text": "...Ragazzi? Siete voi?",
   "kind": "battuta"
@@ -1026,7 +1026,7 @@
  {
   "n": 129,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 773,
+  "line": 775,
   "speaker": "muark",
   "text": "Topi. Sono solo topi. Grossi topi.",
   "kind": "battuta"
@@ -1034,7 +1034,7 @@
  {
   "n": 130,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 782,
+  "line": 784,
   "speaker": "muark",
   "text": "Chi c'è?!",
   "kind": "battuta"
@@ -1042,309 +1042,277 @@
  {
   "n": 131,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 799,
-  "speaker": "muark",
-  "text": "...La radio? Ma è staccata.",
-  "kind": "battuta"
- },
- {
-  "n": 132,
-  "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 807,
-  "speaker": "muark",
-  "text": "No, no, no... non adesso.",
-  "kind": "battuta"
- },
- {
-  "n": 133,
-  "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 853,
+  "line": 855,
   "speaker": "taccuino",
   "text": "Guardare il notiziario con gli altri (Oh... Lore)",
   "kind": "obiettivo"
  },
  {
-  "n": 134,
+  "n": 132,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 854,
+  "line": 856,
   "speaker": "roy",
   "text": "Muark! Il notiziario! Sbrigati!",
   "kind": "battuta"
  },
  {
-  "n": 135,
+  "n": 133,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 855,
+  "line": 857,
   "speaker": "tom",
   "text": "Muark, vieni qui! Subito!",
   "kind": "battuta"
  },
  {
-  "n": 136,
+  "n": 134,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 864,
+  "line": 866,
   "speaker": "tom",
   "text": "Shh! Guarda...",
   "kind": "battuta"
  },
  {
-  "n": 137,
+  "n": 135,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 865,
+  "line": 867,
   "speaker": "tv",
   "text": "Interrompiamo le trasmissioni per un'edizione straordinaria.",
   "kind": "battuta"
  },
  {
-  "n": 138,
+  "n": 136,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 866,
+  "line": 868,
   "speaker": "tv",
   "text": "Questa sera, poco dopo le nove, una forte esplosione ha colpito la zona est di Maple Grove.",
   "kind": "battuta"
  },
  {
-  "n": 139,
+  "n": 137,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 867,
+  "line": 869,
   "speaker": "tv",
   "text": "Le cause non sono ancora note. Le linee elettriche e telefoniche di tutta la contea sono fuori uso.",
   "kind": "battuta"
  },
  {
-  "n": 140,
+  "n": 138,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 868,
+  "line": 870,
   "speaker": "tv",
   "text": "Le autorità raccomandano ai residenti di restare in casa, di chiudere porte e finestre e di non uscire per nessun motivo fino a domattina.",
   "kind": "battuta"
  },
  {
-  "n": 141,
+  "n": 139,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 869,
+  "line": 871,
   "speaker": "tv",
   "text": "Ripetiamo: non uscite di casa. Non aprite a nessuno.",
   "kind": "battuta"
  },
  {
+  "n": 140,
+  "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
+  "line": 872,
+  "speaker": "roy",
+  "text": "Ok... ok. cazzo succede?.",
+  "kind": "battuta"
+ },
+ {
+  "n": 141,
+  "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
+  "line": 873,
+  "speaker": "tom",
+  "text": "Non aprite a nessuno?! Che cazzo vuol dire \\\"non aprite a nessuno\\\"?!",
+  "kind": "battuta"
+ },
+ {
   "n": 142,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 870,
+  "line": 874,
   "speaker": "roy",
-  "text": "Ok... ok. Adesso ho paura sul serio.",
+  "text": "E mo che famo?!",
   "kind": "battuta"
  },
  {
   "n": 143,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 871,
+  "line": 875,
   "speaker": "tom",
-  "text": "Non aprite a nessuno?! Che vuol dire \\\"non aprite a nessuno\\\"?!",
+  "text": "Chiudiamo tutto. Porte, finestre, tutto. E andiamo in cantina.",
   "kind": "battuta"
  },
  {
   "n": 144,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 872,
-  "speaker": "roy",
-  "text": "E adesso che facciamo?!",
-  "kind": "battuta"
- },
- {
-  "n": 145,
-  "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 873,
-  "speaker": "tom",
-  "text": "Chiudiamo tutto. Porte, finestre, tutto. E aspettiamo domattina.",
-  "kind": "battuta"
- },
- {
-  "n": 146,
-  "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 874,
+  "line": 876,
   "speaker": "jef",
   "text": "Non è stata un'esplosione.",
   "kind": "battuta"
  },
  {
+  "n": 145,
+  "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
+  "line": 877,
+  "speaker": "tom",
+  "text": "Cosa? Jef... che Cazzo stai dicendo?",
+  "kind": "battuta"
+ },
+ {
+  "n": 146,
+  "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
+  "line": 878,
+  "speaker": "jef",
+  "text": "Un Mostro...",
+  "kind": "battuta"
+ },
+ {
   "n": 147,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 875,
-  "speaker": "tom",
-  "text": "Cosa? Jef... che stai dicendo?",
-  "kind": "battuta"
- },
- {
-  "n": 148,
-  "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 876,
-  "speaker": "jef",
-  "text": "...",
-  "kind": "battuta"
- },
- {
-  "n": 149,
-  "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 880,
+  "line": 882,
   "speaker": "taccuino",
   "text": "Sopravvivere fino a domattina (Non credo che ce la farai bro)",
   "kind": "obiettivo"
  },
  {
-  "n": 150,
+  "n": 148,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 933,
-  "speaker": "tom",
-  "text": "Sta arrivando questa pizza o no?",
-  "kind": "battuta"
- },
- {
-  "n": 151,
-  "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 933,
+  "line": 934,
   "speaker": "tom",
   "text": "Questo cartone lo guardavo da piccolo.",
   "kind": "battuta"
  },
  {
-  "n": 152,
+  "n": 149,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 933,
+  "line": 934,
   "speaker": "tom",
   "text": "Ricordatemi di comprare altre birre.",
   "kind": "battuta"
  },
  {
-  "n": 153,
+  "n": 150,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 934,
+  "line": 935,
   "speaker": "roy",
   "text": "Ehi Tom, hai ancora quel videogioco dei ninja?",
   "kind": "battuta"
  },
  {
-  "n": 154,
+  "n": 151,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 934,
+  "line": 935,
   "speaker": "roy",
   "text": "Scommetto che il fattorino si è perso.",
   "kind": "battuta"
  },
  {
-  "n": 155,
+  "n": 152,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 934,
+  "line": 935,
   "speaker": "roy",
   "text": "Jef è ancora in bagno? Chiamate un idraulico.",
   "kind": "battuta"
  },
  {
-  "n": 156,
+  "n": 153,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 935,
+  "line": 936,
   "speaker": "jef",
   "text": "Hmm.",
   "kind": "battuta"
  },
  {
-  "n": 157,
+  "n": 154,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 935,
+  "line": 936,
   "speaker": "jef",
   "text": "Forse.",
   "kind": "battuta"
  },
  {
-  "n": 158,
+  "n": 155,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 939,
+  "line": 940,
   "speaker": "tom",
   "text": "Muark? Tutto bene là sotto?",
   "kind": "battuta"
  },
  {
-  "n": 159,
+  "n": 156,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 939,
+  "line": 940,
   "speaker": "tom",
   "text": "Che silenzio... non mi piace.",
   "kind": "battuta"
  },
  {
-  "n": 160,
+  "n": 157,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 939,
-  "speaker": "tom",
-  "text": "Il frigo si sta scaldando. Meglio finire le birre.",
-  "kind": "battuta"
- },
- {
-  "n": 161,
-  "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 940,
+  "line": 941,
   "speaker": "roy",
   "text": "Qualcuno ha delle candele?",
   "kind": "battuta"
  },
  {
-  "n": 162,
+  "n": 158,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 940,
+  "line": 941,
   "speaker": "roy",
   "text": "Ragazzi, avete sentito anche voi?",
   "kind": "battuta"
  },
  {
-  "n": 163,
+  "n": 159,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 940,
+  "line": 941,
   "speaker": "roy",
   "text": "Non vedo niente là fuori. Niente di niente.",
   "kind": "battuta"
  },
  {
-  "n": 164,
+  "n": 160,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 941,
+  "line": 942,
   "speaker": "jef",
   "text": "...Sentite?",
   "kind": "battuta"
  },
  {
-  "n": 165,
+  "n": 161,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 941,
+  "line": 942,
   "speaker": "jef",
   "text": "Non è normale.",
   "kind": "battuta"
  },
  {
-  "n": 166,
+  "n": 162,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 1125,
+  "line": 1136,
   "speaker": "tom",
   "text": "Ehi, quella è la mia poltrona! ...Vabbè, per stasera.",
   "kind": "battuta"
  },
  {
-  "n": 167,
+  "n": 163,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 1126,
+  "line": 1137,
   "speaker": "roy",
-  "text": "Mi hai rubato il posto, eh?",
+  "text": "Mi hai rubato il posto, eh pezzente?",
   "kind": "battuta"
  },
  {
-  "n": 168,
+  "n": 164,
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
-  "line": 1247,
+  "line": 1258,
   "speaker": "tom",
-  "text": "Muark? Che ci fai di sopra? La festa è qui sotto!",
+  "text": "Muark? Che ci fai di sopra coglione? La festa è qui sotto!",
   "kind": "battuta"
  },
  {
-  "n": 169,
+  "n": 165,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 19,
   "speaker": "gufo",
@@ -1352,7 +1320,7 @@
   "kind": "battuta"
  },
  {
-  "n": 170,
+  "n": 166,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 23,
   "speaker": "gufo",
@@ -1360,7 +1328,7 @@
   "kind": "battuta"
  },
  {
-  "n": 171,
+  "n": 167,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 24,
   "speaker": "lucia",
@@ -1368,7 +1336,7 @@
   "kind": "battuta"
  },
  {
-  "n": 172,
+  "n": 168,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 25,
   "speaker": "tasso",
@@ -1376,7 +1344,7 @@
   "kind": "battuta"
  },
  {
-  "n": 173,
+  "n": 169,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 26,
   "speaker": "lucia",
@@ -1384,7 +1352,7 @@
   "kind": "battuta"
  },
  {
-  "n": 174,
+  "n": 170,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 27,
   "speaker": "tasso",
@@ -1392,7 +1360,7 @@
   "kind": "battuta"
  },
  {
-  "n": 175,
+  "n": 171,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 28,
   "speaker": "tasso",
@@ -1400,7 +1368,7 @@
   "kind": "battuta"
  },
  {
-  "n": 176,
+  "n": 172,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 29,
   "speaker": "lucia",
@@ -1408,7 +1376,7 @@
   "kind": "battuta"
  },
  {
-  "n": 177,
+  "n": 173,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 30,
   "speaker": "lucia",
@@ -1416,7 +1384,7 @@
   "kind": "battuta"
  },
  {
-  "n": 178,
+  "n": 174,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 34,
   "speaker": "gufo",
@@ -1424,7 +1392,7 @@
   "kind": "battuta"
  },
  {
-  "n": 179,
+  "n": 175,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 35,
   "speaker": "rana",
@@ -1432,7 +1400,7 @@
   "kind": "battuta"
  },
  {
-  "n": 180,
+  "n": 176,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 36,
   "speaker": "rana",
@@ -1440,7 +1408,7 @@
   "kind": "battuta"
  },
  {
-  "n": 181,
+  "n": 177,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 37,
   "speaker": "tasso",
@@ -1448,7 +1416,7 @@
   "kind": "battuta"
  },
  {
-  "n": 182,
+  "n": 178,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 38,
   "speaker": "lucia",
@@ -1456,7 +1424,7 @@
   "kind": "battuta"
  },
  {
-  "n": 183,
+  "n": 179,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 39,
   "speaker": "tasso",
@@ -1464,7 +1432,7 @@
   "kind": "battuta"
  },
  {
-  "n": 184,
+  "n": 180,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 40,
   "speaker": "lucia",
@@ -1472,7 +1440,7 @@
   "kind": "battuta"
  },
  {
-  "n": 185,
+  "n": 181,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 41,
   "speaker": "tasso",
@@ -1480,7 +1448,7 @@
   "kind": "battuta"
  },
  {
-  "n": 186,
+  "n": 182,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 45,
   "speaker": "gufo",
@@ -1488,7 +1456,7 @@
   "kind": "battuta"
  },
  {
-  "n": 187,
+  "n": 183,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 46,
   "speaker": "lucia",
@@ -1496,7 +1464,7 @@
   "kind": "battuta"
  },
  {
-  "n": 188,
+  "n": 184,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 47,
   "speaker": "tasso",
@@ -1504,7 +1472,7 @@
   "kind": "battuta"
  },
  {
-  "n": 189,
+  "n": 185,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 48,
   "speaker": "tasso",
@@ -1512,7 +1480,7 @@
   "kind": "battuta"
  },
  {
-  "n": 190,
+  "n": 186,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 49,
   "speaker": "lucia",
@@ -1520,7 +1488,7 @@
   "kind": "battuta"
  },
  {
-  "n": 191,
+  "n": 187,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 50,
   "speaker": "gufo",
@@ -1528,7 +1496,7 @@
   "kind": "battuta"
  },
  {
-  "n": 192,
+  "n": 188,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 53,
   "speaker": "gufo",
@@ -1536,7 +1504,7 @@
   "kind": "battuta"
  },
  {
-  "n": 193,
+  "n": 189,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 54,
   "speaker": "tasso",
@@ -1544,7 +1512,7 @@
   "kind": "battuta"
  },
  {
-  "n": 194,
+  "n": 190,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 55,
   "speaker": "lucia",
@@ -1552,7 +1520,7 @@
   "kind": "battuta"
  },
  {
-  "n": 195,
+  "n": 191,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 59,
   "speaker": "gufo",
@@ -1560,7 +1528,7 @@
   "kind": "battuta"
  },
  {
-  "n": 196,
+  "n": 192,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 60,
   "speaker": "tasso",
@@ -1568,7 +1536,7 @@
   "kind": "battuta"
  },
  {
-  "n": 197,
+  "n": 193,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 61,
   "speaker": "gufo",
@@ -1576,7 +1544,7 @@
   "kind": "battuta"
  },
  {
-  "n": 198,
+  "n": 194,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 62,
   "speaker": "tasso",
@@ -1584,7 +1552,7 @@
   "kind": "battuta"
  },
  {
-  "n": 199,
+  "n": 195,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 63,
   "speaker": "lucia",
@@ -1592,7 +1560,7 @@
   "kind": "battuta"
  },
  {
-  "n": 200,
+  "n": 196,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 64,
   "speaker": "lucia",
@@ -1600,7 +1568,7 @@
   "kind": "battuta"
  },
  {
-  "n": 201,
+  "n": 197,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 65,
   "speaker": "gufo",
@@ -1608,7 +1576,7 @@
   "kind": "battuta"
  },
  {
-  "n": 202,
+  "n": 198,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 69,
   "speaker": "rana",
@@ -1616,7 +1584,7 @@
   "kind": "battuta"
  },
  {
-  "n": 203,
+  "n": 199,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 70,
   "speaker": "lucia",
@@ -1624,7 +1592,7 @@
   "kind": "battuta"
  },
  {
-  "n": 204,
+  "n": 200,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 71,
   "speaker": "rana",
@@ -1632,7 +1600,7 @@
   "kind": "battuta"
  },
  {
-  "n": 205,
+  "n": 201,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 72,
   "speaker": "rana",
@@ -1640,7 +1608,7 @@
   "kind": "battuta"
  },
  {
-  "n": 206,
+  "n": 202,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 73,
   "speaker": "tasso",
@@ -1648,7 +1616,7 @@
   "kind": "battuta"
  },
  {
-  "n": 207,
+  "n": 203,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 74,
   "speaker": "rana",
@@ -1656,7 +1624,7 @@
   "kind": "battuta"
  },
  {
-  "n": 208,
+  "n": 204,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 75,
   "speaker": "lucia",
@@ -1664,7 +1632,7 @@
   "kind": "battuta"
  },
  {
-  "n": 209,
+  "n": 205,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 79,
   "speaker": "gufo",
@@ -1672,7 +1640,7 @@
   "kind": "battuta"
  },
  {
-  "n": 210,
+  "n": 206,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 80,
   "speaker": "rana",
@@ -1680,7 +1648,7 @@
   "kind": "battuta"
  },
  {
-  "n": 211,
+  "n": 207,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 81,
   "speaker": "lucia",
@@ -1688,7 +1656,7 @@
   "kind": "battuta"
  },
  {
-  "n": 212,
+  "n": 208,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 82,
   "speaker": "tasso",
@@ -1696,7 +1664,7 @@
   "kind": "battuta"
  },
  {
-  "n": 213,
+  "n": 209,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 83,
   "speaker": "rana",
@@ -1704,7 +1672,7 @@
   "kind": "battuta"
  },
  {
-  "n": 214,
+  "n": 210,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 84,
   "speaker": "tasso",
@@ -1712,7 +1680,7 @@
   "kind": "battuta"
  },
  {
-  "n": 215,
+  "n": 211,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 88,
   "speaker": "rana",
@@ -1720,7 +1688,7 @@
   "kind": "battuta"
  },
  {
-  "n": 216,
+  "n": 212,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 89,
   "speaker": "rana",
@@ -1728,7 +1696,7 @@
   "kind": "battuta"
  },
  {
-  "n": 217,
+  "n": 213,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 90,
   "speaker": "gufo",
@@ -1736,7 +1704,7 @@
   "kind": "battuta"
  },
  {
-  "n": 218,
+  "n": 214,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 91,
   "speaker": "lucia",
@@ -1744,7 +1712,7 @@
   "kind": "battuta"
  },
  {
-  "n": 219,
+  "n": 215,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 92,
   "speaker": "tasso",
@@ -1752,7 +1720,7 @@
   "kind": "battuta"
  },
  {
-  "n": 220,
+  "n": 216,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 93,
   "speaker": "lucia",
@@ -1760,7 +1728,7 @@
   "kind": "battuta"
  },
  {
-  "n": 221,
+  "n": 217,
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 97,
   "speaker": "gufo",
@@ -1768,55 +1736,55 @@
   "kind": "battuta"
  },
  {
-  "n": 222,
+  "n": 218,
   "file": "Assets/_Project/Horror/Editor/HouseSceneBuilder.cs",
-  "line": 462,
+  "line": 463,
   "speaker": "frank",
   "text": "Martha, hai chiuso il gas?",
   "kind": "battuta"
  },
  {
-  "n": 223,
+  "n": 219,
   "file": "Assets/_Project/Horror/Editor/HouseSceneBuilder.cs",
-  "line": 462,
+  "line": 463,
   "speaker": "martha",
   "text": "Sì Frank, come ogni sera.",
   "kind": "battuta"
  },
  {
-  "n": 224,
+  "n": 220,
   "file": "Assets/_Project/Horror/Editor/HouseSceneBuilder.cs",
-  "line": 462,
+  "line": 463,
   "speaker": "frank",
   "text": "Questi ragazzi di Tom fanno sempre tardi.",
   "kind": "battuta"
  },
  {
-  "n": 225,
+  "n": 221,
   "file": "Assets/_Project/Horror/Editor/HouseSceneBuilder.cs",
-  "line": 465,
+  "line": 466,
   "speaker": "gary",
   "text": "Linda, la partita è finita?",
   "kind": "battuta"
  },
  {
-  "n": 226,
+  "n": 222,
   "file": "Assets/_Project/Horror/Editor/HouseSceneBuilder.cs",
-  "line": 465,
+  "line": 466,
   "speaker": "linda",
   "text": "Ma ti pare l'ora, Gary?",
   "kind": "battuta"
  },
  {
-  "n": 227,
+  "n": 223,
   "file": "Assets/_Project/Horror/Editor/HouseSceneBuilder.cs",
-  "line": 465,
+  "line": 466,
   "speaker": "gary",
   "text": "Bella serata, comunque.",
   "kind": "battuta"
  },
  {
-  "n": 228,
+  "n": 224,
   "file": "Assets/_Project/Horror/Scripts/Dialogue/DialogueSystem.cs",
   "line": 68,
   "speaker": "tom",
@@ -1824,7 +1792,7 @@
   "kind": "battuta"
  },
  {
-  "n": 229,
+  "n": 225,
   "file": "Assets/_Project/Horror/Scripts/Dialogue/DialogueSystem.cs",
   "line": 69,
   "speaker": "muark",
@@ -1832,7 +1800,7 @@
   "kind": "scelta"
  },
  {
-  "n": 230,
+  "n": 226,
   "file": "Assets/_Project/Horror/Scripts/Dialogue/DialogueSystem.cs",
   "line": 69,
   "speaker": "muark",
@@ -1840,31 +1808,31 @@
   "kind": "scelta"
  },
  {
-  "n": 231,
+  "n": 227,
   "file": "Assets/_Project/Horror/Scripts/Dialogue/DialogueSystem.cs",
-  "line": 450,
+  "line": 454,
   "speaker": "amici",
   "text": "Ehi, Muark! Dove vai?",
   "kind": "battuta"
  },
  {
-  "n": 232,
+  "n": 228,
   "file": "Assets/_Project/Horror/Scripts/Dialogue/DialogueSystem.cs",
-  "line": 450,
+  "line": 454,
   "speaker": "amici",
   "text": "Muark? Ti sto parlando!",
   "kind": "battuta"
  },
  {
-  "n": 233,
+  "n": 229,
   "file": "Assets/_Project/Horror/Scripts/Dialogue/DialogueSystem.cs",
-  "line": 450,
+  "line": 454,
   "speaker": "amici",
   "text": "Ehi! Torna qui, dai.",
   "kind": "battuta"
  },
  {
-  "n": 234,
+  "n": 230,
   "file": "Assets/_Project/Horror/Scripts/Story/NpcActor.cs",
   "line": 194,
   "speaker": "amici",
@@ -1872,7 +1840,7 @@
   "kind": "battuta"
  },
  {
-  "n": 235,
+  "n": 231,
   "file": "Assets/_Project/Horror/Scripts/Story/NpcActor.cs",
   "line": 194,
   "speaker": "amici",
@@ -1880,7 +1848,7 @@
   "kind": "battuta"
  },
  {
-  "n": 236,
+  "n": 232,
   "file": "Assets/_Project/Horror/Scripts/Story/NpcActor.cs",
   "line": 194,
   "speaker": "amici",
@@ -1888,7 +1856,7 @@
   "kind": "battuta"
  },
  {
-  "n": 237,
+  "n": 233,
   "file": "Assets/_Project/Horror/Scripts/Interaction/GeneratorStarter.cs",
   "line": 34,
   "speaker": "muark",
@@ -1896,7 +1864,7 @@
   "kind": "battuta"
  },
  {
-  "n": 238,
+  "n": 234,
   "file": "Assets/_Project/Horror/Scripts/Interaction/GeneratorStarter.cs",
   "line": 34,
   "speaker": "muark",
@@ -1904,7 +1872,7 @@
   "kind": "battuta"
  },
  {
-  "n": 239,
+  "n": 235,
   "file": "Assets/_Project/Horror/Scripts/Interaction/GeneratorStarter.cs",
   "line": 34,
   "speaker": "muark",
@@ -1912,47 +1880,47 @@
   "kind": "battuta"
  },
  {
-  "n": 240,
+  "n": 236,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 295,
   "speaker": "roy",
-  "text": "Te l'avevo detto di chiamare qualcuno.",
+  "text": "Cazzo cazzo cazzo.",
+  "kind": "battuta"
+ },
+ {
+  "n": 237,
+  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
+  "line": 295,
+  "speaker": "tom",
+  "text": "Roy datti una calmata cazzo.",
+  "kind": "battuta"
+ },
+ {
+  "n": 238,
+  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
+  "line": 296,
+  "speaker": "roy",
+  "text": "Non mi piace stare qui OK!?.",
+  "kind": "battuta"
+ },
+ {
+  "n": 239,
+  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
+  "line": 296,
+  "speaker": "tom",
+  "text": "Cazzo neache a me, ma è il posto più sicuro ora!.",
+  "kind": "battuta"
+ },
+ {
+  "n": 240,
+  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
+  "line": 297,
+  "speaker": "roy",
+  "text": "Cazzo.",
   "kind": "battuta"
  },
  {
   "n": 241,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 295,
-  "speaker": "tom",
-  "text": "E chi? I telefoni sono morti, Roy.",
-  "kind": "battuta"
- },
- {
-  "n": 242,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 296,
-  "speaker": "roy",
-  "text": "Potevamo andare via in macchina. Subito.",
-  "kind": "battuta"
- },
- {
-  "n": 243,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 296,
-  "speaker": "tom",
-  "text": "In macchina dove? Hai visto il cielo?",
-  "kind": "battuta"
- },
- {
-  "n": 244,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 297,
-  "speaker": "roy",
-  "text": "Meglio che stare chiusi qui sotto come topi.",
-  "kind": "battuta"
- },
- {
-  "n": 245,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 297,
   "speaker": "tom",
@@ -1960,7 +1928,7 @@
   "kind": "battuta"
  },
  {
-  "n": 246,
+  "n": 242,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 297,
   "speaker": "roy",
@@ -1968,63 +1936,63 @@
   "kind": "battuta"
  },
  {
-  "n": 247,
+  "n": 243,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 298,
   "speaker": "tom",
-  "text": "Quando finisce la benzina del generatore restiamo al buio. Lo sai, vero?",
+  "text": "Merda non se c'è abbastanza benzina.",
   "kind": "battuta"
+ },
+ {
+  "n": 244,
+  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
+  "line": 298,
+  "speaker": "roy",
+  "text": "Grande cazzo.",
+  "kind": "battuta"
+ },
+ {
+  "n": 245,
+  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
+  "line": 323,
+  "speaker": "tom",
+  "text": "Credo che la radio funziona ancora.",
+  "kind": "battuta"
+ },
+ {
+  "n": 246,
+  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
+  "line": 324,
+  "speaker": "muark",
+  "text": "Provo.",
+  "kind": "scelta"
+ },
+ {
+  "n": 247,
+  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
+  "line": 324,
+  "speaker": "muark",
+  "text": "Cazzo speriamo!.",
+  "kind": "scelta"
  },
  {
   "n": 248,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 298,
-  "speaker": "roy",
-  "text": "Grazie, Tom. Molto rassicurante.",
+  "line": 326,
+  "speaker": "tom",
+  "text": "Accendila.",
   "kind": "battuta"
  },
  {
   "n": 249,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 323,
+  "line": 328,
   "speaker": "tom",
-  "text": "Muark. Quella radio funziona ancora?",
+  "text": "Speriamo che dicono qualcosa di utile.",
   "kind": "battuta"
  },
  {
   "n": 250,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 324,
-  "speaker": "muark",
-  "text": "Proviamo.",
-  "kind": "scelta"
- },
- {
-  "n": 251,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 324,
-  "speaker": "muark",
-  "text": "Se non l'hai rotta tu, sì.",
-  "kind": "scelta"
- },
- {
-  "n": 252,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 326,
-  "speaker": "tom",
-  "text": "Molto divertente. Accendila.",
-  "kind": "battuta"
- },
- {
-  "n": 253,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 328,
-  "speaker": "tom",
-  "text": "Trova qualcuno. Chiunque. Dobbiamo sapere cosa succede là fuori.",
-  "kind": "battuta"
- },
- {
-  "n": 254,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 334,
   "speaker": "taccuino",
@@ -2032,7 +2000,7 @@
   "kind": "obiettivo"
  },
  {
-  "n": 255,
+  "n": 251,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 335,
   "speaker": "muark",
@@ -2040,7 +2008,7 @@
   "kind": "battuta"
  },
  {
-  "n": 256,
+  "n": 252,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 336,
   "speaker": "tom",
@@ -2048,7 +2016,7 @@
   "kind": "battuta"
  },
  {
-  "n": 257,
+  "n": 253,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 337,
   "speaker": "roy",
@@ -2056,823 +2024,751 @@
   "kind": "battuta"
  },
  {
-  "n": 258,
+  "n": 254,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 354,
+  "line": 369,
+  "speaker": "roy",
+  "text": "\\\"Oh mio Dio\\\"? Cazzo ha visto?",
+  "kind": "battuta"
+ },
+ {
+  "n": 255,
+  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
+  "line": 371,
   "speaker": "tom",
-  "text": "Continua a cercare. Ci sarà qualcun altro.",
+  "text": "Restare in casa. Cazzo che genio.",
   "kind": "battuta"
  },
  {
-  "n": 259,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 355,
-  "speaker": "muark",
-  "text": "Ci dev'essere qualcun altro, su questa radio.",
-  "kind": "battuta"
- },
- {
-  "n": 260,
+  "n": 256,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 374,
-  "speaker": "roy",
-  "text": "\\\"Oh mio Dio\\\"? Cosa ha visto?",
-  "kind": "battuta"
- },
- {
-  "n": 261,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 376,
-  "speaker": "tom",
-  "text": "Restare in casa. Come se avessimo scelta.",
-  "kind": "battuta"
- },
- {
-  "n": 262,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 379,
   "speaker": "roy",
   "text": "Alto come un palazzo?! Ma che cazzo dice quello?",
   "kind": "battuta"
  },
  {
-  "n": 263,
+  "n": 257,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 381,
+  "line": 376,
   "speaker": "jef",
-  "text": "Dice la verità.",
+  "text": "Dice quello che vede.",
   "kind": "battuta"
  },
  {
-  "n": 264,
+  "n": 258,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 384,
+  "line": 379,
   "speaker": "roy",
   "text": "Martello Sette? Che cazzo vuol dire Martello Sette?",
   "kind": "battuta"
  },
  {
-  "n": 265,
+  "n": 259,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 386,
+  "line": 381,
   "speaker": "tom",
-  "text": "Evacuare a nord... e noi come ci arriviamo? A piedi?",
+  "text": "Evacuare a nord... e noi come cazzo ci andiamo?",
   "kind": "battuta"
  },
  {
-  "n": 266,
+  "n": 260,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 403,
+  "line": 398,
   "speaker": "roy",
   "text": "Che cazzo era quello?!",
   "kind": "battuta"
  },
  {
-  "n": 267,
+  "n": 261,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 405,
+  "line": 400,
   "speaker": "tom",
-  "text": "Zitti! State zitti!",
+  "text": "Zitti! Cazzo zitti!",
   "kind": "battuta"
  },
  {
-  "n": 268,
+  "n": 262,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 413,
+  "line": 408,
   "speaker": "jef",
   "text": "...Se n'è andato.",
   "kind": "battuta"
  },
  {
-  "n": 269,
+  "n": 263,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 478,
+  "line": 473,
   "speaker": "fattorino",
   "text": "AIUTO!! APRITE!!",
   "kind": "battuta"
  },
  {
-  "n": 270,
+  "n": 264,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 481,
+  "line": 476,
   "speaker": "fattorino",
   "text": "Vi prego! C'è qualcuno?! Aprite!",
   "kind": "battuta"
  },
  {
-  "n": 271,
+  "n": 265,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 486,
+  "line": 481,
   "speaker": "roy",
   "text": "C'è qualcuno alla porta...",
   "kind": "battuta"
  },
  {
-  "n": 272,
+  "n": 266,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 487,
+  "line": 482,
   "speaker": "tom",
   "text": "Non aprite a nessuno. L'ha detto la TV.",
   "kind": "battuta"
  },
  {
-  "n": 273,
+  "n": 267,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 488,
+  "line": 483,
   "speaker": "roy",
-  "text": "È un ragazzo, Tom! È solo un ragazzo!",
+  "text": "Cazzo ha bisogno di aiuto, Tom!",
   "kind": "battuta"
  },
  {
-  "n": 274,
+  "n": 268,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 489,
+  "line": 484,
   "speaker": "tom",
-  "text": "E allora vai tu, Roy. Vai su tu.",
+  "text": "E allora vai tu, Roy.",
   "kind": "battuta"
  },
  {
-  "n": 275,
+  "n": 269,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 490,
+  "line": 485,
   "speaker": "roy",
-  "text": "Io? Sei matto?",
+  "text": "Io? Sei Scemo?",
   "kind": "battuta"
  },
  {
-  "n": 276,
+  "n": 270,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 491,
+  "line": 486,
   "speaker": "jef",
   "text": "Io non ci vado.",
   "kind": "battuta"
  },
  {
-  "n": 277,
+  "n": 271,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 492,
+  "line": 487,
   "speaker": "muark",
   "text": "Vado io.",
   "kind": "scelta"
  },
  {
-  "n": 278,
+  "n": 272,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 492,
+  "line": 487,
   "speaker": "muark",
   "text": "Cazzo... vado io.",
   "kind": "scelta"
  },
  {
-  "n": 279,
+  "n": 273,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 494,
+  "line": 489,
   "speaker": "tom",
   "text": "Muark, no! Sei impazzito?",
   "kind": "battuta"
  },
  {
-  "n": 280,
+  "n": 274,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 495,
+  "line": 490,
   "speaker": "roy",
   "text": "Muark... stai attento, ok?",
   "kind": "battuta"
  },
  {
-  "n": 281,
+  "n": 275,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 496,
+  "line": 491,
   "speaker": "muark",
   "text": "...Vado io. Non possiamo lasciarlo lì.",
   "kind": "battuta"
  },
  {
-  "n": 282,
+  "n": 276,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 497,
+  "line": 492,
   "speaker": "tom",
   "text": "Apri, fallo entrare e chiudi subito. Subito, hai capito?",
   "kind": "battuta"
  },
  {
-  "n": 283,
+  "n": 277,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 515,
+  "line": 510,
   "speaker": "taccuino",
-  "text": "Aprire la porta d'ingresso (Il coraggioso del gruppo)",
+  "text": "Aprire la porta d'ingresso (Il Coglione eccolo signori)",
   "kind": "obiettivo"
  },
  {
-  "n": 284,
+  "n": 278,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 516,
+  "line": 511,
   "speaker": "muark",
   "text": "La porta d'ingresso... devo aprirgli.",
   "kind": "battuta"
  },
  {
-  "n": 285,
+  "n": 279,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 517,
+  "line": 512,
   "speaker": "roy",
   "text": "Muark! Il ragazzo! Sbrigati!",
   "kind": "battuta"
  },
  {
-  "n": 286,
+  "n": 280,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 531,
+  "line": 526,
   "speaker": "fattorino",
   "text": "Per favore! Mi sentite?!",
   "kind": "battuta"
  },
  {
-  "n": 287,
+  "n": 281,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 531,
+  "line": 526,
   "speaker": "fattorino",
   "text": "Aprite! Vi prego, aprite!",
   "kind": "battuta"
  },
  {
-  "n": 288,
+  "n": 282,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 531,
+  "line": 526,
   "speaker": "fattorino",
   "text": "Sono il fattorino! Le pizze! Vi prego!",
   "kind": "battuta"
  },
  {
-  "n": 289,
+  "n": 283,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 531,
+  "line": 526,
   "speaker": "fattorino",
   "text": "Sta arrivando qualcosa... APRITE!",
   "kind": "battuta"
  },
  {
-  "n": 290,
+  "n": 284,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 564,
+  "line": 559,
   "speaker": "muark",
-  "text": "Oh, cazzo... la casa...",
+  "text": "Oh, cazzo... la casa... meno male non è la mia",
   "kind": "battuta"
  },
  {
-  "n": 291,
+  "n": 285,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 566,
+  "line": 561,
   "speaker": "muark",
-  "text": "Il piano di sopra... non c'è più.",
+  "text": "Il piano di sopra...",
   "kind": "battuta"
  },
  {
-  "n": 292,
+  "n": 286,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 600,
+  "line": 595,
   "speaker": "fattorino",
   "text": "Grazie! Grazie, cazzo... pensavo che nessuno...",
   "kind": "battuta"
  },
  {
-  "n": 293,
+  "n": 287,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 601,
+  "line": 596,
   "speaker": "fattorino",
-  "text": "Le avete ordinate voi, le pizze? Ho girato tutta la sera...",
+  "text": "Merda ero con ste pizze in mano... non sapevo dove andare...",
   "kind": "battuta"
  },
  {
-  "n": 294,
+  "n": 288,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 602,
+  "line": 597,
   "speaker": "fattorino",
-  "text": "Là fuori c'è qualcosa. Dovete farmi entrare, subito, prima che...",
+  "text": "Là fuori c'è qualcosa. Devi farmi entrare, prima che...",
   "kind": "battuta"
  },
  {
-  "n": 295,
+  "n": 289,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 611,
+  "line": 606,
   "speaker": "fattorino",
-  "text": "...Cos'è questo rumore?",
+  "text": "...Cazzo è questo rumore?",
   "kind": "battuta"
  },
  {
-  "n": 296,
+  "n": 290,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 719,
+  "line": 714,
   "speaker": "muark",
-  "text": "...Cosa... cos'è successo...",
+  "text": "...Cazzo...Cazzo...",
   "kind": "battuta"
  },
  {
-  "n": 297,
+  "n": 291,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 729,
+  "line": 724,
   "speaker": "muark",
-  "text": "Il ragazzo... dov'è il ragazzo...",
+  "text": "Merda... Merda.",
   "kind": "battuta"
  },
  {
-  "n": 298,
+  "n": 292,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 731,
+  "line": 726,
   "speaker": "muark",
   "text": "Devo... devo tornare giù.",
   "kind": "battuta"
  },
  {
-  "n": 299,
+  "n": 293,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 749,
+  "line": 744,
   "speaker": "fattorino",
   "text": "No... no, no! NO!",
   "kind": "battuta"
  },
  {
-  "n": 300,
+  "n": 294,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 767,
+  "line": 762,
   "speaker": "muark",
   "text": "No... no, no, no!",
   "kind": "battuta"
  },
  {
-  "n": 301,
+  "n": 295,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 769,
+  "line": 764,
   "speaker": "muark",
   "text": "Era lì fuori... e io... devo tornare giù.",
   "kind": "battuta"
  },
  {
-  "n": 302,
+  "n": 296,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 773,
+  "line": 768,
   "speaker": "roy",
   "text": "...L'ha preso.",
   "kind": "battuta"
  },
  {
-  "n": 303,
+  "n": 297,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 775,
+  "line": 770,
   "speaker": "tom",
   "text": "Non c'era niente da fare. Niente.",
   "kind": "battuta"
  },
  {
-  "n": 304,
+  "n": 298,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 789,
+  "line": 784,
   "speaker": "taccuino",
   "text": "Tornare in cantina dagli altri (Corri, cazzo)",
   "kind": "obiettivo"
  },
  {
-  "n": 305,
+  "n": 299,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 790,
+  "line": 785,
   "speaker": "muark",
   "text": "Devo tornare giù dagli altri.",
   "kind": "battuta"
  },
  {
-  "n": 306,
+  "n": 300,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 791,
+  "line": 786,
   "speaker": "tom",
   "text": "Muark?! MUARK! Rispondi!",
   "kind": "battuta"
  },
  {
-  "n": 307,
+  "n": 301,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 801,
+  "line": 796,
   "speaker": "tom",
   "text": "Muark! Cristo santo... sei coperto di sangue!",
   "kind": "battuta"
  },
  {
-  "n": 308,
+  "n": 302,
+  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
+  "line": 797,
+  "speaker": "roy",
+  "text": "Cazzo è successo?",
+  "kind": "battuta"
+ },
+ {
+  "n": 303,
+  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
+  "line": 798,
+  "speaker": "muark",
+  "text": "Un cazzo di coso è... è poi buum!",
+  "kind": "battuta"
+ },
+ {
+  "n": 304,
+  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
+  "line": 799,
+  "speaker": "muark",
+  "text": "Non lo so..",
+  "kind": "battuta"
+ },
+ {
+  "n": 305,
+  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
+  "line": 801,
+  "speaker": "roy",
+  "text": "Cosa cazzo è stato?",
+  "kind": "battuta"
+ },
+ {
+  "n": 306,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 802,
-  "speaker": "roy",
-  "text": "Di chi è quel sangue? Muark? Di chi è?",
+  "speaker": "muark",
+  "text": "Io... non ne sono sicuro.",
   "kind": "battuta"
  },
  {
-  "n": 309,
+  "n": 307,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 803,
-  "speaker": "muark",
-  "text": "Il ragazzo... era lì, mi ha detto grazie... e poi... un masso enorme... dal cielo...",
+  "speaker": "jef",
+  "text": "Tranquillo.",
   "kind": "battuta"
  },
  {
-  "n": 310,
+  "n": 308,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 804,
-  "speaker": "muark",
-  "text": "Non c'è più. Non c'è più niente.",
-  "kind": "battuta"
- },
- {
-  "n": 311,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 806,
-  "speaker": "roy",
-  "text": "Muark! Hai sentito quel botto?",
-  "kind": "battuta"
- },
- {
-  "n": 312,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 807,
-  "speaker": "muark",
-  "text": "Il ragazzo... non ho fatto in tempo...",
-  "kind": "battuta"
- },
- {
-  "n": 313,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 808,
-  "speaker": "jef",
-  "text": "Non c'è più.",
-  "kind": "battuta"
- },
- {
-  "n": 314,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 809,
   "speaker": "jef",
   "text": "Siediti, Muark. Siediti.",
   "kind": "battuta"
  },
  {
-  "n": 315,
+  "n": 309,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 811,
+  "line": 806,
   "speaker": "tom",
   "text": "Respira. Respira, ok? Sei qui con noi.",
   "kind": "battuta"
  },
  {
-  "n": 316,
+  "n": 310,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 812,
+  "line": 807,
   "speaker": "roy",
   "text": "Ok... ok, e adesso? Adesso che facciamo?",
   "kind": "battuta"
  },
  {
-  "n": 317,
+  "n": 311,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 821,
+  "line": 816,
   "speaker": "tom",
-  "text": "La radio. Fammi provare.",
+  "text": "La radio. Fammi ritentare.",
   "kind": "battuta"
  },
  {
-  "n": 318,
+  "n": 312,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 830,
+  "line": 826,
   "speaker": "militare",
   "text": "...a tutti i civili ancora presenti nella zona di Maple Grove.",
   "kind": "battuta"
  },
  {
-  "n": 319,
+  "n": 313,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 831,
+  "line": 827,
   "speaker": "militare",
-  "text": "Abbandonate immediatamente l'area. Ripeto: abbandonate immediatamente l'area.",
+  "text": "Abbandonate immediatamente l'area. Ripeto abbandonate immediatamente l'area.",
   "kind": "battuta"
  },
  {
-  "n": 320,
+  "n": 314,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 832,
+  "line": 828,
   "speaker": "militare",
   "text": "Questa zona non è sicura. Non è sic...",
   "kind": "battuta"
  },
  {
-  "n": 321,
+  "n": 315,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 843,
+  "line": 840,
   "speaker": "tom",
   "text": "No, no, no! Torna su! Cazzo!",
   "kind": "battuta"
  },
  {
-  "n": 322,
+  "n": 316,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 844,
+  "line": 841,
   "speaker": "roy",
-  "text": "Abbandonare l'area? E come? Là fuori ci sono quelle cose!",
+  "text": "Abbandonare l'area? E come? Là fuori?!",
   "kind": "battuta"
  },
  {
-  "n": 323,
+  "n": 317,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 845,
+  "line": 842,
   "speaker": "tom",
   "text": "Restare qui sotto è peggio, Roy!",
   "kind": "battuta"
  },
  {
-  "n": 324,
+  "n": 318,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 846,
+  "line": 843,
   "speaker": "roy",
   "text": "E Muark? L'hai visto com'è ridotto?",
   "kind": "battuta"
  },
  {
-  "n": 325,
+  "n": 319,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 847,
+  "line": 844,
   "speaker": "jef",
   "text": "Smettetela.",
   "kind": "battuta"
  },
  {
-  "n": 326,
+  "n": 320,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 866,
+  "line": 863,
   "speaker": "roy",
   "text": "No, no, no... non adesso!",
   "kind": "battuta"
  },
  {
-  "n": 327,
+  "n": 321,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 868,
+  "line": 865,
   "speaker": "tom",
   "text": "Merda. Il generatore è a secco.",
   "kind": "battuta"
  },
  {
-  "n": 328,
+  "n": 322,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 889,
+  "line": 888,
   "speaker": "tom",
   "text": "Ascoltatemi. Ce ne andiamo. Adesso.",
   "kind": "battuta"
  },
  {
-  "n": 329,
+  "n": 323,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 890,
+  "line": 889,
   "speaker": "tom",
   "text": "Prendiamo la macchina di mia madre e andiamo a nord, come ha detto la radio.",
   "kind": "battuta"
  },
  {
-  "n": 330,
+  "n": 324,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 891,
+  "line": 890,
   "speaker": "roy",
   "text": "...Ok. Ok.",
   "kind": "battuta"
  },
  {
-  "n": 331,
+  "n": 325,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 892,
+  "line": 891,
   "speaker": "tom",
   "text": "State dietro di me. Muark, ce la fai a camminare?",
   "kind": "battuta"
  },
  {
-  "n": 332,
+  "n": 326,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 893,
+  "line": 892,
   "speaker": "muark",
   "text": "Sì... credo.",
   "kind": "scelta"
  },
  {
-  "n": 333,
+  "n": 327,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 893,
+  "line": 892,
   "speaker": "muark",
   "text": "Non ho scelta, no?",
   "kind": "scelta"
  },
  {
-  "n": 334,
+  "n": 328,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 895,
+  "line": 894,
   "speaker": "tom",
-  "text": "No. Nessuno di noi ce l'ha.",
+  "text": "Cazzo andiamo.",
   "kind": "battuta"
  },
  {
-  "n": 335,
+  "n": 329,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 902,
+  "line": 901,
   "speaker": "taccuino",
-  "text": "Seguire Tom (Resta vicino alla luce)",
+  "text": "Seguire Tom (Potresti muorire amico)",
   "kind": "obiettivo"
  },
  {
-  "n": 336,
+  "n": 330,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 903,
+  "line": 902,
   "speaker": "tom",
-  "text": "Muark, di qua! Stammi dietro!",
+  "text": "Statemi dietro!",
   "kind": "battuta"
  },
  {
-  "n": 337,
+  "n": 331,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 904,
-  "speaker": "roy",
-  "text": "Muark, dai! Non restare indietro al buio!",
-  "kind": "battuta"
- },
- {
-  "n": 338,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 920,
+  "line": 918,
   "speaker": "tom",
   "text": "Non si passa... c'è quel masso al posto della porta!",
   "kind": "battuta"
  },
  {
-  "n": 339,
+  "n": 332,
+  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
+  "line": 919,
+  "speaker": "roy",
+  "text": "Il ragazzo è lì sotto?.",
+  "kind": "battuta"
+ },
+ {
+  "n": 333,
+  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
+  "line": 920,
+  "speaker": "roy",
+  "text": "Cristo... il fattorino era lì.",
+  "kind": "battuta"
+ },
+ {
+  "n": 334,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 921,
-  "speaker": "roy",
-  "text": "Il ragazzo è lì sotto. Vero, Muark? È lì sotto.",
-  "kind": "battuta"
- },
- {
-  "n": 340,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 922,
-  "speaker": "roy",
-  "text": "Cristo... il ragazzo era lì.",
-  "kind": "battuta"
- },
- {
-  "n": 341,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 923,
   "speaker": "tom",
   "text": "Dal retro. Usciamo in giardino e giriamo dal lato della casa.",
   "kind": "battuta"
  },
  {
-  "n": 342,
+  "n": 335,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 939,
+  "line": 937,
   "speaker": "tom",
   "text": "Dai... dai, apriti!",
   "kind": "battuta"
  },
  {
-  "n": 343,
+  "n": 336,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 947,
+  "line": 960,
   "speaker": "taccuino",
-  "text": "Uscire in giardino con gli altri",
+  "text": "Uscire in giardino con gli altri ( ;/ )",
   "kind": "obiettivo"
  },
  {
-  "n": 344,
+  "n": 337,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 1045,
+  "line": 1058,
   "speaker": "roy",
   "text": "Sentite? Da quella parte...",
   "kind": "battuta"
  },
  {
-  "n": 345,
+  "n": 338,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 1048,
+  "line": 1061,
   "speaker": "tom",
   "text": "Zitti.",
   "kind": "battuta"
  },
  {
-  "n": 346,
+  "n": 339,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 1068,
+  "line": 1081,
   "speaker": "roy",
   "text": "Oh... mio... Dio...",
   "kind": "battuta"
  },
  {
-  "n": 347,
+  "n": 340,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 1075,
+  "line": 1088,
   "speaker": "tom",
   "text": "Non muovetevi. Non... non respirate.",
   "kind": "battuta"
  },
  {
-  "n": 348,
+  "n": 341,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 1085,
+  "line": 1098,
   "speaker": "jef",
-  "text": "ATTENTI!",
+  "text": "ATTENTI In ALTO!",
   "kind": "battuta"
  },
  {
-  "n": 349,
+  "n": 342,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 1249,
+  "line": 1277,
   "speaker": "tv",
   "text": "...continua la nostra edizione straordinaria. Sono le sei del mattino.",
   "kind": "battuta"
  },
  {
-  "n": 350,
+  "n": 343,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 1251,
+  "line": 1279,
   "speaker": "tv",
   "text": "Questa notte, poco dopo le nove, qualcosa è uscito dal sottosuolo, sotto la vecchia centrale elettrica di Maple Grove.",
   "kind": "battuta"
  },
  {
-  "n": 351,
+  "n": 344,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 1252,
+  "line": 1280,
   "speaker": "tv",
   "text": "Queste immagini sono state riprese da un nostro elicottero, poco prima che perdessimo il contatto.",
   "kind": "battuta"
  },
  {
-  "n": 352,
+  "n": 345,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 1253,
+  "line": 1281,
   "speaker": "tv",
   "text": "La creatura, alta più di sessanta metri, ha attraversato la città da est a ovest, scagliando detriti per chilometri.",
   "kind": "battuta"
  },
  {
-  "n": 353,
+  "n": 346,
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 1254,
+  "line": 1282,
   "speaker": "tv",
-  "text": "Con lei, dalle fognature, sono uscite centinaia di creature più piccole.",
+  "text": "Con lei, dalle fognature, sono uscite centin....",
   "kind": "battuta"
  },
  {
-  "n": 354,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 1256,
-  "speaker": "tv",
-  "text": "L'esercito ha istituito una zona di esclusione di quindici chilometri.",
-  "kind": "battuta"
- },
- {
-  "n": 355,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 1257,
-  "speaker": "tv",
-  "text": "Chi si trova ancora all'interno deve dirigersi verso nord, lungo la Route 9, fino a Fort Jackson.",
-  "kind": "battuta"
- },
- {
-  "n": 356,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 1259,
-  "speaker": "tv",
-  "text": "Le operazioni militari sono in corso. Il Pentagono non ha rilasciato dichiarazioni.",
-  "kind": "battuta"
- },
- {
-  "n": 357,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 1261,
-  "speaker": "tv",
-  "text": "Non abbiamo ancora un numero delle vittime. Si parla di migliaia di dispersi.",
-  "kind": "battuta"
- },
- {
-  "n": 358,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 1263,
-  "speaker": "tv",
-  "text": "Se ci state ascoltando... non restate dove siete. Andate a nord.",
-  "kind": "battuta"
- },
- {
-  "n": 359,
-  "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
-  "line": 1264,
-  "speaker": "tv",
-  "text": "Ripetiamo: andate a n...",
-  "kind": "battuta"
- },
- {
-  "n": 360,
+  "n": 347,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
   "line": 67,
   "speaker": "radio",
@@ -2880,7 +2776,7 @@
   "kind": "battuta"
  },
  {
-  "n": 361,
+  "n": 348,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
   "line": 68,
   "speaker": "radio",
@@ -2888,7 +2784,7 @@
   "kind": "battuta"
  },
  {
-  "n": 362,
+  "n": 349,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
   "line": 69,
   "speaker": "radio",
@@ -2896,7 +2792,7 @@
   "kind": "battuta"
  },
  {
-  "n": 363,
+  "n": 350,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
   "line": 70,
   "speaker": "radio",
@@ -2904,7 +2800,7 @@
   "kind": "battuta"
  },
  {
-  "n": 364,
+  "n": 351,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
   "line": 75,
   "speaker": "radioamatore",
@@ -2912,7 +2808,7 @@
   "kind": "battuta"
  },
  {
-  "n": 365,
+  "n": 352,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
   "line": 76,
   "speaker": "radioamatore",
@@ -2920,7 +2816,7 @@
   "kind": "battuta"
  },
  {
-  "n": 366,
+  "n": 353,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
   "line": 77,
   "speaker": "radioamatore",
@@ -2928,7 +2824,7 @@
   "kind": "battuta"
  },
  {
-  "n": 367,
+  "n": 354,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
   "line": 78,
   "speaker": "radioamatore",
@@ -2936,7 +2832,7 @@
   "kind": "battuta"
  },
  {
-  "n": 368,
+  "n": 355,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
   "line": 79,
   "speaker": "radioamatore",
@@ -2944,7 +2840,7 @@
   "kind": "battuta"
  },
  {
-  "n": 369,
+  "n": 356,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
   "line": 84,
   "speaker": "militare",
@@ -2952,7 +2848,7 @@
   "kind": "battuta"
  },
  {
-  "n": 370,
+  "n": 357,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
   "line": 85,
   "speaker": "militare",
@@ -2960,7 +2856,7 @@
   "kind": "battuta"
  },
  {
-  "n": 371,
+  "n": 358,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
   "line": 86,
   "speaker": "militare",
@@ -2968,7 +2864,7 @@
   "kind": "battuta"
  },
  {
-  "n": 372,
+  "n": 359,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
   "line": 87,
   "speaker": "militare",

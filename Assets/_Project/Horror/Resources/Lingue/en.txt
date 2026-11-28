@@ -31,10 +31,10 @@ Allora? Ho sentito che c'è la pizza. Dov'è la pizza?	So? I heard there's pizza
 Stare con gli altri in salotto (Stramboide)	Hang out with the others in the living room (Weirdo)
 Muark! Vieni in salotto, dai!	Muark! Come to the living room, come on!
 Muark, dove sei finito? Vieni qua!	Muark, where the hell are you? Get over here!
-Eccoci qua. Beh, quasi tutti: Jef è ancora in bagno a cagare.	Here we are. Well, almost: Jef's still in the bathroom taking a dump.
+Eccoci qua. Beh, quasi tutti Jef è ancora in bagno a cagare.	Here we are. Well, almost all of us, Jef's still in the bathroom taking a dump.
 Ancora?	Still?
 Ho ordinato due pizze.	I ordered two pizzas.
-Che pizze hai preso?	What pizzas did you get?
+Che pizze hai pigliato?	What pizzas did you grab?
 Speriamo che arrivi presto, ho una fame...	Hope it gets here soon, I'm starving...
 Una salame piccante e una con l'ananas. Quella è per Jef.	One pepperoni and one with pineapple. That one's for Jef.
 Che merda.	That's disgusting.
@@ -76,20 +76,21 @@ Muark, rientra! Dai.	Muark, get back in! Come on.
 Muark, non restare lì fuori da solo!	Muark, don't stay out there alone!
 Ma che... c'è solo statica.	What the... it's just static.
 Cambia canale, dai!	Change the channel, come on!
-Ci sto provando! Canale 4... canale 7...	I'm trying! Channel 4... channel 7...
-Niente. Sono tutti così. Nessun segnale.	Nothing. They're all like this. No signal.
+Ci sto provando!...	I'm trying!...
+Niente. Sono tutti così. Non c'è segnale.	Nothing. They're all like this. There's no signal.
 ...	...
 Raggiungere gli altri in salotto (Vai vicino ai tuoi amici frocione)	Join the others in the living room (Go be with your buddies, wuss)
 Muark?! Dove sei? Vieni qui, in salotto!	Muark?! Where are you? Come here, living room!
 Muark! Non si vede niente, torna qui!	Muark! You can't see a thing, come back!
 Merda, un blackout?	Shit, a blackout?
-È saltata la corrente... Guardate fuori: è buio tutto il quartiere.	The power's out... Look outside: the whole neighborhood's dark.
+È saltata la corrente... Guardate fuori è buio tutto il quartiere.	The power's out... Look outside, the whole neighborhood's dark.
 Ve lo dico io: sono i terroristi. Prima l'esplosione, adesso questo.	I'm telling you: it's terrorists. First the explosion, now this.
 Terroristi? Sono gli alieni, amico. Fidati.	Terrorists? It's aliens, man. Trust me.
 Siete rincoglioniti.	You guys are idiots.
-Jef, tu che ne pensi?	Jef, what do you think?
+Jef, che dici?	Jef, what do you say?
 Cazzo, può essere.	Shit, could be.
-Jef?	Jef?
+Un mostro.	A monster.
+Cosa?	What?
 Aspettate! In cantina c'è il generatore d'emergenza.	Wait! There's an emergency generator in the basement.
 Grande! Vai.	Great! Go.
 Io? Neanche morto. Facciamo così: sasso, carta, forbice. Chi perde va giù.	Me? No way in hell. Let's do this: rock, paper, scissors. Loser goes down.
@@ -125,8 +126,6 @@ Muark! Vieni, presto! C'è il notiziario!	Muark! Come quick! The news is on!
 ...Ragazzi? Siete voi?	...Guys? Is that you?
 Topi. Sono solo topi. Grossi topi.	Rats. Just rats. Big rats.
 Chi c'è?!	Who's there?!
-...La radio? Ma è staccata.	...The radio? But it's unplugged.
-No, no, no... non adesso.	No, no, no... not now.
 Guardare il notiziario con gli altri (Oh... Lore)	Watch the news with the others (Oh... Lore)
 Muark! Il notiziario! Sbrigati!	Muark! The news! Hurry up!
 Muark, vieni qui! Subito!	Muark, get over here! Now!
@@ -136,14 +135,14 @@ Questa sera, poco dopo le nove, una forte esplosione ha colpito la zona est di M
 Le cause non sono ancora note. Le linee elettriche e telefoniche di tutta la contea sono fuori uso.	The cause is still unknown. Power and phone lines across the entire county are down.
 Le autorità raccomandano ai residenti di restare in casa, di chiudere porte e finestre e di non uscire per nessun motivo fino a domattina.	Authorities urge residents to stay indoors, lock their doors and windows, and not go outside for any reason until morning.
 Ripetiamo: non uscite di casa. Non aprite a nessuno.	We repeat: do not leave your homes. Do not open the door to anyone.
-Ok... ok. Adesso ho paura sul serio.	Okay... okay. Now I'm actually scared.
-Non aprite a nessuno?! Che vuol dire "non aprite a nessuno"?!	Don't open the door to anyone?! What does "don't open the door to anyone" mean?!
-E adesso che facciamo?!	So what do we do now?!
-Chiudiamo tutto. Porte, finestre, tutto. E aspettiamo domattina.	We lock everything. Doors, windows, everything. And we wait for morning.
+Ok... ok. cazzo succede?.	Okay... okay. What the fuck is going on?
+Non aprite a nessuno?! Che cazzo vuol dire "non aprite a nessuno"?!	Don't open the door to anyone?! What the fuck does "don't open the door to anyone" mean?!
+E mo che famo?!	So what the hell do we do now?!
+Chiudiamo tutto. Porte, finestre, tutto. E andiamo in cantina.	We lock everything. Doors, windows, everything. And we go down to the basement.
 Non è stata un'esplosione.	That wasn't an explosion.
-Cosa? Jef... che stai dicendo?	What? Jef... what are you saying?
+Cosa? Jef... che Cazzo stai dicendo?	What? Jef... what the fuck are you saying?
+Un Mostro...	A monster...
 Sopravvivere fino a domattina (Non credo che ce la farai bro)	Survive until morning (Don't think you'll make it, bro)
-Sta arrivando questa pizza o no?	Is this pizza coming or not?
 Questo cartone lo guardavo da piccolo.	I used to watch this cartoon when I was a kid.
 Ricordatemi di comprare altre birre.	Remind me to buy more beer.
 Ehi Tom, hai ancora quel videogioco dei ninja?	Hey Tom, you still got that ninja video game?
@@ -153,15 +152,14 @@ Hmm.	Hmm.
 Forse.	Maybe.
 Muark? Tutto bene là sotto?	Muark? Everything okay down there?
 Che silenzio... non mi piace.	It's so quiet... I don't like it.
-Il frigo si sta scaldando. Meglio finire le birre.	The fridge is warming up. Better finish the beers.
 Qualcuno ha delle candele?	Anybody got candles?
 Ragazzi, avete sentito anche voi?	Guys, did you hear that too?
 Non vedo niente là fuori. Niente di niente.	I can't see anything out there. Nothing at all.
 ...Sentite?	...Do you hear that?
 Non è normale.	This isn't normal.
 Ehi, quella è la mia poltrona! ...Vabbè, per stasera.	Hey, that's my armchair! ...Whatever, just tonight.
-Mi hai rubato il posto, eh?	You stole my seat, huh?
-Muark? Che ci fai di sopra? La festa è qui sotto!	Muark? What are you doing upstairs? The party's down here!
+Mi hai rubato il posto, eh pezzente?	You stole my seat, huh, you bum?
+Muark? Che ci fai di sopra coglione? La festa è qui sotto!	Muark? What are you doing upstairs, dumbass? The party's down here!
 Lucia e il buio.	Lucia and the Dark.
 C'era una volta, in un prato vicino al bosco, una piccola lucciola di nome Lucia.	Once upon a time, in a meadow near the woods, there was a little firefly named Lucia.
 Che bel tramonto! Peccato che dopo arrivi la notte...	What a beautiful sunset! Too bad the night comes after...
@@ -233,42 +231,40 @@ Mi stai addosso, amico.	You're all over me, man.
 Dai...	Come on...
 Avanti, parti!	Come on, start!
 Ti prego, ti prego...	Please, please...
-Te l'avevo detto di chiamare qualcuno.	I told you we should've called someone.
-E chi? I telefoni sono morti, Roy.	Who? The phones are dead, Roy.
-Potevamo andare via in macchina. Subito.	We could've left in the car. Right away.
-In macchina dove? Hai visto il cielo?	Left for where? Did you see the sky?
-Meglio che stare chiusi qui sotto come topi.	Better than hiding down here like rats.
+Cazzo cazzo cazzo.	Fuck fuck fuck.
+Roy datti una calmata cazzo.	Roy, calm the fuck down.
+Non mi piace stare qui OK!?.	I don't like being down here, OK!?
+Cazzo neache a me, ma è il posto più sicuro ora!.	Fuck, me neither, but it's the safest place right now!
+Cazzo.	Fuck.
 Abbassa la voce.	Keep your voice down.
 Abbassala tu.	You keep yours down.
-Quando finisce la benzina del generatore restiamo al buio. Lo sai, vero?	When the generator runs out of gas, we're in the dark. You know that, right?
-Grazie, Tom. Molto rassicurante.	Thanks, Tom. Very reassuring.
-Muark. Quella radio funziona ancora?	Muark. Does that radio still work?
-Proviamo.	Let's find out.
-Se non l'hai rotta tu, sì.	If you didn't break it, yeah.
-Molto divertente. Accendila.	Very funny. Turn it on.
-Trova qualcuno. Chiunque. Dobbiamo sapere cosa succede là fuori.	Find somebody. Anybody. We need to know what's going on out there.
+Merda non se c'è abbastanza benzina.	Shit, I don't know if there's enough gas.
+Grande cazzo.	Fucking great.
+Credo che la radio funziona ancora.	I think the radio still works.
+Provo.	I'll try.
+Cazzo speriamo!.	Fuck, let's hope so!
+Accendila.	Turn it on.
+Speriamo che dicono qualcosa di utile.	Let's hope they say something useful.
 Sintonizzare la radio (Gira la manopola, genio)	Tune the radio (Turn the dial, genius)
 La radio... devo trovare una stazione.	The radio... I need to find a station.
 Gira piano, Muark. Le stazioni sono tra una tacca e l'altra.	Turn it slowly, Muark. The stations are between the notches.
 Prova più in alto, verso il cento.	Try higher up, around a hundred.
-Continua a cercare. Ci sarà qualcun altro.	Keep looking. There has to be someone else.
-Ci dev'essere qualcun altro, su questa radio.	There's got to be someone else on this radio.
-"Oh mio Dio"? Cosa ha visto?	"Oh my God"? What did he see?
-Restare in casa. Come se avessimo scelta.	Stay indoors. Like we have a choice.
+"Oh mio Dio"? Cazzo ha visto?	"Oh my God"? What the fuck did he see?
+Restare in casa. Cazzo che genio.	Stay indoors. Fucking genius.
 Alto come un palazzo?! Ma che cazzo dice quello?	Tall as a building?! What the fuck is he talking about?
-Dice la verità.	He's telling the truth.
+Dice quello che vede.	He's saying what he sees.
 Martello Sette? Che cazzo vuol dire Martello Sette?	Hammer Seven? What the fuck does Hammer Seven mean?
-Evacuare a nord... e noi come ci arriviamo? A piedi?	Evacuate north... and how do we get there? On foot?
+Evacuare a nord... e noi come cazzo ci andiamo?	Evacuate north... and how the fuck do we get there?
 Che cazzo era quello?!	What the fuck was that?!
-Zitti! State zitti!	Quiet! Shut up!
+Zitti! Cazzo zitti!	Quiet! Shut the fuck up!
 ...Se n'è andato.	...It's gone.
 AIUTO!! APRITE!!	HELP!! OPEN UP!!
 Vi prego! C'è qualcuno?! Aprite!	Please! Is anybody in there?! Open up!
 C'è qualcuno alla porta...	Someone's at the door...
 Non aprite a nessuno. L'ha detto la TV.	Don't open the door to anyone. The TV said so.
-È un ragazzo, Tom! È solo un ragazzo!	It's a kid, Tom! It's just a kid!
-E allora vai tu, Roy. Vai su tu.	Then you go, Roy. You go up there.
-Io? Sei matto?	Me? Are you crazy?
+Cazzo ha bisogno di aiuto, Tom!	Fuck, he needs help, Tom!
+E allora vai tu, Roy.	Then you go, Roy.
+Io? Sei Scemo?	Me? Are you stupid?
 Io non ci vado.	I'm not going.
 Vado io.	I'll go.
 Cazzo... vado io.	Fuck... I'll go.
@@ -276,21 +272,21 @@ Muark, no! Sei impazzito?	Muark, no! Are you insane?
 Muark... stai attento, ok?	Muark... be careful, okay?
 ...Vado io. Non possiamo lasciarlo lì.	...I'll go. We can't just leave him out there.
 Apri, fallo entrare e chiudi subito. Subito, hai capito?	Open it, let him in and shut it right away. Right away, you hear me?
-Aprire la porta d'ingresso (Il coraggioso del gruppo)	Open the front door (The brave one of the group)
+Aprire la porta d'ingresso (Il Coglione eccolo signori)	Open the front door (Ladies and gentlemen, the dumbass)
 La porta d'ingresso... devo aprirgli.	The front door... I have to let him in.
 Muark! Il ragazzo! Sbrigati!	Muark! The kid! Hurry up!
 Per favore! Mi sentite?!	Please! Can you hear me?!
 Aprite! Vi prego, aprite!	Open up! Please, open up!
 Sono il fattorino! Le pizze! Vi prego!	I'm the delivery guy! The pizzas! Please!
 Sta arrivando qualcosa... APRITE!	Something's coming... OPEN UP!
-Oh, cazzo... la casa...	Oh, fuck... the house...
-Il piano di sopra... non c'è più.	The upstairs... it's gone.
+Oh, cazzo... la casa... meno male non è la mia	Oh, fuck... the house... good thing it's not mine
+Il piano di sopra...	The upstairs...
 Grazie! Grazie, cazzo... pensavo che nessuno...	Thank you! Thank you, fuck... I thought nobody...
-Le avete ordinate voi, le pizze? Ho girato tutta la sera...	You guys ordered the pizzas? I've been driving around all night...
-Là fuori c'è qualcosa. Dovete farmi entrare, subito, prima che...	There's something out there. You have to let me in, now, before...
-...Cos'è questo rumore?	...What's that sound?
-...Cosa... cos'è successo...	...What... what happened...
-Il ragazzo... dov'è il ragazzo...	The kid... where's the kid...
+Merda ero con ste pizze in mano... non sapevo dove andare...	Shit, I was out there with these pizzas... I didn't know where to go...
+Là fuori c'è qualcosa. Devi farmi entrare, prima che...	There's something out there. You have to let me in, before...
+...Cazzo è questo rumore?	...What the fuck is that noise?
+...Cazzo...Cazzo...	...Fuck... fuck...
+Merda... Merda.	Shit... shit.
 Devo... devo tornare giù.	I have to... I have to go back down.
 No... no, no! NO!	No... no, no! NO!
 No... no, no, no!	No... no, no, no!
@@ -301,21 +297,21 @@ Tornare in cantina dagli altri (Corri, cazzo)	Go back down to the others (Run, d
 Devo tornare giù dagli altri.	I have to go back down to the others.
 Muark?! MUARK! Rispondi!	Muark?! MUARK! Answer me!
 Muark! Cristo santo... sei coperto di sangue!	Muark! Jesus Christ... you're covered in blood!
-Di chi è quel sangue? Muark? Di chi è?	Whose blood is that? Muark? Whose is it?
-Il ragazzo... era lì, mi ha detto grazie... e poi... un masso enorme... dal cielo...	The kid... he was right there, he said thank you... and then... a huge rock... from the sky...
-Non c'è più. Non c'è più niente.	He's gone. There's nothing left.
-Muark! Hai sentito quel botto?	Muark! Did you hear that crash?
-Il ragazzo... non ho fatto in tempo...	The kid... I didn't make it in time...
-Non c'è più.	He's gone.
+Cazzo è successo?	What the fuck happened?
+Un cazzo di coso è... è poi buum!	A fucking thing came... and then boom!
+Non lo so..	I don't know...
+Cosa cazzo è stato?	What the fuck was that?
+Io... non ne sono sicuro.	I... I'm not sure.
+Tranquillo.	Easy.
 Siediti, Muark. Siediti.	Sit down, Muark. Sit down.
 Respira. Respira, ok? Sei qui con noi.	Breathe. Just breathe, okay? You're here with us.
 Ok... ok, e adesso? Adesso che facciamo?	Okay... okay, so now what? What do we do now?
-La radio. Fammi provare.	The radio. Let me try.
+La radio. Fammi ritentare.	The radio. Let me try again.
 ...a tutti i civili ancora presenti nella zona di Maple Grove.	...to all civilians still in the Maple Grove area.
-Abbandonate immediatamente l'area. Ripeto: abbandonate immediatamente l'area.	Leave the area immediately. I repeat: leave the area immediately.
+Abbandonate immediatamente l'area. Ripeto abbandonate immediatamente l'area.	Leave the area immediately. I repeat, leave the area immediately.
 Questa zona non è sicura. Non è sic...	This zone is not safe. It is not sa...
 No, no, no! Torna su! Cazzo!	No, no, no! Come back! Fuck!
-Abbandonare l'area? E come? Là fuori ci sono quelle cose!	Leave the area? How? Those things are out there!
+Abbandonare l'area? E come? Là fuori?!	Leave the area? How? Out there?!
 Restare qui sotto è peggio, Roy!	Staying down here is worse, Roy!
 E Muark? L'hai visto com'è ridotto?	And Muark? Did you see what shape he's in?
 Smettetela.	Stop it.
@@ -327,32 +323,25 @@ Prendiamo la macchina di mia madre e andiamo a nord, come ha detto la radio.	We 
 State dietro di me. Muark, ce la fai a camminare?	Stay behind me. Muark, can you walk?
 Sì... credo.	Yeah... I think so.
 Non ho scelta, no?	I don't have a choice, do I?
-No. Nessuno di noi ce l'ha.	No. None of us do.
-Seguire Tom (Resta vicino alla luce)	Follow Tom (Stay close to the light)
-Muark, di qua! Stammi dietro!	Muark, this way! Stay behind me!
-Muark, dai! Non restare indietro al buio!	Muark, come on! Don't fall behind in the dark!
+Cazzo andiamo.	Fuck it, let's go.
+Seguire Tom (Potresti muorire amico)	Follow Tom (You could die, buddy)
+Statemi dietro!	Stay behind me!
 Non si passa... c'è quel masso al posto della porta!	We can't get through... that rock is where the door used to be!
-Il ragazzo è lì sotto. Vero, Muark? È lì sotto.	The kid's under there. Right, Muark? He's under there.
-Cristo... il ragazzo era lì.	Jesus... the kid was right there.
+Il ragazzo è lì sotto?.	Is the kid under there?
+Cristo... il fattorino era lì.	Jesus... the delivery guy was right there.
 Dal retro. Usciamo in giardino e giriamo dal lato della casa.	Out the back. We go through the yard and around the side of the house.
 Dai... dai, apriti!	Come on... come on, open!
-Uscire in giardino con gli altri	Go out into the yard with the others
+Uscire in giardino con gli altri ( ;/ )	Go out into the yard with the others ( ;/ )
 Sentite? Da quella parte...	You hear that? Over there...
 Zitti.	Quiet.
 Oh... mio... Dio...	Oh... my... God...
 Non muovetevi. Non... non respirate.	Don't move. Don't... don't breathe.
-ATTENTI!	LOOK OUT!
+ATTENTI In ALTO!	LOOK OUT ABOVE!
 ...continua la nostra edizione straordinaria. Sono le sei del mattino.	...our special report continues. It is six in the morning.
 Questa notte, poco dopo le nove, qualcosa è uscito dal sottosuolo, sotto la vecchia centrale elettrica di Maple Grove.	Last night, shortly after nine, something emerged from underground, beneath the old Maple Grove power plant.
 Queste immagini sono state riprese da un nostro elicottero, poco prima che perdessimo il contatto.	These images were filmed by our news helicopter, shortly before we lost contact.
 La creatura, alta più di sessanta metri, ha attraversato la città da est a ovest, scagliando detriti per chilometri.	The creature, over two hundred feet tall, crossed the town from east to west, hurling debris for miles.
-Con lei, dalle fognature, sono uscite centinaia di creature più piccole.	Along with it, hundreds of smaller creatures came out of the sewers.
-L'esercito ha istituito una zona di esclusione di quindici chilometri.	The army has set up a ten-mile exclusion zone.
-Chi si trova ancora all'interno deve dirigersi verso nord, lungo la Route 9, fino a Fort Jackson.	Anyone still inside must head north, along Route 9, to Fort Jackson.
-Le operazioni militari sono in corso. Il Pentagono non ha rilasciato dichiarazioni.	Military operations are underway. The Pentagon has not released a statement.
-Non abbiamo ancora un numero delle vittime. Si parla di migliaia di dispersi.	We still have no casualty figures. Thousands are reported missing.
-Se ci state ascoltando... non restate dove siete. Andate a nord.	If you can hear us... don't stay where you are. Go north.
-Ripetiamo: andate a n...	We repeat: go n...
+Con lei, dalle fognature, sono uscite centin....	Along with it, hundreds of sm....
 ...WMGR, novantasei e sette. Edizione straordinaria.	...WMGR, ninety-six point seven. Special report.
 Ripetiamo: le autorità chiedono a tutti i residenti di Maple Grove di restare in casa.	We repeat: authorities are asking all Maple Grove residents to stay indoors.
 Non uscite. Non usate le auto. Le strade verso est sono chiuse.	Don't go outside. Don't use your cars. The roads to the east are closed.

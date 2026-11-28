@@ -21,7 +21,7 @@ namespace FantaLandia.Horror.Story
     /// (rallentatore, sangue ovunque, Muark sbalzato via e stordito) → di nuovo giù, sotto shock → Tom sintonizza la radio:
     /// i militari dicono di abbandonare l'area, poi il segnale salta → il generatore muore, buio → Tom prende il comando
     /// e la torcia, si sale: la porta è bloccata, si esce dal retro → in giardino, urla lontane, una creatura alta come
-    /// un palazzo si alza all'orizzonte e ruggisce → "ATTENTI!" → un macigno dal cielo. Nero.
+    /// un palazzo si alza all'orizzonte e ruggisce → "ATTENTI In ALTO!" → un macigno dal cielo. Nero.
     /// → epilogo: la TV crepata di Tom tra le macerie, il notiziario del mattino.
     ///
     /// I punti di salvataggio sono 100 + la scena (StoryDirector usa 0..6 per il capitolo 1).
@@ -292,10 +292,10 @@ namespace FantaLandia.Horror.Story
 
         static readonly string[] Argue =
         {
-            "roy|Te l'avevo detto di chiamare qualcuno.", "tom|E chi? I telefoni sono morti, Roy.",
-            "roy|Potevamo andare via in macchina. Subito.", "tom|In macchina dove? Hai visto il cielo?",
-            "roy|Meglio che stare chiusi qui sotto come topi.", "tom|Abbassa la voce.", "roy|Abbassala tu.",
-            "tom|Quando finisce la benzina del generatore restiamo al buio. Lo sai, vero?", "roy|Grazie, Tom. Molto rassicurante.",
+            "roy|Cazzo cazzo cazzo.", "tom|Roy datti una calmata cazzo.",
+            "roy|Non mi piace stare qui OK!?.", "tom|Cazzo neache a me, ma è il posto più sicuro ora!.",
+            "roy|Cazzo.", "tom|Abbassa la voce.", "roy|Abbassala tu.",
+            "tom|Merda non se c'è abbastanza benzina.", "roy|Grande cazzo.",
         };
 
         /// <summary>Tom e Roy litigano a bassa voce, sopra la testa; Jef non dice niente e fissa il soffitto.</summary>
@@ -320,12 +320,12 @@ namespace FantaLandia.Horror.Story
             if (radio != null) radio.usable = true; // la radio si può prendere subito (Tom poi lo chiede)
             yield return new WaitForSeconds(5f);
             yield return Talk(DialogueSystem.Conversation()
-                .Say(Speakers.Tom, "Muark. Quella radio funziona ancora?")
-                .Choice(new[] { "Proviamo.", "Se non l'hai rotta tu, sì." }, i =>
+                .Say(Speakers.Tom, "Credo che la radio funziona ancora.")
+                .Choice(new[] { "Provo.", "Cazzo speriamo!." }, i =>
                 {
-                    if (i == 1) DialogueSystem.Insert((Speakers.Tom, "Molto divertente. Accendila."));
+                    if (i == 1) DialogueSystem.Insert((Speakers.Tom, "Accendila."));
                 }, 8f)
-                .Say(Speakers.Tom, "Trova qualcuno. Chiunque. Dobbiamo sapere cosa succede là fuori."));
+                .Say(Speakers.Tom, "Speriamo che dicono qualcosa di utile."));
             if (radio != null) radio.usable = true;
         }
 
@@ -366,19 +366,19 @@ namespace FantaLandia.Horror.Story
             switch (station)
             {
                 case "locale":
-                    DialogueSystem.Bark(Speakers.Roy, "\"Oh mio Dio\"? Cosa ha visto?", Eye(roy));
+                    DialogueSystem.Bark(Speakers.Roy, "\"Oh mio Dio\"? Cazzo ha visto?", Eye(roy));
                     yield return new WaitForSeconds(3f);
-                    DialogueSystem.Bark(Speakers.Tom, "Restare in casa. Come se avessimo scelta.", Eye(tom), true);
+                    DialogueSystem.Bark(Speakers.Tom, "Restare in casa. Cazzo che genio.", Eye(tom), true);
                     break;
                 case "radioamatore":
                     DialogueSystem.Bark(Speakers.Roy, "Alto come un palazzo?! Ma che cazzo dice quello?", Eye(roy), true);
                     yield return new WaitForSeconds(3.2f);
-                    DialogueSystem.Bark(Speakers.Jef, "Dice la verità.", Eye(jef), true);
+                    DialogueSystem.Bark(Speakers.Jef, "Dice quello che vede.", Eye(jef), true);
                     break;
                 case "militare":
                     DialogueSystem.Bark(Speakers.Roy, "Martello Sette? Che cazzo vuol dire Martello Sette?", Eye(roy), true);
                     yield return new WaitForSeconds(3.2f);
-                    DialogueSystem.Bark(Speakers.Tom, "Evacuare a nord... e noi come ci arriviamo? A piedi?", Eye(tom), true);
+                    DialogueSystem.Bark(Speakers.Tom, "Evacuare a nord... e noi come cazzo ci andiamo?", Eye(tom), true);
                     break;
             }
             yield return new WaitForSeconds(3f);
@@ -397,7 +397,7 @@ namespace FantaLandia.Horror.Story
             LookOf(jef, null);
             DialogueSystem.Bark(Speakers.Roy, "Che cazzo era quello?!", Eye(roy), true);
             yield return new WaitForSeconds(2.2f);
-            DialogueSystem.Bark(Speakers.Tom, "Zitti! State zitti!", Eye(tom), true);
+            DialogueSystem.Bark(Speakers.Tom, "Zitti! Cazzo zitti!", Eye(tom), true);
             yield return new WaitForSeconds(1.6f);
             yield return Quake(0.7f, 1);
             yield return new WaitForSeconds(2.5f);
@@ -480,9 +480,9 @@ namespace FantaLandia.Horror.Story
             yield return Talk(DialogueSystem.Conversation()
                 .Say(Speakers.Roy, "C'è qualcuno alla porta...")
                 .Say(Speakers.Tom, "Non aprite a nessuno. L'ha detto la TV.")
-                .Say(Speakers.Roy, "È un ragazzo, Tom! È solo un ragazzo!")
-                .Say(Speakers.Tom, "E allora vai tu, Roy. Vai su tu.")
-                .Say(Speakers.Roy, "Io? Sei matto?")
+                .Say(Speakers.Roy, "Cazzo ha bisogno di aiuto, Tom!")
+                .Say(Speakers.Tom, "E allora vai tu, Roy.")
+                .Say(Speakers.Roy, "Io? Sei Scemo?")
                 .Say(Speakers.Jef, "Io non ci vado.")
                 .Choice(new[] { "Vado io.", "Cazzo... vado io." }, i =>
                 {
@@ -507,7 +507,7 @@ namespace FantaLandia.Horror.Story
 
         IEnumerator Upstairs()
         {
-            StoryDirector.Objective = "Aprire la porta d'ingresso (Il coraggioso del gruppo)";
+            StoryDirector.Objective = "Aprire la porta d'ingresso (Il Coglione eccolo signori)";
             Goal((null, Speakers.Muark, "La porta d'ingresso... devo aprirgli."),
                  (roy, Speakers.Roy, "Muark! Il ragazzo! Sbrigati!"));
             frontDoor.Unlock();
@@ -556,9 +556,9 @@ namespace FantaLandia.Horror.Story
         IEnumerator SeeTheDevastation()
         {
             yield return new WaitForSeconds(0.8f);
-            DialogueSystem.Bark(Speakers.Muark, "Oh, cazzo... la casa...");
+            DialogueSystem.Bark(Speakers.Muark, "Oh, cazzo... la casa... meno male non è la mia");
             yield return new WaitForSeconds(3.2f);
-            DialogueSystem.Bark(Speakers.Muark, "Il piano di sopra... non c'è più.");
+            DialogueSystem.Bark(Speakers.Muark, "Il piano di sopra...");
             distantRoars = true; // da qui in poi, ogni tanto, la creatura ruggisce lontano
         }
 
@@ -593,8 +593,8 @@ namespace FantaLandia.Horror.Story
             LookOf(pizzaBoy, fpc.cam.transform);
             yield return Talk(DialogueSystem.Conversation().Blocking()
                 .Say(Speakers.PizzaBoy, "Grazie! Grazie, cazzo... pensavo che nessuno...")
-                .Say(Speakers.PizzaBoy, "Le avete ordinate voi, le pizze? Ho girato tutta la sera...")
-                .Say(Speakers.PizzaBoy, "Là fuori c'è qualcosa. Dovete farmi entrare, subito, prima che..."));
+                .Say(Speakers.PizzaBoy, "Merda ero con ste pizze in mano... non sapevo dove andare...")
+                .Say(Speakers.PizzaBoy, "Là fuori c'è qualcosa. Devi farmi entrare, prima che..."));
 
             // il fischio dall'alto: il ragazzo alza gli occhi, Muark anche
             HorrorAudio.Play2D(ProceduralAudio.Whistle(), 0.9f);
@@ -603,7 +603,7 @@ namespace FantaLandia.Horror.Story
             var sky = new GameObject("Il cielo sopra il portico").transform;
             sky.position = Vector3.Lerp(land, from, 0.35f);
             LookOf(pizzaBoy, sky);
-            DialogueSystem.Bark(Speakers.PizzaBoy, "...Cos'è questo rumore?", boyEye);
+            DialogueSystem.Bark(Speakers.PizzaBoy, "...Cazzo è questo rumore?", boyEye);
             yield return new WaitForSeconds(0.7f);
             // la camera resta sulla faccia del ragazzo (che guarda in alto): il masso entra nell'inquadratura da solo
             bool falling = true;
@@ -711,7 +711,7 @@ namespace FantaLandia.Horror.Story
                 fade = 0f;
                 yield return new WaitForSeconds(0.6f);
             }
-            DialogueSystem.Bark(Speakers.Muark, "...Cosa... cos'è successo...");
+            DialogueSystem.Bark(Speakers.Muark, "...Cazzo...Cazzo...");
             yield return new WaitForSeconds(2.6f);
             // si rialza, piano
             fpc.stagger = 1f;
@@ -721,7 +721,7 @@ namespace FantaLandia.Horror.Story
             SetBodyVisible(true);
             Lock(false);
             StartCoroutine(StaggerFades(45f));
-            DialogueSystem.Bark(Speakers.Muark, "Il ragazzo... dov'è il ragazzo...");
+            DialogueSystem.Bark(Speakers.Muark, "Merda... Merda.");
             yield return new WaitForSeconds(3.5f);
             DialogueSystem.Bark(Speakers.Muark, "Devo... devo tornare giù.");
         }
@@ -794,13 +794,13 @@ namespace FantaLandia.Horror.Story
             var c = DialogueSystem.Conversation();
             if (sawTheBoy)
                 c.Say(Speakers.Tom, "Muark! Cristo santo... sei coperto di sangue!")
-                 .Say(Speakers.Roy, "Di chi è quel sangue? Muark? Di chi è?")
-                 .Say(Speakers.Muark, "Il ragazzo... era lì, mi ha detto grazie... e poi... un masso enorme... dal cielo...")
-                 .Say(Speakers.Muark, "Non c'è più. Non c'è più niente.");
+                 .Say(Speakers.Roy, "Cazzo è successo?")
+                 .Say(Speakers.Muark, "Un cazzo di coso è... è poi buum!")
+                 .Say(Speakers.Muark, "Non lo so..");
             else
-                c.Say(Speakers.Roy, "Muark! Hai sentito quel botto?")
-                 .Say(Speakers.Muark, "Il ragazzo... non ho fatto in tempo...")
-                 .Say(Speakers.Jef, "Non c'è più.");
+                c.Say(Speakers.Roy, "Cosa cazzo è stato?")
+                 .Say(Speakers.Muark, "Io... non ne sono sicuro.")
+                 .Say(Speakers.Jef, "Tranquillo.");
             c.Say(Speakers.Jef, "Siediti, Muark. Siediti.")
              .Do(() => { if (fpc != null && !fpc.IsSeated && seatPlayer != null && seatPlayer.IsFree) fpc.SitOn(seatPlayer); })
              .Say(Speakers.Tom, "Respira. Respira, ok? Sei qui con noi.")
@@ -813,7 +813,7 @@ namespace FantaLandia.Horror.Story
 
         IEnumerator TomTunesTheRadio()
         {
-            yield return Talk(DialogueSystem.Conversation().Say(Speakers.Tom, "La radio. Fammi provare."));
+            yield return Talk(DialogueSystem.Conversation().Say(Speakers.Tom, "La radio. Fammi ritentare."));
             if (radio != null)
             {
                 Vector3 front = radio.transform.position + (seatPlayer.transform.position - radio.transform.position).normalized * 0.55f;
@@ -824,7 +824,7 @@ namespace FantaLandia.Horror.Story
                 HoldLook(tom, radio.transform, 0.3f); // Tom guarda la radio, non Muark
                 radio.SetMilitaryMessage(
                     (Speakers.Military, "...a tutti i civili ancora presenti nella zona di Maple Grove."),
-                    (Speakers.Military, "Abbandonate immediatamente l'area. Ripeto: abbandonate immediatamente l'area."),
+                    (Speakers.Military, "Abbandonate immediatamente l'area. Ripeto abbandonate immediatamente l'area."),
                     (Speakers.Military, "Questa zona non è sicura. Non è sic..."));
                 yield return radio.TuneTo(103.1f, 2.2f);
                 yield return new WaitForSeconds(0.6f);
@@ -838,7 +838,7 @@ namespace FantaLandia.Horror.Story
             }
             yield return Talk(DialogueSystem.Conversation()
                 .Say(Speakers.Tom, "No, no, no! Torna su! Cazzo!")
-                .Say(Speakers.Roy, "Abbandonare l'area? E come? Là fuori ci sono quelle cose!")
+                .Say(Speakers.Roy, "Abbandonare l'area? E come? Là fuori?!")
                 .Say(Speakers.Tom, "Restare qui sotto è peggio, Roy!")
                 .Say(Speakers.Roy, "E Muark? L'hai visto com'è ridotto?")
                 .Say(Speakers.Jef, "Smettetela."));
@@ -891,16 +891,15 @@ namespace FantaLandia.Horror.Story
                 .Say(Speakers.Tom, "State dietro di me. Muark, ce la fai a camminare?")
                 .Choice(new[] { "Sì... credo.", "Non ho scelta, no?" }, i =>
                 {
-                    if (i == 1) DialogueSystem.Insert((Speakers.Tom, "No. Nessuno di noi ce l'ha."));
+                    if (i == 1) DialogueSystem.Insert((Speakers.Tom, "Cazzo andiamo."));
                 }, 8f)
                 .Do(() => { if (fpc != null && fpc.IsSeated) fpc.StandUp(); }), tom, 9f);
 
             // Tom è il capo: Roy e Jef guardano lui, non Muark
             HoldLook(roy, Look(tom), 0.4f);
             HoldLook(jef, Look(tom), 0.4f);
-            StoryDirector.Objective = "Seguire Tom (Resta vicino alla luce)";
-            Goal((tom, Speakers.Tom, "Muark, di qua! Stammi dietro!"),
-                 (roy, Speakers.Roy, "Muark, dai! Non restare indietro al buio!"));
+            StoryDirector.Objective = "Seguire Tom (Potresti muorire amico)";
+            Goal((tom, Speakers.Tom, "Statemi dietro!"));
             // su per la scala: Tom davanti, Roy e Jef dietro
             Job(tom, Lead(stairsTop.position, 1.4f));
             Job(roy, Follow(roy, tom, 1.3f));
@@ -917,8 +916,8 @@ namespace FantaLandia.Horror.Story
             Shake(0.15f, 0.2f);
             yield return WaitFor(() => Flat(player.position, tom.transform.position) < 5f, 30f);
             var blocked = DialogueSystem.Conversation().Say(Speakers.Tom, "Non si passa... c'è quel masso al posto della porta!");
-            if (sawTheBoy) blocked.Say(Speakers.Roy, "Il ragazzo è lì sotto. Vero, Muark? È lì sotto.");
-            else blocked.Say(Speakers.Roy, "Cristo... il ragazzo era lì.");
+            if (sawTheBoy) blocked.Say(Speakers.Roy, "Il ragazzo è lì sotto?.");
+            else blocked.Say(Speakers.Roy, "Cristo... il fattorino era lì.");
             yield return Talk(blocked.Say(Speakers.Tom, "Dal retro. Usciamo in giardino e giriamo dal lato della casa."), tom, 8f);
             // la porta sul retro: incastrata, Tom la sfonda con la spalla
             Job(tom, Lead(backInside.position, 2f));
@@ -958,7 +957,7 @@ namespace FantaLandia.Horror.Story
             HoldLook(tom, null, 0f);
             HorrorAudio.PlayAt(ProceduralAudio.DoorCreak(1), backDoor.transform.position, 0.8f);
             yield return new WaitForSeconds(0.8f);
-            StoryDirector.Objective = "Uscire in giardino con gli altri";
+            StoryDirector.Objective = "Uscire in giardino con gli altri ( ;/ )";
             Job(tom, Actor(tom).WalkTo(gardenTom.position, Gait.Walk, 25f));
             Job(roy, Actor(roy).WalkTo(gardenRoy.position, Gait.Walk, 25f));
             Job(jef, Actor(jef).WalkTo(gardenJef.position, Gait.Walk, 25f));
@@ -1096,7 +1095,7 @@ namespace FantaLandia.Horror.Story
             var sky = new GameObject("Il cielo sopra il giardino").transform;
             sky.position = jef.transform.position + Vector3.up * 30f;
             HoldLook(jef, sky, 1f);
-            DialogueSystem.Bark(Speakers.Jef, "ATTENTI!", Eye(jef), true);
+            DialogueSystem.Bark(Speakers.Jef, "ATTENTI In ALTO!", Eye(jef), true);
             StartCoroutine(JefPointsUp(5f));
             dreadOn = false;
             yield return LookAt(Eye(jef) + Vector3.up * 0.4f, 0.5f);
@@ -1280,17 +1279,7 @@ namespace FantaLandia.Horror.Story
                 .Say(Speakers.Tv, "Questa notte, poco dopo le nove, qualcosa è uscito dal sottosuolo, sotto la vecchia centrale elettrica di Maple Grove.")
                 .Say(Speakers.Tv, "Queste immagini sono state riprese da un nostro elicottero, poco prima che perdessimo il contatto.")
                 .Say(Speakers.Tv, "La creatura, alta più di sessanta metri, ha attraversato la città da est a ovest, scagliando detriti per chilometri.")
-                .Say(Speakers.Tv, "Con lei, dalle fognature, sono uscite centinaia di creature più piccole.")
-                .Do(() => Scene(2))
-                .Say(Speakers.Tv, "L'esercito ha istituito una zona di esclusione di quindici chilometri.")
-                .Say(Speakers.Tv, "Chi si trova ancora all'interno deve dirigersi verso nord, lungo la Route 9, fino a Fort Jackson.")
-                .Do(() => Scene(3))
-                .Say(Speakers.Tv, "Le operazioni militari sono in corso. Il Pentagono non ha rilasciato dichiarazioni.")
-                .Do(() => Scene(4))
-                .Say(Speakers.Tv, "Non abbiamo ancora un numero delle vittime. Si parla di migliaia di dispersi.")
-                .Do(() => Scene(0))
-                .Say(Speakers.Tv, "Se ci state ascoltando... non restate dove siete. Andate a nord.")
-                .Say(Speakers.Tv, "Ripetiamo: andate a n...")
+                .Say(Speakers.Tv, "Con lei, dalle fognature, sono uscite centin....")
                 .Do(() => Scene(5)));
             if (tv != null) tv.SetChannel(TvChannel.Static);
             yield return new WaitForSeconds(2.5f);
