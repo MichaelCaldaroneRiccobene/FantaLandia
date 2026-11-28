@@ -260,6 +260,7 @@ namespace FantaLandia.Horror.Dialogue
             voiceSource.minDistance = 2f;
             voiceSource.maxDistance = 30f;
             voiceSource.dopplerLevel = 0f;
+            voiceSource.bypassReverbZones = true; // l'eco delle stanze (la cantina!) impastava le voci
         }
 
         /// <summary>Fa partire la voce vera della battuta (se c'è), dal punto in cui si trova chi parla.</summary>

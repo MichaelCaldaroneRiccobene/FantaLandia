@@ -142,6 +142,24 @@ def for_tts(text):
     t = re.sub(r"!{2,}", "!", t)
     return t if re.search(r"[A-Za-z]", t) else ""
 
+def cleaner(tts):
+    """Voce più pulita: meno 'rumore' nella generazione VITS (fruscii, gorgoglii, sillabe impastate)."""
+    try:
+        m = tts.synthesizer.tts_model
+        if hasattr(m, "inference_noise_scale"): m.inference_noise_scale = 0.45
+        if hasattr(m, "inference_noise_scale_dp"): m.inference_noise_scale_dp = 0.6
+    except Exception as e:
+        print("(impostazioni di pulizia non applicate:", e, ")")
+
+def clean_chain(pitch, tempo):
+    """
+    Tono e velocità con rubberband (formanti conservate: niente voce 'da paperino' né metallica, come con asetrate+atempo),
+    poi pulizia leggera: via i bassi rimbombanti, un filo di riduzione del rumore, le 's' meno taglienti, 44.1 kHz.
+    """
+    return [f"rubberband=tempo={tempo:.4f}:pitch={pitch:.4f}:formant=preserved:pitchq=quality:transients=mixed:window=standard",
+            "highpass=f=75", "afftdn=nr=8:nf=-42", "deesser=i=0.25",
+            "adelay=40", "loudnorm=I=-18:TP=-2", "aresample=44100:resampler=soxr"]   # (loudnorm esce a 192 kHz: si ricampiona dopo)
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", required=True)
@@ -156,6 +174,7 @@ def main():
         if g not in engines:
             d = os.path.join(args.models, f"it_{g}", f"tts_models--it--mai_{g}--vits")
             engines[g] = TTS(model_path=os.path.join(d, "model_file.pth"), config_path=os.path.join(d, "config.json"), progress_bar=False)
+            cleaner(engines[g])
         return engines[g]
 
     lines = collect()
@@ -173,9 +192,9 @@ def main():
             wav = os.path.join(tmp, "v.wav")
             engine(model).tts_to_file(text=spoken, file_path=wav)
             # tono: si cambia la frequenza di campionamento, poi si rimette a posto la durata; più un filo di pausa all'inizio
-            filters = [f"asetrate={int(16000 * pitch)}", "aresample=22050", "atempo={0:.4f},atempo={0:.4f}".format((speed * GLOBAL_SPEED * (CARTOON_SPEED if speaker in CARTOON else HUMAN_SPEED) / pitch) ** 0.5), "adelay=40", "loudnorm=I=-18:TP=-2"]
+            filters = clean_chain(pitch, speed * GLOBAL_SPEED * (CARTOON_SPEED if speaker in CARTOON else HUMAN_SPEED))
             if extra: filters.append(extra)   # dopo la normalizzazione (così il volume della TV resta più basso)
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af", ",".join(filters), "-ac", "1", "-c:a", "libvorbis", "-q:a", "4", dst], check=True)
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af", ",".join(filters), "-ac", "1", "-c:a", "libvorbis", "-q:a", "6", dst], check=True)
         made += 1
         print(f"[{made}] {speaker}: {text}")
     # via le voci di battute che non esistono più
@@ -193,6 +212,7 @@ def main_en(args):
     os.makedirs(out, exist_ok=True)
     d = os.path.dirname(glob.glob(os.path.join(args.models, "en_vctk", "**", "model_file.pth"), recursive=True)[0])
     tts = TTS(model_path=os.path.join(d, "model_file.pth"), config_path=os.path.join(d, "config.json"), progress_bar=False)
+    cleaner(tts)
     table = english_table()
     wanted, made = set(), 0
     for speaker, text in collect():
@@ -208,9 +228,9 @@ def main_en(args):
             wav = os.path.join(tmp, "v.wav")
             tts.tts_to_file(text=spoken, speaker=vid, file_path=wav)
             tempo = (speed / pitch) ** 0.5
-            filters = [f"asetrate={int(22050 * pitch)}", "aresample=22050", f"atempo={tempo:.4f},atempo={tempo:.4f}", "adelay=40", "loudnorm=I=-18:TP=-2"]
+            filters = clean_chain(pitch, speed)
             if extra: filters.append(extra)
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af", ",".join(filters), "-ac", "1", "-c:a", "libvorbis", "-q:a", "4", dst], check=True)
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af", ",".join(filters), "-ac", "1", "-c:a", "libvorbis", "-q:a", "6", dst], check=True)
         made += 1
         print(f"[{made}] {speaker}: {en}")
     for f in os.listdir(out):

@@ -352,9 +352,11 @@ namespace FantaLandia.Horror.Story
             ClearGoal();
             if (heard != null)
             {
+                // il commento degli amici, poi i ruggiti: almeno 10 secondi dopo la fine della trasmissione,
+                // e mai prima che il commento sia finito (le battute non si accavallano con le scosse)
                 float deadline = Time.time + 10f;
-                StartCoroutine(React(heard));
-                while (Time.time < deadline) yield return null;
+                yield return React(heard);
+                while (Time.time < deadline || Time.time < quietUntil) yield return null;
             }
         }
 

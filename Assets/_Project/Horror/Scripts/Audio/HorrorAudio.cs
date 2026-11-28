@@ -58,6 +58,8 @@ namespace FantaLandia.Horror.Audio
             s.pitch = pitch;
             s.volume = volume;
             s.maxDistance = maxDistance;
+            s.bypassReverbZones = voice;   // le voci restano pulite, senza l'eco delle stanze
+            s.dopplerLevel = voice ? 0f : 1f;
             s.clip = clip;
             s.Play();
         }
