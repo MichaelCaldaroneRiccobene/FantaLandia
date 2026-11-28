@@ -160,10 +160,26 @@ def clean_chain(pitch, tempo):
             "highpass=f=75", "afftdn=nr=8:nf=-42", "deesser=i=0.25",
             "adelay=40", "loudnorm=I=-18:TP=-2", "aresample=44100:resampler=soxr"]   # (loudnorm esce a 192 kHz: si ricampiona dopo)
 
+def encode(wav, filters, dst, pitch, tempo, extra):
+    """ffmpeg con un tempo massimo: se rubberband si blocca (capita, di rado) si rifà con il vecchio metodo."""
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af", "", "-ac", "1", "-c:a", "libvorbis", "-q:a", "6", dst]
+    try:
+        cmd[7] = ",".join(filters)
+        subprocess.run(cmd, check=True, timeout=60)
+        return
+    except (subprocess.TimeoutExpired, subprocess.CalledProcessError):
+        print("  (rubberband bloccato: uso il metodo semplice)")
+    t = (tempo / pitch) ** 0.5
+    simple = ["aresample=22050", f"asetrate=22050*{pitch:.4f}", "aresample=22050", f"atempo={t:.4f},atempo={t:.4f}", "highpass=f=75", "afftdn=nr=8:nf=-42",
+              "adelay=40", "loudnorm=I=-18:TP=-2", "aresample=44100:resampler=soxr"] + ([extra] if extra else [])
+    cmd[7] = ",".join(simple)
+    subprocess.run(cmd, check=True, timeout=120)
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", required=True)
     ap.add_argument("--force", action="store_true", help="rigenera anche le voci già presenti")
+    ap.add_argument("--skip-after", type=float, default=0, help="con --force: salta i file già rifatti dopo questo istante (secondi epoch)")
     ap.add_argument("--lang", default="it", help="it (voci italiane) o en (voci inglesi, modello VCTK in <models>/en_vctk)")
     args = ap.parse_args()
     if args.lang == "en": return main_en(args)
@@ -184,7 +200,7 @@ def main():
         k = key(speaker, text)
         wanted.add(k + ".ogg")
         dst = os.path.join(OUT, k + ".ogg")
-        if os.path.exists(dst) and not args.force: continue
+        if os.path.exists(dst) and (not args.force or os.path.getmtime(dst) > args.skip_after > 0): continue
         spoken = for_tts(text)
         if not spoken: continue
         model, pitch, speed, extra = VOICES.get(speaker, VOICES["vicino"])
@@ -194,7 +210,7 @@ def main():
             # tono: si cambia la frequenza di campionamento, poi si rimette a posto la durata; più un filo di pausa all'inizio
             filters = clean_chain(pitch, speed * GLOBAL_SPEED * (CARTOON_SPEED if speaker in CARTOON else HUMAN_SPEED))
             if extra: filters.append(extra)   # dopo la normalizzazione (così il volume della TV resta più basso)
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af", ",".join(filters), "-ac", "1", "-c:a", "libvorbis", "-q:a", "6", dst], check=True)
+            encode(wav, filters, dst, pitch, speed * GLOBAL_SPEED * (CARTOON_SPEED if speaker in CARTOON else HUMAN_SPEED), extra)
         made += 1
         print(f"[{made}] {speaker}: {text}")
     # via le voci di battute che non esistono più
@@ -221,7 +237,7 @@ def main_en(args):
         k = key(speaker, en)
         wanted.add(k + ".ogg")
         dst = os.path.join(out, k + ".ogg")
-        if os.path.exists(dst) and not args.force: continue
+        if os.path.exists(dst) and (not args.force or os.path.getmtime(dst) > args.skip_after > 0): continue
         vid, pitch, speed, extra = EN_VOICES.get(speaker, EN_VOICES["vicino"])
         spoken = re.sub(r"\.{3,}", ", ", en.replace('"', "")).strip(" ,")
         with tempfile.TemporaryDirectory() as tmp:
@@ -230,7 +246,7 @@ def main_en(args):
             tempo = (speed / pitch) ** 0.5
             filters = clean_chain(pitch, speed)
             if extra: filters.append(extra)
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af", ",".join(filters), "-ac", "1", "-c:a", "libvorbis", "-q:a", "6", dst], check=True)
+            encode(wav, filters, dst, pitch, speed, extra)
         made += 1
         print(f"[{made}] {speaker}: {en}")
     for f in os.listdir(out):
