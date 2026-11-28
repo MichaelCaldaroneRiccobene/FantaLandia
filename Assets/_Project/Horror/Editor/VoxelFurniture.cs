@@ -25,6 +25,9 @@ namespace FantaLandia.Horror.EditorTools
             Mailbox(); Tree(); Bush(); Car("Auto rossa", "#a3262a", false); Car("Auto blu", "#2a4a8a", false);
             Car("Station wagon verde", "#3c5e3a", true); Car("Station wagon beige", "#b9a77f", true); Car("Auto bianca", "#d8d8d2", false);
             Grill(); LawnChair(); TrashCan(); CeilingLamp(); Bulb(); PorchPillar();
+            // utilitarie anni '90, molto dettagliate (quella azzurra è la macchina della mamma di Tom, in garage)
+            Hatchback("Utilitaria rossa", "#a8282a", 0); Hatchback("Utilitaria azzurra", "#5a86ad", 1); Hatchback("Utilitaria gialla", "#c9a23a", 2);
+            Hatchback("Utilitaria bianca", "#dedcd2", 3); Hatchback("Utilitaria grigia", "#8a8d92", 4); Hatchback("Utilitaria verde", "#2f5a3e", 5);
             AssetDatabase.SaveAssets();
             Debug.Log("[FantaLandia Horror] Mobili voxel creati in " + Folder);
         }
@@ -830,6 +833,206 @@ namespace FantaLandia.Horror.EditorTools
             v.Paint(0, 3, 1, 1, 4, 3, tail); v.Paint(0, 3, 9, 1, 4, 11, tail);      // stop
             v.Fill(-1, 2, 5, 0, 3, 7, plate);
             return Save(name, v, BottomCenter(v, 30, 12));
+        }
+
+        /// <summary>
+        /// Utilitaria anni '90 a cubetti da 6 cm (3.7 x 1.4 x 1.6 m), il muso guarda +X. Molto dettagliata:
+        /// carrozzeria lucida con i passaruota e le linee delle portiere, maniglie, specchietti, modanatura laterale,
+        /// paraurti di plastica, mascherina a listelli, fari con la parabola, frecce, stop con retromarcia, targhe,
+        /// tubo di scarico, tergicristalli e tergilunotto, antenna; ruote con copricerchio a raggi; e dentro (si vede dai
+        /// vetri trasparenti) sedili con poggiatesta, divanetto, cruscotto, volante, leva del cambio, moquette.
+        /// variant: 3 o 5 porte (dispari = 5), ruggine (2, 5), barre sul tetto (1, 4).
+        /// </summary>
+        public static GameObject Hatchback(string name, string paintHex, int variant)
+        {
+            var v = new VoxelBuilder(0.06f) { shadeVariation = 0.012f };
+            ColorUtility.TryParseHtmlString(paintHex, out Color paintCol);
+            Color darkCol = paintCol * 0.55f; darkCol.a = 1f;
+            int paint = v.C(paintCol), paintDark = v.C(darkCol), glass = v.C("#2b3a47"), trim = v.C("#1c1d20"), plastic = v.C("#2c2c2f"),
+                tyre = v.C("#151515"), tyreSide = v.C("#262626"), rim = v.C("#a9adb2"), rimDark = v.C("#55585d"), hub = v.C("#3a3c40"),
+                lens = v.C("#e8ecef"), reflector = v.C("#b3b8be"), amber = v.C("#d8862a"), red = v.C("#a3161a"), white = v.C("#efeee6"),
+                plate = v.C("#ebe5c6"), ink = v.C("#2a2a66"), chrome = v.C("#cdd0d4"), seat = v.C("#3c414a"), seatDark = v.C("#2b2f37"),
+                dash = v.C("#1f2125"), carpet = v.C("#25272b"), rust = v.C("#7a4a2a"), wiper = v.C("#0f0f10");
+            bool fiveDoor = variant % 2 == 1, rusty = variant == 2 || variant == 5, rack = variant == 1 || variant == 4;
+            var rng = new System.Random(variant * 31 + 7);
+            const float wheelR = 5.5f, wheelY = 5.5f;
+            int[] wheelX = { 12, 49 };
+
+            // --- la scocca: dal paraurti dietro (x 1) al muso (x 60), alta fino alla cintura (y 12)
+            v.Fill(1, 3, 1, 61, 13, 26, paint);
+            // spigoli arrotondati davanti e dietro
+            foreach (int x in new[] { 1, 60 })
+            {
+                v.Carve(x, 3, 1, x + 1, 13, 3); v.Carve(x, 3, 24, x + 1, 13, 26);
+                v.Carve(x, 11, 1, x + 1, 13, 26); v.Carve(x, 3, 1, x + 1, 4, 26);
+            }
+            foreach (int x in new[] { 2, 59 }) { v.Carve(x, 3, 1, x + 1, 13, 2); v.Carve(x, 3, 25, x + 1, 13, 26); v.Carve(x, 12, 1, x + 1, 13, 26); }
+            // il cofano scende un filo verso il muso
+            v.Carve(57, 12, 1, 60, 13, 26);
+
+            // --- passaruota: incavi, la plastica nera del bordo, il fondo scuro
+            foreach (int xc in wheelX)
+                for (int x = xc - 9; x <= xc + 9; x++)
+                    for (int y = 0; y <= 12; y++)
+                    {
+                        float d = Mathf.Sqrt((x + 0.5f - xc) * (x + 0.5f - xc) + (y + 0.5f - wheelY) * (y + 0.5f - wheelY));
+                        for (int z = 1; z <= 25; z++)
+                        {
+                            bool well = z <= 6 || z >= 20;
+                            if (d < 7.2f && well) v.Clear(x, y, z);
+                            else if (d < 7.2f && (z == 7 || z == 19) && v.Has(x, y, z)) v.Set(x, y, z, trim);
+                            else if (d < 8.3f && (z == 1 || z == 25) && v.Has(x, y, z)) v.Set(x, y, z, plastic);
+                        }
+                    }
+
+            // --- ruote: pneumatico, fianco, copricerchio a raggi con il mozzo
+            foreach (int xc in wheelX)
+                foreach (bool left in new[] { true, false })
+                {
+                    int z0 = left ? 1 : 21, z1 = left ? 6 : 26, face = left ? 1 : 25;
+                    for (int x = xc - 6; x <= xc + 6; x++)
+                        for (int y = 0; y <= 11; y++)
+                        {
+                            float dx = x + 0.5f - xc, dy = y + 0.5f - wheelY, d = Mathf.Sqrt(dx * dx + dy * dy);
+                            if (d > wheelR) continue;
+                            for (int z = z0; z < z1; z++) v.Set(x, y, z, tyre);
+                            int c;
+                            if (d < 1.3f) c = hub;
+                            else if (d < 3.7f) c = Mathf.Sin(Mathf.Atan2(dy, dx) * 5f) > 0.35f ? rimDark : rim;
+                            else if (d < 4.4f) c = rim;
+                            else c = tyreSide;
+                            v.Set(x, y, face, c);
+                        }
+                }
+
+            // --- l'abitacolo: guscio di vetri e montanti, vuoto dentro
+            int Xf(int y) => 44 - Mathf.RoundToInt((y - 13) * 0.95f);   // parabrezza inclinato
+            int Xb(int y) => 3 + (y - 13);                                // portellone
+            int Zl(int y) => y >= 19 ? 3 : 2;
+            int Zr(int y) => y >= 19 ? 23 : 24;
+            int bPillar = fiveDoor ? 28 : 23, cPillarEnd = fiveDoor ? 14 : 18;
+            for (int y = 13; y <= 21; y++)
+                for (int x = Xb(y); x <= Xf(y); x++)
+                    for (int z = Zl(y); z <= Zr(y); z++)
+                    {
+                        bool frontShell = x >= Xf(y) - 1, backShell = x <= Xb(y) + 1, side = z == Zl(y) || z == Zr(y);
+                        if (!frontShell && !backShell && !side) continue; // dentro: vuoto
+                        int c;
+                        if (y == 13) c = frontShell ? trim : paint;                                   // cintura e base del parabrezza
+                        else if (frontShell) c = side ? paint : glass;                               // parabrezza e montanti A
+                        else if (backShell) c = side || y <= 15 ? paint : glass;                     // lunotto, montanti, portellone
+                        else if (y == 14) c = trim;                                                  // guarnizione sotto i finestrini
+                        else if (y == 21) c = paint;                                                 // gocciolatoio
+                        else if (x >= bPillar && x <= bPillar + 1) c = paint;                       // montante B
+                        else if (x <= cPillarEnd) c = paint;                                         // montante C, largo
+                        else if (fiveDoor && x == 15) c = trim;                                      // deflettore della porta dietro
+                        else c = glass;
+                        v.Set(x, y, z, c);
+                    }
+            // il tetto, con gli spigoli smussati
+            for (int x = Xb(22); x <= Xf(22); x++)
+                for (int z = 3; z <= 23; z++)
+                {
+                    bool corner = (x == Xb(22) || x == Xf(22)) && (z == 3 || z == 23);
+                    if (!corner) v.Set(x, 22, z, paint);
+                }
+            // moquette e interni (si vedono dai vetri)
+            v.Paint(Xb(13) + 2, 12, 3, Xf(13) - 1, 13, 24, carpet);
+            for (int y = 13; y <= 16; y++) v.Fill(37, y, 3, Mathf.Min(42, Xf(y) - 1), y + 1, 24, dash);                // cruscotto
+            v.Fill(38, 17, 3, Mathf.Min(40, Xf(17) - 1), 18, 24, dash);
+            foreach (int zc in new[] { 7 })                                                                         // volante (guida a sinistra)
+            {
+                for (int y = 15; y <= 18; y++) { v.Set(35, y, zc - 2, trim); v.Set(35, y, zc + 2, trim); }
+                for (int z = zc - 2; z <= zc + 2; z++) { v.Set(35, 15, z, trim); v.Set(35, 18, z, trim); }
+                v.Fill(36, 16, zc, 38, 17, zc + 1, trim);
+            }
+            v.Fill(33, 13, 12, 34, 16, 14, trim); v.Set(33, 16, 12, chrome);                                       // leva del cambio
+            foreach (int z0 in new[] { 4, 15 })                                                                     // sedili davanti
+            {
+                v.Fill(26, 13, z0, 32, 15, z0 + 7, seat);
+                v.Fill(24, 13, z0, 26, 20, z0 + 7, seat);
+                v.Fill(24, 20, z0 + 1, 26, 22, z0 + 6, seatDark);                                                   // poggiatesta
+                v.Fill(26, 14, z0, 32, 15, z0 + 1, seatDark);
+            }
+            v.Fill(12, 13, 4, 19, 15, 23, seat);                                                                    // divanetto dietro
+            v.Fill(10, 13, 4, 12, 19, 23, seat);
+            v.Fill(10, 19, 5, 12, 20, 22, seatDark);
+
+            // --- il muso: paraurti, mascherina, fari con la parabola, frecce, fendinebbia, targa, stemma
+            v.Fill(61, 3, 2, 62, 7, 25, plastic);
+            v.Paint(60, 7, 8, 61, 10, 19, trim);
+            for (int z = 8; z < 19; z++) v.Set(60, 8, z, plastic);                                                // listelli
+            foreach (int z0 in new[] { 2, 19 })
+            {
+                v.Paint(60, 8, z0, 61, 11, z0 + 6, lens);
+                v.Paint(60, 9, z0 + 1, 61, 10, z0 + 3, reflector);
+                v.Fill(61, 4, z0 + 1, 62, 5, z0 + 4, lens);                                                         // fendinebbia nel paraurti
+            }
+            v.Paint(60, 8, 1, 61, 10, 2, amber); v.Paint(60, 8, 25, 61, 10, 26, amber);
+            v.Paint(58, 9, 1, 60, 10, 2, amber); v.Paint(58, 9, 25, 60, 10, 26, amber);                         // frecce laterali
+            v.Fill(62, 4, 10, 63, 6, 17, plate);
+            for (int z = 11; z < 16; z += 2) v.Set(62, 5, z, ink);
+            v.Set(61, 10, 13, chrome);
+
+            // --- il retro: paraurti, fanali (stop, freccia, retromarcia), targa, maniglia del portellone, scarico, tergilunotto
+            v.Fill(0, 3, 2, 1, 7, 25, plastic);
+            foreach (int z0 in new[] { 2, 20 })
+            {
+                v.Paint(1, 8, z0, 2, 12, z0 + 5, red);
+                v.Paint(1, 11, z0, 2, 12, z0 + 5, amber);
+                v.Paint(1, 8, z0, 2, 9, z0 + 2, white);
+            }
+            v.Fill(0, 8, 10, 1, 10, 17, plate);
+            for (int z = 11; z < 16; z += 2) v.Set(0, 9, z, ink);
+            v.Fill(2, 14, 12, 3, 15, 15, chrome);
+            v.Fill(-1, 3, 5, 0, 4, 7, hub);
+            v.Set(Xb(16) - 1, 16, 13, wiper); v.Set(Xb(17) - 1, 17, 14, wiper); v.Set(Xb(18) - 1, 18, 15, wiper);
+
+            // --- i fianchi: modanatura, brancardo, linee delle portiere, maniglie, specchietti, sportello del carburante
+            foreach (int z in new[] { 1, 25 })
+            {
+                v.Paint(5, 7, z, 57, 8, z + 1, trim);
+                v.Paint(3, 3, z, 59, 4, z + 1, plastic);
+                foreach (int gx in fiveDoor ? new[] { 43, 29, 14 } : new[] { 43, 22 })
+                    v.Paint(gx, 4, z, gx + 1, 13, z + 1, paintDark);
+                int[] handles = fiveDoor ? new[] { 31, 17 } : new[] { 25 };
+                int outZ = z == 1 ? 0 : 26;
+                foreach (int hx in handles) v.Fill(hx, 11, outZ, hx + 3, 12, outZ + 1, chrome);
+                int mz = z == 1 ? -1 : 25;                                    // attaccati al montante A
+                v.Fill(41, 14, mz, 44, 16, mz + 3, paint);
+                v.Fill(41, 14, mz, 42, 16, mz + 3, glass);
+            }
+            v.Paint(7, 9, 25, 10, 11, 26, paintDark);
+
+            // --- tergicristalli, antenna, barre sul tetto
+            for (int z = 6; z <= 12; z++) v.Set(44, 14, z, wiper);
+            for (int z = 15; z <= 21; z++) v.Set(44, 14, z, wiper);
+            v.Fill(14, 23, 21, 15, 29, 22, wiper);
+            if (rack)
+                foreach (int z in new[] { 5, 21 })
+                {
+                    v.Fill(15, 24, z, 33, 25, z + 1, trim);
+                    foreach (int x in new[] { 15, 32 }) v.Set(x, 23, z, trim);
+                }
+
+            // --- ruggine sui bordi bassi (le più vecchie)
+            if (rusty)
+                for (int k = 0; k < 70; k++)
+                {
+                    int x = 3 + rng.Next(55), y = 3 + rng.Next(4), z = rng.Next(2) == 0 ? 1 : 25;
+                    if (v.Has(x, y, z)) v.Paint(x, y, z, x + 1, y + 1, z + 1, rust);
+                }
+
+            Color glassC = v.Palette[glass], chromeC = v.Palette[chrome], rimC = v.Palette[rim], lensC = v.Palette[lens];
+            bool Near(Color a, Color b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 0.06f;
+            return Save(name, v, BottomCenter(v, 62, 27), true, c =>
+            {
+                if (Near(c, glassC)) return EditorAssetUtil.Glass("Auto vetro", glassC, 0.42f);
+                if (Near(c, paintCol) || Near(c, darkCol)) return EditorAssetUtil.Mat("Vernice auto " + ColorUtility.ToHtmlStringRGB(c), c, 0.62f);
+                if (Near(c, chromeC) || Near(c, rimC)) return EditorAssetUtil.Mat("Cromo " + ColorUtility.ToHtmlStringRGB(c), c, 0.85f);
+                if (Near(c, lensC)) return EditorAssetUtil.Mat("Faro " + ColorUtility.ToHtmlStringRGB(c), c, 0.9f);
+                return null;
+            });
         }
 
         public static GameObject Grill()

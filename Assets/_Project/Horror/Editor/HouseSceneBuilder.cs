@@ -536,6 +536,16 @@ namespace FantaLandia.Horror.EditorTools
                 StreetLamp(parent, lampPrefab, new Vector3(x + 12f, 0.08f, -17.9f), 0f);
             }
 
+            // macchine parcheggiate lungo i marciapiedi (soprattutto utilitarie), ognuna un po' storta come capita
+            var parked = new (string car, float x, float z, float yaw)[]
+            {
+                ("Utilitaria rossa", -30f, -11.45f, 0f), ("Utilitaria gialla", -18.5f, -11.4f, 1.5f), ("Utilitaria bianca", 4.8f, -11.5f, -1f),
+                ("Utilitaria grigia", 21f, -11.4f, 0.5f), ("Station wagon verde", 33.5f, -11.6f, -1.2f),
+                ("Utilitaria verde", -24f, -16.5f, 181f), ("Auto blu", -7.5f, -16.6f, 179f), ("Utilitaria rossa", 16f, -16.45f, 180.5f),
+                ("Utilitaria bianca", 29.5f, -16.5f, 178.5f),
+            };
+            foreach (var c in parked) Place(VoxelFurniture.Get(c.car), parent, new Vector3(c.x, 0.01f, c.z), c.yaw);
+
         }
 
         static void StreetLamp(Transform parent, GameObject prefab, Vector3 pos, float yaw)
@@ -1165,6 +1175,8 @@ namespace FantaLandia.Horror.EditorTools
             Wall(g, "Garage lato", false, gx1 - 0.1f, gz0, gz1, 0f, gh, 0.2f, siding, new[] { Window(3.7f, 1.2f, 1.2f, 2.1f) }, glass, trim);
             SteppedRoof(g, "Tetto garage", gx0 - 0.1f, gx1 + 0.35f, gz0 - 0.35f, gz1 + 0.35f, gh, 5, 0.3f, true, roof, siding);
             Place(VoxelFurniture.Get("Portone garage"), g, new Vector3(9.35f, 0f, gz0 + 0.05f), 0f);
+            // la macchina della mamma di Tom, parcheggiata in retromarcia (il muso verso il portone)
+            Place(VoxelFurniture.Get("Utilitaria azzurra"), g, new Vector3(9.3f, 0.1f, 3.9f), 90f);
             Place(VoxelFurniture.Get("Scaffale"), g, new Vector3(12.1f, 0.1f, 3.8f), -90f);
             Place(VoxelFurniture.Get("Scatola grande"), g, new Vector3(11.6f, 0.1f, 6f), 10f);
             Floor("Vialetto garage", g, new Vector3(8f, 0f, -9f), new Vector3(10.7f, 0.03f, gz0), sidewalk, Surface.Concrete);

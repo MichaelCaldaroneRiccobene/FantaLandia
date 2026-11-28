@@ -215,15 +215,25 @@ namespace FantaLandia.EditorTools
                 case Top.TShirt:
                     b.Add(new Vector3(0f, H * 0.62f, front + (s.female ? 0.04f : 0f)), new Vector3(0.12f, 0.08f, 0.004f), c2); // stampa
                     break;
-                case Top.Jersey: // numero davanti e dietro
+                case Top.Jersey: // il numero 23 davanti e dietro (cifre a quadretti, ben leggibili), bordi chiari al collo
+                {
+                    string[][] digits = { new[] { "111", "001", "111", "100", "111" }, new[] { "111", "001", "111", "001", "111" } };
+                    const float cell = 0.017f;
                     foreach (float z in new[] { front, -front })
                         for (int d = 0; d < 2; d++)
                         {
-                            float x = (d - 0.5f) * 0.07f;
-                            b.Add(new Vector3(x, H * 0.55f, z), new Vector3(0.012f, 0.09f, 0.004f), c2);
-                            b.Add(new Vector3(x + 0.02f, H * 0.55f + 0.045f, z), new Vector3(0.04f, 0.012f, 0.004f), c2);
+                            float x0 = (d == 0 ? -1f : 1f) * 2.2f * cell * (z > 0f ? 1f : -1f); // dietro le cifre si leggono dall'altra parte
+                            for (int row = 0; row < 5; row++)
+                                for (int col = 0; col < 3; col++)
+                                    if (digits[d][row][col] == '1')
+                                    {
+                                        float cx = x0 + (col - 1) * cell * (z > 0f ? 1f : -1f);
+                                        b.Add(new Vector3(cx, H * 0.66f - row * cell, z), new Vector3(cell, cell, 0.004f), c2);
+                                    }
                         }
+                    b.Add(new Vector3(0f, H - 0.005f, D * 0.28f), new Vector3(W * 0.42f, 0.02f, 0.03f), c2); // bordo del collo
                     break;
+                }
                 case Top.Flannel: // quadri: strisce verticali e orizzontali, bottoni
                     for (float x = -W * 0.5f; x <= W * 0.5f; x += 0.07f)
                     {
