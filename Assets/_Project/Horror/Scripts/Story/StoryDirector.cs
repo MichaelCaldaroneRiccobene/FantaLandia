@@ -153,7 +153,9 @@ namespace FantaLandia.Horror.Story
             if (s <= (int)StartAt.Cantina) { Checkpoint(StartAt.Cantina); yield return Basement(); }
             Checkpoint(StartAt.Notiziario);
             yield return News();
-            yield return Credits();
+            // si passa subito al capitolo 2 (che comincia con "Un'ora dopo..."); senza la sua scena, i titoli di coda
+            if (Application.CanStreamedLevelBeLoaded(Chapter2Director.SceneName)) GoToChapter2();
+            else yield return Credits();
         }
 
         // ================================================================== 1. arrivo
@@ -881,7 +883,6 @@ namespace FantaLandia.Horror.Story
             HorrorAudio.Play2D(ProceduralAudio.Whisper(), 0.25f, 0.7f);
             yield return new WaitForSeconds(2.5f);
             Lock(true);
-            endTitle = FantaLandia.Horror.UI.Loc.T("Fine del capitolo 1\n\n<size=22>Continua...</size>");
             for (float t = 0f; t < 1f; t += Time.deltaTime / 3f) { fade = t; yield return null; }
             fade = 1f;
         }
@@ -974,6 +975,16 @@ namespace FantaLandia.Horror.Story
         }
 
         /// <summary>Titoli di coda dopo "Fine del capitolo 1".</summary>
+        /// <summary>Il capitolo 2, subito (resta nero: il capitolo 2 parte da nero con "Un'ora dopo...").</summary>
+        static void GoToChapter2()
+        {
+            FantaLandia.Horror.UI.GameSettings.Checkpoint = Chapter2Director.CheckpointBase;
+            PendingStart = Chapter2Director.CheckpointBase;
+            FantaLandia.Horror.UI.NotebookMenu.SuppressAutoOpen = true;
+            FantaLandia.Horror.UI.IntroSequence.SkipLogo = true;
+            UnityEngine.SceneManagement.SceneManager.LoadScene(Chapter2Director.SceneName);
+        }
+
         IEnumerator Credits()
         {
             yield return new WaitForSeconds(4f);
