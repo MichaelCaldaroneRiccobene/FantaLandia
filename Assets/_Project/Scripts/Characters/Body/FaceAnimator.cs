@@ -32,6 +32,7 @@ namespace FantaLandia.Characters.Body
         float blinkStart = -10f, nextBlink;
         float brow, browTarget;
         float lookW;
+        float headYaw, headPitch;   // dove guarda la testa adesso (si avvicina piano al bersaglio: niente scatti)
         Vector2 wander, wanderTarget;
         float nextWander;
 
@@ -129,8 +130,13 @@ namespace FantaLandia.Characters.Body
                 Vector3 l = root.InverseTransformDirection(dir);
                 float yaw = Mathf.Clamp(Mathf.Atan2(l.x, l.z) * Mathf.Rad2Deg, -70f, 70f);
                 float pitch = Mathf.Clamp(Mathf.Atan2(l.y, new Vector2(l.x, l.z).magnitude) * Mathf.Rad2Deg, -35f, 35f);
-                Quaternion want = root.rotation * Quaternion.Euler(-pitch, yaw, 0f);
-                head.rotation = Quaternion.Slerp(head.rotation, want, lookW * 0.85f);
+                // la testa gira come una testa vera: parte piano, accelera, rallenta arrivando (niente scatti quando cambia bersaglio)
+                float k = 1f - Mathf.Exp(-4f * dt);
+                headYaw = Mathf.LerpAngle(headYaw, yaw, k);
+                headPitch = Mathf.Lerp(headPitch, pitch, k);
+                Quaternion want = root.rotation * Quaternion.Euler(-headPitch, headYaw, 0f);
+                float w = lookW * lookW * (3f - 2f * lookW);
+                head.rotation = Quaternion.Slerp(head.rotation, want, w * 0.85f);
 
                 // il corpo si gira se il bersaglio è troppo di lato e il personaggio è fermo
                 if (turnBody && motor != null && !motor.IsTraversing && !motor.IsSeated && motor.CurrentSpeed < 0.1f)

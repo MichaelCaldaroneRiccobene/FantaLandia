@@ -491,7 +491,7 @@ namespace FantaLandia.Horror.Story
                 }, 10f, () => DialogueSystem.Insert((Speakers.Muark, "...Vado io. Non possiamo lasciarlo lì.")))
                 .Say(Speakers.Tom, "Apri, fallo entrare e chiudi subito. Subito, hai capito?"), tom, 9f);
             Job(tom, Actor(tom).WalkTo(stairsBottom.position + new Vector3(-0.6f, 0f, 0.8f)));
-            if (cellarDoor != null) { cellarDoor.Unlock(); cellarDoor.Open(1); }
+            if (cellarDoor != null) cellarDoor.Unlock(); // la porta la apre Muark
         }
 
         IEnumerator Bang(Vector3 at, int times)

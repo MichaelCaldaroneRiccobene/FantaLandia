@@ -414,6 +414,7 @@ namespace FantaLandia.Horror.EditorTools
             var glow = new List<Renderer>();
             foreach (var r in world.GetComponentsInChildren<Renderer>(true))
             {
+                if (r.GetComponentInParent<CharacterMotor>() != null) continue; // i personaggi (il riflesso negli occhi non è una lampada)
                 if (tv != null && r.transform.IsChildOf(tv.transform)) continue;
                 if (generator != null && r.transform.IsChildOf(generator.transform)) continue;
                 foreach (var m in r.sharedMaterials)
@@ -957,7 +958,7 @@ namespace FantaLandia.Horror.EditorTools
                     bulbPivots.Add(hang);
                 }
                 Place(VoxelFurniture.Get("Lampadina"), hang, at, 0f);
-                var bulb = PointLight(hang, ch2 ? "Luce cantina" : "Luce cantina (spenta)", at + Vector3.down * 0.5f, 6f, ch2 ? 0.95f : 1.1f, new Color(1f, 0.8f, 0.52f), true);
+                var bulb = PointLight(hang, ch2 ? "Luce cantina" : "Luce cantina (spenta)", at + Vector3.down * 0.5f, ch2 ? 7.5f : 6f, ch2 ? 1.7f : 1.1f, new Color(1f, 0.8f, 0.52f), true);
                 bulb.enabled = ch2;
                 cellarBulbs.Add(bulb);
             }
@@ -976,7 +977,7 @@ namespace FantaLandia.Horror.EditorTools
             Material damp = M("Macchia umido", "#4c4a44");
             Material beam = M("Trave", "#3a2a1c");
             Material pipe = M("Tubo", "#5a5650", 0.5f);
-            Material puddle = M("Pozza", "#08090b", 0.6f); // meno lucida: rifletteva le lampadine come uno specchio
+            Material puddle = M("Pozza", "#0a0b0c", 0.22f); // meno lucida: rifletteva le lampadine come uno specchio
             Material plank = M("Asse vecchia", "#4e3a26");
             Material mattress = M("Materasso macchiato", "#8a8270");
             const float ix0 = X0 + 0.3f, ix1 = X1 - 0.3f, iz0 = Z0 + 0.3f, iz1 = Z1 - 0.3f;
@@ -1110,8 +1111,8 @@ namespace FantaLandia.Horror.EditorTools
 
             // pozza d'acqua sotto la caldaia e assi vecchie per terra
             // pozza d'acqua sotto la caldaia: forma irregolare, lucida (riflette le lampadine), con un alone di cemento bagnato
-            HorrorVisuals.Puddle(b, new Vector3(4.95f, FB + 0.0065f, 9.25f), 0.62f, 3, puddle, M("Cemento bagnato", "#2e2d2a", 0.3f));
-            HorrorVisuals.Puddle(b, new Vector3(3.95f, FB + 0.0065f, 8.75f), 0.25f, 7, puddle, M("Cemento bagnato", "#2e2d2a", 0.3f));
+            HorrorVisuals.Puddle(b, new Vector3(4.95f, FB + 0.0065f, 9.25f), 0.62f, 3, puddle, M("Cemento bagnato", "#2e2d2a", 0.12f));
+            HorrorVisuals.Puddle(b, new Vector3(3.95f, FB + 0.0065f, 8.75f), 0.25f, 7, puddle, M("Cemento bagnato", "#2e2d2a", 0.12f));
             for (int i = 0; i < 7; i++)
             {
                 var p = new Vector2(Mathf.Lerp(ix0 + 0.5f, ix1 - 0.5f, R()), Mathf.Lerp(iz0 + 0.5f, iz1 - 0.5f, R()));

@@ -452,7 +452,7 @@ namespace FantaLandia.EditorTools
 
         class Mats
         {
-            public Material skin, shade, hair, lips, lipsLower, eyeWhite, pupil, dark, lash, brow, blush, stubble, mouth, under, trim;
+            public Material skin, shade, hair, lips, lipsLower, eyeWhite, pupil, dark, glint, lash, brow, blush, stubble, mouth, under, trim;
         }
 
         [MenuItem("FantaLandia/Crea modelli personaggi")]
@@ -477,12 +477,13 @@ namespace FantaLandia.EditorTools
                 shade = EditorAssetUtil.Mat($"{s.id} Pelle ombra", s.skin * 0.86f),
                 hair = EditorAssetUtil.Mat($"{s.id} Capelli", s.hair, 0.25f),
                 lips = EditorAssetUtil.Mat($"{s.id} Labbra", s.lips),
-                eyeWhite = EditorAssetUtil.Mat("Occhi bianco", new Color(0.95f, 0.95f, 0.92f), 0.5f),
-                pupil = EditorAssetUtil.Mat($"{s.id} Iride", s.pupil, 0.6f),
+                eyeWhite = EditorAssetUtil.Mat("Occhi bianco", new Color(0.93f, 0.92f, 0.89f), 0.88f),   // occhi lucidi, umidi
+                pupil = EditorAssetUtil.Mat($"{s.id} Iride", s.pupil, 0.92f),
                 under = EditorAssetUtil.Mat($"{s.id} Intimo", s.underwear, 0.2f),
                 trim = EditorAssetUtil.Mat($"{s.id} Intimo bordo", s.trim, 0.2f),
                 lipsLower = EditorAssetUtil.Mat($"{s.id} Labbro inferiore", Color.Lerp(s.lips, Color.white, 0.12f), 0.35f),
-                dark = EditorAssetUtil.Mat("Pupilla", new Color(0.03f, 0.03f, 0.04f), 0.8f),
+                dark = EditorAssetUtil.Mat("Pupilla", new Color(0.02f, 0.02f, 0.025f), 0.97f),
+                glint = EditorAssetUtil.Emissive("Riflesso degli occhi", new Color(1f, 0.98f, 0.95f), 0.9f), // il puntino di luce: si vede anche al buio
                 mouth = EditorAssetUtil.Mat("Interno bocca", new Color(0.25f, 0.07f, 0.07f)),
                 lash = EditorAssetUtil.Mat("Ciglia", new Color(0.07f, 0.05f, 0.05f)),
                 brow = EditorAssetUtil.Mat($"{s.id} Sopracciglia", s.hair * 0.75f),
@@ -756,7 +757,7 @@ namespace FantaLandia.EditorTools
                 var iris = new BoxMesh(irisPos);
                 iris.Add(irisPos, new Vector3(0.024f, 0.026f, 0.006f), m.pupil);
                 iris.Add(irisPos + new Vector3(0f, 0f, 0.0025f), new Vector3(0.011f, 0.014f, 0.004f), m.dark);
-                iris.Add(irisPos + new Vector3(c * 0.006f, 0.007f, 0.0045f), new Vector3(0.006f, 0.006f, 0.003f), m.eyeWhite);
+                iris.Add(irisPos + new Vector3(c * 0.006f, 0.007f, 0.0045f), new Vector3(0.006f, 0.006f, 0.003f), m.glint);
 
                 // palpebra (perno sul bordo superiore dell'occhio: scala in Y per sbattere)
                 Vector3 lidPos = new Vector3(ex, ey + 0.015f, face + 0.0085f);
@@ -816,7 +817,7 @@ namespace FantaLandia.EditorTools
                 var iris = new BoxMesh(irisPos);
                 iris.Add(irisPos, new Vector3(0.019f, 0.019f, 0.006f), m.pupil);
                 iris.Add(irisPos + new Vector3(0f, 0f, 0.0025f), new Vector3(0.009f, 0.011f, 0.004f), m.dark);
-                iris.Add(irisPos + new Vector3(c * 0.005f, 0.004f, 0.0045f), new Vector3(0.005f, 0.005f, 0.003f), m.eyeWhite);
+                iris.Add(irisPos + new Vector3(c * 0.005f, 0.004f, 0.0045f), new Vector3(0.0045f, 0.0045f, 0.003f), m.glint);
 
                 Vector3 lidPos = new Vector3(ex, ey + 0.011f, face + 0.0085f);
                 var lid = new BoxMesh(lidPos);
