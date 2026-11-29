@@ -9,6 +9,7 @@ namespace FantaLandia.Fisica
         bool showHelp = true;
         GUIStyle title, text, small;
         LabZone lastZone;
+        Wetness wet;
         float zoneShownAt = -10f;
 
         void Update()
@@ -37,6 +38,15 @@ namespace FantaLandia.Fisica
             float a = lastZone != null ? Mathf.Clamp01(1f - (Time.time - zoneShownAt - 4f)) : 0f;
             if (a > 0f && !string.IsNullOrEmpty(lastZone.description))
                 Shadowed(new Rect(sw * 0.2f, 56f, sw * 0.6f, 60f), lastZone.description, text, a);
+
+            // lo stato del personaggio (per vedere i numeri delle simulazioni)
+            if (player != null)
+            {
+                if (wet == null) wet = player.GetComponentInChildren<Wetness>();
+                string state = player.Swimming ? "Nuoto" : player.WaterDepth > 0.02f ? $"In acqua fino a {player.WaterDepth:0.00} m" : player.Grounded ? "A terra" : "In aria";
+                if (wet != null && wet.Average > 0.01f) state += $"   ·   bagnato {wet.Average * 100f:0}%";
+                Shadowed(new Rect(16f, 16f, sw * 0.4f, 24f), state, small, 0.85f);
+            }
 
             if (player != null && !player.thirdPerson)
             {

@@ -49,6 +49,10 @@ namespace FantaLandia.Characters.Body
         public float externalLean;
         [Tooltip("Il controller del giocatore dice che è in aria (salto, caduta): gambe raccolte, piedi staccati da terra")]
         public bool externalAirborne;
+        [Tooltip("Il controller dice che sta nuotando: bracciate a stile libero e gambe che battono (il corpo lo inclina lui)")]
+        public bool externalSwim;
+        [Tooltip("Velocità delle bracciate (cicli al secondo)")]
+        public float swimRate = 0.8f;
 
         [Tooltip("Seduto per volere esterno (il giocatore in prima persona non ha un CharacterMotor)")]
         public bool externalSeated;
@@ -222,7 +226,7 @@ namespace FantaLandia.Characters.Body
             if (wasTraversing && !traversing) OnTraversalEnded();
             if (traversing) airVy = vy;
             wasTraversing = traversing;
-            bool airborne = externalAirborne && !traversing;
+            bool airborne = (externalAirborne || externalSwim) && !traversing;
             if (wasAirborne && !airborne) OnTraversalEnded(); // atterraggio: piedi a terra e molla del bacino
             if (airborne) airVy = vy;
             wasAirborne = airborne;
@@ -235,6 +239,7 @@ namespace FantaLandia.Characters.Body
             for (int i = 0; i < 4; i++) { ikTargetWeight[i] = 0f; hasEndRotation[i] = false; }
 
             if (traversing) BuildTraversal(motor.Traversal, breath);
+            else if (airborne && externalSwim) BuildSwim(dt);
             else if (airborne) BuildAir(breath);
             else BuildGround(dt, breath);
             ApplyDisabledArms();
@@ -1064,6 +1069,29 @@ namespace FantaLandia.Characters.Body
             Rot(BodyPart.ForearmL, -30f, 0f, 0f); Rot(BodyPart.ForearmR, -30f, 0f, 0f);
             Rot(BodyPart.Abdomen, 6f - breath, 0f, 0f);
             Rot(BodyPart.Head, 8f * falling, 0f, 0f); // scendendo guarda dove atterra
+        }
+
+        float swimPhase;
+
+        /// <summary>Stile libero (il corpo inclinato in avanti lo mette il controller): braccia che girano alternate, gambe che battono.</summary>
+        void BuildSwim(float dt)
+        {
+            desiredHipsLocal = hipsRest;
+            swimPhase += dt * swimRate * Mathf.PI * 2f;
+            float a = swimPhase;
+            // braccio: da avanti in alto (-170) giù fino al fianco (0), poi recupero fuori dall'acqua
+            float armL = -85f + 85f * Mathf.Cos(a), armR = -85f + 85f * Mathf.Cos(a + Mathf.PI);
+            Rot(BodyPart.UpperArmL, armL, 0f, -12f - 18f * Mathf.Max(0f, Mathf.Sin(a)));
+            Rot(BodyPart.UpperArmR, armR, 0f, 12f + 18f * Mathf.Max(0f, Mathf.Sin(a + Mathf.PI)));
+            Rot(BodyPart.ForearmL, -20f - 35f * Mathf.Max(0f, Mathf.Sin(a)), 0f, 0f);
+            Rot(BodyPart.ForearmR, -20f - 35f * Mathf.Max(0f, Mathf.Sin(a + Mathf.PI)), 0f, 0f);
+            float kick = Mathf.Sin(a * 3f);
+            Rot(BodyPart.ThighL, 12f * kick, 0f, 0f); Rot(BodyPart.ShinL, 18f + 10f * kick, 0f, 0f);
+            Rot(BodyPart.ThighR, -12f * kick, 0f, 0f); Rot(BodyPart.ShinR, 18f - 10f * kick, 0f, 0f);
+            Rot(BodyPart.FootL, 35f, 0f, 0f); Rot(BodyPart.FootR, 35f, 0f, 0f);
+            // la testa guarda avanti (il corpo è quasi orizzontale) e gira per respirare
+            Rot(BodyPart.Head, -55f, 25f * Mathf.Max(0f, Mathf.Sin(a + 0.6f)), 0f);
+            Rot(BodyPart.Chest, 0f, 10f * Mathf.Sin(a), 0f);
         }
 
         void FallPose()

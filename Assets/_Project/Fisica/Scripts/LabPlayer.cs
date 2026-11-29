@@ -122,29 +122,45 @@ namespace FantaLandia.Fisica
             // --- dove sono (acqua, neve, fango...)
             CurrentZone = LabZone.At(transform.position + Vector3.up * 0.3f);
             float zoneFactor = CurrentZone != null ? CurrentZone.speedFactor : 1f;
+            UpdateWater();
 
-            // --- movimento a terra, rispetto alla direzione della camera
+            // --- movimento, rispetto alla direzione della camera
             Vector2 input = mouseLocked ? Vector2.ClampMagnitude(LabInput.Move, 1f) : Vector2.zero;
-            IsCrouching = LabInput.Crouch && controller.isGrounded;
+            IsCrouching = LabInput.Crouch && controller.isGrounded && !Swimming;
             IsRunning = LabInput.Run && !IsCrouching && input.y > 0.1f;
-            float speed = (IsCrouching ? crouchSpeed : IsRunning ? runSpeed : walkSpeed) * zoneFactor;
+            float speed;
+            if (Swimming) speed = IsRunning ? swimFastSpeed : swimSpeed;
+            else
+            {
+                // guadando si va sempre più piano man mano che l'acqua sale
+                float wade = Mathf.Lerp(1f, 0.42f, Mathf.Clamp01(WaterDepth / 1.3f));
+                speed = (IsCrouching ? crouchSpeed : IsRunning ? runSpeed : walkSpeed) * zoneFactor * wade;
+            }
             Quaternion yawRot = Quaternion.Euler(0f, yaw, 0f);
             Vector3 wish = yawRot * new Vector3(input.x, 0f, input.y) * speed;
-            float accel = controller.isGrounded ? 14f : 3f;
+            float accel = Swimming ? 2.5f : controller.isGrounded ? 14f : 3f;
             Vector3 flat = new Vector3(velocity.x, 0f, velocity.z);
-            flat = Vector3.MoveTowards(flat, wish, accel * speed * dt + 0.0001f);
+            flat = Vector3.MoveTowards(flat, wish, accel * Mathf.Max(speed, 1f) * dt + 0.0001f);
 
-            if (controller.isGrounded)
+            if (Swimming)
+            {
+                // a galla: la testa resta fuori; C va sotto, Spazio torna su
+                float target = water.HeightAt(transform.position) - swimFloat - (LabInput.Crouch ? 1.2f : 0f);
+                verticalSpeed = Mathf.Clamp((target - transform.position.y) * 3f, -1.6f, 1.6f);
+                if (LabInput.Jump && mouseLocked) verticalSpeed = 2.2f;
+            }
+            else if (controller.isGrounded)
             {
                 verticalSpeed = -2f; // resta incollato al terreno in discesa
-                if (LabInput.Jump && !IsCrouching && mouseLocked) verticalSpeed = jumpSpeed * Mathf.Lerp(0.6f, 1f, zoneFactor);
+                if (LabInput.Jump && !IsCrouching && mouseLocked) verticalSpeed = jumpSpeed * Mathf.Lerp(0.6f, 1f, zoneFactor) * Mathf.Lerp(1f, 0.55f, Mathf.Clamp01(WaterDepth));
             }
-            else verticalSpeed -= gravity * dt;
+            else verticalSpeed -= gravity * (WaterDepth > 0.6f ? 0.35f : 1f) * dt; // in acqua si cade piano
 
             velocity = new Vector3(flat.x, verticalSpeed, flat.z);
             controller.Move(velocity * dt);
+            WaterEffects(flat, dt);
 
-            // --- il corpo: in prima persona guarda dove guarda la camera; in terza si gira verso dove cammina
+            // --- il corpo: in prima persona guarda dove guarda la camera; in terza si gira verso dove si muove
             if (!thirdPerson) bodyYaw = yaw;
             else if (flat.sqrMagnitude > 0.04f)
             {
@@ -153,16 +169,89 @@ namespace FantaLandia.Fisica
             }
             transform.rotation = Quaternion.Euler(0f, bodyYaw, 0f);
 
+            // nuotando il corpo si stende in avanti (ruota attorno al bacino)
+            swimT = Mathf.MoveTowards(swimT, Swimming ? 1f : 0f, dt * 1.8f);
+            if (body != null)
+            {
+                Vector3 hip = new Vector3(0f, 0.95f, 0f);
+                Quaternion tilt = Quaternion.Euler(72f * swimT * swimT * (3f - 2f * swimT), 0f, 0f);
+                body.transform.localRotation = tilt;
+                body.transform.localPosition = hip - tilt * hip;
+            }
+
             crouchT = Mathf.MoveTowards(crouchT, IsCrouching ? 1f : 0f, dt * 4f);
             // in aria da più di un attimo (non per un gradino): il corpo salta davvero, non resta coi piedi a terra
             airTime = controller.isGrounded ? 0f : airTime + dt;
             if (animator != null)
             {
-                animator.externalAirborne = airTime > 0.08f || verticalSpeed > 0.5f;
+                animator.externalSwim = Swimming;
+                animator.swimRate = 0.45f + flat.magnitude * 0.35f;
+                animator.externalAirborne = !Swimming && (airTime > 0.08f || verticalSpeed > 0.5f) && WaterDepth < 1f;
                 animator.gaitOverride = IsRunning ? Gait.Jog : Gait.Walk;
-                animator.speedOverride = speed;
+                animator.speedOverride = Mathf.Max(0.5f, speed);
                 animator.externalCrouch = crouchT * 0.5f;
             }
+        }
+
+        // ------------------------------------------------------------------ acqua
+
+        [Header("Acqua")]
+        public float swimSpeed = 1.3f;
+        public float swimFastSpeed = 2.3f;
+        [Tooltip("Nuotando, quanto stanno i piedi (l'origine) sotto il pelo dell'acqua")]
+        public float swimFloat = 1.25f;
+        [Tooltip("Si nuota quando l'acqua sopra il fondo è più alta di così")]
+        public float swimDepth = 1.4f;
+
+        /// <summary>Quanta acqua c'è sopra i piedi (0 = asciutto).</summary>
+        public float WaterDepth { get; private set; }
+        public bool Swimming { get; private set; }
+
+        WaterBody water;
+        float swimT, wadeSplashAt;
+        bool wasInWater;
+
+        void UpdateWater()
+        {
+            water = WaterBody.At(transform.position);
+            if (water == null) { WaterDepth = 0f; Swimming = false; return; }
+            float surface = water.HeightAt(transform.position);
+            WaterDepth = Mathf.Max(0f, surface - transform.position.y);
+            // quanto è profondo qui: dal fondo (raggio verso il basso) al pelo dell'acqua
+            float bottom = transform.position.y - 50f;
+            if (Physics.Raycast(transform.position + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, 50f, ~(1 << 2), QueryTriggerInteraction.Ignore))
+                bottom = hit.point.y;
+            float deep = surface - bottom;
+            Swimming = Swimming ? deep > swimDepth - 0.15f : deep > swimDepth && WaterDepth > swimDepth - 0.3f;
+        }
+
+        void WaterEffects(Vector3 flat, float dt)
+        {
+            bool inWater = WaterDepth > 0.05f;
+            if (water != null)
+            {
+                // caduta in acqua: schizzo
+                if (inWater && !wasInWater) water.Splash(transform.position + Vector3.up * WaterDepth, Mathf.Max(0.4f, -velocity.y * 0.35f));
+                float sp = flat.magnitude;
+                if (inWater && sp > 0.2f)
+                {
+                    // onde davanti a chi cammina o nuota
+                    Vector3 at = transform.position + flat.normalized * 0.35f;
+                    water.Disturb(at, Swimming ? 0.7f : 0.45f, sp * (Swimming ? 0.05f : 0.035f) * dt * 60f);
+                    // guadando con l'acqua bassa, ogni tanto uno spruzzo ai piedi
+                    if (!Swimming && WaterDepth < 0.8f && Time.time > wadeSplashAt)
+                    {
+                        wadeSplashAt = Time.time + Mathf.Lerp(0.5f, 0.28f, sp / runSpeed);
+                        water.Splash(transform.position + flat.normalized * 0.2f, 0.18f + sp * 0.06f);
+                    }
+                    if (Swimming && Time.time > wadeSplashAt)
+                    {
+                        wadeSplashAt = Time.time + 0.6f / Mathf.Max(0.5f, animator != null ? animator.swimRate : 1f);
+                        water.Splash(transform.position + flat.normalized * 0.8f + Vector3.up * swimFloat, 0.22f);
+                    }
+                }
+            }
+            wasInWater = inWater;
         }
 
         void LateUpdate()
