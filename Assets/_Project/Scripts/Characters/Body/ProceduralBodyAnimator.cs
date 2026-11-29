@@ -148,7 +148,8 @@ namespace FantaLandia.Characters.Body
         float vy, airVy, exertion, breathPhase;
         float crouch, crouchVel;
         bool wasTraversing, wasAirborne;
-        float lastRootY;
+        float lastRootY, stepSmooth;
+        float landT, landStrength;
         float settleTimer;
 
         // limbi IK: 0 = gamba sx, 1 = gamba dx, 2 = braccio sx, 3 = braccio dx
@@ -200,6 +201,7 @@ namespace FantaLandia.Characters.Body
             if (dt <= 0f) return;
 
             UpdateKinematics(dt);
+            landT = Mathf.MoveTowards(landT, 0f, dt / Mathf.Lerp(0.25f, 0.55f, landStrength));
 
             // svenuto: si accascia a terra; al risveglio si rialza
             bool ko = health != null && health.IsUnconscious;
@@ -272,9 +274,11 @@ namespace FantaLandia.Characters.Body
             float rootDy = transform.position.y - lastRootY;
             lastRootY = transform.position.y;
             Vector3 prevLocal = hips.localPosition + Vector3.up * lastCrouch;
-            if (!traversing && Mathf.Abs(rootDy) > 0.001f && Mathf.Abs(rootDy) < 0.6f && hips.parent != null)
-                prevLocal -= hips.parent.InverseTransformVector(Vector3.up * rootDy);
-            float vk = Mathf.Abs(rootDy) > 0.001f ? 1f - Mathf.Exp(-16f * dt) : hk;
+            // (una pendenza fa scendere l'origine di pochi millimetri a frame: quella il bacino la segue subito)
+            bool stepSnap = !traversing && Mathf.Abs(rootDy) > 0.05f && Mathf.Abs(rootDy) < 0.6f && hips.parent != null;
+            if (stepSnap) prevLocal -= hips.parent.InverseTransformVector(Vector3.up * rootDy);
+            stepSmooth = stepSnap ? 1f : Mathf.MoveTowards(stepSmooth, 0f, dt * 6f);
+            float vk = stepSmooth > 0f ? 1f - Mathf.Exp(-16f * dt) : hk;
             Vector3 hp = new Vector3(Mathf.Lerp(prevLocal.x, desiredHipsLocal.x, hk), Mathf.Lerp(prevLocal.y, desiredHipsLocal.y, Mathf.Min(hk, vk)), Mathf.Lerp(prevLocal.z, desiredHipsLocal.z, hk));
             hips.localPosition = hp + Vector3.down * crouch;
             lastCrouch = crouch;
@@ -319,6 +323,8 @@ namespace FantaLandia.Characters.Body
             PlantFootAt(feet[0], footL.position);
             PlantFootAt(feet[1], footR.position);
             crouchVel += Mathf.Max(0f, -airVy) * landingImpulse;
+            landStrength = Mathf.Clamp01((-airVy - 1f) / 5f);
+            if (landStrength > 0.05f) landT = 1f;
         }
 
         void PlantFootAt(Foot f, Vector3 p)
@@ -365,7 +371,10 @@ namespace FantaLandia.Characters.Body
             {
                 Ground(c + dir * toe, out Vector3 a, out _);
                 Ground(c - dir * heel, out Vector3 b, out _);
-                return Mathf.Abs(a.y - b.y) < tol + Vector3.Distance(a, b) * 0.25f; // su una pendenza regolare va bene
+                if (Mathf.Abs(a.y - b.y) < tol) return true;
+                Ground(c, out Vector3 m, out _);
+                float mid = Mathf.Lerp(b.y, a.y, heel / (toe + heel));
+                return Mathf.Abs(m.y - mid) < 0.015f; // tre punti in fila: è una pendenza, non uno spigolo
             }
         }
 
@@ -434,7 +443,9 @@ namespace FantaLandia.Characters.Body
             float restY = root.y + hipsRest.y;
             float stepLift = 0f;
             foreach (Foot f in feet) if (f.stepping) stepLift = Mathf.Max(stepLift, Mathf.Sin(Mathf.PI * Mathf.Clamp01(f.t)));
-            float hipY = Mathf.Min(restY, reach) + gait.bob * sf * stepLift - externalCrouch;
+            // dopo un atterraggio: giù di colpo e poi su (curva che parte forte e si spegne)
+            float land = landStrength * landT * landT;
+            float hipY = Mathf.Min(restY, reach) + gait.bob * sf * stepLift - externalCrouch - 0.26f * land;
             float hipsX = 0f;
             if (female) { hipsX = 0.035f * supportSide * idle; hipY -= 0.012f * idle; }
             else hipsX = Mathf.Sin(Time.time * 0.4f) * 0.01f * idle;
@@ -477,6 +488,17 @@ namespace FantaLandia.Characters.Body
             Rot(BodyPart.ForearmR, gait.elbow * sf - 12f * idle, 0f, 0f);
             Rot(BodyPart.HandL, 0f, 0f, 4f * idle);
             Rot(BodyPart.HandR, 0f, 0f, -4f * idle);
+            if (land > 0.01f)
+            {
+                // assorbe l'urto: busto in avanti, testa su, braccia giù e un po' aperte
+                Add(BodyPart.Abdomen, 30f * land, 0f, 0f);
+                Add(BodyPart.Chest, 10f * land, 0f, 0f);
+                Add(BodyPart.Head, -24f * land, 0f, 0f);
+                Add(BodyPart.UpperArmL, -18f * land, 0f, -22f * land);
+                Add(BodyPart.UpperArmR, -18f * land, 0f, 22f * land);
+                Add(BodyPart.ForearmL, -25f * land, 0f, 0f);
+                Add(BodyPart.ForearmR, -25f * land, 0f, 0f);
+            }
             if (crouchAmount > 0.01f)
             {
                 // accucciato: schiena in avanti, testa su a guardare avanti, braccia pronte davanti
