@@ -50,8 +50,18 @@ namespace FantaLandia.Horror.Audio
 
         // ------------------------------------------------------------------ passi e oggetti
 
+        /// <summary>Un passo: registrato se c'è (camminando o correndo), altrimenti generato.</summary>
+        public static AudioClip Footstep(Surface surface, int variant, bool running)
+        {
+            var lib = SoundLibrary.Instance;
+            if (lib != null) { var rec = lib.Step(surface, running); if (rec != null) return rec; }
+            return Footstep(surface, variant);
+        }
+
         public static AudioClip Footstep(Surface surface, int variant)
         {
+            var lib = SoundLibrary.Instance;
+            if (lib != null) { var rec = lib.Step(surface, false); if (rec != null) return rec; }
             return Build($"passo_{surface}_{variant}", 0.18f, (d, r) =>
             {
                 float cutoff = surface == Surface.Grass ? 2500f : surface == Surface.Wood ? 900f : surface == Surface.Carpet ? 380f : 1800f;
@@ -74,6 +84,7 @@ namespace FantaLandia.Horror.Audio
 
         public static AudioClip Knock()
         {
+            if (SoundLibrary.Instance != null && SoundLibrary.Instance.knock != null) return SoundLibrary.Instance.knock;
             return Build("bussare", 0.75f, (d, r) =>
             {
                 float[] times = { 0f, 0.2f, 0.42f };
@@ -109,6 +120,7 @@ namespace FantaLandia.Horror.Audio
 
         public static AudioClip DoorCreak(int variant)
         {
+            if (SoundLibrary.Instance != null && SoundLibrary.Instance.doorCreak != null) return SoundLibrary.Instance.doorCreak;
             return Build($"cigolio_{variant}", 0.9f, (d, r) =>
             {
                 float phase = 0f;
@@ -209,6 +221,7 @@ namespace FantaLandia.Horror.Audio
         /// <summary>Notte di periferia: grilli e un filo di vento. In loop.</summary>
         public static AudioClip NightAmbience()
         {
+            if (SoundLibrary.Instance != null && SoundLibrary.Instance.night != null) return SoundLibrary.Instance.night;
             return Build("notte", 8f, (d, r) =>
             {
                 // vento: rumore molto filtrato
@@ -316,6 +329,7 @@ namespace FantaLandia.Horror.Audio
         /// <summary>Sirene lontane (polizia e pompieri): due ululati che salgono e scendono, sfasati. In loop.</summary>
         public static AudioClip Siren()
         {
+            if (SoundLibrary.Instance != null && SoundLibrary.Instance.sirens != null) return SoundLibrary.Instance.sirens;
             return Build("sirene", 12f, (d, r) =>
             {
                 float p1 = 0f, p2 = 0f;
@@ -547,6 +561,8 @@ namespace FantaLandia.Horror.Audio
         /// <summary>Uno scricchiolio del legno della casa che si assesta (variant 0..3).</summary>
         public static AudioClip WoodCreak(int variant)
         {
+            var creak = SoundLibrary.Instance != null ? SoundLibrary.Instance.Creak() : null;
+            if (creak != null) return creak;
             return Build($"scricchiolio_{variant}", 0.5f + variant * 0.15f, (d, r) =>
             {
                 float ph = 0f, len = d.Length / (float)Rate;
@@ -690,6 +706,7 @@ namespace FantaLandia.Horror.Audio
         /// <summary>Il battito del cuore che rimbomba nelle orecchie (tum-tum, in loop, circa 80 battiti al minuto).</summary>
         public static AudioClip Heartbeat()
         {
+            if (SoundLibrary.Instance != null && SoundLibrary.Instance.heartbeat != null) return SoundLibrary.Instance.heartbeat;
             return Build("battito", 0.75f, (d, r) =>
             {
                 foreach (float at in new[] { 0f, 0.22f })

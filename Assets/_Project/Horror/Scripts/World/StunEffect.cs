@@ -24,7 +24,7 @@ namespace FantaLandia.Horror.World
         Volume dreadVolume;
         Vignette dreadVignette;
         LensDistortion dreadLens;
-        AudioSource heart;
+        AudioSource heart, breath;
         Camera cam;
         float baseFov = -1f;
 
@@ -98,6 +98,17 @@ namespace FantaLandia.Horror.World
             heart.playOnAwake = false;
             heart.volume = 0f;
             heart.bypassListenerEffects = true;
+
+            if (SoundLibrary.Instance != null && SoundLibrary.Instance.breathing != null)
+            {
+                breath = gameObject.AddComponent<AudioSource>();
+                breath.clip = SoundLibrary.Instance.breathing;
+                breath.loop = true;
+                breath.spatialBlend = 0f;
+                breath.playOnAwake = false;
+                breath.volume = 0f;
+                breath.bypassListenerEffects = true; // il respiro è "dentro la testa"
+            }
 
             earFilter = GetComponent<AudioLowPassFilter>();
             if (earFilter == null) earFilter = gameObject.AddComponent<AudioLowPassFilter>();
@@ -194,6 +205,15 @@ namespace FantaLandia.Horror.World
                 heart.pitch = 1f + 0.35f * dk;
                 if (dk > 0.01f && !heart.isPlaying) heart.Play();
                 if (dk <= 0.01f && heart.isPlaying) heart.Stop();
+            }
+            if (breath != null)
+            {
+                // affannato dopo il colpo e davanti alla creatura
+                float b = Mathf.Max(muffle * 0.9f, dk);
+                breath.volume = Mathf.Clamp01(b) * 0.5f * FantaLandia.Horror.UI.GameSettings.Effects;
+                breath.pitch = 1f + 0.12f * b;
+                if (b > 0.02f && !breath.isPlaying) breath.Play();
+                if (b <= 0.02f && breath.isPlaying) breath.Stop();
             }
             for (int i = drops.Count - 1; i >= 0; i--)
             {

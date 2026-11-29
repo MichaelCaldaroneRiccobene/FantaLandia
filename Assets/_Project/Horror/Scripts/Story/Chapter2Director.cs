@@ -163,6 +163,25 @@ namespace FantaLandia.Horror.Story
             StartCoroutine(Aftershocks());
             StartCoroutine(DistantRoars());
             DialogueSystem.LineStarted += OnAnyLine;
+            var lib = SoundLibrary.Instance;
+            if (lib != null)
+            {
+                // il ronzio delle lampadine e del generatore in cantina; un cane che abbaia da qualche parte, fuori
+                if (lib.hum != null && cellarBulbs.Length > 1 && cellarBulbs[1] != null)
+                {
+                    var h = new GameObject("Ronzio della cantina").transform;
+                    h.position = new Vector3(basementBounds.center.x, basementFloorY + 1.6f, basementBounds.center.z);
+                    humLoop = HorrorAudio.CreateLoop(h, lib.hum, 0.35f * GameSettings.Effects, true, 11f);
+                    humLoop.Play();
+                }
+                if (lib.dog != null)
+                {
+                    var d = new GameObject("Cane lontano").transform;
+                    d.position = new Vector3(-48f, 1f, 28f);
+                    dogLoop = HorrorAudio.CreateLoop(d, lib.dog, 0.45f * GameSettings.Effects, true, 95f);
+                    dogLoop.Play();
+                }
+            }
         }
 
         float quietUntil;
@@ -172,6 +191,16 @@ namespace FantaLandia.Horror.Story
 
         bool distantRoars;
 
+        /// <summary>Il ruggito come si sente da dentro casa (registrato se c'è, altrimenti generato).</summary>
+        AudioClip Muffled(int variant)
+        {
+            var lib = SoundLibrary.Instance;
+            if (lib != null && lib.creatureThroughCeiling != null && (PlayerInside || PlayerInBasement)) return lib.creatureThroughCeiling;
+            return ProceduralAudio.Roar(variant % 3);
+        }
+
+        AudioSource humLoop, dogLoop;
+
         /// <summary>Di sopra e fuori: ogni tanto un ruggito lontano (niente sirene: la città tace).</summary>
         IEnumerator DistantRoars()
         {
@@ -180,7 +209,7 @@ namespace FantaLandia.Horror.Story
             {
                 yield return new WaitForSeconds(Random.Range(22f, 40f));
                 if (!distantRoars || fade > 0.01f || PlayerInBasement || aftershocks && Random.value < 0.5f) continue;
-                HorrorAudio.Play2D(ProceduralAudio.Roar(n++ % 3), Random.Range(0.3f, 0.5f), Random.Range(0.78f, 0.92f));
+                HorrorAudio.Play2D(Muffled(n++), Random.Range(0.3f, 0.5f), Random.Range(0.78f, 0.92f));
                 Shake(0.12f, 1.5f);
             }
         }
@@ -236,6 +265,7 @@ namespace FantaLandia.Horror.Story
                 if (generator != null) yield return generator.Die(0.1f);
                 foreach (var b in cellarBulbs) if (b != null) b.enabled = false;
                 bulbsFlicker = false;
+                if (humLoop != null) humLoop.Stop();
                 if (fpc != null && seatPlayer != null) fpc.SitOn(seatPlayer);
             }
             if (s >= (int)StartAt.Epilogo) aftershocks = false;
@@ -415,7 +445,7 @@ namespace FantaLandia.Horror.Story
         /// </summary>
         IEnumerator Quake(float strength, int roar)
         {
-            if (roar >= 0) HorrorAudio.Play2D(ProceduralAudio.Roar(roar % 3), 0.9f * strength, 0.92f + roar * 0.04f);
+            if (roar >= 0) HorrorAudio.Play2D(Muffled(roar), 0.9f * strength, 0.92f + roar * 0.04f);
             yield return new WaitForSeconds(roar >= 0 ? 0.5f : 0f);
             HorrorAudio.Play2D(ProceduralAudio.Rumble(), 0.9f * strength);
             Shake(1.3f * strength, 2.6f * strength);
@@ -496,6 +526,14 @@ namespace FantaLandia.Horror.Story
 
         IEnumerator Bang(Vector3 at, int times)
         {
+            var lib = SoundLibrary.Instance;
+            if (lib != null && lib.knockHard != null)
+            {
+                // le bussate disperate registrate (una raffica)
+                HorrorAudio.PlayAt(lib.knockHard, at, 1f, Random.Range(0.94f, 1.04f), 30f);
+                yield return new WaitForSeconds(lib.knockHard.length * Mathf.Clamp(times / 4f, 0.6f, 1f));
+                yield break;
+            }
             for (int i = 0; i < times; i++)
             {
                 HorrorAudio.PlayAt(ProceduralAudio.KnockOnce(i % 3), at, 1f, Random.Range(0.75f, 0.9f), 30f);
@@ -858,6 +896,7 @@ namespace FantaLandia.Horror.Story
                 yield return null;
             }
             foreach (var b in cellarBulbs) if (b != null) b.enabled = false;
+            if (humLoop != null) humLoop.Stop(); // con il generatore muore anche il ronzio
             HorrorAudio.Play2D(ProceduralAudio.PowerDown(), 0.5f, 0.8f);
             yield return new WaitForSeconds(1.2f);
             DialogueSystem.Bark(Speakers.Roy, "No, no, no... non adesso!", Eye(roy), true);
@@ -944,8 +983,13 @@ namespace FantaLandia.Horror.Story
                     if (tomAnim != null) tomAnim.SetExternalHandIK(1, Vector3.Lerp(back, hit, t < 0.3f ? (t / 0.3f) * (t / 0.3f) : 1f), tom.transform.right + Vector3.down * 0.4f, Mathf.Clamp01(k * 2f), null);
                     if (t >= 0.3f && t - Time.deltaTime < 0.3f)
                     {
-                        HorrorAudio.PlayAt(ProceduralAudio.Thud(), hit, 1f, 1.1f);
-                        HorrorAudio.PlayAt(ProceduralAudio.KnockOnce(i % 3), hit, 1f, 0.7f, 20f);
+                        var lib = SoundLibrary.Instance;
+                        if (lib != null && lib.punches != null) HorrorAudio.PlayAt(lib.punches, hit, 1f, Random.Range(0.95f, 1.05f), 20f);
+                        else
+                        {
+                            HorrorAudio.PlayAt(ProceduralAudio.Thud(), hit, 1f, 1.1f);
+                            HorrorAudio.PlayAt(ProceduralAudio.KnockOnce(i % 3), hit, 1f, 0.7f, 20f);
+                        }
                         Shake(0.18f, 0.2f);
                     }
                     yield return null;
@@ -1052,7 +1096,9 @@ namespace FantaLandia.Horror.Story
             ClearGoal();
             yield return WaitFor(() => !PlayerInside && Flat(player.position, gardenTom.position) < 7f, 120f);
             yield return new WaitForSeconds(1.5f);
-            // urla lontane, a destra
+            // un elicottero passa lontano; urla lontane, a destra
+            if (SoundLibrary.Instance != null && SoundLibrary.Instance.helicopter != null)
+                HorrorAudio.Play2D(SoundLibrary.Instance.helicopter, 0.28f, 0.95f);
             HorrorAudio.PlayAt(ProceduralAudio.DistantScreams(), screamsPoint.position, 1f, 1f, 160f);
             yield return new WaitForSeconds(1.2f);
             DialogueSystem.Bark(Speakers.Roy, "Sentite? Da quella parte...", Eye(roy), true);

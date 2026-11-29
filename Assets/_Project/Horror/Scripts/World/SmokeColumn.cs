@@ -1,3 +1,4 @@
+using FantaLandia.Horror.Audio;
 using UnityEngine;
 
 namespace FantaLandia.Horror.World
@@ -30,6 +31,10 @@ namespace FantaLandia.Horror.World
             if (Burning) return;
             Burning = true;
             flash = 1f;
+            // il fuoco che crepita, sentito da lontano
+            var lib = SoundLibrary.Instance;
+            if (lib != null && lib.fire != null)
+                HorrorAudio.CreateLoop(transform, lib.fire, 0.8f * FantaLandia.Horror.UI.GameSettings.Effects, true, 140f).Play();
 
             Vector3 roof = Vector3.up * roofHeight;
 

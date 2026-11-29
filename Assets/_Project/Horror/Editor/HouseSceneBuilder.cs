@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using FantaLandia.Characters;
 using FantaLandia.EditorTools;
 using FantaLandia.Horror.Audio;
@@ -241,6 +242,7 @@ namespace FantaLandia.Horror.EditorTools
                 if (mf.sharedMesh == null) { missing++; if (missing <= 10) Debug.LogWarning("[FantaLandia Horror] Senza mesh: " + mf.name, mf); }
             if (missing > 0) Debug.LogWarning($"[FantaLandia Horror] {missing} oggetti senza mesh");
 
+            Step("suoni registrati", () => BuildSoundLibrary(ch2));
             Step("menu, intro e impostazioni", () =>
             {
                 var fpcPlayer = Object.FindFirstObjectByType<FantaLandia.Horror.Player.FirstPersonController>();
@@ -435,6 +437,70 @@ namespace FantaLandia.Horror.EditorTools
             z.minDistance = minD;
             z.maxDistance = maxD;
             z.reverbPreset = preset;
+        }
+
+        const string AudioDir = "Assets/_Project/Horror/Audio";
+
+        /// <summary>
+        /// I suoni registrati (preparati da Tools/Audio/prepara_suoni.py in Audio/Gioco, più i passi del pacchetto
+        /// "Footsteps - Essentials"): un oggetto con SoundLibrary, che il gioco usa al posto dei suoni generati.
+        /// </summary>
+        static void BuildSoundLibrary(bool chapter2)
+        {
+            var lib = new GameObject("Suoni registrati").AddComponent<SoundLibrary>();
+            AudioClip G(string name) => Clip($"{AudioDir}/Gioco/{name}.ogg");
+            string steps = $"{AudioDir}/Footsteps - Essentials";
+            lib.woodWalk = Clips($"{steps}/Footsteps_Wood/Footsteps_Wood_Walk");
+            lib.woodRun = Clips($"{steps}/Footsteps_Wood/Footsteps_Wood_Run");
+            lib.tileWalk = Clips($"{steps}/Footsteps_Tile/Footsteps_Tile_Walk");
+            lib.tileRun = Clips($"{steps}/Footsteps_Tile/Footsteps_Tile_Run");
+            lib.grassWalk = Clips($"{steps}/Footsteps_Grass/Footsteps_Grass_Walk");
+            lib.grassRun = Clips($"{steps}/Footsteps_Grass/Footsteps_Grass_Run");
+            lib.rubbleWalk = Clips($"{steps}/Footsteps_DirtyGround/Footsteps_DirtyGround_Walk");
+            lib.rubbleRun = Clips($"{steps}/Footsteps_DirtyGround/Footsteps_DirtyGround_Run");
+            lib.woodIsRubble = chapter2; // nel capitolo 2 il piano terra è pieno di calcinacci
+            lib.doorCreak = G("porta_cigola");
+            lib.knock = G("bussare");
+            lib.knockHard = G("bussare_forte");
+            lib.punches = G("pugni_porta");
+            lib.woodCreaks = new[] { G("legno_scricchiola_1"), G("legno_scricchiola_2") }.Where(c => c != null).ToArray();
+            lib.night = G("notte");
+            lib.fire = G("incendio");
+            lib.sirens = G("sirene");
+            lib.hum = G("ronzio");
+            lib.dog = G("cane");
+            lib.heartbeat = G("battito");
+            lib.breathing = G("respiro");
+            lib.creatureThroughCeiling = G("creatura_cantina");
+            lib.helicopter = G("elicottero");
+        }
+
+        static AudioClip Clip(string path)
+        {
+            var c = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+            if (c == null) { Debug.LogWarning("[Guys Night] Suono mancante: " + path); return null; }
+            // i suoni lunghi (ambienti) si leggono dal disco mentre suonano: niente decine di MB in memoria
+            var imp = AssetImporter.GetAtPath(path) as AudioImporter;
+            if (imp != null && c.length > 8f)
+            {
+                var st = imp.defaultSampleSettings;
+                if (st.loadType != AudioClipLoadType.Streaming)
+                {
+                    st.loadType = AudioClipLoadType.Streaming;
+                    imp.defaultSampleSettings = st;
+                    imp.SaveAndReimport();
+                    c = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                }
+            }
+            return c;
+        }
+
+        static AudioClip[] Clips(string folder)
+        {
+            if (!AssetDatabase.IsValidFolder(folder)) { Debug.LogWarning("[Guys Night] Cartella di suoni mancante: " + folder); return new AudioClip[0]; }
+            return AssetDatabase.FindAssets("t:AudioClip", new[] { folder })
+                .Select(g => AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(g)))
+                .Where(c => c != null).OrderBy(c => c.name).ToArray();
         }
 
         /// <summary>Esegue un pezzo della costruzione: se va in errore lo segnala e continua con il resto.</summary>

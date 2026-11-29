@@ -461,6 +461,14 @@ namespace FantaLandia.Horror.Story
         void SetNeighborChatter(bool afterExplosion)
         {
             if (!afterExplosion || neighbors == null || neighbors.Length < 4) return;
+            // un cane che abbaia lontano, spaventato dall'esplosione
+            var lib = SoundLibrary.Instance;
+            if (lib != null && lib.dog != null)
+            {
+                var d = new GameObject("Cane lontano").transform;
+                d.position = new Vector3(-48f, 1f, 28f);
+                HorrorAudio.CreateLoop(d, lib.dog, 0.45f * FantaLandia.Horror.UI.GameSettings.Effects, true, 95f).Play();
+            }
             neighbors[0].ambientLines = new[] { "martha|Oh santo cielo, Frank, guarda quel fumo...", "frank|Torna dentro, Martha! Potrebbe esplodere ancora!",
                                                 "martha|E se è la fabbrica? Ci abita la figlia dei Parker là vicino!", "frank|Chiamo lo sceriffo. Dov'è il telefono?" };
             neighbors[2].ambientLines = new[] { "gary|Linda! Prendi la videocamera!", "linda|Gary, non è il momento!",
@@ -837,6 +845,14 @@ namespace FantaLandia.Horror.Story
 
         IEnumerator BulbsOn()
         {
+            // il ronzio delle lampadine e del generatore (registrato), in cantina
+            var lib = SoundLibrary.Instance;
+            if (lib != null && lib.hum != null && cellarBulbs.Length > 0 && cellarBulbs[0] != null)
+            {
+                var h = new GameObject("Ronzio della cantina").transform;
+                h.position = basementBounds.center + Vector3.up * 0.4f;
+                HorrorAudio.CreateLoop(h, lib.hum, 0.35f * FantaLandia.Horror.UI.GameSettings.Effects, true, 11f).Play();
+            }
             HorrorAudio.Play2D(ProceduralAudio.Click(), 0.5f);
             for (int k = 0; k < 6; k++)
             {

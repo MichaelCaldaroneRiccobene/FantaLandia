@@ -1,0 +1,63 @@
+using UnityEngine;
+
+namespace FantaLandia.Horror.Audio
+{
+    /// <summary>
+    /// I suoni registrati (Assets/_Project/Horror/Audio, preparati da Tools/Audio/prepara_suoni.py in Audio/Gioco).
+    /// Il generatore della scena li aggancia qui; dove c'è un suono registrato il gioco usa quello, altrimenti quello
+    /// generato dal codice (ProceduralAudio). Un solo oggetto per scena.
+    /// </summary>
+    public class SoundLibrary : MonoBehaviour
+    {
+        public static SoundLibrary Instance { get; private set; }
+
+        [Header("Passi (camminando / correndo)")]
+        public AudioClip[] woodWalk, woodRun;
+        public AudioClip[] tileWalk, tileRun;
+        public AudioClip[] grassWalk, grassRun;
+        public AudioClip[] rubbleWalk, rubbleRun;   // calcinacci e terra (capitolo 2)
+        [Tooltip("Capitolo 2: sui pavimenti di legno ci sono calcinacci e polvere (si usano i passi sulla terra sporca)")]
+        public bool woodIsRubble;
+
+        [Header("Porte e colpi")]
+        public AudioClip doorCreak;
+        public AudioClip knock;          // bussare normale (alla porta di Tom)
+        public AudioClip knockHard;      // bussare forte, disperato (il fattorino)
+        public AudioClip punches;        // pugni su una porta incastrata (Tom)
+        public AudioClip[] woodCreaks;   // scricchiolii del legno della casa
+
+        [Header("Ambienti (in loop)")]
+        public AudioClip night;          // notte in periferia: grilli, vento
+        public AudioClip fire;           // l'incendio della centrale, da lontano
+        public AudioClip sirens;
+        public AudioClip hum;            // il ronzio della cantina (lampadine e generatore)
+        public AudioClip dog;            // un cane che abbaia da qualche parte
+
+        [Header("Muark e la creatura")]
+        public AudioClip heartbeat;
+        public AudioClip breathing;
+        public AudioClip creatureThroughCeiling; // il ruggito sentito dalla cantina
+        public AudioClip helicopter;
+
+        void Awake() => Instance = this;
+        void OnDestroy() { if (Instance == this) Instance = null; }
+
+        static AudioClip Pick(AudioClip[] set) => set != null && set.Length > 0 ? set[Random.Range(0, set.Length)] : null;
+
+        /// <summary>Un passo registrato per quella superficie (null: si usa quello generato).</summary>
+        public AudioClip Step(Surface surface, bool running)
+        {
+            switch (surface)
+            {
+                case Surface.Wood:
+                    if (woodIsRubble && rubbleWalk != null && rubbleWalk.Length > 0) return Pick(running && rubbleRun != null && rubbleRun.Length > 0 ? rubbleRun : rubbleWalk);
+                    return Pick(running && woodRun != null && woodRun.Length > 0 ? woodRun : woodWalk);
+                case Surface.Concrete: return Pick(running && tileRun != null && tileRun.Length > 0 ? tileRun : tileWalk);
+                case Surface.Grass: return Pick(running && grassRun != null && grassRun.Length > 0 ? grassRun : grassWalk);
+                default: return null; // la moquette resta quella generata (passi ovattati)
+            }
+        }
+
+        public AudioClip Creak() => Pick(woodCreaks);
+    }
+}
