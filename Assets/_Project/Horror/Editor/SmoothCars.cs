@@ -23,7 +23,7 @@ namespace FantaLandia.Horror.EditorTools
         {
             ColorUtility.TryParseHtmlString(paintHex, out Color paint);
             bool rusty = variant == 2 || variant == 5, rack = variant == 1 || variant == 4;
-            Material paintM = Paint("Vernice " + name, paint, rusty ? 0.45f : 0.78f);
+            Material paintM = Paint("Vernice " + name, paint, rusty ? 0.45f : 0.7f);
             Material glassM = EditorAssetUtil.Glass("Auto vetro scuro", new Color(0.16f, 0.22f, 0.27f), 0.5f);
             Material interiorM = EditorAssetUtil.Mat("Auto interni", new Color(0.13f, 0.135f, 0.15f), 0.15f);
             Material seatM = EditorAssetUtil.Mat("Auto sedili", new Color(0.24f, 0.26f, 0.3f), 0.1f);
@@ -106,8 +106,18 @@ namespace FantaLandia.Horror.EditorTools
             // --- fianchi: modanatura, maniglie, specchietti
             foreach (int s in new[] { -1, 1 })
             {
-                Part(root, "Modanatura", plasticM, new Vector3(0.05f, 0.47f, s * 0.80f), new Vector3(2.6f, 0.05f, 0.03f));
-                Part(root, "Maniglia", chromeM, new Vector3(-0.32f, 0.82f, s * 0.79f), new Vector3(0.14f, 0.025f, 0.03f));
+                // la modanatura sta tra i due passaruota (prima attraversava le ruote)
+                float m0 = WheelX[0] + ArchR + 0.04f, m1 = WheelX[1] - ArchR - 0.04f;
+                Part(root, "Modanatura", plasticM, new Vector3((m0 + m1) * 0.5f, 0.5f, s * (HalfWidth(0f) + 0.008f)), new Vector3(m1 - m0, 0.05f, 0.02f), true);
+                // le giunture delle portiere (fessure scure sulla fiancata)
+                foreach (float x in new[] { 0.86f, -0.27f, -0.95f })
+                {
+                    float y0 = Bottom(x) + 0.09f, y1 = 0.86f;
+                    Part(root, "Giuntura portiera", plasticM, new Vector3(x, (y0 + y1) * 0.5f, s * (HalfWidth(x) + 0.001f)), new Vector3(0.008f, y1 - y0, 0.004f));
+                }
+                Part(root, "Giuntura sotto i vetri", plasticM, new Vector3(-0.04f, 0.875f, s * (HalfWidth(0f) + 0.001f)), new Vector3(1.84f, 0.008f, 0.004f));
+                foreach (float hx in new[] { -0.14f, -0.84f }) // una maniglia per portiera, verso il fondo della portiera
+                    Part(root, "Maniglia", chromeM, new Vector3(hx, 0.8f, s * (HalfWidth(hx) + 0.012f)), new Vector3(0.14f, 0.028f, 0.025f), true);
                 Part(root, "Specchietto", paintM, new Vector3(0.84f, 0.98f, s * 0.86f), new Vector3(0.1f, 0.1f, 0.16f), true);
                 Part(root, "Specchio", glassM, new Vector3(0.79f, 0.98f, s * 0.88f), new Vector3(0.01f, 0.08f, 0.12f));
                 Part(root, "Braccio specchietto", plasticM, new Vector3(0.86f, 0.94f, s * 0.77f), new Vector3(0.06f, 0.03f, 0.08f));
@@ -251,39 +261,66 @@ namespace FantaLandia.Horror.EditorTools
 
             var paint = new List<int>();
             var glass = new List<int>();
-            var inside = new List<int>();
+            var insideQuads = new List<int>(); // indici (sui vertici di fuori) dei pezzi da vedere anche da dentro
             for (int i = 0; i < N - 1; i++)
                 for (int k = 0; k < ring; k++)
                 {
                     int a = i * ring + k, b = i * ring + (k + 1) % ring, c = (i + 1) * ring + (k + 1) % ring, d = (i + 1) * ring + k;
                     float x = (verts[a].x + verts[d].x) * 0.5f;
-                    Region r = regions[a];
-                    bool isGlass = (r == Region.UpperSide && (InRange(x, -0.95f, -0.33f) || InRange(x, -0.2f, 0.86f)))
-                                || (r == Region.Top && (InRange(x, 0.32f, 0.92f) || InRange(x, -1.72f, -1.04f)));
+                    bool isGlass = IsGlass(regions[a], x);
                     var list = isGlass ? glass : paint;
                     list.AddRange(new[] { a, d, c, a, c, b });
-                    if (!isGlass) inside.AddRange(new[] { a, c, d, a, b, c }); // gli stessi pezzi visti da dentro (scuri)
+                    if (!isGlass) insideQuads.AddRange(new[] { a, c, d, a, b, c });
                 }
-            // i due tappi (davanti e dietro)
-            int center0 = verts.Count; verts.Add(new Vector3(-HalfL, (Bottom(-HalfL) + top[0]) * 0.5f, 0f));
-            int center1 = verts.Count; verts.Add(new Vector3(HalfL, (Bottom(HalfL) + top[N - 1]) * 0.5f, 0f));
-            for (int k = 0; k < ring; k++)
+
+            // le normali della superficie esterna da sola (prima le facce interne usavano gli stessi vertici al
+            // contrario: le normali si annullavano e la vernice veniva a strisce bianche e nere)
+            var outer = new Mesh();
+            outer.SetVertices(verts);
+            outer.subMeshCount = 2;
+            outer.SetTriangles(paint, 0);
+            outer.SetTriangles(glass, 1);
+            outer.RecalculateNormals();
+            var normals = new List<Vector3>(outer.normals);
+            Object.DestroyImmediate(outer);
+
+            // gli interni: copie dei vertici con la normale girata verso dentro
+            int baseInside = verts.Count;
+            for (int v = 0; v < baseInside; v++) { verts.Add(verts[v]); normals.Add(-normals[v]); }
+            var inside = new List<int>();
+            foreach (int idx in insideQuads) inside.Add(baseInside + idx);
+
+            // i due tappi (davanti e dietro): vertici propri, normale dritta (niente sfumature strane sugli spigoli)
+            foreach (int end in new[] { 0, N - 1 })
             {
-                paint.AddRange(new[] { center0, k, (k + 1) % ring });
-                int o = (N - 1) * ring;
-                paint.AddRange(new[] { center1, o + (k + 1) % ring, o + k });
+                float sx = end == 0 ? -1f : 1f;
+                int center = verts.Count;
+                verts.Add(new Vector3(sx * HalfL, (Bottom(sx * HalfL) + top[end]) * 0.5f, 0f));
+                normals.Add(new Vector3(sx, 0f, 0f));
+                int first = verts.Count;
+                for (int k = 0; k < ring; k++) { verts.Add(verts[end * ring + k]); normals.Add(new Vector3(sx, 0f, 0f)); }
+                for (int k = 0; k < ring; k++)
+                {
+                    if (end == 0) paint.AddRange(new[] { center, first + k, first + (k + 1) % ring });
+                    else paint.AddRange(new[] { center, first + (k + 1) % ring, first + k });
+                }
             }
 
             var mesh = new Mesh { name = name + " Carrozzeria" };
             mesh.SetVertices(verts);
+            mesh.SetNormals(normals);
             mesh.subMeshCount = 3;
             mesh.SetTriangles(paint, 0);
             mesh.SetTriangles(glass, 1);
             mesh.SetTriangles(inside, 2);
-            mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             return mesh;
         }
+
+        // i finestrini: laterali davanti e dietro, parabrezza e lunotto
+        static bool IsGlass(Region r, float x) =>
+            (r == Region.UpperSide && (InRange(x, -0.95f, -0.33f) || InRange(x, -0.2f, 0.86f)))
+            || (r == Region.Top && (InRange(x, 0.32f, 0.92f) || InRange(x, -1.72f, -1.04f)));
 
         static bool InRange(float x, float a, float b) => x > a && x < b;
 
