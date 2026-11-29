@@ -91,7 +91,7 @@ namespace FantaLandia.Characters.Body
 
         struct GaitParams
         {
-            public float stride, swingFrac, stepHeight, arm, elbow, lean, bob, stance;
+            public float stride, swingFrac, stepHeight, arm, elbow, lean, bob, stance, kick;
 
             public static GaitParams Lerp(GaitParams a, GaitParams b, float t) => new GaitParams
             {
@@ -99,6 +99,7 @@ namespace FantaLandia.Characters.Body
                 stepHeight = Mathf.Lerp(a.stepHeight, b.stepHeight, t),
                 arm = Mathf.Lerp(a.arm, b.arm, t), elbow = Mathf.Lerp(a.elbow, b.elbow, t),
                 lean = Mathf.Lerp(a.lean, b.lean, t), bob = Mathf.Lerp(a.bob, b.bob, t), stance = Mathf.Lerp(a.stance, b.stance, t),
+                kick = Mathf.Lerp(a.kick, b.kick, t),
             };
         }
 
@@ -107,11 +108,11 @@ namespace FantaLandia.Characters.Body
             switch (g)
             {
                 case Gait.Walk:
-                    return new GaitParams { stride = 1.35f, swingFrac = 0.40f, stepHeight = 0.07f, arm = 22f, elbow = -15f, lean = 3f, bob = 0.02f, stance = 0.10f };
+                    return new GaitParams { stride = 1.32f, swingFrac = 0.40f, stepHeight = 0.08f, arm = 24f, elbow = -18f, lean = 3f, bob = 0.024f, stance = 0.10f, kick = 0.02f };
                 case Gait.Sprint:
-                    return new GaitParams { stride = 3.0f, swingFrac = 0.62f, stepHeight = 0.20f, arm = 55f, elbow = -95f, lean = 15f, bob = 0.035f, stance = 0.075f };
+                    return new GaitParams { stride = 3.0f, swingFrac = 0.62f, stepHeight = 0.22f, arm = 60f, elbow = -100f, lean = 15f, bob = 0.04f, stance = 0.075f, kick = 0.26f };
                 default:
-                    return new GaitParams { stride = 2.1f, swingFrac = 0.55f, stepHeight = 0.13f, arm = 35f, elbow = -75f, lean = 8f, bob = 0.03f, stance = 0.085f };
+                    return new GaitParams { stride = 2.2f, swingFrac = 0.58f, stepHeight = 0.16f, arm = 46f, elbow = -88f, lean = 10f, bob = 0.045f, stance = 0.085f, kick = 0.15f };
             }
         }
 
@@ -121,7 +122,7 @@ namespace FantaLandia.Characters.Body
             public Vector3 plant, from, to, pos;
             public Vector3 normal = Vector3.up, toNormal = Vector3.up;
             public bool stepping;
-            public float t, duration, lift;
+            public float t, duration, lift, kick;
             public float GroundY => stepping ? to.y : plant.y;
         }
 
@@ -147,6 +148,7 @@ namespace FantaLandia.Characters.Body
         float vy, airVy, exertion, breathPhase;
         float crouch, crouchVel;
         bool wasTraversing, wasAirborne;
+        float lastRootY;
         float settleTimer;
 
         // limbi IK: 0 = gamba sx, 1 = gamba dx, 2 = braccio sx, 3 = braccio dx
@@ -186,6 +188,7 @@ namespace FantaLandia.Characters.Body
 
             desiredHipsLocal = hipsRest;
             lastPos = transform.position;
+            lastRootY = transform.position.y;
             breathPhase = Random.value * 10f;
             idleSwapTimer = Random.Range(6f, 12f);
             supportSide = Random.value < 0.5f ? -1 : 1;
@@ -265,7 +268,14 @@ namespace FantaLandia.Characters.Body
             crouchVel += (-crouchStiffness * (crouch - crouchTarget) - crouchDamping * crouchVel) * dt;
             crouch = Mathf.Clamp(crouch + crouchVel * dt, -0.05f, 0.5f);
             float hk = 1f - Mathf.Exp(-(traversing ? 30f : hipsSharpness) * dt);
-            Vector3 hp = Vector3.Lerp(hips.localPosition + Vector3.up * lastCrouch, desiredHipsLocal, hk);
+            // se l'origine è salita o scesa di colpo (un gradino), il bacino resta dov'era nel mondo e la raggiunge morbido
+            float rootDy = transform.position.y - lastRootY;
+            lastRootY = transform.position.y;
+            Vector3 prevLocal = hips.localPosition + Vector3.up * lastCrouch;
+            if (!traversing && Mathf.Abs(rootDy) > 0.001f && Mathf.Abs(rootDy) < 0.6f && hips.parent != null)
+                prevLocal -= hips.parent.InverseTransformVector(Vector3.up * rootDy);
+            float vk = Mathf.Abs(rootDy) > 0.001f ? 1f - Mathf.Exp(-16f * dt) : hk;
+            Vector3 hp = new Vector3(Mathf.Lerp(prevLocal.x, desiredHipsLocal.x, hk), Mathf.Lerp(prevLocal.y, desiredHipsLocal.y, Mathf.Min(hk, vk)), Mathf.Lerp(prevLocal.z, desiredHipsLocal.z, hk));
             hips.localPosition = hp + Vector3.down * crouch;
             lastCrouch = crouch;
 
@@ -333,12 +343,43 @@ namespace FantaLandia.Characters.Body
             return false;
         }
 
+        /// <summary>
+        /// Come Ground, ma su scale e gradini evita di appoggiare il piede a cavallo di uno spigolo (punta nel vuoto o
+        /// tallone sospeso): se tallone e punta stanno a quote diverse sposta l'appoggio avanti o indietro, sul piano.
+        /// </summary>
+        void GroundFoot(Vector3 p, Vector3 dir, out Vector3 point, out Vector3 normal)
+        {
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 1e-4f) dir = transform.forward;
+            dir.Normalize();
+            const float toe = 0.13f, heel = 0.09f, tol = 0.035f;
+            if (Flat(p)) { Ground(p, out point, out normal); return; }
+            foreach (float s in new[] { 0.07f, -0.07f, 0.14f, -0.14f, 0.21f, -0.21f })
+            {
+                Vector3 q = p + dir * s;
+                if (Flat(q)) { Ground(q, out point, out normal); return; }
+            }
+            Ground(p, out point, out normal);
+
+            bool Flat(Vector3 c)
+            {
+                Ground(c + dir * toe, out Vector3 a, out _);
+                Ground(c - dir * heel, out Vector3 b, out _);
+                return Mathf.Abs(a.y - b.y) < tol + Vector3.Distance(a, b) * 0.25f; // su una pendenza regolare va bene
+            }
+        }
+
         // ------------------------------------------------------------------ a terra
 
         void BuildGround(float dt, float breath)
         {
             Gait g = motor != null ? motor.CurrentGait : gaitOverride;
-            gait = GaitParams.Lerp(gait, ParamsFor(g), 1f - Mathf.Exp(-6f * dt));
+            GaitParams want = ParamsFor(g);
+            crouchAmount = Mathf.Clamp01(externalCrouch / 0.5f);
+            want.stride *= 1f - 0.3f * crouchAmount;
+            want.stance += 0.05f * crouchAmount;
+            want.arm *= 1f - 0.5f * crouchAmount;
+            gait = GaitParams.Lerp(gait, want, 1f - Mathf.Exp(-6f * dt));
 
             Vector3 fwd = transform.forward, right = transform.right, root = transform.position;
             float speed = flatVel.magnitude;
@@ -369,7 +410,7 @@ namespace FantaLandia.Characters.Body
             for (int i = 0; i < 2; i++)
             {
                 Foot f = feet[i];
-                float idleHalf = female ? 0.075f : 0.13f;
+                float idleHalf = (female ? 0.075f : 0.13f) + 0.06f * crouchAmount;
                 Vector3 idleOffset = Vector3.zero;
                 footYaw[i] = female ? 6f : 9f;
                 if (female && f.side != supportSide)
@@ -436,6 +477,18 @@ namespace FantaLandia.Characters.Body
             Rot(BodyPart.ForearmR, gait.elbow * sf - 12f * idle, 0f, 0f);
             Rot(BodyPart.HandL, 0f, 0f, 4f * idle);
             Rot(BodyPart.HandR, 0f, 0f, -4f * idle);
+            if (crouchAmount > 0.01f)
+            {
+                // accucciato: schiena in avanti, testa su a guardare avanti, braccia pronte davanti
+                float c = crouchAmount;
+                Add(BodyPart.Abdomen, 20f * c, 0f, 0f);
+                Add(BodyPart.Chest, 12f * c, 0f, 0f);
+                Add(BodyPart.Head, -26f * c, 0f, 0f);
+                Add(BodyPart.UpperArmL, -22f * c, 0f, -6f * c);
+                Add(BodyPart.UpperArmR, -22f * c, 0f, 6f * c);
+                Add(BodyPart.ForearmL, -30f * c, 0f, 0f);
+                Add(BodyPart.ForearmR, -30f * c, 0f, 0f);
+            }
 
             // --- pose idle caratteristiche
             float t = Time.time;
@@ -485,6 +538,7 @@ namespace FantaLandia.Characters.Body
 
         float cyclePhase;
         bool cycleMoving;
+        float crouchAmount;
 
         /// <summary>
         /// In movimento: ciclo del passo legato alla velocità (i due piedi sono sfasati di mezzo ciclo).
@@ -528,12 +582,13 @@ namespace FantaLandia.Characters.Body
                         float remainingTime = (gait.swingFrac - p) * cycle;
                         Vector3 ahead = flatVel * remainingTime + velDir * lead;
                         if (ahead.magnitude > remain) ahead = ahead.normalized * remain; // non oltrepassare la meta
-                        Ground(home[i] + ahead, out Vector3 to, out Vector3 n);
+                        GroundFoot(home[i] + ahead, velDir, out Vector3 to, out Vector3 n);
                         f.to = to;
                         f.toNormal = n;
                         f.t = u;
                         f.duration = gait.swingFrac * cycle;
-                        f.lift = gait.stepHeight * Mathf.Lerp(0.6f, 1f, sf) * LimpLift(f.side) + (Mathf.Abs(to.y - f.from.y) > 0.05f ? 0.06f : 0f);
+                        f.lift = gait.stepHeight * Mathf.Lerp(0.6f, 1f, sf) * LimpLift(f.side) * (1f - 0.4f * crouchAmount) + (Mathf.Abs(to.y - f.from.y) > 0.05f ? 0.06f : 0f);
+                        f.kick = gait.kick * sf * (1f - crouchAmount);
                         f.pos = SwingPosition(f, u);
                     }
                     else
@@ -583,7 +638,7 @@ namespace FantaLandia.Characters.Body
             if (best < 0) return;
 
             Foot s = feet[best];
-            Ground(home[best], out Vector3 dest, out Vector3 dn);
+            GroundFoot(home[best], transform.forward, out Vector3 dest, out Vector3 dn);
             s.from = s.plant;
             s.to = dest;
             s.toNormal = dn;
@@ -601,6 +656,8 @@ namespace FantaLandia.Characters.Body
             float dy = f.to.y - f.from.y;
             float yu = dy > 0.02f ? Smooth01(u / 0.6f) : dy < -0.02f ? Smooth01((u - 0.4f) / 0.6f) : h;
             p.y = f.from.y + dy * yu + f.lift * Mathf.Sin(Mathf.PI * u);
+            // corsa: il tallone sale verso il sedere subito dopo lo stacco, poi la gamba si allunga in avanti
+            if (f.kick > 0.001f) p.y += f.kick * Mathf.Sin(Mathf.PI * Mathf.Clamp01(u * 1.6f));
             return p;
         }
 
@@ -1055,20 +1112,32 @@ namespace FantaLandia.Characters.Body
             Rot(BodyPart.Head, -10f, 0f, 0f);
         }
 
-        /// <summary>In aria (salto del giocatore): bacino alla sua altezza, gambe raccolte, braccia un po' aperte.</summary>
+        /// <summary>
+        /// In aria (salto del giocatore). Salendo: una gamba raccolta alta, l'altra che spinge dietro, braccia su.
+        /// In cima e scendendo: gambe che si allungano verso il suolo per atterrare, braccia aperte per l'equilibrio.
+        /// Cadendo da molto in alto si agita (FallPose).
+        /// </summary>
         void BuildAir(float breath)
         {
             desiredHipsLocal = hipsRest;
-            float rising = Mathf.Clamp01(vy / 4f), falling = Mathf.Clamp01(-vy / 6f);
-            float tuck = Mathf.Lerp(0.55f, 1f, rising);
-            Rot(BodyPart.ThighL, -40f * tuck, 0f, 0f); Rot(BodyPart.ShinL, 60f * tuck, 0f, 0f);
-            Rot(BodyPart.ThighR, -20f * tuck - 10f * falling, 0f, 0f); Rot(BodyPart.ShinR, 35f * tuck, 0f, 0f);
-            Rot(BodyPart.FootL, -10f, 0f, 0f); Rot(BodyPart.FootR, -10f, 0f, 0f);
-            Rot(BodyPart.UpperArmL, -25f - 35f * falling, 0f, -25f - 25f * falling);
-            Rot(BodyPart.UpperArmR, -25f - 35f * falling, 0f, 25f + 25f * falling);
-            Rot(BodyPart.ForearmL, -30f, 0f, 0f); Rot(BodyPart.ForearmR, -30f, 0f, 0f);
-            Rot(BodyPart.Abdomen, 6f - breath, 0f, 0f);
-            Rot(BodyPart.Head, 8f * falling, 0f, 0f); // scendendo guarda dove atterra
+            if (vy < -7.5f) { FallPose(); return; }
+            float rising = Mathf.Clamp01(vy / 3.5f), falling = Mathf.Clamp01(-vy / 5f);
+            float apex = 1f - Mathf.Max(rising, falling);
+            // gamba avanti raccolta (ginocchio alto), gamba dietro che si stende
+            Rot(BodyPart.ThighL, -70f * rising - 45f * apex - 25f * falling, 0f, -3f);
+            Rot(BodyPart.ShinL, 95f * rising + 70f * apex + 25f * falling, 0f, 0f);
+            Rot(BodyPart.ThighR, 15f * rising - 20f * apex - 18f * falling, 0f, 3f);
+            Rot(BodyPart.ShinR, 55f * rising + 45f * apex + 20f * falling, 0f, 0f);
+            Rot(BodyPart.FootL, -15f * rising + 10f * falling, 0f, 0f);
+            Rot(BodyPart.FootR, 25f * rising + 10f * falling, 0f, 0f);
+            // braccia: su in avanti nello slancio, poi aperte ai lati
+            Rot(BodyPart.UpperArmL, -75f * rising - 40f * apex - 30f * falling, 0f, -10f - 40f * falling - 20f * apex);
+            Rot(BodyPart.UpperArmR, -40f * rising - 40f * apex - 30f * falling, 0f, 10f + 40f * falling + 20f * apex);
+            Rot(BodyPart.ForearmL, -55f * rising - 25f, 0f, 0f);
+            Rot(BodyPart.ForearmR, -55f * rising - 25f, 0f, 0f);
+            Rot(BodyPart.Abdomen, 8f * rising + 4f - breath * 0.5f, 0f, 0f);
+            Rot(BodyPart.Chest, -4f * falling, 0f, 0f);
+            Rot(BodyPart.Head, -6f * rising + 14f * falling, 0f, 0f); // scendendo guarda dove atterra
         }
 
         float swimPhase;

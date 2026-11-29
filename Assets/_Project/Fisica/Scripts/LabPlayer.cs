@@ -157,7 +157,14 @@ namespace FantaLandia.Fisica
             else verticalSpeed -= gravity * (WaterDepth > 0.6f ? 0.35f : 1f) * dt; // in acqua si cade piano
 
             velocity = new Vector3(flat.x, verticalSpeed, flat.z);
+            bool wasGrounded = controller.isGrounded;
             controller.Move(velocity * dt);
+            // scendendo scale e pendenze il controller si stacca da terra per un attimo: lo si riattacca al gradino sotto
+            if (wasGrounded && !controller.isGrounded && verticalSpeed <= 0f && !Swimming)
+            {
+                float down = GroundDistance(0.6f);
+                if (down > 0.001f && down < 0.55f) controller.Move(Vector3.down * (down + 0.02f));
+            }
             WaterEffects(flat, dt);
 
             // --- il corpo: in prima persona guarda dove guarda la camera; in terza si gira verso dove si muove
@@ -186,11 +193,24 @@ namespace FantaLandia.Fisica
             {
                 animator.externalSwim = Swimming;
                 animator.swimRate = 0.45f + flat.magnitude * 0.35f;
-                animator.externalAirborne = !Swimming && (airTime > 0.08f || verticalSpeed > 0.5f) && WaterDepth < 1f;
+                // in aria davvero: staccato da un po' e con il suolo lontano (non per un gradino), oppure in salita dopo un salto
+                bool farFromGround = airTime > 0.1f && GroundDistance(0.7f) > 0.45f;
+                animator.externalAirborne = !Swimming && (farFromGround || verticalSpeed > 0.5f) && WaterDepth < 1f;
                 animator.gaitOverride = IsRunning ? Gait.Jog : Gait.Walk;
                 animator.speedOverride = Mathf.Max(0.5f, speed);
                 animator.externalCrouch = crouchT * 0.5f;
             }
+        }
+
+        /// <summary>Distanza dai piedi al suolo sotto (fino a 'max'; oltre restituisce un valore grande).</summary>
+        float GroundDistance(float max)
+        {
+            float r = controller.radius * 0.8f;
+            Vector3 o = transform.position + Vector3.up * 0.3f;
+            // la sfera parte con il fondo 0.3 - r sopra i piedi: il suolo è a (distanza + r - 0.3) sotto i piedi
+            if (Physics.SphereCast(o, r, Vector3.down, out RaycastHit hit, 0.3f + max, ~(1 << 2), QueryTriggerInteraction.Ignore))
+                return Mathf.Max(0f, hit.distance + r - 0.3f);
+            return 99f;
         }
 
         // ------------------------------------------------------------------ acqua
