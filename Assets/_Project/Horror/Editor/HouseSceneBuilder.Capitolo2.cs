@@ -28,6 +28,7 @@ namespace FantaLandia.Horror.EditorTools
         static Transform tomTorch2, pizzaBox2;
         static CharacterMotor pizzaBoy2;
         static readonly List<Transform> shelfPoints2 = new List<Transform>();
+        static readonly List<Transform> rattle2 = new List<Transform>(); // le cose che tremano con i ruggiti
         static Material rubbleConcrete, rubblePlaster, rubbleBrick, rubbleWood, rubbleInsulation, dustPatch, rockMat, rockDark;
 
         [MenuItem("FantaLandia Horror/Crea capitolo 2")]
@@ -47,6 +48,7 @@ namespace FantaLandia.Horror.EditorTools
             tomTorch2 = pizzaBox2 = null;
             pizzaBoy2 = null;
             shelfPoints2.Clear();
+            rattle2.Clear();
         }
 
         // ------------------------------------------------------------------ materiali impolverati
@@ -110,6 +112,10 @@ namespace FantaLandia.Horror.EditorTools
             Stubs(r, true, Z1, 1f, X0, X1, rng);
             Stubs(r, false, X0, -1f, Z0, Z1, rng);
             Stubs(r, false, X1, 1f, Z0, Z1, rng);
+
+            // sopra la scala della cantina il solaio ha retto: da lì non si vede il cielo
+            Box("Soffitto sopra la scala della cantina", r, new Vector3(3.5f, F1 - S, 3f), new Vector3(X1 - ET, F1, 6f + IT * 0.5f), wood);
+            NoCollider(Box("Soffitto scala (intonaco)", r, new Vector3(3.5f, F1 - S - 0.01f, 3f), new Vector3(X1 - ET, F1 - S, 6f), trim));
 
             // travi spezzate che pendono dentro le stanze
             Material beam = rubbleWood;
@@ -339,15 +345,17 @@ namespace FantaLandia.Horror.EditorTools
             seatJef2.height = 0.42f;
 
             // la radio sulla cassa davanti al divano, con la torcia accanto
-            Place(VoxelFurniture.Get("Scatola grande"), r, new Vector3(-1.6f, FB, 6.05f), 8f);
+            GameObject radioCrate = Place(VoxelFurniture.Get("Scatola grande"), r, new Vector3(-1.6f, FB, 6.05f), 8f);
+            if (radioCrate != null) rattle2.Add(radioCrate.transform);
             GameObject radio = Place(VoxelFurniture.Get("Radio"), r, new Vector3(-1.6f, FB + 0.4f, 6.05f), 180f);
             if (radio != null)
             {
+                rattle2.Add(radio.transform);
                 if (radio.GetComponentInChildren<Collider>() == null) radio.AddComponent<BoxCollider>();
                 radio2 = radio.AddComponent<RadioTuner>();
             }
             GameObject torch = Place(VoxelAssetLibrary.Load("Torcia"), r, new Vector3(-1.22f, FB + 0.4f, 6.12f), 70f);
-            if (torch != null) tomTorch2 = torch.transform;
+            if (torch != null) { tomTorch2 = torch.transform; rattle2.Add(torch.transform); }
 
             // coperte, un sacco a pelo, un cuscino
             Material plaid = M("Coperta a quadri", "#7a3a34"), blue = M("Coperta blu", "#3e4e6e"), bag = M("Sacco a pelo", "#4a6a3a"), pillow = M("Cuscino", "#d8d2c2");
@@ -387,6 +395,7 @@ namespace FantaLandia.Horror.EditorTools
                 var top = Box("Tappo", body.transform, new Vector3(-0.3f, 0.5f, -0.3f), new Vector3(0.3f, 0.6f, 0.3f), cap);
                 NoCollider(top);
                 if (empty) body.transform.localRotation = Quaternion.Euler(90f, 30f + i * 50f, 0f);
+                else rattle2.Add(body.transform);
                 NoCollider(body);
             }
             // dove tintinnano i barattoli durante le scosse
@@ -448,6 +457,7 @@ namespace FantaLandia.Horror.EditorTools
             d.bulbPivots = bulbPivots.ToArray();
             d.tomTorch = tomTorch2;
             d.shelfPoints = shelfPoints2.ToArray();
+            d.rattle = rattle2.ToArray();
             d.basementFloorY = FB;
             d.ceilingY = F0 - S;
             d.basementBounds = new Bounds(new Vector3(0f, FB + 1.2f, (Z0 + Z1) * 0.5f), new Vector3(X1 - X0 - 0.6f, 2.6f, Z1 - Z0 - 0.6f));

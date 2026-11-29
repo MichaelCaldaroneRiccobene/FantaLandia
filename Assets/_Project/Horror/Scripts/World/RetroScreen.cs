@@ -1,5 +1,6 @@
 using FantaLandia.Core;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace FantaLandia.Horror.World
 {
@@ -18,6 +19,7 @@ namespace FantaLandia.Horror.World
         Camera cam;
         RenderTexture rt;
         Camera clearCam;
+        RawImage screen; // l'immagine piccola, ingrandita su una tela sotto a tutta l'interfaccia (taccuino compreso)
 
         void Awake()
         {
@@ -30,18 +32,33 @@ namespace FantaLandia.Horror.World
             clearCam.clearFlags = CameraClearFlags.SolidColor;
             clearCam.backgroundColor = Color.black;
             clearCam.depth = cam.depth - 10;
+
+            var canvasGo = new GameObject("Schermo retro", typeof(Canvas));
+            canvasGo.transform.SetParent(transform, false);
+            var canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = -1000;
+            var img = new GameObject("Immagine", typeof(RectTransform), typeof(RawImage));
+            img.transform.SetParent(canvasGo.transform, false);
+            var rect = (RectTransform)img.transform;
+            rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero; rect.offsetMax = Vector2.zero;
+            screen = img.GetComponent<RawImage>();
+            screen.raycastTarget = false;
+            screen.enabled = false;
         }
 
         void Update()
         {
             if (GameInput.RetroToggle) { FantaLandia.Horror.UI.GameSettings.Retro = !FantaLandia.Horror.UI.GameSettings.Retro; FantaLandia.Horror.UI.GameSettings.Save(); }
             FantaLandia.Horror.UI.GameSettings.Load();
-            // con il taccuino aperto l'immagine è piena: si legge bene e il mouse clicca nel punto giusto
-            retroEnabled = FantaLandia.Horror.UI.GameSettings.Retro && !FantaLandia.Horror.UI.NotebookMenu.IsOpen;
+            // il taccuino sta su una tela sopra all'immagine retro: si legge bene anche con l'effetto acceso
+            retroEnabled = FantaLandia.Horror.UI.GameSettings.Retro;
 
             if (!retroEnabled)
             {
                 cam.targetTexture = null;
+                if (screen != null) screen.enabled = false;
                 return;
             }
             int h = Mathf.Max(120, verticalResolution);
@@ -52,18 +69,13 @@ namespace FantaLandia.Horror.World
                 rt = new RenderTexture(w, h, 24) { filterMode = FilterMode.Point, name = "Retro" };
             }
             cam.targetTexture = rt;
-        }
-
-        void OnGUI()
-        {
-            if (!retroEnabled || rt == null || Event.current.type != EventType.Repaint) return;
-            GUI.depth = 100; // sotto a tutta l'interfaccia
-            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), rt, ScaleMode.StretchToFill, false);
+            if (screen != null) { screen.texture = rt; screen.enabled = true; }
         }
 
         void OnDisable()
         {
             if (cam != null) cam.targetTexture = null;
+            if (screen != null) screen.enabled = false;
         }
     }
 }

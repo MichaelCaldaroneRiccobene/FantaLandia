@@ -97,7 +97,7 @@ namespace FantaLandia.Horror.Story
         float fade;           // 0 = niente, 1 = nero
         string endTitle;
         float shakeTime, shakeAmount;
-        AudioSource sirens, drone;
+        AudioSource sirens, drone, houseHum;
         float sirenTarget, droneTarget;
         bool calm;            // momenti tranquilli: gli amici fanno le loro faccende
         bool jefOut;
@@ -117,6 +117,7 @@ namespace FantaLandia.Horror.Story
             if (PendingStart >= 0 && PendingStart < Chapter2Director.CheckpointBase) startAt = (StartAt)PendingStart;
             PendingStart = -1;
             Objective = "";
+            HouseAmbience.CreakVolume = 0.5f;
             fpc = FindFirstObjectByType<FirstPersonController>();
             if (fpc != null)
             {
@@ -126,6 +127,8 @@ namespace FantaLandia.Horror.Story
             }
             sirens = HorrorAudio.CreateLoop(transform, ProceduralAudio.Siren(), 0f, false);
             drone = HorrorAudio.CreateLoop(transform, ProceduralAudio.Drone(), 0f, false);
+            var lib = SoundLibrary.Instance;
+            if (lib != null && lib.hum != null) { houseHum = HorrorAudio.CreateLoop(transform, lib.hum, 0f, false); houseHum.Play(); }
             if (generator != null) generator.armed = false;
             foreach (var b in cellarBulbs) if (b != null) b.enabled = false;
             var tvVoice = NpcSpeaker.Find("tv");
@@ -189,6 +192,7 @@ namespace FantaLandia.Horror.Story
             yield return Actor(tom).FaceTowards(frontDoor.transform.position, 0.4f);
             frontDoor.Unlock();
             frontDoor.Open(1);
+            frontDoor.noInteract = true; // mentre Tom parla sulla soglia la porta non si chiude
             yield return new WaitForSeconds(0.8f);
 
             yield return Talk(DialogueSystem.Conversation()
@@ -201,6 +205,7 @@ namespace FantaLandia.Horror.Story
                 }, 10f, () => DialogueSystem.Insert((Speakers.Tom, "Muark? Tutto bene? Sembri una fighetta congelata."),
                                                     (Speakers.Tom, "Dai, entra. La birra mettila sull'isola in cucina.")))
                 .Say(Speakers.Tom, "Jef è in bagno. Da mezz'ora. Che rincoglionito."), tom);
+            frontDoor.noInteract = false;
 
             Objective = "Posare la birra in cucina (Deficiente)";
             Goal((tom, Speakers.Tom, "Muark, la birra! In cucina, sull'isola. Dai cazzo!"),
@@ -664,9 +669,9 @@ namespace FantaLandia.Horror.Story
         {
             AudioSource night = nightAmbience != null ? nightAmbience.GetComponent<AudioSource>() : null;
             if (night == null) yield break;
-            float v0 = night.volume;
-            for (float t = 0f; t < 1f; t += Time.deltaTime / seconds) { night.volume = v0 * (1f - t); yield return null; }
-            night.volume = 0f;
+            float v0 = OutdoorSounds.GetBase(night);
+            for (float t = 0f; t < 1f; t += Time.deltaTime / seconds) { OutdoorSounds.SetBase(night, v0 * (1f - t)); yield return null; }
+            OutdoorSounds.SetBase(night, 0f);
         }
 
         // ================================================================== 9. la cantina
@@ -851,7 +856,7 @@ namespace FantaLandia.Horror.Story
             {
                 var h = new GameObject("Ronzio della cantina").transform;
                 h.position = basementBounds.center + Vector3.up * 0.4f;
-                HorrorAudio.CreateLoop(h, lib.hum, 0.35f * FantaLandia.Horror.UI.GameSettings.Effects, true, 11f).Play();
+                HorrorAudio.CreateLoop(h, lib.hum, 0.07f * FantaLandia.Horror.UI.GameSettings.Effects, true, 11f).Play();
             }
             HorrorAudio.Play2D(ProceduralAudio.Click(), 0.5f);
             for (int k = 0; k < 6; k++)
@@ -1263,6 +1268,16 @@ namespace FantaLandia.Horror.Story
         void Update()
         {
             NpcActor.PlayerIndoors = PlayerInside;
+            // i suoni di fuori: ovattati in casa con la porta del giardino chiusa, ancora di più in cantina a porta chiusa
+            if (PlayerInBasement && cellarDoor != null && !cellarDoor.IsOpen) OutdoorSounds.Update(1f, 0.35f, Time.deltaTime);
+            else if (PlayerInside && backDoor != null && !backDoor.IsOpen) OutdoorSounds.Update(0.7f, 0.55f, Time.deltaTime);
+            else OutdoorSounds.Update(0f, 1f, Time.deltaTime);
+            // il ronzio della casa (frigo, lampadine) finché c'è la corrente
+            if (houseHum != null)
+            {
+                float want = (house == null || house.powered) && PlayerInside ? 0.07f * FantaLandia.Horror.UI.GameSettings.Effects : 0f;
+                houseHum.volume = Mathf.MoveTowards(houseHum.volume, want, Time.deltaTime * (want > houseHum.volume ? 0.1f : 1f));
+            }
             if (fireGlow != null) fireGlow.intensity = 2.2f * (0.75f + 0.35f * Mathf.PerlinNoise(Time.time * 4f, 1.7f));
             UpdateHints();
             BarrierLine();

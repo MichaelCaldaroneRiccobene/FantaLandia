@@ -308,7 +308,7 @@ namespace FantaLandia.Horror.Player
             float vol = IsCrouching ? 0.06f : IsRunning ? 0.26f : 0.14f;
             // i passi registrati sono già variati: si cambia appena il tono
             bool recorded = SoundLibrary.Instance != null && SoundLibrary.Instance.Step(surface, false) != null;
-            HorrorAudio.PlayAt(ProceduralAudio.Footstep(surface, Random.Range(0, 4), IsRunning), point, recorded ? vol * 1.5f : vol,
+            HorrorAudio.PlayAt(ProceduralAudio.Footstep(surface, Random.Range(0, 4), IsRunning), point, recorded ? vol * 1.8f : vol * 1.2f,
                                recorded ? Random.Range(0.97f, 1.03f) : Random.Range(0.92f, 1.08f), 12f);
         }
     }

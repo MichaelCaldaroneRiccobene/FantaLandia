@@ -59,7 +59,9 @@ namespace FantaLandia.Horror.Story
         public Light[] cellarBulbs;
         public Transform[] bulbPivots;
         public Transform tomTorch;  // la torcia sulla cassa (Tom la prende quando va via la luce)
-        public Transform[] shelfPoints; // dove tintinnano i barattoli durante le scosse
+        public Transform[] shelfPoints; // punti degli scaffali (non suonano più: niente tintinnii di vetri)
+        [Tooltip("Le cose che tremano con i ruggiti (la radio, la sua cassa, la torcia, le bottiglie)")]
+        public Transform[] rattle;
         public float basementFloorY = -2.5f;
         public float ceilingY = 0.05f;
         public Bounds basementBounds = new Bounds(new Vector3(0f, -1.3f, 5.5f), new Vector3(13f, 2.6f, 10f));
@@ -124,6 +126,7 @@ namespace FantaLandia.Horror.Story
             if (pending >= CheckpointBase) { startAt = (StartAt)Mathf.Clamp(pending - CheckpointBase, 0, 4); StoryDirector.PendingStart = -1; }
             else if (pending >= 0) StoryDirector.PendingStart = -1;
             StoryDirector.Objective = "";
+            HouseAmbience.CreakVolume = 0.75f; // nel capitolo 2 la casa distrutta scricchiola di più
             fpc = FindFirstObjectByType<FirstPersonController>();
             if (fpc != null)
             {
@@ -171,7 +174,7 @@ namespace FantaLandia.Horror.Story
                 {
                     var h = new GameObject("Ronzio della cantina").transform;
                     h.position = new Vector3(basementBounds.center.x, basementFloorY + 1.6f, basementBounds.center.z);
-                    humLoop = HorrorAudio.CreateLoop(h, lib.hum, 0.35f * GameSettings.Effects, true, 11f);
+                    humLoop = HorrorAudio.CreateLoop(h, lib.hum, 0.07f * GameSettings.Effects, true, 11f);
                     humLoop.Play();
                 }
                 if (lib.dog != null)
@@ -368,12 +371,12 @@ namespace FantaLandia.Horror.Story
             if (radio == null) yield break;
             // l'evento dopo arriva in uno di questi due modi (il tempo conta solo con la radio in mano e il menu chiuso):
             //  - Muark ascolta una trasmissione fino in fondo: gli amici la commentano e dopo 10 secondi arrivano i ruggiti
-            //  - dopo 15 secondi di radio in mano senza averne finita una, arrivano comunque
+            //  - dopo 7,5 secondi di radio in mano senza averne finita una, arrivano comunque
             string heard = null;
             System.Action<string> onHeard = id => { if (heard == null) heard = id; };
             radio.StationHeard += onHeard;
             float used = 0f;
-            while (heard == null && used < 15f)
+            while (heard == null && used < 7.5f)
             {
                 if (radio.InUse && !NotebookMenu.IsOpen) used += Time.deltaTime;
                 yield return null;
@@ -453,10 +456,38 @@ namespace FantaLandia.Horror.Story
             SwingBulbs(14f * strength);
             StartCoroutine(DimBulbs(1.6f * strength));
             CeilingDust(strength);
-            if (shelfPoints != null)
-                foreach (var p in shelfPoints)
-                    if (p != null) HorrorAudio.PlayAt(ProceduralAudio.CansClink(), p.position, 0.5f * strength, Random.Range(1.1f, 1.4f), 10f);
+            StartCoroutine(Rattle(strength, 2.2f * strength));
             yield return new WaitForSeconds(2.2f * strength);
+        }
+
+        /// <summary>
+        /// Radio, scatole, torcia e bottiglie tremano sul posto. Si muovono di un piccolo scarto che viene tolto
+        /// frame per frame (se qualcuno nel frattempo li sposta, restano dove li ha messi).
+        /// </summary>
+        IEnumerator Rattle(float strength, float seconds)
+        {
+            if (rattle == null || rattle.Length == 0) yield break;
+            var offs = new Vector3[rattle.Length];
+            var rots = new Quaternion[rattle.Length];
+            for (int i = 0; i < rots.Length; i++) rots[i] = Quaternion.identity;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float a = strength * Mathf.Clamp01(t / 0.25f) * Mathf.Clamp01((seconds - t) / 0.6f);
+                for (int i = 0; i < rattle.Length; i++)
+                {
+                    var tr = rattle[i];
+                    if (tr == null) continue;
+                    float k = Time.time * 31f + i * 7.3f;
+                    Vector3 off = new Vector3(Mathf.PerlinNoise(k, 0.3f) - 0.5f, Mathf.Max(0f, Mathf.PerlinNoise(0.6f, k) - 0.5f) * 0.6f, Mathf.PerlinNoise(k, 2.1f) - 0.5f) * 0.012f * a;
+                    Quaternion rot = Quaternion.Euler((Mathf.PerlinNoise(k, 4.4f) - 0.5f) * 4f * a, (Mathf.PerlinNoise(5.5f, k) - 0.5f) * 5f * a, (Mathf.PerlinNoise(k, 6.6f) - 0.5f) * 4f * a);
+                    tr.position += off - offs[i];
+                    tr.rotation = tr.rotation * Quaternion.Inverse(rots[i]) * rot;
+                    offs[i] = off; rots[i] = rot;
+                }
+                yield return null;
+            }
+            for (int i = 0; i < rattle.Length; i++)
+                if (rattle[i] != null) { rattle[i].position -= offs[i]; rattle[i].rotation = rattle[i].rotation * Quaternion.Inverse(rots[i]); }
         }
 
         /// <summary>Gli amici alzano gli occhi al soffitto, spaventati (solo chi non ha già lo sguardo bloccato dalla regia).</summary>
@@ -507,6 +538,11 @@ namespace FantaLandia.Horror.Story
             yield return new WaitForSeconds(2.6f);
             if (pizzaBoy != null) pizzaBoy.gameObject.SetActive(true);
 
+            // Tom e Roy discutono tra loro (anche nelle pause tra una battuta e l'altra non si girano verso Muark);
+            // Jef resta a fissare il soffitto. Si guarda Muark solo quando tocca a lui scegliere.
+            HoldLook(tom, Look(roy), 0.6f);
+            HoldLook(roy, Look(tom), 0.6f);
+            if (jefCeiling != null) HoldLook(jef, jefCeiling, 0.8f);
             yield return Talk(DialogueSystem.Conversation()
                 .Say(Speakers.Roy, "C'è qualcuno alla porta...")
                 .Say(Speakers.Tom, "Non aprite a nessuno. L'ha detto la TV.")
@@ -514,6 +550,7 @@ namespace FantaLandia.Horror.Story
                 .Say(Speakers.Tom, "E allora vai tu, Roy.")
                 .Say(Speakers.Roy, "Io? Sei Scemo?")
                 .Say(Speakers.Jef, "Io non ci vado.")
+                .Do(() => { HoldLook(tom, null, 0f); HoldLook(roy, null, 0f); HoldLook(jef, null, 0f); })
                 .Choice(new[] { "Vado io.", "Cazzo... vado io." }, i =>
                 {
                     if (i == 0) DialogueSystem.Insert((Speakers.Tom, "Muark, no! Sei impazzito?"));
@@ -637,16 +674,17 @@ namespace FantaLandia.Horror.Story
             // il fischio dall'alto: il ragazzo alza gli occhi, Muark anche
             HorrorAudio.Play2D(ProceduralAudio.Whistle(), 0.9f);
             Vector3 land = rockFront.position;
-            Vector3 from = land + new Vector3(9f, 34f, -22f);
+            Vector3 from = land + new Vector3(4.5f, 17f, -11f); // parte già vicino: arriva in un attimo
             var sky = new GameObject("Il cielo sopra il portico").transform;
             sky.position = Vector3.Lerp(land, from, 0.35f);
             LookOf(pizzaBoy, sky);
-            DialogueSystem.Bark(Speakers.PizzaBoy, "...Cazzo è questo rumore?", boyEye);
-            yield return new WaitForSeconds(0.7f);
             // la camera resta sulla faccia del ragazzo (che guarda in alto): il masso entra nell'inquadratura da solo
             bool falling = true;
             StartCoroutine(TrackFace(boySp, () => falling));
-            yield return RockFalls(rockFront, from, land, 1.7f, true);
+            yield return Talk(DialogueSystem.Conversation().Blocking()
+                .Say(Speakers.PizzaBoy, "...Cazzo è questo rumore?"));
+            // mezzo secondo dopo l'ultima parola, il colpo (la battuta lascia 0,3 s di respiro, la caduta 0,25 s)
+            yield return RockFalls(rockFront, from, land, 0.25f, false);
             falling = false;
             Destroy(sky.gameObject);
 
@@ -817,6 +855,9 @@ namespace FantaLandia.Horror.Story
             droneTarget = 0.12f;
             Vector3 sofa = seatPlayer.FrontPosition;
             bool NearSofa() => PlayerInBasement && Flat(player.position, sofa) < 4f;
+            // gli amici aspettano Muark già vicino al divano (non gli corrono incontro quando arriva)
+            Job(tom, Actor(tom).WalkTo(seatPlayer.FrontPosition + Vector3.right * 0.8f));
+            Job(roy, Actor(roy).WalkTo(seatPlayer.FrontPosition + new Vector3(-0.8f, 0f, 0.4f)));
             if (!NearSofa())
             {
                 StoryDirector.Objective = "Tornare in cantina dagli altri (Corri, cazzo)";
@@ -825,9 +866,6 @@ namespace FantaLandia.Horror.Story
                 while (!NearSofa()) yield return null;
                 ClearGoal();
             }
-            // gli amici gli vanno incontro e lo fanno sedere
-            Job(tom, Actor(tom).WalkTo(seatPlayer.FrontPosition + Vector3.right * 0.8f));
-            Job(roy, Actor(roy).WalkTo(seatPlayer.FrontPosition + new Vector3(-0.8f, 0f, 0.4f)));
             yield return new WaitForSeconds(0.6f);
             var c = DialogueSystem.Conversation();
             if (sawTheBoy)
@@ -1296,9 +1334,30 @@ namespace FantaLandia.Horror.Story
             }
         }
 
+        bool epilogue;
+
+        /// <summary>Se Muark ha chiuso la porta della cantina, chi ci arriva davanti la apre (non ci passa attraverso).</summary>
+        void FriendsOpenCellarDoor()
+        {
+            if (cellarDoor == null || cellarDoor.IsOpen || cellarDoor.locked) return;
+            Vector3 d = cellarDoor.transform.position + cellarDoor.transform.right * 0.45f;
+            foreach (var m in new[] { tom, roy, jef })
+            {
+                if (m == null || !m.gameObject.activeInHierarchy || m.IsSeated) continue;
+                Vector3 p = m.transform.position;
+                if (Flat(p, d) < 1.4f && Mathf.Abs(p.y - cellarDoor.transform.position.y) < 2.2f)
+                {
+                    float z = cellarDoor.transform.InverseTransformPoint(p).z;
+                    cellarDoor.Open(z < 0f ? 1 : -1);
+                    return;
+                }
+            }
+        }
+
         IEnumerator Epilogue()
         {
             Lock(true);
+            epilogue = true;
             fade = 1f;
             aftershocks = false;
             foreach (var m in new[] { tom, roy, jef }) if (m != null) m.gameObject.SetActive(false);
@@ -1680,6 +1739,11 @@ namespace FantaLandia.Horror.Story
         {
             NpcActor.PlayerIndoors = PlayerInside;
             UpdateHints();
+            FriendsOpenCellarDoor();
+            // i suoni di fuori (l'incendio): ovattati e più bassi in cantina a porta chiusa; al notiziario finale quasi spenti
+            if (epilogue) OutdoorSounds.Update(0f, 0.2f, Time.deltaTime);
+            else if (PlayerInBasement && cellarDoor != null && !cellarDoor.IsOpen) OutdoorSounds.Update(1f, 0.35f, Time.deltaTime);
+            else OutdoorSounds.Update(0f, 1f, Time.deltaTime);
             // claustrofobia: più si guarda la creatura, più la vista si stringe e il cuore batte
             if (stun != null && creature != null && fpc != null && fpc.cam != null)
             {

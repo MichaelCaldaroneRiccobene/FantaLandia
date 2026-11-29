@@ -201,7 +201,7 @@ namespace FantaLandia.Horror.World
             }
             if (heart != null)
             {
-                heart.volume = dk * 0.55f * FantaLandia.Horror.UI.GameSettings.Effects;
+                heart.volume = dk * 0.825f * FantaLandia.Horror.UI.GameSettings.Effects;
                 heart.pitch = 1f + 0.35f * dk;
                 if (dk > 0.01f && !heart.isPlaying) heart.Play();
                 if (dk <= 0.01f && heart.isPlaying) heart.Stop();
@@ -210,7 +210,7 @@ namespace FantaLandia.Horror.World
             {
                 // affannato dopo il colpo e davanti alla creatura
                 float b = Mathf.Max(muffle * 0.9f, dk);
-                breath.volume = Mathf.Clamp01(b) * 0.5f * FantaLandia.Horror.UI.GameSettings.Effects;
+                breath.volume = Mathf.Clamp01(b) * 0.75f * FantaLandia.Horror.UI.GameSettings.Effects;
                 breath.pitch = 1f + 0.12f * b;
                 if (b > 0.02f && !breath.isPlaying) breath.Play();
                 if (b <= 0.02f && breath.isPlaying) breath.Stop();

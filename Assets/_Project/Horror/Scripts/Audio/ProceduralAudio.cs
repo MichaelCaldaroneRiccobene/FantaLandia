@@ -678,7 +678,7 @@ namespace FantaLandia.Horror.Audio
             }, 514);
         }
 
-        /// <summary>Il boato sordo di una scossa che arriva dall'alto: rombo basso, vetri e barattoli che tintinnano.</summary>
+        /// <summary>Il boato sordo di una scossa che arriva dall'alto: rombo basso (niente vetri che tintinnano).</summary>
         public static AudioClip Rumble()
         {
             return Build("scossa", 3.2f, (d, r) =>
@@ -690,16 +690,6 @@ namespace FantaLandia.Horror.Audio
                     d[i] = Noise(r) * Mathf.Clamp01(t / 0.15f) * Mathf.Exp(-t * 0.9f) * 2.5f;
                 }
                 LowPass(d, 90f);
-                for (int k = 0; k < 40; k++)   // tintinnii
-                {
-                    int s0 = (int)((0.1f + (float)r.NextDouble() * 2.2f) * Rate);
-                    float f = 1800f + (float)r.NextDouble() * 2500f;
-                    for (int i = s0; i < s0 + Rate / 12 && i < d.Length; i++)
-                    {
-                        float t = (i - s0) / (float)Rate;
-                        d[i] += Mathf.Sin(2f * Mathf.PI * f * t) * 0.06f * Mathf.Exp(-t * 40f);
-                    }
-                }
             }, 515);
         }
 

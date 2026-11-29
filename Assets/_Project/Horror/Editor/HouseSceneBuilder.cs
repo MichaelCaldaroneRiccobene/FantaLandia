@@ -260,6 +260,12 @@ namespace FantaLandia.Horror.EditorTools
                 }
                 new GameObject("Impostazioni").AddComponent<FantaLandia.Horror.UI.SettingsApplier>();
             });
+            if (ch2) Step("scricchiolii della casa distrutta", () =>
+            {
+                // niente frigo né orologio (non c'è corrente): solo il legno che scricchiola
+                var creaks = new GameObject("Suoni della casa").AddComponent<HouseAmbience>();
+                creaks.house = new Bounds(new Vector3((X0 + X1) * 0.5f, (FB + F1) * 0.5f, (Z0 + Z1) * 0.5f), new Vector3(X1 - X0, F1 - FB, Z1 - Z0));
+            });
             if (!ch2) Step("suoni della casa", () =>
             {
                 var amb2 = new GameObject("Suoni della casa").AddComponent<HouseAmbience>();
@@ -531,6 +537,15 @@ namespace FantaLandia.Horror.EditorTools
             Neighbor(people, cast["gary"], "Gary", "gary", new Vector3(24.9f, 0.6f, 12.3f), new Vector3(24.9f, 1.58f, 12.95f),
                      new[] { "gary|Linda, la partita è finita?", "linda|Ma ti pare l'ora, Gary?", "gary|Bella serata, comunque." });
             Neighbor(people, cast["linda"], "Linda", "linda", new Vector3(27.1f, 0.6f, 12.3f), new Vector3(27.1f, 1.58f, 12.95f), null);
+
+            // una luce forte sopra ogni pedana dei vicini: dal giardino di Tom li si vede chiacchierare (si spegne col blackout)
+            Material lampOn = EditorAssetUtil.Emissive("Casa Lampada accesa", new Color(1f, 0.85f, 0.55f), 2f);
+            foreach (float x in new[] { -26.1f, 26f })
+            {
+                PointLight(people, "Luce portico vicini", new Vector3(x, 3.3f, 12.0f), 9f, 2.6f, new Color(1f, 0.82f, 0.55f), true);
+                Box("Lampada portico vicini", people, new Vector3(x - 0.1f, 3.35f, 11.9f), new Vector3(x + 0.1f, 3.6f, 12.1f), lampOn);
+                HorrorVisuals.LightCone(people, new Vector3(x, 3.35f, 12.0f), 2.8f, 1.6f, new Color(1f, 0.8f, 0.5f), 0.1f);
+            }
         }
 
         static void Neighbor(Transform parent, GameObject prefab, string name, string id, Vector3 pos, Vector3 rail, string[] chatter)

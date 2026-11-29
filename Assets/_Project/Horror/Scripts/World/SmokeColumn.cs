@@ -34,7 +34,11 @@ namespace FantaLandia.Horror.World
             // il fuoco che crepita, sentito da lontano
             var lib = SoundLibrary.Instance;
             if (lib != null && lib.fire != null)
-                HorrorAudio.CreateLoop(transform, lib.fire, 0.8f * FantaLandia.Horror.UI.GameSettings.Effects, true, 140f).Play();
+            {
+                var src = HorrorAudio.CreateLoop(transform, lib.fire, 0.72f * FantaLandia.Horror.UI.GameSettings.Effects, true, 140f);
+                src.Play();
+                OutdoorSounds.Register(src, 0.72f); // ovattato quando Muark è in casa con le porte chiuse o in cantina
+            }
 
             Vector3 roof = Vector3.up * roofHeight;
 

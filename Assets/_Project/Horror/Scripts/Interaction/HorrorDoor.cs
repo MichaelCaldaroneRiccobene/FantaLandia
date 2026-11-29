@@ -40,9 +40,12 @@ namespace FantaLandia.Horror.Interaction
         [Tooltip("Si può aprire solo stando davanti alla porta (dentro casa), non di lato")]
         public bool requireFront;
 
+        [Tooltip("Per un momento non si può toccare (per esempio mentre qualcuno parla sulla soglia)")]
+        public bool noInteract;
+
         public override bool CanInteract(Interactor who)
         {
-            if (!enabled) return false;
+            if (!enabled || noInteract) return false;
             if (!requireFront) return true;
             Vector3 local = transform.InverseTransformPoint(who.transform.position);
             // l'anta va da x 0 a ~0.9 (cardine in 0): davanti vuol dire in mezzo all'anta e a meno di 2 m, dal lato di dentro
