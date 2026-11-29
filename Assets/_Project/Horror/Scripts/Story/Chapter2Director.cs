@@ -913,10 +913,10 @@ namespace FantaLandia.Horror.Story
                 HoldLook(tom, null, 0f);
             }
             yield return Talk(DialogueSystem.Conversation()
-                .Say(Speakers.Tom, "No, no, no! Torna su! Cazzo!")
+                .Say(Speakers.Tom, "No, no, no! Tornare su?! CAZZO!!")
                 .Say(Speakers.Roy, "Abbandonare l'area? E come? Là fuori?!")
                 .Say(Speakers.Tom, "Restare qui sotto è peggio, Roy!")
-                .Say(Speakers.Roy, "E Muark? L'hai visto com'è ridotto?")
+                .Say(Speakers.Roy, "Avete visto come è ridotto MUARK!?")
                 .Say(Speakers.Jef, "Smettetela."));
         }
 
@@ -993,7 +993,7 @@ namespace FantaLandia.Horror.Story
             Shake(0.15f, 0.2f);
             yield return WaitFor(() => Flat(player.position, tom.transform.position) < 5f, 30f);
             var blocked = DialogueSystem.Conversation().Say(Speakers.Tom, "Non si passa... c'è quel masso al posto della porta!");
-            if (sawTheBoy) blocked.Say(Speakers.Roy, "Il ragazzo è lì sotto?.");
+            if (sawTheBoy) blocked.Say(Speakers.Roy, "Il fattorino è lì sotto?.");
             else blocked.Say(Speakers.Roy, "Cristo... il fattorino era lì.");
             yield return Talk(blocked.Say(Speakers.Tom, "Dal retro. Usciamo in giardino e giriamo dal lato della casa."), tom, 8f);
             // la porta sul retro: incastrata, Tom la sfonda con la spalla

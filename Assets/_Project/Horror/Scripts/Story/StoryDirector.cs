@@ -306,7 +306,7 @@ namespace FantaLandia.Horror.Story
                     if (i == 0) DialogueSystem.Insert((Speakers.Roy, "Lo so, lo so. Sono un fottuto GENIO."));
                     else DialogueSystem.Insert((Speakers.Roy, "Vaffanculo anche a te."));
                 }, 8f)
-                .Say(Speakers.Roy, "Allora? Ho sentito che c'è la pizza. Dov'è la pizza?"));
+                .Say(Speakers.Roy, "Allora? Dove cazzo sono le pizze?"));
             Lock(false);
 
             // Roy entra, chiude la porta e va sul divano
@@ -645,14 +645,14 @@ namespace FantaLandia.Horror.Story
                 }, 8f)
                 .Say(Speakers.Tom, "Aspettate! In cantina c'è il generatore d'emergenza.")
                 .Say(Speakers.Roy, "Grande! Vai.")
-                .Say(Speakers.Tom, "Io? Neanche morto. Facciamo così: sasso, carta, forbice. Chi perde va giù.")
+                .Say(Speakers.Tom, "Io? Neanche morto. Facciamo così sasso, carta, forbice. Chi perde va giù.")
                 .Say(Speakers.Tom, "Muark, tu contro di me. Pronto? Sasso... carta... forbice!")
                 .Choice(new[] { "Sasso!", "Carta!", "Fottiti!" }, i =>
                 {
                     // Tom vince sempre
                     string[] tomPlays = { "Carta! Carta batte sasso.", "Forbice! Forbice batte carta.", "Gli scorbutici vanno in cantina, sono le regole della casa." };
                     DialogueSystem.Insert((Speakers.Tom, i < 2 ? tomPlays[i] + " Ho vinto!" : tomPlays[i]),
-                                          (Speakers.Roy, "Muark va in cantina! Muark va in cantina!"));
+                                          (Speakers.Roy, "Muark va in cantina!"));
                 }, 8f, () => DialogueSystem.Insert((Speakers.Tom, "Troppo lento! Hai perso a tavolino."),
                                                    (Speakers.Roy, "Muark va in cantina! Muark va in cantina!")))
                 .Choice(new[] { "Cazzo!", "Va bene, va bene... ci vado io." }, i =>

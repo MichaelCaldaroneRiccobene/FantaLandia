@@ -34,7 +34,7 @@ CAPITOLO 1 - LA STORIA
 [027] Muark (SCELTA): Sei un cazzone. Entra, dai.
 [028] Roy: Lo so, lo so. Sono un fottuto GENIO.
 [029] Roy: Vaffanculo anche a te.
-[030] Roy: Allora? Ho sentito che c'è la pizza. Dov'è la pizza?
+[030] Roy: Allora? Dove cazzo sono le pizze?
 [031] Taccuino (OBIETTIVO): Stare con gli altri in salotto (Stramboide)
 [032] Tom: Muark! Vieni in salotto, dai!
 [033] Roy: Muark, dove sei finito? Vieni qua!
@@ -101,7 +101,7 @@ CAPITOLO 1 - LA STORIA
 [094] Jef: ...
 [095] Tom: Aspettate! In cantina c'è il generatore d'emergenza.
 [096] Roy: Grande! Vai.
-[097] Tom: Io? Neanche morto. Facciamo così: sasso, carta, forbice. Chi perde va giù.
+[097] Tom: Io? Neanche morto. Facciamo così sasso, carta, forbice. Chi perde va giù.
 [098] Tom: Muark, tu contro di me. Pronto? Sasso... carta... forbice!
 [099] Muark (SCELTA): Sasso!
 [100] Muark (SCELTA): Carta!
@@ -109,7 +109,7 @@ CAPITOLO 1 - LA STORIA
 [102] Tom: Carta! Carta batte sasso.
 [103] Tom: Forbice! Forbice batte carta.
 [104] Tom: Gli scorbutici vanno in cantina, sono le regole della casa.
-[105] Roy: Muark va in cantina! Muark va in cantina!
+[105] Roy: Muark va in cantina!
 [106] Tom: Troppo lento! Hai perso a tavolino.
 [107] Roy: Muark va in cantina! Muark va in cantina!
 [108] Muark (SCELTA): Cazzo!
@@ -343,10 +343,10 @@ CAPITOLO 2 - LA STORIA
 [312] Militare: ...a tutti i civili ancora presenti nella zona di Maple Grove.
 [313] Militare: Abbandonate immediatamente l'area. Ripeto abbandonate immediatamente l'area.
 [314] Militare: Questa zona non è sicura. Non è sic...
-[315] Tom: No, no, no! Torna su! Cazzo!
+[315] Tom: No, no, no! Tornare su?! CAZZO!!
 [316] Roy: Abbandonare l'area? E come? Là fuori?!
 [317] Tom: Restare qui sotto è peggio, Roy!
-[318] Roy: E Muark? L'hai visto com'è ridotto?
+[318] Roy: Avete visto come è ridotto MUARK!?
 [319] Jef: Smettetela.
 [320] Roy: No, no, no... non adesso!
 [321] Tom: Merda. Il generatore è a secco.
@@ -360,7 +360,7 @@ CAPITOLO 2 - LA STORIA
 [329] Taccuino (OBIETTIVO): Seguire Tom (Potresti muorire amico)
 [330] Tom: Statemi dietro!
 [331] Tom: Non si passa... c'è quel masso al posto della porta!
-[332] Roy: Il ragazzo è lì sotto?.
+[332] Roy: Il fattorino è lì sotto?.
 [333] Roy: Cristo... il fattorino era lì.
 [334] Tom: Dal retro. Usciamo in giardino e giriamo dal lato della casa.
 [335] Tom: Dai... dai, apriti!

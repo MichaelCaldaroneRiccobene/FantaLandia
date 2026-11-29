@@ -27,7 +27,7 @@ Roy! Mi hai fatto prendere un colpo!	Roy! You almost gave me a heart attack!
 Sei un cazzone. Entra, dai.	You're such a dick. Get in, come on.
 Lo so, lo so. Sono un fottuto GENIO.	I know, I know. I'm a fucking GENIUS.
 Vaffanculo anche a te.	Fuck you too.
-Allora? Ho sentito che c'è la pizza. Dov'è la pizza?	So? I heard there's pizza. Where's the pizza?
+Allora? Dove cazzo sono le pizze?	So? Where the fuck are the pizzas?
 Stare con gli altri in salotto (Stramboide)	Hang out with the others in the living room (Weirdo)
 Muark! Vieni in salotto, dai!	Muark! Come to the living room, come on!
 Muark, dove sei finito? Vieni qua!	Muark, where the hell are you? Get over here!
@@ -93,7 +93,7 @@ Un mostro.	A monster.
 Cosa?	What?
 Aspettate! In cantina c'è il generatore d'emergenza.	Wait! There's an emergency generator in the basement.
 Grande! Vai.	Great! Go.
-Io? Neanche morto. Facciamo così: sasso, carta, forbice. Chi perde va giù.	Me? No way in hell. Let's do this: rock, paper, scissors. Loser goes down.
+Io? Neanche morto. Facciamo così sasso, carta, forbice. Chi perde va giù.	Me? Over my dead body. Let's do this rock, paper, scissors. Loser goes down.
 Muark, tu contro di me. Pronto? Sasso... carta... forbice!	Muark, you against me. Ready? Rock... paper... scissors!
 Sasso!	Rock!
 Carta!	Paper!
@@ -101,8 +101,9 @@ Fottiti!	Screw you!
 Carta! Carta batte sasso.	Paper! Paper beats rock.
 Forbice! Forbice batte carta.	Scissors! Scissors beat paper.
 Gli scorbutici vanno in cantina, sono le regole della casa.	Grumpy assholes go to the basement, house rules.
-Muark va in cantina! Muark va in cantina!	Muark goes to the basement! Muark goes to the basement!
+Muark va in cantina!	Muark goes to the basement!
 Troppo lento! Hai perso a tavolino.	Too slow! You lose by default.
+Muark va in cantina! Muark va in cantina!	Muark goes to the basement! Muark goes to the basement!
 Cazzo!	Dammit!
 Va bene, va bene... ci vado io.	Fine, fine... I'll go.
 Le regole sono regole.	Rules are rules.
@@ -310,10 +311,10 @@ La radio. Fammi ritentare.	The radio. Let me try again.
 ...a tutti i civili ancora presenti nella zona di Maple Grove.	...to all civilians still in the Maple Grove area.
 Abbandonate immediatamente l'area. Ripeto abbandonate immediatamente l'area.	Leave the area immediately. I repeat, leave the area immediately.
 Questa zona non è sicura. Non è sic...	This zone is not safe. It is not sa...
-No, no, no! Torna su! Cazzo!	No, no, no! Come back! Fuck!
+No, no, no! Tornare su?! CAZZO!!	No, no, no! Go back up?! FUCK!!
 Abbandonare l'area? E come? Là fuori?!	Leave the area? How? Out there?!
 Restare qui sotto è peggio, Roy!	Staying down here is worse, Roy!
-E Muark? L'hai visto com'è ridotto?	And Muark? Did you see what shape he's in?
+Avete visto come è ridotto MUARK!?	Have you seen the state MUARK is in!?
 Smettetela.	Stop it.
 No, no, no... non adesso!	No, no, no... not now!
 Merda. Il generatore è a secco.	Shit. The generator's out of gas.
@@ -327,7 +328,7 @@ Cazzo andiamo.	Fuck it, let's go.
 Seguire Tom (Potresti muorire amico)	Follow Tom (You could die, buddy)
 Statemi dietro!	Stay behind me!
 Non si passa... c'è quel masso al posto della porta!	We can't get through... that rock is where the door used to be!
-Il ragazzo è lì sotto?.	Is the kid under there?
+Il fattorino è lì sotto?.	The delivery guy is under there?
 Cristo... il fattorino era lì.	Jesus... the delivery guy was right there.
 Dal retro. Usciamo in giardino e giriamo dal lato della casa.	Out the back. We go through the yard and around the side of the house.
 Dai... dai, apriti!	Come on... come on, open!
