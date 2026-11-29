@@ -546,7 +546,7 @@ namespace FantaLandia.Horror.EditorTools
             {
                 Box("Supporto lampada portico", people, new Vector3(x - 0.05f, 2.72f, 10f), new Vector3(x + 0.05f, 2.78f, 10.22f), bracket);
                 Box("Lampada portico vicini", people, new Vector3(x - 0.09f, 2.55f, 10.14f), new Vector3(x + 0.09f, 2.78f, 10.32f), lampOn);
-                PointLight(people, "Luce portico vicini", new Vector3(x, 2.5f, 10.5f), 9f, 3f, new Color(1f, 0.82f, 0.55f), true);
+                PointLight(people, "Luce portico vicini", new Vector3(x, 2.5f, 10.5f), 9f, 3f, new Color(1f, 0.82f, 0.55f), false);
                 HorrorVisuals.LightCone(people, new Vector3(x, 2.55f, 10.25f), 2.0f, 1.5f, new Color(1f, 0.8f, 0.5f), 0.1f);
             }
         }
@@ -1028,7 +1028,7 @@ namespace FantaLandia.Horror.EditorTools
                 generator.indicatorLamp = lamp.GetComponent<Renderer>();
                 generator.lampOn = lampOn;
                 generator.lampOff = lampOff;
-                generator.indicator = PointLight(gen.transform, "Luce spia", new Vector3(0.55f, 0.5f, 0.7f), 2.2f, 0.6f, new Color(1f, 0.1f, 0.05f), true);
+                generator.indicator = PointLight(gen.transform, "Luce spia", new Vector3(0.55f, 0.5f, 0.7f), 2.2f, 0.6f, new Color(1f, 0.1f, 0.05f), false);
             }
             Place(VoxelFurniture.Get("Tanica"), b, new Vector3(-4.3f, FB, 10.3f), 20f);
             Place(VoxelFurniture.Get("Scaffale"), b, new Vector3(-6.45f, FB, 2.8f), 90f);
@@ -1052,7 +1052,7 @@ namespace FantaLandia.Horror.EditorTools
                     bulbPivots.Add(hang);
                 }
                 Place(VoxelFurniture.Get("Lampadina"), hang, at, 0f);
-                var bulb = PointLight(hang, ch2 ? "Luce cantina" : "Luce cantina (spenta)", at + Vector3.down * 0.5f, ch2 ? 7.5f : 6f, ch2 ? 1.7f : 1.1f, new Color(1f, 0.8f, 0.52f), true);
+                var bulb = PointLight(hang, ch2 ? "Luce cantina" : "Luce cantina (spenta)", at + Vector3.down * 0.5f, ch2 ? 7.5f : 6f, ch2 ? 1.7f : 1.1f, new Color(1f, 0.8f, 0.52f), cellarBulbs.Count < 2); // ombre solo alle due lampadine della stanza (meno mappe d'ombra)
                 bulb.enabled = ch2;
                 cellarBulbs.Add(bulb);
             }
@@ -1282,7 +1282,7 @@ namespace FantaLandia.Horror.EditorTools
             Box("Ringhiera veranda dx", p, new Vector3(1.1f, F0 + 0.8f, -2.4f), new Vector3(3f, F0 + 0.88f, -2.32f), railing);
             for (float x = -2.9f; x < -1.1f; x += 0.25f) Box("Colonnina", p, new Vector3(x, F0, -2.38f), new Vector3(x + 0.05f, F0 + 0.8f, -2.33f), railing);
             for (float x = 1.2f; x < 3f; x += 0.25f) Box("Colonnina", p, new Vector3(x, F0, -2.38f), new Vector3(x + 0.05f, F0 + 0.8f, -2.33f), railing);
-            houseLights.Add(PointLight(p, "Luce veranda", new Vector3(0.9f, 2.5f, -0.35f), 6f, 1.3f, new Color(1f, 0.8f, 0.5f), true));
+            houseLights.Add(PointLight(p, "Luce veranda", new Vector3(0.9f, 2.5f, -0.35f), 6f, 1.3f, new Color(1f, 0.8f, 0.5f), false));
             HorrorVisuals.LightCone(p, new Vector3(0.9f, 2.45f, -0.32f), 2.4f, 1.3f, new Color(1f, 0.8f, 0.5f), 0.1f);
             Box("Lampada veranda", p, new Vector3(0.82f, 2.45f, -0.3f), new Vector3(0.98f, 2.65f, -0.25f), EditorAssetUtil.Emissive("Casa Lampada accesa", new Color(1f, 0.85f, 0.55f), 2f));
         }
