@@ -21,9 +21,24 @@ namespace FantaLandia.Horror.UI
 
         float start;
         GUIStyle logoStyle, lineStyle;
+        bool finished, hintShown;
+        static IntroSequence current;
+
+        /// <summary>
+        /// Chiude subito l'intro (il menu del taccuino si apre all'avvio senza aspettare): niente schermo nero né logo.
+        /// I comandi compaiono quando si chiude il taccuino.
+        /// </summary>
+        public static void FinishNow()
+        {
+            Active = false;
+            if (current != null) current.finished = true;
+        }
+
+        const string ControlsHint = "<b>WASD</b>  muoviti   <b>Shift</b>  corri   <b>C</b>  abbassati\n<b>E</b>  interagisci   <b>Spazio</b>  salta una battuta\n<b>Esc</b>  il taccuino (menu e impostazioni)";
 
         void Awake()
         {
+            current = this;
             Active = true;
             start = Time.unscaledTime;
             if (SkipLogo) { blackStart = 0.3f; logoIn = logoHold = logoOut = 0f; fadeToGame = 1.5f; SkipLogo = false; }
@@ -35,16 +50,23 @@ namespace FantaLandia.Horror.UI
 
         void Update()
         {
+            if (finished)
+            {
+                // chiusa in anticipo dal taccuino: i comandi appena si chiude il menu
+                if (!hintShown && !NotebookMenu.IsOpen) { hintShown = true; TutorialHint.Show("Comandi", ControlsHint, 10f); enabled = false; }
+                return;
+            }
             if (Active && T > blackStart + logoIn + logoHold + logoOut + fadeToGame)
             {
                 Active = false;
                 enabled = false;
-                TutorialHint.Show("Comandi", "<b>WASD</b>  muoviti   <b>Shift</b>  corri   <b>C</b>  abbassati\n<b>E</b>  interagisci   <b>Spazio</b>  salta una battuta\n<b>Esc</b>  il taccuino (menu e impostazioni)", 10f);
+                TutorialHint.Show("Comandi", ControlsHint, 10f);
             }
         }
 
         void OnGUI()
         {
+            if (finished) return;
             float t = T;
             float logoEnd = blackStart + logoIn + logoHold + logoOut;
             float black = t < logoEnd ? 1f : 1f - Mathf.Clamp01((t - logoEnd) / Mathf.Max(0.01f, fadeToGame));

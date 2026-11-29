@@ -222,6 +222,8 @@ namespace FantaLandia.Horror.UI
             if (!IsOpen)
             {
                 // all'avvio (finita l'intro) il taccuino è già aperto: è il menu iniziale
+                if (openOnStart && !autoOpened && !SuppressAutoOpen && IntroSequence.Active)
+                    IntroSequence.FinishNow(); // all'avvio il taccuino si apre subito, senza aspettare l'intro
                 if (openOnStart && !autoOpened && !IntroSequence.Active && CanOpen)
                 {
                     autoOpened = true;
