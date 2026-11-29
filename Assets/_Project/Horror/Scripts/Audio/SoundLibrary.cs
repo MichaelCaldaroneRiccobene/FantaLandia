@@ -58,7 +58,9 @@ namespace FantaLandia.Horror.Audio
                     return Pick(running && woodRun != null && woodRun.Length > 0 ? woodRun : woodWalk);
                 case Surface.Concrete: return Pick(running && tileRun != null && tileRun.Length > 0 ? tileRun : tileWalk);
                 case Surface.Grass: return Pick(running && grassRun != null && grassRun.Length > 0 ? grassRun : grassWalk);
-                default: return null; // la moquette resta quella generata (passi ovattati)
+                case Surface.Carpet: // la moquette del primo piano: i passi morbidi della sabbia
+                    return sandWalk != null && sandWalk.Length > 0 ? Pick(running && sandRun != null && sandRun.Length > 0 ? sandRun : sandWalk) : null;
+                default: return null;
             }
         }
 
