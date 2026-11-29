@@ -174,7 +174,7 @@ namespace FantaLandia.Horror.Story
                 {
                     var h = new GameObject("Ronzio della cantina").transform;
                     h.position = new Vector3(basementBounds.center.x, basementFloorY + 1.6f, basementBounds.center.z);
-                    humLoop = HorrorAudio.CreateLoop(h, lib.hum, 0.07f * GameSettings.Effects, true, 11f);
+                    humLoop = HorrorAudio.CreateLoop(h, lib.hum, 0.035f * GameSettings.Effects, true, 11f);
                     humLoop.Play();
                 }
                 if (lib.dog != null)
@@ -183,6 +183,7 @@ namespace FantaLandia.Horror.Story
                     d.position = new Vector3(-48f, 1f, 28f);
                     dogLoop = HorrorAudio.CreateLoop(d, lib.dog, 0.45f * GameSettings.Effects, true, 95f);
                     dogLoop.Play();
+                    OutdoorSounds.Register(dogLoop, 0.45f); // in cantina a porta chiusa si sente ovattato
                 }
             }
         }

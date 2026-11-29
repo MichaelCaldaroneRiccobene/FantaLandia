@@ -90,7 +90,7 @@ namespace FantaLandia.Horror.Interaction
             if (freeAngle == null) MeasureFreeAngles();
             if (FreeAngle(openSide) < 60f && FreeAngle(-openSide) > FreeAngle(openSide)) openSide = -openSide;
             targetOpen = true;
-            HorrorAudio.PlayAt(ProceduralAudio.DoorCreak(UnityEngine.Random.Range(0, 3)), transform.position, 0.5f, UnityEngine.Random.Range(0.9f, 1.1f));
+            HorrorAudio.PlayAt(ProceduralAudio.DoorCreak(UnityEngine.Random.Range(0, 3)), transform.position, 0.35f, UnityEngine.Random.Range(0.9f, 1.1f), 4f);
             Opened?.Invoke(this);
         }
 
@@ -98,7 +98,7 @@ namespace FantaLandia.Horror.Interaction
         {
             if (!targetOpen) return;
             targetOpen = false;
-            HorrorAudio.PlayAt(ProceduralAudio.DoorCreak(UnityEngine.Random.Range(0, 3)), transform.position, 0.35f, 1.2f);
+            HorrorAudio.PlayAt(ProceduralAudio.DoorCreak(UnityEngine.Random.Range(0, 3)), transform.position, 0.245f, 1.2f, 4f);
         }
 
         /// <summary>Qualcuno bussa da fuori.</summary>

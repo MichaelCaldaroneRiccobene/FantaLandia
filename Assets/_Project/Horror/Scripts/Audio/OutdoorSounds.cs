@@ -60,6 +60,10 @@ namespace FantaLandia.Horror.Audio
             }
         }
 
+        /// <summary>Quanto sono ovattati adesso i suoni di fuori (frequenza di taglio e volume), per chi li gestisce da sé.</summary>
+        public static float Cutoff => 22000f * Mathf.Pow(500f / 22000f, muffle);
+        public static float Volume => volume;
+
         /// <summary>Cambio di scena: si ricomincia da zero.</summary>
         public static void Clear() { entries.Clear(); muffle = 0f; volume = 1f; }
     }

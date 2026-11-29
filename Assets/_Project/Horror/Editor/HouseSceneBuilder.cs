@@ -465,6 +465,9 @@ namespace FantaLandia.Horror.EditorTools
             lib.rubbleWalk = Clips($"{steps}/Footsteps_DirtyGround/Footsteps_DirtyGround_Walk");
             lib.rubbleRun = Clips($"{steps}/Footsteps_DirtyGround/Footsteps_DirtyGround_Run");
             lib.woodIsRubble = chapter2; // nel capitolo 2 il piano terra è pieno di calcinacci
+            lib.sandWalk = Clips($"{steps}/Footsteps_Sand/Footsteps_Sand_Walk");
+            lib.sandRun = Clips($"{steps}/Footsteps_Sand/Footsteps_Sand_Run");
+            if (chapter2) lib.sandAboveY = F0 - 0.1f; // il piano terra (sopra la cantina) è coperto di sabbia e polvere
             lib.doorCreak = G("porta_cigola");
             lib.knock = G("bussare");
             lib.knockHard = G("bussare_forte");

@@ -19,6 +19,10 @@ namespace FantaLandia.Horror.Audio
         [Tooltip("Capitolo 2: sui pavimenti di legno ci sono calcinacci e polvere (si usano i passi sulla terra sporca)")]
         public bool woodIsRubble;
 
+        [Tooltip("Capitolo 2: sopra questa altezza (il piano terra distrutto) i passi sono sulla sabbia")]
+        public AudioClip[] sandWalk, sandRun;
+        public float sandAboveY = float.MaxValue;
+
         [Header("Porte e colpi")]
         public AudioClip doorCreak;
         public AudioClip knock;          // bussare normale (alla porta di Tom)
@@ -59,5 +63,12 @@ namespace FantaLandia.Horror.Audio
         }
 
         public AudioClip Creak() => Pick(woodCreaks);
+
+        /// <summary>Un passo sulla sabbia se il piede è sopra 'sandAboveY' (e non sull'erba); altrimenti null.</summary>
+        public AudioClip SandStep(Vector3 foot, Surface surface, bool running)
+        {
+            if (foot.y < sandAboveY || surface == Surface.Grass || sandWalk == null || sandWalk.Length == 0) return null;
+            return Pick(running && sandRun != null && sandRun.Length > 0 ? sandRun : sandWalk);
+        }
     }
 }

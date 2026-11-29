@@ -98,6 +98,7 @@ namespace FantaLandia.Horror.Story
         string endTitle;
         float shakeTime, shakeAmount;
         AudioSource sirens, drone, houseHum;
+        AudioLowPassFilter sirenFilter;
         float sirenTarget, droneTarget;
         bool calm;            // momenti tranquilli: gli amici fanno le loro faccende
         bool jefOut;
@@ -137,6 +138,10 @@ namespace FantaLandia.Horror.Story
             preferred[tom] = seatTom;
             preferred[roy] = seatRoy;
             preferred[jef] = seatJef;
+            // priorità diverse: in un passaggio stretto uno cede il passo all'altro invece di spingersi a vicenda
+            int prio = 40;
+            foreach (var m in new[] { tom, roy, jef })
+                if (m != null && m.Agent != null) { m.Agent.avoidancePriority = prio; prio += 10; }
             StartCoroutine(Main());
             StartCoroutine(IdleLife());
         }
@@ -212,8 +217,11 @@ namespace FantaLandia.Horror.Story
                  (null, Speakers.Muark, "Prima mollo la birra in cucina."));
             Job(tom, TomHostsThenSits());
             while (island != null && island.Placed == null) yield return null;
+            beerPlacedAt = Time.time;
             ClearGoal();
         }
+
+        float beerPlacedAt = -100f;
 
         /// <summary>Tom aspetta accanto alla porta che Muark entri, la chiude e torna in poltrona.</summary>
         IEnumerator TomHostsThenSits()
@@ -241,6 +249,8 @@ namespace FantaLandia.Horror.Story
             float wait = 0f;
             while (!tomSeated && wait < 25f) { wait += Time.deltaTime; yield return null; }
             yield return new WaitForSeconds(2.5f);
+            // dopo aver posato la birra passano sempre almeno 15 secondi prima che bussino
+            while (Time.time < beerPlacedAt + 15f) yield return null;
 
             frontDoor.Knock();
             frontDoor.locked = false;
@@ -405,7 +415,7 @@ namespace FantaLandia.Horror.Story
             Goal((tom, Speakers.Tom, "Muark! Qui fuori, in fondo al giardino!"),
                  (roy, Speakers.Roy, "Muark, vieni a vedere! Presto!"));
             Job(tom, Actor(tom).WalkTo(deckTom.position, Gait.Jog, 25f));
-            Job(roy, Actor(roy).WalkTo(deckRoy.position, Gait.Jog, 25f));
+            Job(roy, After(0.9f, Actor(roy).WalkTo(deckRoy.position, Gait.Jog, 25f))); // dietro a Tom, non spalla a spalla sulla porta
         }
 
         Light fireGlow;
@@ -592,9 +602,10 @@ namespace FantaLandia.Horror.Story
             Objective = "Tornare dentro con gli altri (Fighette)";
             Goal((tom, Speakers.Tom, "Muark, rientra! Dai."),
                  (roy, Speakers.Roy, "Muark, non restare lì fuori da solo!"));
+            // dalla porta del retro si rientra in fila, uno alla volta (insieme si incastravano sulla soglia)
             Job(tom, SitOn(tom));
-            Job(roy, SitOn(roy));
-            Job(jef, SitOn(jef));
+            Job(roy, After(1.4f, SitOn(roy)));
+            Job(jef, After(2.8f, SitOn(jef)));
             KeepPlayerOutside(false); // gli altri rientrano: ora si può tornare dentro
             while (!PlayerInside) yield return null;
             sirenTarget = 0.18f;
@@ -857,7 +868,7 @@ namespace FantaLandia.Horror.Story
             {
                 var h = new GameObject("Ronzio della cantina").transform;
                 h.position = basementBounds.center + Vector3.up * 0.4f;
-                HorrorAudio.CreateLoop(h, lib.hum, 0.07f * FantaLandia.Horror.UI.GameSettings.Effects, true, 11f).Play();
+                HorrorAudio.CreateLoop(h, lib.hum, 0.035f * FantaLandia.Horror.UI.GameSettings.Effects, true, 11f).Play();
             }
             HorrorAudio.Play2D(ProceduralAudio.Click(), 0.5f);
             for (int k = 0; k < 6; k++)
@@ -1124,6 +1135,12 @@ namespace FantaLandia.Horror.Story
         readonly Dictionary<CharacterMotor, Seat> seatOf = new Dictionary<CharacterMotor, Seat>();
 
         /// <summary>Un ordine per personaggio alla volta: quello nuovo annulla il precedente (es. andare a sedersi).</summary>
+        static IEnumerator After(float seconds, IEnumerator routine)
+        {
+            yield return new WaitForSeconds(seconds);
+            yield return routine;
+        }
+
         void Job(CharacterMotor m, IEnumerator routine)
         {
             if (jobs.TryGetValue(m, out Coroutine c) && c != null) StopCoroutine(c);
@@ -1294,7 +1311,9 @@ namespace FantaLandia.Horror.Story
             // sirene: più forti fuori, attutite in casa
             if (sirens != null)
             {
-                float want = sirenTarget * (PlayerInside ? 0.45f : 1f) * FantaLandia.Horror.UI.GameSettings.Effects;
+                if (sirenFilter == null) sirenFilter = sirens.gameObject.AddComponent<AudioLowPassFilter>();
+                sirenFilter.cutoffFrequency = OutdoorSounds.Cutoff; // ovattate con le porte chiuse, come la notte
+                float want = sirenTarget * (PlayerInside ? 0.7f : 1f) * OutdoorSounds.Volume * FantaLandia.Horror.UI.GameSettings.Effects;
                 sirens.volume = Mathf.MoveTowards(sirens.volume, want, Time.deltaTime * (want > sirens.volume ? 0.01f : 0.12f));
                 if (sirens.volume > 0.001f && !sirens.isPlaying) sirens.Play();
                 if (sirens.volume <= 0.001f && sirens.isPlaying) sirens.Stop();
