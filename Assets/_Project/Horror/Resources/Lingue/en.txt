@@ -20,7 +20,7 @@ Muark! La porta! Cazzo!	Muark! The door! Dammit!
 Stanno ancora bussando... Coglione...	They're still knocking... Dumbass...
 ...C'è qualcuno?	...Anybody there?
 Raga, non c'è nessuno!	Guys, there's nobody here!
-Saranno i ragazzini dei Kowalski. Chiudi, dai, che entra il freddo.	Must be the Kowalski kids. Close it, come on, you're letting the cold in.
+Saranno dei mocciosi. Chiudi, dai, che entra il freddo.	Probably just some brats. Close it, come on, it's freezing.
 BUUU!!	BOOO!!
 AH AH AH! Dovevi vedere la tua faccia, testa di cazzo!	HA HA HA! You should've seen your face, dickhead!
 Roy! Mi hai fatto prendere un colpo!	Roy! You almost gave me a heart attack!
@@ -57,12 +57,12 @@ Guardate là... quanto fumo cazzo!	Look over there... so much fucking smoke!
 Sarà saltata una conduttura del gas.	Must've been a gas line.
 Sembra vicino...	Looks close...
 Speriamo che non ci rovini la festa.	Hope it doesn't ruin the party.
-Verso la vecchia centrale, dietro Elm Street.	Toward the old power plant, behind Elm Street.
+Verso la centrale della 641 Corporation.	Towards the 641 Corporation plant.
 Muark, un po' di empatia... cazzo!	Muark, a little empathy... dammit!
 Ehi, Tom! L'avete sentita anche voi?!	Hey, Tom! Did you guys hear that?!
 Sì, Gary! Sai cos'è successo?	Yeah, Gary! Do you know what happened?
 Non ne ho idea! Ha tremato tutta la casa!	No idea! The whole house shook!
-Frank dice che è il gas. Frank dice sempre che è il gas.	Frank says it's the gas. Frank always says it's the gas.
+Frank dice che è il gas.	Frank says it's the gas.
 Prima vediamo cosa sta succedendo.	Let's see what's going on first.
 Che succede? Ho sentito un botto.	What's going on? I heard a bang.
 Non lo so. C'è stata un'esplosione.	I don't know. There was an explosion.
@@ -84,7 +84,7 @@ Muark?! Dove sei? Vieni qui, in salotto!	Muark?! Where are you? Come here, livin
 Muark! Non si vede niente, torna qui!	Muark! You can't see a thing, come back!
 Merda, un blackout?	Shit, a blackout?
 È saltata la corrente... Guardate fuori è buio tutto il quartiere.	The power's out... Look outside, the whole neighborhood's dark.
-Ve lo dico io: sono i terroristi. Prima l'esplosione, adesso questo.	I'm telling you: it's terrorists. First the explosion, now this.
+Ve lo dico io, sono i terroristi. Prima l'esplosione, adesso questo.	I'm telling you, it's terrorists. First the explosion, now this.
 Terroristi? Sono gli alieni, amico. Fidati.	Terrorists? It's aliens, man. Trust me.
 Siete rincoglioniti.	You guys are idiots.
 Jef, che dici?	Jef, what do you say?
@@ -103,7 +103,7 @@ Forbice! Forbice batte carta.	Scissors! Scissors beat paper.
 Gli scorbutici vanno in cantina, sono le regole della casa.	Grumpy assholes go to the basement, house rules.
 Muark va in cantina!	Muark goes to the basement!
 Troppo lento! Hai perso a tavolino.	Too slow! You lose by default.
-Muark va in cantina! Muark va in cantina!	Muark goes to the basement! Muark goes to the basement!
+Muark va in cantina Cazzo!	Muark goes to the fucking basement!
 Cazzo!	Dammit!
 Va bene, va bene... ci vado io.	Fine, fine... I'll go.
 Le regole sono regole.	Rules are rules.
@@ -132,10 +132,10 @@ Muark! Il notiziario! Sbrigati!	Muark! The news! Hurry up!
 Muark, vieni qui! Subito!	Muark, get over here! Now!
 Shh! Guarda...	Shh! Look...
 Interrompiamo le trasmissioni per un'edizione straordinaria.	We interrupt this program for a special report.
-Questa sera, poco dopo le nove, una forte esplosione ha colpito la zona est di Maple Grove.	Tonight, shortly after nine, a powerful explosion struck the east side of Maple Grove.
-Le cause non sono ancora note. Le linee elettriche e telefoniche di tutta la contea sono fuori uso.	The cause is still unknown. Power and phone lines across the entire county are down.
+Questa sera, poco dopo le nove, una forte esplosione ha colpito la centrale della 641 Corporation.	Tonight, shortly after nine, a powerful explosion hit the 641 Corporation plant.
+Le cause non sono ancora note. Le linee elettriche e telefoniche di tutta la contea funzionano a intermittenza.	The cause is not yet known. Power and phone lines across the county are working only intermittently.
 Le autorità raccomandano ai residenti di restare in casa, di chiudere porte e finestre e di non uscire per nessun motivo fino a domattina.	Authorities urge residents to stay indoors, lock their doors and windows, and not go outside for any reason until morning.
-Ripetiamo: non uscite di casa. Non aprite a nessuno.	We repeat: do not leave your homes. Do not open the door to anyone.
+Ripetiamo, non uscite di casa. Non aprite a nessuno.	We repeat, do not leave your homes. Do not open the door to anyone.
 Ok... ok. cazzo succede?.	Okay... okay. What the fuck is going on?
 Non aprite a nessuno?! Che cazzo vuol dire "non aprite a nessuno"?!	Don't open the door to anyone?! What the fuck does "don't open the door to anyone" mean?!
 E mo che famo?!	So what the hell do we do now?!
@@ -167,7 +167,7 @@ Che bel tramonto! Peccato che dopo arrivi la notte...	What a beautiful sunset! T
 Ciao Lucia! Perché quella faccia triste?	Hi Lucia! Why the sad face?
 Ciao Tasso. Io ho paura del buio. Quando il sole va giù, mi nascondo sotto una foglia.	Hi Badger. I'm afraid of the dark. When the sun goes down, I hide under a leaf.
 Ma tu sei una lucciola! Tu fai luce!	But you're a firefly! You make light!
-Guarda le altre lucciole: ogni sera accendono il prato come un albero di Natale!	Look at the other fireflies: every night they light up the meadow like a Christmas tree!
+Guarda le altre lucciole, ogni sera accendono il prato come un albero di Natale!	Look at the other fireflies, every night they light up the meadow like a Christmas tree!
 Loro sono grandi e coraggiose. Io sono piccola e fifona.	They're big and brave. I'm small and a scaredy-cat.
 Una lucina così piccola? Non serve a niente.	A tiny little light like mine? It's no use at all.
 Quella sera, ai margini del bosco, qualcuno piangeva.	That evening, at the edge of the woods, someone was crying.
@@ -252,10 +252,10 @@ Gira piano, Muark. Le stazioni sono tra una tacca e l'altra.	Turn it slowly, Mua
 Prova più in alto, verso il cento.	Try higher up, around a hundred.
 "Oh mio Dio"? Cazzo ha visto?	"Oh my God"? What the fuck did he see?
 Restare in casa. Cazzo che genio.	Stay indoors. Fucking genius.
-Alto come un palazzo?! Ma che cazzo dice quello?	Tall as a building?! What the fuck is he talking about?
-Dice quello che vede.	He's saying what he sees.
+Una piccola esplosione?! Ma che cazzo dice quello?	A small explosion?! What the fuck is he talking about?
+Mentono.	They're lying.
 Martello Sette? Che cazzo vuol dire Martello Sette?	Hammer Seven? What the fuck does Hammer Seven mean?
-Evacuare a nord... e noi come cazzo ci andiamo?	Evacuate north... and how the fuck do we get there?
+Evacuare la zona?... e noi come cazzo facciamo?	Evacuate the area?... and how the fuck do we do that?
 Che cazzo era quello?!	What the fuck was that?!
 Zitti! Cazzo zitti!	Quiet! Shut the fuck up!
 ...Se n'è andato.	...It's gone.
@@ -308,7 +308,7 @@ Siediti, Muark. Siediti.	Sit down, Muark. Sit down.
 Respira. Respira, ok? Sei qui con noi.	Breathe. Just breathe, okay? You're here with us.
 Ok... ok, e adesso? Adesso che facciamo?	Okay... okay, so now what? What do we do now?
 La radio. Fammi ritentare.	The radio. Let me try again.
-...a tutti i civili ancora presenti nella zona di Maple Grove.	...to all civilians still in the Maple Grove area.
+...a tutti i civili ancora presenti nella zona della centrale di 641 Corporation.	...to all civilians still in the area of the 641 Corporation plant.
 Abbandonate immediatamente l'area. Ripeto abbandonate immediatamente l'area.	Leave the area immediately. I repeat, leave the area immediately.
 Questa zona non è sicura. Non è sic...	This zone is not safe. It is not sa...
 No, no, no! Tornare su?! CAZZO!!	No, no, no! Go back up?! FUCK!!
@@ -319,13 +319,13 @@ Smettetela.	Stop it.
 No, no, no... non adesso!	No, no, no... not now!
 Merda. Il generatore è a secco.	Shit. The generator's out of gas.
 Ascoltatemi. Ce ne andiamo. Adesso.	Listen to me. We're leaving. Now.
-Prendiamo la macchina di mia madre e andiamo a nord, come ha detto la radio.	We take my mom's car and head north, like the radio said.
+Prendiamo la macchina di mia madre e andiamo via, come ha detto la radio.	We take my mom's car and get out of here, like the radio said.
 ...Ok. Ok.	...Okay. Okay.
 State dietro di me. Muark, ce la fai a camminare?	Stay behind me. Muark, can you walk?
 Sì... credo.	Yeah... I think so.
 Non ho scelta, no?	I don't have a choice, do I?
 Cazzo andiamo.	Fuck it, let's go.
-Seguire Tom (Potresti muorire amico)	Follow Tom (You could die, buddy)
+Seguire Tom (Potresti morire amico)	Follow Tom (You might die, buddy)
 Statemi dietro!	Stay behind me!
 Non si passa... c'è quel masso al posto della porta!	We can't get through... that rock is where the door used to be!
 Il fattorino è lì sotto?.	The delivery guy is under there?
@@ -339,29 +339,29 @@ Oh... mio... Dio...	Oh... my... God...
 Non muovetevi. Non... non respirate.	Don't move. Don't... don't breathe.
 ATTENTI In ALTO!	LOOK OUT ABOVE!
 ...continua la nostra edizione straordinaria. Sono le sei del mattino.	...our special report continues. It is six in the morning.
-Questa notte, poco dopo le nove, qualcosa è uscito dal sottosuolo, sotto la vecchia centrale elettrica di Maple Grove.	Last night, shortly after nine, something emerged from underground, beneath the old Maple Grove power plant.
+Questa notte, poco dopo le nove, qualcosa è uscito dal sottosuolo, sotto la centrale della 641 Corporation.	Last night, shortly after nine, something came up from underground, beneath the 641 Corporation plant.
 Queste immagini sono state riprese da un nostro elicottero, poco prima che perdessimo il contatto.	These images were filmed by our news helicopter, shortly before we lost contact.
-La creatura, alta più di sessanta metri, ha attraversato la città da est a ovest, scagliando detriti per chilometri.	The creature, over two hundred feet tall, crossed the town from east to west, hurling debris for miles.
+Una creatura, alta più di sessanta metri, ha attraversato la città da est a ovest, scagliando detriti per chilometri.	A creature, over sixty meters tall, crossed the city from east to west, hurling debris for miles.
 Con lei, dalle fognature, sono uscite centin....	Along with it, hundreds of sm....
 ...WMGR, novantasei e sette. Edizione straordinaria.	...WMGR, ninety-six point seven. Special report.
-Ripetiamo: le autorità chiedono a tutti i residenti di Maple Grove di restare in casa.	We repeat: authorities are asking all Maple Grove residents to stay indoors.
-Non uscite. Non usate le auto. Le strade verso est sono chiuse.	Don't go outside. Don't use your cars. The roads to the east are closed.
+Ripetiamo, le autorità chiedono a tutti i residenti di restare in casa.	We repeat, the authorities are asking all residents to stay indoors.
+Non uscite. Non usate le auto. Le strade sono chiuse.	Don't go outside. Don't use your cars. The roads are closed.
 Vi terremo aggiornati appena... un momento. Cos'è questo rumore? Cosa... Oh mio Dio...	We'll keep you updated as soon as... hold on. What's that noise? What... Oh my God...
-...qualcuno mi sente? Qui radioamatore, Maple Grove nord. Qualcuno mi sente?	...can anybody hear me? This is a ham operator, north Maple Grove. Can anybody hear me?
-L'ho visto dalla finestra. Vicino alla vecchia centrale. Una cosa alta come un palazzo.	I saw it from my window. Near the old power plant. Something as tall as a building.
-Si muove. Cammina. Giuro su Dio, cammina.	It moves. It walks. I swear to God, it walks.
-E dalle fogne escono cose più piccole. Tante. Corrono a quattro zampe.	And smaller things are coming out of the sewers. Lots of them. Running on all fours.
-Se mi sentite, spegnete le luci. Non fate rumore. Non...	If you can hear me, turn off your lights. Don't make a sound. Don't...
-...a tutte le unità, qui Comando Nord. Codice Martello Sette. Ripeto: Martello Sette.	...to all units, this is Northern Command. Code Hammer Seven. I repeat: Hammer Seven.
-Settore Maple Grove: perimetro compromesso.	Maple Grove sector: perimeter compromised.
-Evacuazione dei civili verso nord, Route 9. Punto di raccolta: Fort Jackson.	Evacuate civilians north, Route 9. Rally point: Fort Jackson.
+So che si sono sentite brutte voci riguardanti la centrale della 641 Corporation.	I know there have been some ugly rumors about the 641 Corporation plant.
+Non c'è niente di preoccupante, c'è stata solo una piccola esplosione, i media locali stanno ingigantendo il problema.	There's nothing to worry about, it was just a small explosion, the local media are blowing it out of proportion.
+Non c'è stata nessuna vittima grave, solo qualche operaio che farà tardi a tornare a casa oggi.	There were no serious casualties, just a few workers who'll be home late today.
+Se ritenete opportuno restare a casa oggi, è meglio, perché c'è un'isteria di massa.	If you feel it's wise to stay home today, that's for the best, because there's some mass hysteria going on.
+Bene, ora notizie più serie. In questa radio vi diremo...	Alright, now for some more serious news. On this station we'll tell you...
+...a tutte le unità, qui Comando Nord. Codice Martello Sette. Ripeto, Martello Sette.	...all units, this is North Command. Code Hammer Seven. I repeat, Hammer Seven.
+Perimetro compromesso.	Perimeter compromised.
+Evacuazione dei civili...	Civilian evacuation...
 Fine messaggio. Il messaggio si ripete.	End of message. This message will repeat.
 Carta! Carta batte sasso. Ho vinto!	Paper! Paper beats rock. I win!
 Forbice! Forbice batte carta. Ho vinto!	Scissors! Scissors beat paper. I win!
 Vicino	Neighbor
 Vicina	Neighbor
 Radio WMGR	WMGR Radio
-Radioamatore	Ham operator
+Radio 641	641 Radio
 Militare	Soldier
 Fattorino	Delivery guy
 salta	skip

@@ -15,7 +15,7 @@ namespace FantaLandia.Horror.World
     /// (o la rotellina, o A/D) e la lancetta scorre sulla scala FM. Tra una stazione e l'altra c'è solo neve,
     /// con qualche brandello di voce; avvicinandosi a una stazione la neve cala e la voce si sente sempre meglio.
     ///
-    /// Le stazioni: la radio locale (il notiziario che si ripete, poi si interrompe), un radioamatore terrorizzato,
+    /// Le stazioni: la radio locale (il notiziario che si ripete, poi si interrompe), la radio della 641 Corporation che minimizza,
     /// un messaggio militare in codice che si ripete, e una stazione di musica rotta che non serve a niente.
     /// La voce va avanti solo finché si resta sintonizzati: se si sposta la manopola si mette in pausa nella neve.
     /// Quando una stazione ha detto tutto conta come "ascoltata" (StationHeard).
@@ -65,25 +65,26 @@ namespace FantaLandia.Horror.World
         static Line[] LocalNews() => new[]
         {
             L(Speakers.Radio, "...WMGR, novantasei e sette. Edizione straordinaria."),
-            L(Speakers.Radio, "Ripetiamo: le autorità chiedono a tutti i residenti di Maple Grove di restare in casa."),
-            L(Speakers.Radio, "Non uscite. Non usate le auto. Le strade verso est sono chiuse."),
+            L(Speakers.Radio, "Ripetiamo, le autorità chiedono a tutti i residenti di restare in casa."),
+            L(Speakers.Radio, "Non uscite. Non usate le auto. Le strade sono chiuse."),
             L(Speakers.Radio, "Vi terremo aggiornati appena... un momento. Cos'è questo rumore? Cosa... Oh mio Dio..."),
         };
 
+        // la radio della 641 Corporation: minimizza
         static Line[] HamOperator() => new[]
         {
-            L(Speakers.Ham, "...qualcuno mi sente? Qui radioamatore, Maple Grove nord. Qualcuno mi sente?"),
-            L(Speakers.Ham, "L'ho visto dalla finestra. Vicino alla vecchia centrale. Una cosa alta come un palazzo."),
-            L(Speakers.Ham, "Si muove. Cammina. Giuro su Dio, cammina."),
-            L(Speakers.Ham, "E dalle fogne escono cose più piccole. Tante. Corrono a quattro zampe."),
-            L(Speakers.Ham, "Se mi sentite, spegnete le luci. Non fate rumore. Non..."),
+            L(Speakers.Ham, "So che si sono sentite brutte voci riguardanti la centrale della 641 Corporation."),
+            L(Speakers.Ham, "Non c'è niente di preoccupante, c'è stata solo una piccola esplosione, i media locali stanno ingigantendo il problema."),
+            L(Speakers.Ham, "Non c'è stata nessuna vittima grave, solo qualche operaio che farà tardi a tornare a casa oggi."),
+            L(Speakers.Ham, "Se ritenete opportuno restare a casa oggi, è meglio, perché c'è un'isteria di massa."),
+            L(Speakers.Ham, "Bene, ora notizie più serie. In questa radio vi diremo..."),
         };
 
         static Line[] MilitaryCode() => new[]
         {
-            L(Speakers.Military, "...a tutte le unità, qui Comando Nord. Codice Martello Sette. Ripeto: Martello Sette."),
-            L(Speakers.Military, "Settore Maple Grove: perimetro compromesso."),
-            L(Speakers.Military, "Evacuazione dei civili verso nord, Route 9. Punto di raccolta: Fort Jackson."),
+            L(Speakers.Military, "...a tutte le unità, qui Comando Nord. Codice Martello Sette. Ripeto, Martello Sette."),
+            L(Speakers.Military, "Perimetro compromesso."),
+            L(Speakers.Military, "Evacuazione dei civili..."),
             L(Speakers.Military, "Fine messaggio. Il messaggio si ripete."),
         };
 

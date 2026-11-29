@@ -283,7 +283,7 @@ namespace FantaLandia.Horror.Story
             yield return LookAt(Eye(tom), 0.9f);
             yield return Talk(DialogueSystem.Conversation().Blocking()
                 .Say(Speakers.Muark, "Raga, non c'è nessuno!")
-                .Say(Speakers.Tom, "Saranno i ragazzini dei Kowalski. Chiudi, dai, che entra il freddo."));
+                .Say(Speakers.Tom, "Saranno dei mocciosi. Chiudi, dai, che entra il freddo."));
             Lock(true);
 
             // --- BUU!
@@ -513,14 +513,14 @@ namespace FantaLandia.Horror.Story
                 .Say(Speakers.Roy, "Sarà saltata una conduttura del gas.")
                 .Choice(new[] { "Sembra vicino...", "Speriamo che non ci rovini la festa." }, i =>
                 {
-                    if (i == 0) DialogueSystem.Insert((Speakers.Tom, "Verso la vecchia centrale, dietro Elm Street."));
+                    if (i == 0) DialogueSystem.Insert((Speakers.Tom, "Verso la centrale della 641 Corporation."));
                     else DialogueSystem.Insert((Speakers.Roy, "Muark, un po' di empatia... cazzo!"));
                 }, 8f)
                 .Do(() => Job(jef, JefRunsOut()))   // intanto Jef esce dal bagno e arriva di corsa
                 .Say(Speakers.Gary, "Ehi, Tom! L'avete sentita anche voi?!")
                 .Say(Speakers.Tom, "Sì, Gary! Sai cos'è successo?")
                 .Say(Speakers.Gary, "Non ne ho idea! Ha tremato tutta la casa!")
-                .Say(Speakers.Martha, "Frank dice che è il gas. Frank dice sempre che è il gas."), tom, 9f);
+                .Say(Speakers.Martha, "Frank dice che è il gas."), tom, 9f);
             yield return new WaitForSeconds(2f);
         }
 
@@ -636,7 +636,7 @@ namespace FantaLandia.Horror.Story
             yield return Talk(DialogueSystem.Conversation()
                 .Say(Speakers.Roy, "Merda, un blackout?")
                 .Say(Speakers.Tom, "È saltata la corrente... Guardate fuori è buio tutto il quartiere.")
-                .Say(Speakers.Tom, "Ve lo dico io: sono i terroristi. Prima l'esplosione, adesso questo.")
+                .Say(Speakers.Tom, "Ve lo dico io, sono i terroristi. Prima l'esplosione, adesso questo.")
                 .Say(Speakers.Roy, "Terroristi? Sono gli alieni, amico. Fidati.")
                 .Choice(new[] { "Siete rincoglioniti.", "Jef, che dici?" }, i =>
                 {
@@ -654,7 +654,7 @@ namespace FantaLandia.Horror.Story
                     DialogueSystem.Insert((Speakers.Tom, i < 2 ? tomPlays[i] + " Ho vinto!" : tomPlays[i]),
                                           (Speakers.Roy, "Muark va in cantina!"));
                 }, 8f, () => DialogueSystem.Insert((Speakers.Tom, "Troppo lento! Hai perso a tavolino."),
-                                                   (Speakers.Roy, "Muark va in cantina! Muark va in cantina!")))
+                                                   (Speakers.Roy, "Muark va in cantina Cazzo!")))
                 .Choice(new[] { "Cazzo!", "Va bene, va bene... ci vado io." }, i =>
                 {
                     if (i == 0) DialogueSystem.Insert((Speakers.Tom, "Le regole sono regole."));
@@ -886,10 +886,10 @@ namespace FantaLandia.Horror.Story
             yield return Talk(DialogueSystem.Conversation().Blocking()
                 .Say(Speakers.Tom, "Shh! Guarda...")
                 .Say(Speakers.Tv, "Interrompiamo le trasmissioni per un'edizione straordinaria.")
-                .Say(Speakers.Tv, "Questa sera, poco dopo le nove, una forte esplosione ha colpito la zona est di Maple Grove.")
-                .Say(Speakers.Tv, "Le cause non sono ancora note. Le linee elettriche e telefoniche di tutta la contea sono fuori uso.")
+                .Say(Speakers.Tv, "Questa sera, poco dopo le nove, una forte esplosione ha colpito la centrale della 641 Corporation.")
+                .Say(Speakers.Tv, "Le cause non sono ancora note. Le linee elettriche e telefoniche di tutta la contea funzionano a intermittenza.")
                 .Say(Speakers.Tv, "Le autorità raccomandano ai residenti di restare in casa, di chiudere porte e finestre e di non uscire per nessun motivo fino a domattina.")
-                .Say(Speakers.Tv, "Ripetiamo: non uscite di casa. Non aprite a nessuno.")
+                .Say(Speakers.Tv, "Ripetiamo, non uscite di casa. Non aprite a nessuno.")
                 .Say(Speakers.Roy, "Ok... ok. cazzo succede?.")
                 .Say(Speakers.Tom, "Non aprite a nessuno?! Che cazzo vuol dire \"non aprite a nessuno\"?!")
                 .Say(Speakers.Roy, "E mo che famo?!")

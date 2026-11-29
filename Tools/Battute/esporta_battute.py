@@ -21,7 +21,7 @@ FILES = [
 ]
 NAMES = {"muark": "Muark", "tom": "Tom", "jef": "Jef", "roy": "Roy", "tv": "TV", "frank": "Frank", "martha": "Martha", "gary": "Gary",
          "linda": "Linda", "vicino": "Vicino", "vicina": "Vicina", "lucia": "Lucia", "tasso": "Tasso", "gufo": "Gufo", "rana": "Rana",
-         "radio": "Radio", "radioamatore": "Radioamatore", "militare": "Militare", "fattorino": "Fattorino"}
+         "radio": "Radio", "radioamatore": "Radio 641", "militare": "Militare", "fattorino": "Fattorino"}
 FIELD = {"Muark": "muark", "Tom": "tom", "Jef": "jef", "Roy": "roy", "Tv": "tv", "Frank": "frank", "Martha": "martha", "Gary": "gary", "Linda": "linda",
          "Radio": "radio", "Ham": "radioamatore", "Military": "militare", "PizzaBoy": "fattorino"}
 STR = r'"((?:[^"\\]|\\.)*)"'

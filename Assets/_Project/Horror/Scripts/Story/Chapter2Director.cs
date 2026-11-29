@@ -404,14 +404,14 @@ namespace FantaLandia.Horror.Story
                     DialogueSystem.Bark(Speakers.Tom, "Restare in casa. Cazzo che genio.", Eye(tom), true);
                     break;
                 case "radioamatore":
-                    DialogueSystem.Bark(Speakers.Roy, "Alto come un palazzo?! Ma che cazzo dice quello?", Eye(roy), true);
+                    DialogueSystem.Bark(Speakers.Roy, "Una piccola esplosione?! Ma che cazzo dice quello?", Eye(roy), true);
                     yield return new WaitForSeconds(3.2f);
-                    DialogueSystem.Bark(Speakers.Jef, "Dice quello che vede.", Eye(jef), true);
+                    DialogueSystem.Bark(Speakers.Jef, "Mentono.", Eye(jef), true);
                     break;
                 case "militare":
                     DialogueSystem.Bark(Speakers.Roy, "Martello Sette? Che cazzo vuol dire Martello Sette?", Eye(roy), true);
                     yield return new WaitForSeconds(3.2f);
-                    DialogueSystem.Bark(Speakers.Tom, "Evacuare a nord... e noi come cazzo ci andiamo?", Eye(tom), true);
+                    DialogueSystem.Bark(Speakers.Tom, "Evacuare la zona?... e noi come cazzo facciamo?", Eye(tom), true);
                     break;
             }
             yield return new WaitForSeconds(3f);
@@ -899,7 +899,7 @@ namespace FantaLandia.Horror.Story
                 radio.PoweredOn = true;
                 HoldLook(tom, radio.transform, 0.3f); // Tom guarda la radio, non Muark
                 radio.SetMilitaryMessage(
-                    (Speakers.Military, "...a tutti i civili ancora presenti nella zona di Maple Grove."),
+                    (Speakers.Military, "...a tutti i civili ancora presenti nella zona della centrale di 641 Corporation."),
                     (Speakers.Military, "Abbandonate immediatamente l'area. Ripeto abbandonate immediatamente l'area."),
                     (Speakers.Military, "Questa zona non è sicura. Non è sic..."));
                 yield return radio.TuneTo(103.1f, 2.2f);
@@ -963,7 +963,7 @@ namespace FantaLandia.Horror.Story
             TomFlashlight();
             yield return Talk(DialogueSystem.Conversation()
                 .Say(Speakers.Tom, "Ascoltatemi. Ce ne andiamo. Adesso.")
-                .Say(Speakers.Tom, "Prendiamo la macchina di mia madre e andiamo a nord, come ha detto la radio.")
+                .Say(Speakers.Tom, "Prendiamo la macchina di mia madre e andiamo via, come ha detto la radio.")
                 .Say(Speakers.Roy, "...Ok. Ok.")
                 .Say(Speakers.Tom, "State dietro di me. Muark, ce la fai a camminare?")
                 .Choice(new[] { "Sì... credo.", "Non ho scelta, no?" }, i =>
@@ -975,7 +975,7 @@ namespace FantaLandia.Horror.Story
             // Tom è il capo: Roy e Jef guardano lui, non Muark
             HoldLook(roy, Look(tom), 0.4f);
             HoldLook(jef, Look(tom), 0.4f);
-            StoryDirector.Objective = "Seguire Tom (Potresti muorire amico)";
+            StoryDirector.Objective = "Seguire Tom (Potresti morire amico)";
             Goal((tom, Speakers.Tom, "Statemi dietro!"));
             // su per la scala: Tom davanti, Roy e Jef dietro
             Job(tom, Lead(stairsTop.position, 1.4f));
@@ -1381,9 +1381,9 @@ namespace FantaLandia.Horror.Story
             yield return Talk(DialogueSystem.Conversation().Blocking()
                 .Say(Speakers.Tv, "...continua la nostra edizione straordinaria. Sono le sei del mattino.")
                 .Do(() => Scene(1))
-                .Say(Speakers.Tv, "Questa notte, poco dopo le nove, qualcosa è uscito dal sottosuolo, sotto la vecchia centrale elettrica di Maple Grove.")
+                .Say(Speakers.Tv, "Questa notte, poco dopo le nove, qualcosa è uscito dal sottosuolo, sotto la centrale della 641 Corporation.")
                 .Say(Speakers.Tv, "Queste immagini sono state riprese da un nostro elicottero, poco prima che perdessimo il contatto.")
-                .Say(Speakers.Tv, "La creatura, alta più di sessanta metri, ha attraversato la città da est a ovest, scagliando detriti per chilometri.")
+                .Say(Speakers.Tv, "Una creatura, alta più di sessanta metri, ha attraversato la città da est a ovest, scagliando detriti per chilometri.")
                 .Say(Speakers.Tv, "Con lei, dalle fognature, sono uscite centin....")
                 .Do(() => Scene(5)));
             if (tv != null) tv.SetChannel(TvChannel.Static);

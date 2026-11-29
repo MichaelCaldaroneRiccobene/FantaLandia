@@ -180,7 +180,7 @@
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
   "line": 286,
   "speaker": "tom",
-  "text": "Saranno i ragazzini dei Kowalski. Chiudi, dai, che entra il freddo.",
+  "text": "Saranno dei mocciosi. Chiudi, dai, che entra il freddo.",
   "kind": "battuta"
  },
  {
@@ -476,7 +476,7 @@
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
   "line": 516,
   "speaker": "tom",
-  "text": "Verso la vecchia centrale, dietro Elm Street.",
+  "text": "Verso la centrale della 641 Corporation.",
   "kind": "battuta"
  },
  {
@@ -516,7 +516,7 @@
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
   "line": 523,
   "speaker": "martha",
-  "text": "Frank dice che è il gas. Frank dice sempre che è il gas.",
+  "text": "Frank dice che è il gas.",
   "kind": "battuta"
  },
  {
@@ -692,7 +692,7 @@
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
   "line": 639,
   "speaker": "tom",
-  "text": "Ve lo dico io: sono i terroristi. Prima l'esplosione, adesso questo.",
+  "text": "Ve lo dico io, sono i terroristi. Prima l'esplosione, adesso questo.",
   "kind": "battuta"
  },
  {
@@ -852,7 +852,7 @@
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
   "line": 657,
   "speaker": "roy",
-  "text": "Muark va in cantina! Muark va in cantina!",
+  "text": "Muark va in cantina Cazzo!",
   "kind": "battuta"
  },
  {
@@ -1084,7 +1084,7 @@
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
   "line": 889,
   "speaker": "tv",
-  "text": "Questa sera, poco dopo le nove, una forte esplosione ha colpito la zona est di Maple Grove.",
+  "text": "Questa sera, poco dopo le nove, una forte esplosione ha colpito la centrale della 641 Corporation.",
   "kind": "battuta"
  },
  {
@@ -1092,7 +1092,7 @@
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
   "line": 890,
   "speaker": "tv",
-  "text": "Le cause non sono ancora note. Le linee elettriche e telefoniche di tutta la contea sono fuori uso.",
+  "text": "Le cause non sono ancora note. Le linee elettriche e telefoniche di tutta la contea funzionano a intermittenza.",
   "kind": "battuta"
  },
  {
@@ -1108,7 +1108,7 @@
   "file": "Assets/_Project/Horror/Scripts/Story/StoryDirector.cs",
   "line": 892,
   "speaker": "tv",
-  "text": "Ripetiamo: non uscite di casa. Non aprite a nessuno.",
+  "text": "Ripetiamo, non uscite di casa. Non aprite a nessuno.",
   "kind": "battuta"
  },
  {
@@ -1364,7 +1364,7 @@
   "file": "Assets/_Project/Horror/Scripts/World/CartoonEpisode.cs",
   "line": 28,
   "speaker": "tasso",
-  "text": "Guarda le altre lucciole: ogni sera accendono il prato come un albero di Natale!",
+  "text": "Guarda le altre lucciole, ogni sera accendono il prato come un albero di Natale!",
   "kind": "battuta"
  },
  {
@@ -2044,7 +2044,7 @@
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 407,
   "speaker": "roy",
-  "text": "Alto come un palazzo?! Ma che cazzo dice quello?",
+  "text": "Una piccola esplosione?! Ma che cazzo dice quello?",
   "kind": "battuta"
  },
  {
@@ -2052,7 +2052,7 @@
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 409,
   "speaker": "jef",
-  "text": "Dice quello che vede.",
+  "text": "Mentono.",
   "kind": "battuta"
  },
  {
@@ -2068,7 +2068,7 @@
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 414,
   "speaker": "tom",
-  "text": "Evacuare a nord... e noi come cazzo ci andiamo?",
+  "text": "Evacuare la zona?... e noi come cazzo facciamo?",
   "kind": "battuta"
  },
  {
@@ -2492,7 +2492,7 @@
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 902,
   "speaker": "militare",
-  "text": "...a tutti i civili ancora presenti nella zona di Maple Grove.",
+  "text": "...a tutti i civili ancora presenti nella zona della centrale di 641 Corporation.",
   "kind": "battuta"
  },
  {
@@ -2580,7 +2580,7 @@
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 966,
   "speaker": "tom",
-  "text": "Prendiamo la macchina di mia madre e andiamo a nord, come ha detto la radio.",
+  "text": "Prendiamo la macchina di mia madre e andiamo via, come ha detto la radio.",
   "kind": "battuta"
  },
  {
@@ -2628,7 +2628,7 @@
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 978,
   "speaker": "taccuino",
-  "text": "Seguire Tom (Potresti muorire amico)",
+  "text": "Seguire Tom (Potresti morire amico)",
   "kind": "obiettivo"
  },
  {
@@ -2740,7 +2740,7 @@
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 1384,
   "speaker": "tv",
-  "text": "Questa notte, poco dopo le nove, qualcosa è uscito dal sottosuolo, sotto la vecchia centrale elettrica di Maple Grove.",
+  "text": "Questa notte, poco dopo le nove, qualcosa è uscito dal sottosuolo, sotto la centrale della 641 Corporation.",
   "kind": "battuta"
  },
  {
@@ -2756,7 +2756,7 @@
   "file": "Assets/_Project/Horror/Scripts/Story/Chapter2Director.cs",
   "line": 1386,
   "speaker": "tv",
-  "text": "La creatura, alta più di sessanta metri, ha attraversato la città da est a ovest, scagliando detriti per chilometri.",
+  "text": "Una creatura, alta più di sessanta metri, ha attraversato la città da est a ovest, scagliando detriti per chilometri.",
   "kind": "battuta"
  },
  {
@@ -2780,7 +2780,7 @@
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
   "line": 68,
   "speaker": "radio",
-  "text": "Ripetiamo: le autorità chiedono a tutti i residenti di Maple Grove di restare in casa.",
+  "text": "Ripetiamo, le autorità chiedono a tutti i residenti di restare in casa.",
   "kind": "battuta"
  },
  {
@@ -2788,7 +2788,7 @@
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
   "line": 69,
   "speaker": "radio",
-  "text": "Non uscite. Non usate le auto. Le strade verso est sono chiuse.",
+  "text": "Non uscite. Non usate le auto. Le strade sono chiuse.",
   "kind": "battuta"
  },
  {
@@ -2802,71 +2802,71 @@
  {
   "n": 351,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
-  "line": 75,
+  "line": 76,
   "speaker": "radioamatore",
-  "text": "...qualcuno mi sente? Qui radioamatore, Maple Grove nord. Qualcuno mi sente?",
+  "text": "So che si sono sentite brutte voci riguardanti la centrale della 641 Corporation.",
   "kind": "battuta"
  },
  {
   "n": 352,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
-  "line": 76,
+  "line": 77,
   "speaker": "radioamatore",
-  "text": "L'ho visto dalla finestra. Vicino alla vecchia centrale. Una cosa alta come un palazzo.",
+  "text": "Non c'è niente di preoccupante, c'è stata solo una piccola esplosione, i media locali stanno ingigantendo il problema.",
   "kind": "battuta"
  },
  {
   "n": 353,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
-  "line": 77,
+  "line": 78,
   "speaker": "radioamatore",
-  "text": "Si muove. Cammina. Giuro su Dio, cammina.",
+  "text": "Non c'è stata nessuna vittima grave, solo qualche operaio che farà tardi a tornare a casa oggi.",
   "kind": "battuta"
  },
  {
   "n": 354,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
-  "line": 78,
+  "line": 79,
   "speaker": "radioamatore",
-  "text": "E dalle fogne escono cose più piccole. Tante. Corrono a quattro zampe.",
+  "text": "Se ritenete opportuno restare a casa oggi, è meglio, perché c'è un'isteria di massa.",
   "kind": "battuta"
  },
  {
   "n": 355,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
-  "line": 79,
+  "line": 80,
   "speaker": "radioamatore",
-  "text": "Se mi sentite, spegnete le luci. Non fate rumore. Non...",
+  "text": "Bene, ora notizie più serie. In questa radio vi diremo...",
   "kind": "battuta"
  },
  {
   "n": 356,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
-  "line": 84,
+  "line": 85,
   "speaker": "militare",
-  "text": "...a tutte le unità, qui Comando Nord. Codice Martello Sette. Ripeto: Martello Sette.",
+  "text": "...a tutte le unità, qui Comando Nord. Codice Martello Sette. Ripeto, Martello Sette.",
   "kind": "battuta"
  },
  {
   "n": 357,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
-  "line": 85,
+  "line": 86,
   "speaker": "militare",
-  "text": "Settore Maple Grove: perimetro compromesso.",
+  "text": "Perimetro compromesso.",
   "kind": "battuta"
  },
  {
   "n": 358,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
-  "line": 86,
+  "line": 87,
   "speaker": "militare",
-  "text": "Evacuazione dei civili verso nord, Route 9. Punto di raccolta: Fort Jackson.",
+  "text": "Evacuazione dei civili...",
   "kind": "battuta"
  },
  {
   "n": 359,
   "file": "Assets/_Project/Horror/Scripts/World/RadioTuner.cs",
-  "line": 87,
+  "line": 88,
   "speaker": "militare",
   "text": "Fine messaggio. Il messaggio si ripete.",
   "kind": "battuta"

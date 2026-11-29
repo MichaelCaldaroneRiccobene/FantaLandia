@@ -40,7 +40,7 @@ namespace FantaLandia.Horror.Dialogue
 
         // capitolo 2: le voci della radio e il fattorino della pizza
         public static readonly Speaker Radio = new Speaker("radio", "Radio WMGR", new Color(0.85f, 0.85f, 0.7f), 0.9f);
-        public static readonly Speaker Ham = new Speaker("radioamatore", "Radioamatore", new Color(0.8f, 0.7f, 0.55f), 0.8f);
+        public static readonly Speaker Ham = new Speaker("radioamatore", "Radio 641", new Color(0.8f, 0.7f, 0.55f), 0.8f);
         public static readonly Speaker Military = new Speaker("militare", "Militare", new Color(0.6f, 0.75f, 0.55f), 0.75f);
         public static readonly Speaker PizzaBoy = new Speaker("fattorino", "Fattorino", new Color(1f, 0.85f, 0.55f), 1.1f);
 

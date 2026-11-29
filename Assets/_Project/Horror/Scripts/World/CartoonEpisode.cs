@@ -25,7 +25,7 @@ namespace FantaLandia.Horror.World
             "tasso|Ciao Lucia! Perché quella faccia triste?",
             "lucia|Ciao Tasso. Io ho paura del buio. Quando il sole va giù, mi nascondo sotto una foglia.",
             "tasso|Ma tu sei una lucciola! Tu fai luce!",
-            "tasso|Guarda le altre lucciole: ogni sera accendono il prato come un albero di Natale!",
+            "tasso|Guarda le altre lucciole, ogni sera accendono il prato come un albero di Natale!",
             "lucia|Loro sono grandi e coraggiose. Io sono piccola e fifona.",
             "lucia|Una lucina così piccola? Non serve a niente.",
             "~2",
