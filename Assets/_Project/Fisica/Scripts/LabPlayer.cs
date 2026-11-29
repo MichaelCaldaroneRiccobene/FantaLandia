@@ -1,0 +1,199 @@
+using System.Collections.Generic;
+using FantaLandia.Characters;
+using FantaLandia.Characters.Body;
+using UnityEngine;
+
+namespace FantaLandia.Fisica
+{
+    /// <summary>
+    /// Il personaggio del laboratorio: si muove in modo semplice (cammina, corre, si abbassa, salta) e spinge
+    /// gli oggetti fisici che urta. La camera passa dalla terza alla prima persona con V; la rotella avvicina
+    /// e allontana la camera in terza persona. Dentro una LabZone la velocità cambia (acqua, neve, fango).
+    /// </summary>
+    [RequireComponent(typeof(CharacterController))]
+    public class LabPlayer : MonoBehaviour
+    {
+        [Header("Riferimenti")]
+        public Camera cam;
+        [Tooltip("Il modello del corpo (con BodyRig e ProceduralBodyAnimator), figlio di questo oggetto")]
+        public BodyRig body;
+
+        [Header("Movimento")]
+        public float walkSpeed = 1.8f;
+        public float runSpeed = 4.4f;
+        public float crouchSpeed = 1.0f;
+        public float jumpSpeed = 4.6f;
+        public float gravity = 18f;
+        [Tooltip("Quanto in fretta il corpo si gira verso dove si cammina (terza persona)")]
+        public float turnSharpness = 10f;
+
+        [Header("Camera")]
+        public bool thirdPerson = true;
+        public float sensitivity = 1.6f;
+        public float eyeHeight = 1.66f;
+        public float distance = 3.4f;
+        public float minDistance = 1.4f, maxDistance = 7f;
+        public float shoulder = 0.45f;
+
+        [Header("Spinta sugli oggetti")]
+        [Tooltip("Forza (newton) con cui il personaggio spinge un corpo rigido che urta camminando")]
+        public float pushForce = 450f;
+
+        public float Yaw => yaw;
+        public float Pitch => pitch;
+        public LabZone CurrentZone { get; private set; }
+        public bool IsRunning { get; private set; }
+        public bool IsCrouching { get; private set; }
+        public bool Grounded => controller != null && controller.isGrounded;
+        public Vector3 Velocity => velocity;
+
+        CharacterController controller;
+        ProceduralBodyAnimator animator;
+        readonly List<Renderer> headRenderers = new List<Renderer>();
+        float yaw, pitch = 12f, bodyYaw;
+        float verticalSpeed;
+        Vector3 velocity;
+        float crouchT;
+        float camDistance;
+        bool lastThirdPerson;
+
+        void Awake()
+        {
+            controller = GetComponent<CharacterController>();
+            if (body != null) animator = body.GetComponent<ProceduralBodyAnimator>();
+            yaw = bodyYaw = transform.eulerAngles.y;
+            camDistance = distance;
+        }
+
+        void Start()
+        {
+            LockMouse(true);
+            if (body != null)
+            {
+                foreach (BodyPart p in new[] { BodyPart.Head, BodyPart.Neck })
+                {
+                    Transform j = body.Joint(p);
+                    if (j == null) continue;
+                    foreach (Transform child in j)
+                        if (child.name == "Pelle" || child.name == "Intimo" || child.name == "Abbigliamento")
+                            headRenderers.AddRange(child.GetComponentsInChildren<Renderer>(true));
+                }
+                // il corpo non deve fermare i raggi della camera né i propri piedi
+                foreach (Transform t in body.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 2;
+            }
+            ApplyView();
+        }
+
+        static void LockMouse(bool locked)
+        {
+            Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !locked;
+        }
+
+        /// <summary>In prima persona testa e collo fanno solo ombra (la camera è dentro la testa).</summary>
+        void ApplyView()
+        {
+            var mode = thirdPerson ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            foreach (var r in headRenderers) if (r != null) r.shadowCastingMode = mode;
+            if (cam != null) cam.nearClipPlane = thirdPerson ? 0.1f : 0.03f;
+            lastThirdPerson = thirdPerson;
+        }
+
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            if (LabInput.ReleaseMouse) LockMouse(false);
+            if (LabInput.Click && Cursor.lockState != CursorLockMode.Locked) LockMouse(true);
+            bool mouseLocked = Cursor.lockState == CursorLockMode.Locked;
+
+            if (LabInput.ToggleView) thirdPerson = !thirdPerson;
+            if (thirdPerson != lastThirdPerson) ApplyView();
+
+            // --- sguardo
+            if (mouseLocked)
+            {
+                Vector2 look = LabInput.Look * sensitivity;
+                yaw += look.x;
+                pitch = Mathf.Clamp(pitch - look.y, thirdPerson ? -35f : -80f, thirdPerson ? 70f : 82f);
+                if (thirdPerson) distance = Mathf.Clamp(distance - LabInput.Zoom * 0.6f, minDistance, maxDistance);
+            }
+
+            // --- dove sono (acqua, neve, fango...)
+            CurrentZone = LabZone.At(transform.position + Vector3.up * 0.3f);
+            float zoneFactor = CurrentZone != null ? CurrentZone.speedFactor : 1f;
+
+            // --- movimento a terra, rispetto alla direzione della camera
+            Vector2 input = mouseLocked ? Vector2.ClampMagnitude(LabInput.Move, 1f) : Vector2.zero;
+            IsCrouching = LabInput.Crouch && controller.isGrounded;
+            IsRunning = LabInput.Run && !IsCrouching && input.y > 0.1f;
+            float speed = (IsCrouching ? crouchSpeed : IsRunning ? runSpeed : walkSpeed) * zoneFactor;
+            Quaternion yawRot = Quaternion.Euler(0f, yaw, 0f);
+            Vector3 wish = yawRot * new Vector3(input.x, 0f, input.y) * speed;
+            float accel = controller.isGrounded ? 14f : 3f;
+            Vector3 flat = new Vector3(velocity.x, 0f, velocity.z);
+            flat = Vector3.MoveTowards(flat, wish, accel * speed * dt + 0.0001f);
+
+            if (controller.isGrounded)
+            {
+                verticalSpeed = -2f; // resta incollato al terreno in discesa
+                if (LabInput.Jump && !IsCrouching && mouseLocked) verticalSpeed = jumpSpeed * Mathf.Lerp(0.6f, 1f, zoneFactor);
+            }
+            else verticalSpeed -= gravity * dt;
+
+            velocity = new Vector3(flat.x, verticalSpeed, flat.z);
+            controller.Move(velocity * dt);
+
+            // --- il corpo: in prima persona guarda dove guarda la camera; in terza si gira verso dove cammina
+            if (!thirdPerson) bodyYaw = yaw;
+            else if (flat.sqrMagnitude > 0.04f)
+            {
+                float target = Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg;
+                bodyYaw = Mathf.LerpAngle(bodyYaw, target, 1f - Mathf.Exp(-turnSharpness * dt));
+            }
+            transform.rotation = Quaternion.Euler(0f, bodyYaw, 0f);
+
+            crouchT = Mathf.MoveTowards(crouchT, IsCrouching ? 1f : 0f, dt * 4f);
+            if (animator != null)
+            {
+                animator.gaitOverride = IsRunning ? Gait.Jog : Gait.Walk;
+                animator.speedOverride = speed;
+                animator.externalCrouch = crouchT * 0.5f;
+            }
+        }
+
+        void LateUpdate()
+        {
+            if (cam == null) return;
+            Quaternion look = Quaternion.Euler(pitch, yaw, 0f);
+            float eye = eyeHeight - crouchT * 0.55f;
+            if (!thirdPerson)
+            {
+                cam.transform.position = transform.position + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, eye, 0.12f);
+                cam.transform.rotation = look;
+                return;
+            }
+            // terza persona: dietro la spalla destra; se c'è un muro in mezzo la camera si avvicina
+            Vector3 pivot = transform.position + Vector3.up * (eye - 0.1f);
+            Vector3 offset = look * new Vector3(shoulder, 0f, -distance);
+            float want = offset.magnitude;
+            if (Physics.SphereCast(pivot, 0.2f, offset.normalized, out RaycastHit hit, want, ~(1 << 2), QueryTriggerInteraction.Ignore))
+                want = Mathf.Max(0.3f, hit.distance - 0.05f);
+            // si avvicina subito, si allontana con calma
+            camDistance = want < camDistance ? want : Mathf.Lerp(camDistance, want, 1f - Mathf.Exp(-4f * Time.deltaTime));
+            cam.transform.position = pivot + offset.normalized * camDistance;
+            cam.transform.rotation = look;
+        }
+
+        /// <summary>Camminando contro un corpo rigido lo si spinge (i pesanti si muovono meno).</summary>
+        void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            Rigidbody rb = hit.rigidbody;
+            if (rb == null || rb.isKinematic) return;
+            if (hit.moveDirection.y < -0.3f) return; // ci si sta sopra, non lo si spinge
+            Vector3 dir = new Vector3(hit.moveDirection.x, 0f, hit.moveDirection.z);
+            if (dir.sqrMagnitude < 0.001f) return;
+            float strength = pushForce * (IsRunning ? 1.6f : 1f);
+            rb.AddForceAtPosition(dir.normalized * strength * Time.deltaTime, hit.point, ForceMode.Impulse);
+        }
+    }
+}
