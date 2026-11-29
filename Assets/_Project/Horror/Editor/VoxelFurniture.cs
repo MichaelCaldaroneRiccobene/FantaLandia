@@ -26,8 +26,9 @@ namespace FantaLandia.Horror.EditorTools
             Car("Station wagon verde", "#3c5e3a", true); Car("Station wagon beige", "#b9a77f", true); Car("Auto bianca", "#d8d8d2", false);
             Grill(); LawnChair(); TrashCan(); CeilingLamp(); Bulb(); PorchPillar();
             // utilitarie anni '90, molto dettagliate (quella azzurra è la macchina della mamma di Tom, in garage)
-            Hatchback("Utilitaria rossa", "#a8282a", 0); Hatchback("Utilitaria azzurra", "#5a86ad", 1); Hatchback("Utilitaria gialla", "#c9a23a", 2);
-            Hatchback("Utilitaria bianca", "#dedcd2", 3); Hatchback("Utilitaria grigia", "#8a8d92", 4); Hatchback("Utilitaria verde", "#2f5a3e", 5);
+            // (modelli lisci e realistici, non a cubetti: SmoothCars)
+            SmoothCars.Hatchback("Utilitaria rossa", "#a8282a", 0); SmoothCars.Hatchback("Utilitaria azzurra", "#5a86ad", 1); SmoothCars.Hatchback("Utilitaria gialla", "#c9a23a", 2);
+            SmoothCars.Hatchback("Utilitaria bianca", "#dedcd2", 3); SmoothCars.Hatchback("Utilitaria grigia", "#8a8d92", 4); SmoothCars.Hatchback("Utilitaria verde", "#2f5a3e", 5);
             AssetDatabase.SaveAssets();
             Debug.Log("[FantaLandia Horror] Mobili voxel creati in " + Folder);
         }
