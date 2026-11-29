@@ -55,6 +55,7 @@ namespace FantaLandia.Fisica
         Vector3 velocity;
         float crouchT;
         float camDistance;
+        float airTime;
         bool lastThirdPerson;
 
         void Awake()
@@ -153,8 +154,11 @@ namespace FantaLandia.Fisica
             transform.rotation = Quaternion.Euler(0f, bodyYaw, 0f);
 
             crouchT = Mathf.MoveTowards(crouchT, IsCrouching ? 1f : 0f, dt * 4f);
+            // in aria da più di un attimo (non per un gradino): il corpo salta davvero, non resta coi piedi a terra
+            airTime = controller.isGrounded ? 0f : airTime + dt;
             if (animator != null)
             {
+                animator.externalAirborne = airTime > 0.08f || verticalSpeed > 0.5f;
                 animator.gaitOverride = IsRunning ? Gait.Jog : Gait.Walk;
                 animator.speedOverride = speed;
                 animator.externalCrouch = crouchT * 0.5f;

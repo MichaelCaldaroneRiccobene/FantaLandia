@@ -47,6 +47,8 @@ namespace FantaLandia.Characters.Body
 
         [Tooltip("Inclinazione in avanti del busto imposta dall'esterno (gradi), es. appoggiati a una ringhiera")]
         public float externalLean;
+        [Tooltip("Il controller del giocatore dice che è in aria (salto, caduta): gambe raccolte, piedi staccati da terra")]
+        public bool externalAirborne;
 
         [Tooltip("Seduto per volere esterno (il giocatore in prima persona non ha un CharacterMotor)")]
         public bool externalSeated;
@@ -140,7 +142,7 @@ namespace FantaLandia.Characters.Body
         Vector3 lastPos, flatVel, prevFlatVel, accel;
         float vy, airVy, exertion, breathPhase;
         float crouch, crouchVel;
-        bool wasTraversing;
+        bool wasTraversing, wasAirborne;
         float settleTimer;
 
         // limbi IK: 0 = gamba sx, 1 = gamba dx, 2 = braccio sx, 3 = braccio dx
@@ -220,6 +222,10 @@ namespace FantaLandia.Characters.Body
             if (wasTraversing && !traversing) OnTraversalEnded();
             if (traversing) airVy = vy;
             wasTraversing = traversing;
+            bool airborne = externalAirborne && !traversing;
+            if (wasAirborne && !airborne) OnTraversalEnded(); // atterraggio: piedi a terra e molla del bacino
+            if (airborne) airVy = vy;
+            wasAirborne = airborne;
 
             // respiro: più veloce e profondo dopo uno sforzo
             breathPhase += dt * Mathf.PI * 2f * (breathRate + exertion * 0.55f);
@@ -229,6 +235,7 @@ namespace FantaLandia.Characters.Body
             for (int i = 0; i < 4; i++) { ikTargetWeight[i] = 0f; hasEndRotation[i] = false; }
 
             if (traversing) BuildTraversal(motor.Traversal, breath);
+            else if (airborne) BuildAir(breath);
             else BuildGround(dt, breath);
             ApplyDisabledArms();
             ApplyCarryAndExternal();
@@ -1041,6 +1048,22 @@ namespace FantaLandia.Characters.Body
             Rot(BodyPart.ThighR, -10f, 0f, 0f); Rot(BodyPart.ShinR, 25f, 0f, 0f);
             Rot(BodyPart.Abdomen, -5f, 0f, 0f);
             Rot(BodyPart.Head, -10f, 0f, 0f);
+        }
+
+        /// <summary>In aria (salto del giocatore): bacino alla sua altezza, gambe raccolte, braccia un po' aperte.</summary>
+        void BuildAir(float breath)
+        {
+            desiredHipsLocal = hipsRest;
+            float rising = Mathf.Clamp01(vy / 4f), falling = Mathf.Clamp01(-vy / 6f);
+            float tuck = Mathf.Lerp(0.55f, 1f, rising);
+            Rot(BodyPart.ThighL, -40f * tuck, 0f, 0f); Rot(BodyPart.ShinL, 60f * tuck, 0f, 0f);
+            Rot(BodyPart.ThighR, -20f * tuck - 10f * falling, 0f, 0f); Rot(BodyPart.ShinR, 35f * tuck, 0f, 0f);
+            Rot(BodyPart.FootL, -10f, 0f, 0f); Rot(BodyPart.FootR, -10f, 0f, 0f);
+            Rot(BodyPart.UpperArmL, -25f - 35f * falling, 0f, -25f - 25f * falling);
+            Rot(BodyPart.UpperArmR, -25f - 35f * falling, 0f, 25f + 25f * falling);
+            Rot(BodyPart.ForearmL, -30f, 0f, 0f); Rot(BodyPart.ForearmR, -30f, 0f, 0f);
+            Rot(BodyPart.Abdomen, 6f - breath, 0f, 0f);
+            Rot(BodyPart.Head, 8f * falling, 0f, 0f); // scendendo guarda dove atterra
         }
 
         void FallPose()
