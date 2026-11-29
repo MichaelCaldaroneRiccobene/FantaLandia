@@ -39,6 +39,24 @@ namespace FantaLandia.EditorTools
             return m;
         }
 
+        /// <summary>
+        /// Materiale URP/Unlit salvato come asset: chi lo usa in scena fa sì che lo shader finisca nella build
+        /// (uno shader cercato solo da codice con Shader.Find nella build non c'è).
+        /// </summary>
+        public static Material Unlit(string name, Color color)
+        {
+            EnsureFolder(MaterialFolder);
+            string path = $"{MaterialFolder}/{name}.mat";
+            Shader sh = Shader.Find("Universal Render Pipeline/Unlit");
+            Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(sh); AssetDatabase.CreateAsset(m, path); }
+            else if (sh != null) m.shader = sh;
+            m.color = color;
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", color);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
         /// <summary>Materiale che emette luce (finestre accese, lampadine, paralumi).</summary>
         public static Material Emissive(string name, Color color, float intensity = 1.5f)
         {

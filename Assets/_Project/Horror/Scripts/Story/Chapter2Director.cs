@@ -1742,7 +1742,7 @@ namespace FantaLandia.Horror.Story
             FriendsOpenCellarDoor();
             // i suoni di fuori (l'incendio): ovattati e più bassi in cantina a porta chiusa; al notiziario finale quasi spenti
             if (epilogue) OutdoorSounds.Update(0f, 0.2f, Time.deltaTime);
-            else if (PlayerInBasement && cellarDoor != null && !cellarDoor.IsOpen) OutdoorSounds.Update(1f, 0.35f, Time.deltaTime);
+            else if (PlayerInBasement && cellarDoor != null && !cellarDoor.IsOpen) OutdoorSounds.Update(1f, 0.2f, Time.deltaTime);
             else OutdoorSounds.Update(0f, 1f, Time.deltaTime);
             // claustrofobia: più si guarda la creatura, più la vista si stringe e il cuore batte
             if (stun != null && creature != null && fpc != null && fpc.cam != null)

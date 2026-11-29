@@ -193,6 +193,7 @@ namespace FantaLandia.Horror.EditorTools
             quad.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); // il quad guarda verso -Z di default
             quad.transform.localScale = new Vector3(ss.x, ss.y, 1f);
             tv.screen = quad.GetComponent<Renderer>();
+            tv.screen.sharedMaterial = EditorAssetUtil.Unlit("Casa Schermo TV", Color.white); // porta lo shader Unlit nella build
             var tvLight = new GameObject("Luce schermo").AddComponent<Light>();
             tvLight.transform.SetParent(tvGo.transform, false);
             tvLight.transform.localPosition = new Vector3(0f, 0.3f, 0.6f);

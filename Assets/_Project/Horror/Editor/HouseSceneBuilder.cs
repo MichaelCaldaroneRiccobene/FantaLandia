@@ -538,13 +538,16 @@ namespace FantaLandia.Horror.EditorTools
                      new[] { "gary|Linda, la partita è finita?", "linda|Ma ti pare l'ora, Gary?", "gary|Bella serata, comunque." });
             Neighbor(people, cast["linda"], "Linda", "linda", new Vector3(27.1f, 0.6f, 12.3f), new Vector3(27.1f, 1.58f, 12.95f), null);
 
-            // una luce forte sopra ogni pedana dei vicini: dal giardino di Tom li si vede chiacchierare (si spegne col blackout)
+            // una luce forte sul muro di casa, sopra ogni pedana dei vicini: dal giardino di Tom li si vede chiacchierare
+            // (il muro sul retro delle loro case è a z = 10; si spegne col blackout)
             Material lampOn = EditorAssetUtil.Emissive("Casa Lampada accesa", new Color(1f, 0.85f, 0.55f), 2f);
-            foreach (float x in new[] { -26.1f, 26f })
+            Material bracket = M("Supporto lampada", "#2a2a2a", 0.3f);
+            foreach (float x in new[] { -26f, 26f })
             {
-                PointLight(people, "Luce portico vicini", new Vector3(x, 3.3f, 12.0f), 9f, 2.6f, new Color(1f, 0.82f, 0.55f), true);
-                Box("Lampada portico vicini", people, new Vector3(x - 0.1f, 3.35f, 11.9f), new Vector3(x + 0.1f, 3.6f, 12.1f), lampOn);
-                HorrorVisuals.LightCone(people, new Vector3(x, 3.35f, 12.0f), 2.8f, 1.6f, new Color(1f, 0.8f, 0.5f), 0.1f);
+                Box("Supporto lampada portico", people, new Vector3(x - 0.05f, 2.72f, 10f), new Vector3(x + 0.05f, 2.78f, 10.22f), bracket);
+                Box("Lampada portico vicini", people, new Vector3(x - 0.09f, 2.55f, 10.14f), new Vector3(x + 0.09f, 2.78f, 10.32f), lampOn);
+                PointLight(people, "Luce portico vicini", new Vector3(x, 2.5f, 10.5f), 9f, 3f, new Color(1f, 0.82f, 0.55f), true);
+                HorrorVisuals.LightCone(people, new Vector3(x, 2.55f, 10.25f), 2.0f, 1.5f, new Color(1f, 0.8f, 0.5f), 0.1f);
             }
         }
 
@@ -1235,6 +1238,7 @@ namespace FantaLandia.Horror.EditorTools
             quad.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             quad.transform.localScale = new Vector3(ss.x, ss.y, 1f);
             tv.screen = quad.GetComponent<Renderer>();
+            tv.screen.sharedMaterial = EditorAssetUtil.Unlit("Casa Schermo TV", Color.white); // porta lo shader Unlit nella build
             tv.screenLight = PointLight(tvGo.transform, "Luce schermo", new Vector3(0f, 0.3f, 0.6f), 5f, 1.4f, Color.white, true); // le ombre di chi guarda la TV sui muri
             // la "voce" della TV nei dialoghi: lo sguardo di chi ascolta va sullo schermo (il punto degli occhi è 1.6 m sopra)
             var voice = new GameObject("Voce TV");

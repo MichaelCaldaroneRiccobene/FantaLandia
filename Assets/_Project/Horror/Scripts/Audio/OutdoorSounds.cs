@@ -50,7 +50,8 @@ namespace FantaLandia.Horror.Audio
 
         static void Apply()
         {
-            float cutoff = Mathf.Lerp(22000f, 700f, Mathf.Pow(muffle, 0.6f));
+            // scala esponenziale: già a metà si tagliano gli acuti (i grilli della notte sono tutti alti)
+            float cutoff = 22000f * Mathf.Pow(500f / 22000f, muffle);
             foreach (var e in entries)
             {
                 if (e.source == null) continue;

@@ -504,7 +504,8 @@ namespace FantaLandia.Horror.Story
             StartCoroutine(Actor(tom).FaceTowards(smokeTop, 0.6f));
             StartCoroutine(Actor(roy).FaceTowards(smokeTop, 0.6f));
             Lock(true);
-            yield return LookAt(smokeTop, 1.2f);
+            // la camera guarda un po' più in basso della cima del fumo: si vedono anche il fuoco e i tetti
+            yield return LookAt(smokeTop - Vector3.up * 10f, 1.2f);
             yield return new WaitForSeconds(1.5f);
             Lock(false);
 
@@ -1269,8 +1270,9 @@ namespace FantaLandia.Horror.Story
         {
             NpcActor.PlayerIndoors = PlayerInside;
             // i suoni di fuori: ovattati in casa con la porta del giardino chiusa, ancora di più in cantina a porta chiusa
-            if (PlayerInBasement && cellarDoor != null && !cellarDoor.IsOpen) OutdoorSounds.Update(1f, 0.35f, Time.deltaTime);
-            else if (PlayerInside && backDoor != null && !backDoor.IsOpen) OutdoorSounds.Update(0.7f, 0.55f, Time.deltaTime);
+            bool doorsShut = backDoor != null && !backDoor.IsOpen && (frontDoor == null || !frontDoor.IsOpen);
+            if (PlayerInBasement && cellarDoor != null && !cellarDoor.IsOpen) OutdoorSounds.Update(1f, 0.2f, Time.deltaTime);
+            else if (PlayerInside && doorsShut) OutdoorSounds.Update(0.85f, 0.35f, Time.deltaTime);
             else OutdoorSounds.Update(0f, 1f, Time.deltaTime);
             // il ronzio della casa (frigo, lampadine) finché c'è la corrente
             if (houseHum != null)

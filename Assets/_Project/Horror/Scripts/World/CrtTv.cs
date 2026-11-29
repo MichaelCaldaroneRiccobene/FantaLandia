@@ -57,11 +57,20 @@ namespace FantaLandia.Horror.World
             pixels = new Color32[W * H];
             if (screen != null)
             {
-                Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
-                mat = new Material(unlit != null ? unlit : Shader.Find("Unlit/Texture"));
-                if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", tex);
-                mat.mainTexture = tex;
-                screen.sharedMaterial = mat;
+                // il materiale dello schermo viene dal generatore (URP/Unlit): nella build Shader.Find non lo trova
+                Material template = screen.sharedMaterial;
+                Shader unlit = template != null && template.shader != null && template.shader.name.Contains("Unlit") ? template.shader
+                             : Shader.Find("Universal Render Pipeline/Unlit");
+                if (unlit == null) unlit = Shader.Find("Unlit/Texture");
+                if (unlit != null) mat = new Material(unlit);
+                else if (template != null) mat = new Material(template);
+                if (mat != null)
+                {
+                    if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", Color.white);
+                    if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", tex);
+                    mat.mainTexture = tex;
+                    screen.sharedMaterial = mat;
+                }
             }
             if (screenLight != null) lightIntensity = screenLight.intensity;
             sound = HorrorAudio.CreateLoop(transform, null, volume, true, 12f);
