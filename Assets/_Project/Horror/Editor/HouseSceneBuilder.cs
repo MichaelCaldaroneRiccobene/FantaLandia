@@ -621,8 +621,8 @@ namespace FantaLandia.Horror.EditorTools
             var parked = new (string car, float x, float z, float yaw)[]
             {
                 ("Utilitaria rossa", -30f, -11.45f, 0f), ("Utilitaria gialla", -18.5f, -11.4f, 1.5f), ("Utilitaria bianca", 4.8f, -11.5f, -1f),
-                ("Utilitaria grigia", 21f, -11.4f, 0.5f), ("Utilitaria azzurra", 33.5f, -11.6f, -1.2f),
-                ("Utilitaria verde", -24f, -16.5f, 181f), ("Utilitaria gialla", -7.5f, -16.6f, 179f), ("Utilitaria rossa", 16f, -16.45f, 180.5f),
+                ("Utilitaria grigia", 21f, -11.4f, 0.5f), ("Station wagon verde", 33.5f, -11.6f, -1.2f),
+                ("Utilitaria verde", -24f, -16.5f, 181f), ("Auto blu", -7.5f, -16.6f, 179f), ("Utilitaria rossa", 16f, -16.45f, 180.5f),
                 ("Utilitaria bianca", 29.5f, -16.5f, 178.5f),
             };
             foreach (var c in parked) Place(VoxelFurniture.Get(c.car), parent, new Vector3(c.x, 0.01f, c.z), c.yaw);
