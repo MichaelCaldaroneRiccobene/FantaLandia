@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using FantaLandia.Horror.Audio;
+using FantaLandia.Horror.World;
 using UnityEngine;
 
 namespace FantaLandia.Messa
