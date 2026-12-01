@@ -92,6 +92,36 @@ namespace FantaLandia.Messa
             }, 3);
         }
 
+        /// <summary>Il vento sui campi: fruscio basso con raffiche lente, in loop (20 secondi).</summary>
+        public static AudioClip Wind()
+        {
+            const string name = "Vento sui campi";
+            if (cache.TryGetValue(name, out AudioClip c) && c != null) return c;
+            var r = new System.Random(13);
+            int n = 20 * Rate, x = Rate;
+            var d = new float[n + x];
+            float lp = 0f, lp2 = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)Rate;
+                lp += (Noise(r) - lp) * 0.02f;
+                lp2 += (lp - lp2) * 0.05f;
+                float gust = 0.45f + 0.35f * Mathf.Sin(2f * Mathf.PI * t * 3f / 20f) + 0.2f * Mathf.Sin(2f * Mathf.PI * t * 7f / 20f + 1f);
+                d[i] = (lp * 0.7f + lp2 * 2f) * gust;
+            }
+            // loop senza scatti: il secondo in più viene sfumato sopra l'inizio, poi tagliato
+            var o = new float[n];
+            for (int i = 0; i < n; i++) o[i] = d[i];
+            for (int i = 0; i < x; i++) { float k = i / (float)x; o[i] = d[n + i] * (1f - k) + d[i] * k; }
+            float peak = 0.0001f;
+            foreach (float v in o) peak = Mathf.Max(peak, Mathf.Abs(v));
+            for (int i = 0; i < n; i++) o[i] *= 0.9f / peak;
+            c = AudioClip.Create(name, n, 1, Rate, false);
+            c.SetData(o, 0);
+            cache[name] = c;
+            return c;
+        }
+
         /// <summary>Un cinguettio (variante 0..5): rapidi trilli che salgono e scendono.</summary>
         public static AudioClip Chirp(int variant)
         {

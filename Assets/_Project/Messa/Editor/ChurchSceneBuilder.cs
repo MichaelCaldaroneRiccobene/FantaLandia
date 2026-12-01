@@ -36,7 +36,7 @@ namespace FantaLandia.Messa.EditorTools
 
         // la chiesa: centro del semicerchio (dove sta il pastore) e misure dell'aula
         static readonly Vector3 C = new Vector3(80f, 0f, 0f);
-        const float RBack = 30f, RWall = 31f, Band = 2.4f, Drop = 0.35f;
+        const float RBack = 30f, RWall = 31f, Band = 2.4f, Drop = 0.55f; // 10 file x 0,55 m: il pastore 5,5 m più in basso
         const int Rows = 10;
         const float StageY = -Rows * Drop;               // -3.5: il pavimento del pastore
         const float VestX0 = 36f, VestHalfZ = 8f;       // l'atrio: da x 36 al muro dell'aula (x 49)
@@ -63,10 +63,14 @@ namespace FantaLandia.Messa.EditorTools
             Mountains(Group("Montagne (est)", world));
             var church = Group("Chiesa", world);
             var seats = Church(church, out Transform organPoint, out Transform crowd, out Transform pulpit);
-            Cars(Group("Macchine", world), out Transform carDoor);
+            Office(church);
+            Oratory(Group("Oratorio (giardino recintato)", world));
+            Curtains(church);
+            Cars(Group("Macchine", world), out Transform carDoor, out Transform momCarSide);
             Stones(Group("Sassi del posteggio", world));
             BirdFlock(world, new Vector3(-60f, 0f, 40f), 9, 18f);
-            BirdFlock(world, new Vector3(60f, 0f, -30f), 6, 12f);
+            BirdFlock(world, new Vector3(-25f, 0f, -75f), 6, 12f);
+            BirdFlock(world, new Vector3(130f, 14f, 60f), 5, 14f); // sopra i campi dietro la chiesa, più in alto del tetto
             BuildNavMesh();
 
             // --- personaggi
@@ -74,25 +78,26 @@ namespace FantaLandia.Messa.EditorTools
             var people = Group("Personaggi", world);
             var dir = new GameObject("Regia capitolo 1").AddComponent<Chapter1Director>();
             Cast(people, cast, seats, pulpit, dir);
-            Player(cast["figliolo"], new Vector3(14f, 0.05f, -11.7f), 90f);
+            Player(cast["figliolo"], new Vector3(28.4f, 0.06f, 46f), 180f);
 
             dir.organPoint = organPoint;
             dir.crowdCenter = crowd;
             dir.carDoor = carDoor;
+            dir.momCarSide = momCarSide;
             dir.buzzingPoles = buzzing.ToArray();
             dir.entranceOutside = Marker("Davanti alla porta", world, new Vector3(VestX0 - 2.5f, 0f, 0f));
-            dir.momWaitOutside = Marker("Mamma: aspetta qui dopo la messa", world, new Vector3(31f, 0f, -7f));
+            dir.momWaitOutside = Marker("Mamma: aspetta qui dopo la messa", world, new Vector3(30.5f, 0f, 10f));
             dir.friendSpots = new[]
             {
-                Marker("Jeff (posteggio)", world, new Vector3(29.6f, 0f, -6.2f)),
-                Marker("Earl (posteggio)", world, new Vector3(30.2f, 0f, -8.4f)),
-                Marker("Peggy (posteggio)", world, new Vector3(32.2f, 0f, -8.6f)),
+                Marker("Jeff (sul marciapiede)", world, new Vector3(29.2f, 0f, 11.3f)),
+                Marker("Earl (sul marciapiede)", world, new Vector3(31.6f, 0f, 11.6f)),
+                Marker("Peggy (sul marciapiede)", world, new Vector3(32.3f, 0f, 9.6f)),
             };
             var spots = new List<Transform>();
-            foreach (var p in new[] { new Vector3(26f, 0f, 6f), new Vector3(22f, 0f, 12f), new Vector3(20f, 0f, -2f), new Vector3(16f, 0f, 8f),
-                                      new Vector3(33f, 0f, 11f), new Vector3(33f, 0f, -14f), new Vector3(24f, 0f, -16f), new Vector3(10f, 0f, 16f),
-                                      new Vector3(10f, 0f, -18f), new Vector3(28f, 0f, 18f), new Vector3(18f, 0f, -14f), new Vector3(34f, 0f, 3f),
-                                      new Vector3(28f, 0f, -12f), new Vector3(12f, 0f, 2f) })
+            foreach (var p in new[] { new Vector3(28f, 0f, -4f), new Vector3(27f, 0f, 4f), new Vector3(33f, 0f, -5f), new Vector3(26f, 0f, 0f),
+                                      new Vector3(36f, 0f, 46f), new Vector3(44f, 0f, 50f), new Vector3(52f, 0f, 46f), new Vector3(40f, 0f, 62f),
+                                      new Vector3(50f, 0f, 60f), new Vector3(30f, 0f, 30f), new Vector3(33f, 0f, 22f), new Vector3(42f, 0f, 35f),
+                                      new Vector3(55f, 0f, 35f), new Vector3(24f, 0f, -8f), new Vector3(34f, 0f, -12f), new Vector3(58f, 0f, 55f) })
                 spots.Add(Marker("Fuori: gruppetto", world, p));
             dir.outsideSpots = spots.ToArray();
 
@@ -210,24 +215,30 @@ namespace FantaLandia.Messa.EditorTools
             // il terreno: quattro lastre attorno all'aula della chiesa (lì dentro c'è la conca delle panche)
             float L = 1600f;
             SetSurface(Box("Terreno", g, new Vector3(49f - L * 0.5f, -2f, 0f), new Vector3(L, 4f, 2f * L), grass), Horror.Audio.Surface.Grass);
-            SetSurface(Box("Terreno (dietro la chiesa)", g, new Vector3(86f + L * 0.5f, -2f, 0f), new Vector3(L, 4f, 2f * L), grass), Horror.Audio.Surface.Grass);
-            SetSurface(Box("Terreno (nord)", g, new Vector3(67.5f, -2f, 31f + L * 0.5f), new Vector3(37f, 4f, L), grass), Horror.Audio.Surface.Grass);
-            SetSurface(Box("Terreno (sud)", g, new Vector3(67.5f, -2f, -31f - L * 0.5f), new Vector3(37f, 4f, L), grass), Horror.Audio.Surface.Grass);
+            SetSurface(Box("Terreno (dietro la chiesa)", g, new Vector3(96f + L * 0.5f, -2f, 0f), new Vector3(L, 4f, 2f * L), grass), Horror.Audio.Surface.Grass);
+            SetSurface(Box("Terreno (nord)", g, new Vector3(72.5f, -2f, 31f + L * 0.5f), new Vector3(47f, 4f, L), grass), Horror.Audio.Surface.Grass);
+            SetSurface(Box("Terreno (sud)", g, new Vector3(72.5f, -2f, -31f - L * 0.5f), new Vector3(47f, 4f, L), grass), Horror.Audio.Surface.Grass);
+            // dietro il muro del pastore: prato (l'oratorio) e, a nord, la terra sopra l'ufficio sotterraneo
+            SetSurface(Box("Terreno (dietro, oratorio)", g, new Vector3(91.3f, -2f, -7.5f), new Vector3(9.4f, 4f, 47f), grass), Horror.Audio.Surface.Grass);
+            SetSurface(Box("Terra sopra l'ufficio", g, new Vector3(91.3f, -1.4f, 23.5f), new Vector3(9.4f, 2.8f, 15.2f), grass), Horror.Audio.Surface.Grass);
 
             // la strada dritta (nord-sud) e la mezzeria tratteggiata vicino alla chiesa
             SetSurface(Box("Strada", g, new Vector3(0f, 0.02f, 0f), new Vector3(7f, 0.06f, 3200f), asphalt), Horror.Audio.Surface.Concrete);
             for (float z = -300f; z < 300f; z += 9f)
                 NoCollider(Box("Mezzeria", g, new Vector3(0f, 0.055f, z), new Vector3(0.14f, 0.01f, 4f), lineYellow));
-            // il posteggio di ghiaia tra la strada e la chiesa
-            SetSurface(Box("Posteggio (ghiaia)", g, new Vector3(20f, 0.025f, 0f), new Vector3(30f, 0.05f, 44f), gravel), Horror.Audio.Surface.Concrete);
-            SetSurface(Box("Vialetto per la porta", g, new Vector3(35f, 0.03f, 0f), new Vector3(2.2f, 0.06f, 5f), stone), Horror.Audio.Surface.Concrete);
+            // il posteggio di ghiaia a sinistra della chiesa (a nord), con l'accesso dalla strada
+            SetSurface(Box("Posteggio (ghiaia)", g, new Vector3(41f, 0.025f, 54f), new Vector3(38f, 0.05f, 32f), gravel), Horror.Audio.Surface.Concrete);
+            SetSurface(Box("Accesso al posteggio", g, new Vector3(12.5f, 0.024f, 54f), new Vector3(19f, 0.048f, 8f), gravel), Horror.Audio.Surface.Concrete);
+            // il marciapiede largo dal posteggio all'ingresso, e il sagrato davanti alla porta
+            SetSurface(Box("Marciapiede", g, new Vector3(30f, 0.04f, 21f), new Vector3(4f, 0.08f, 34f), stone), Horror.Audio.Surface.Concrete);
+            SetSurface(Box("Sagrato", g, new Vector3(31f, 0.041f, 0f), new Vector3(10f, 0.08f, 14f), stone), Horror.Audio.Surface.Concrete);
 
             // i campi: grandi rettangoli di grano, mais verde, terra arata (solo colore, sopra il prato)
             Material[] crops = { wheat, greenField, plowed, wheat, greenField };
             for (int i = 0; i < 160; i++)
             {
                 float x = R(-900f, 900f), z = R(-900f, 900f);
-                if (x > -15f && x < 100f && Mathf.Abs(z) < 45f) continue; // posteggio e chiesa
+                if (x > -15f && x < 130f && z > -50f && z < 80f) continue; // posteggio, chiesa e oratorio
                 if (Mathf.Abs(x) < 8f) continue;                         // la strada
                 float w = R(50f, 160f), d = R(40f, 140f);
                 if (x < 0f && x + w * 0.5f > -6f) w = Mathf.Max(10f, (-6f - x) * 2f);
@@ -326,7 +337,22 @@ namespace FantaLandia.Messa.EditorTools
                 mull.transform.rotation = Quaternion.Euler(0f, Yaw(a), 0f);
             }
             // muri del lato del pastore (est) e i due spigoli
-            Box("Muro dietro il pastore", g, new Vector3(C.x + 6.3f, (StageY + 16.2f) * 0.5f, 0f), new Vector3(0.7f, 16.2f - StageY, 2f * RWall + 0.7f), marble);
+            // muro dietro il pastore, con la porta dell'ufficio tutta in fondo a sinistra (guardando il pastore: a nord)
+            const float DoorZ0 = 28.2f, DoorZ1 = 29.1f, DoorH = 2.2f, WallX = C.x + 6.3f;
+            Box("Muro dietro il pastore", g, new Vector3(WallX, (StageY + 16.2f) * 0.5f, (-RWall - 0.35f + DoorZ0) * 0.5f), new Vector3(0.7f, 16.2f - StageY, DoorZ0 + RWall + 0.35f), marble);
+            Box("Muro dietro il pastore (dopo la porta)", g, new Vector3(WallX, (StageY + 16.2f) * 0.5f, (DoorZ1 + RWall + 0.35f) * 0.5f), new Vector3(0.7f, 16.2f - StageY, RWall + 0.35f - DoorZ1), marble);
+            Box("Sopra la porta dell'ufficio", g, new Vector3(WallX, (StageY + DoorH + 16.2f) * 0.5f, (DoorZ0 + DoorZ1) * 0.5f), new Vector3(0.7f, 16.2f - StageY - DoorH, DoorZ1 - DoorZ0), marble);
+            var officeDoor = new GameObject("Porta dell'ufficio");
+            officeDoor.transform.SetParent(g, false);
+            officeDoor.transform.SetPositionAndRotation(new Vector3(WallX, StageY, DoorZ1), Quaternion.Euler(0f, 90f, 0f));
+            var hinge = new GameObject("Cardine").transform;
+            hinge.SetParent(officeDoor.transform, false);
+            hinge.localPosition = new Vector3(0f, 0.015f, 0f);
+            HouseKit.Place(VoxelFurniture.Get("Porta interna"), hinge, Vector3.zero, 0f);
+            var hd = officeDoor.AddComponent<HorrorDoor>();
+            hd.hinge = hinge;
+            hd.hingeSign = 1f;
+            HorrorTestSceneBuilder.SetLayer(officeDoor, HorrorTestSceneBuilder.DoorLayer);
             Box("Muro nord (lato altare)", g, new Vector3(C.x + 3f, (StageY + 16.2f) * 0.5f, RWall), new Vector3(6.6f, 16.2f - StageY, 0.7f), stone);
             Box("Muro sud (lato altare)", g, new Vector3(C.x + 3f, (StageY + 16.2f) * 0.5f, -RWall), new Vector3(6.6f, 16.2f - StageY, 0.7f), stone);
             Box("Soffitto aula", g, new Vector3((C.x - RWall + C.x + 6.6f) * 0.5f, 16.5f, 0f), new Vector3(RWall + 7.6f, 0.6f, 2f * RWall + 1.2f), darkWood);
@@ -394,7 +420,7 @@ namespace FantaLandia.Messa.EditorTools
                         float s0 = a0 + k * step, s1 = s0 + step, mid = (s0 + s1) * 0.5f;
                         Quaternion rot = Quaternion.Euler(0f, Yaw(mid), 0f);
                         float chordOut = 2f * rOut * Mathf.Sin(step * 0.5f * Mathf.Deg2Rad) + 0.08f;
-                        var tier = Box("Gradone " + (i + 1), g, Polar(rMid, mid) + Vector3.up * ((yTop - 7f) * 0.5f), new Vector3(chordOut, yTop + 7f, Band + 0.02f), stone);
+                        var tier = Box("Gradone " + (i + 1), g, Polar(rMid, mid) + Vector3.up * ((yTop - 9f) * 0.5f), new Vector3(chordOut, yTop + 9f, Band + 0.02f), stone);
                         tier.transform.rotation = rot;
                         var top = Box("Pavimento gradone", g, Polar(rMid, mid) + Vector3.up * (yTop - 0.03f), new Vector3(chordOut, 0.06f, Band), wood);
                         top.transform.rotation = rot;
@@ -425,7 +451,7 @@ namespace FantaLandia.Messa.EditorTools
                     // la rampa scende verso il centro: +Z locale guarda il pastore, la rotazione su X la inclina in giù
                     ramp.transform.rotation = Quaternion.Euler(0f, Yaw(a), 0f) * Quaternion.Euler(Mathf.Atan2(Drop, Band) * Mathf.Rad2Deg, 0f, 0f);
                     SetSurface(ramp, Horror.Audio.Surface.Concrete);
-                    Box("Sotto il corridoio", g, Polar(rMid, a) + Vector3.up * ((y1 - 0.45f - 7f) * 0.5f), new Vector3(AisleHalfW * 2f + 0.1f, y1 - 0.45f + 7f, Band), stone)
+                    Box("Sotto il corridoio", g, Polar(rMid, a) + Vector3.up * ((y1 - 0.45f - 9f) * 0.5f), new Vector3(AisleHalfW * 2f + 0.1f, y1 - 0.45f + 9f, Band), stone)
                         .transform.rotation = Quaternion.Euler(0f, Yaw(a), 0f);
                 }
             }
@@ -487,20 +513,152 @@ namespace FantaLandia.Messa.EditorTools
             Box(name + " (sopra la porta)", g, center + new Vector3(0f, (height + 3.4f) * 0.5f, 0f), new Vector3(0.6f, height - 3.4f, door), m);
         }
 
+        // ------------------------------------------------------------------ ufficio, oratorio, tende
+
+        /// <summary>
+        /// L'ufficio del pastore: una stanza dietro il muro dell'altare, allo stesso livello del palco (quindi sotto il
+        /// prato di fuori). Scrivania, sedia, schedari, scaffale, una lampada.
+        /// </summary>
+        static void Office(Transform g)
+        {
+            var o = Group("Ufficio del pastore", g);
+            float x0 = C.x + 6.65f, x1 = C.x + 15.6f, z0 = 16f, z1 = 31f, y0 = StageY, y1 = -2.8f;
+            Material plaster = EditorAssetUtil.Mat("Messa Intonaco ufficio", new Color(0.78f, 0.74f, 0.64f), 0.1f);
+            SetSurface(Box("Pavimento ufficio", o, new Vector3((x0 + x1) * 0.5f, y0 - 0.5f, (z0 + z1) * 0.5f), new Vector3(x1 - x0, 1f, z1 - z0), darkWood), Horror.Audio.Surface.Wood);
+            Box("Muro est ufficio", o, new Vector3(x1 + 0.25f, (y0 + y1) * 0.5f, (z0 + z1) * 0.5f), new Vector3(0.5f, y1 - y0, z1 - z0 + 0.5f), plaster);
+            Box("Muro sud ufficio", o, new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, z0 - 0.25f), new Vector3(x1 - x0, y1 - y0, 0.5f), plaster);
+            Box("Muro nord ufficio", o, new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, z1 + 0.25f), new Vector3(x1 - x0, y1 - y0, 0.5f), plaster);
+            Box("Soffitto ufficio", o, new Vector3((x0 + x1) * 0.5f, y1 - 0.05f, (z0 + z1) * 0.5f), new Vector3(x1 - x0, 0.1f, z1 - z0), plaster);
+            // arredamento a blocchi
+            Box("Scrivania", o, new Vector3(x1 - 2.5f, y0 + 0.38f, 23f), new Vector3(1.6f, 0.76f, 0.8f), darkWood);
+            Box("Sedia", o, new Vector3(x1 - 1.4f, y0 + 0.25f, 23f), new Vector3(0.45f, 0.5f, 0.45f), wood);
+            Box("Schienale sedia", o, new Vector3(x1 - 1.18f, y0 + 0.75f, 23f), new Vector3(0.06f, 0.6f, 0.45f), wood);
+            Box("Schedario", o, new Vector3(x1 - 0.4f, y0 + 0.65f, 18f), new Vector3(0.6f, 1.3f, 0.5f), stone);
+            Box("Schedario", o, new Vector3(x1 - 0.4f, y0 + 0.65f, 18.6f), new Vector3(0.6f, 1.3f, 0.5f), stone);
+            Box("Scaffale", o, new Vector3(x0 + 3f, y0 + 1f, z1 - 0.3f), new Vector3(2.4f, 2f, 0.4f), darkWood);
+            for (int i = 0; i < 4; i++)
+                Box("Libri", o, new Vector3(x0 + 3f, y0 + 0.4f + i * 0.45f, z1 - 0.35f), new Vector3(2.2f, 0.3f, 0.3f), roof);
+            var lamp = new GameObject("Lampada dell'ufficio").AddComponent<Light>();
+            lamp.transform.SetParent(o, false);
+            lamp.transform.position = new Vector3(x1 - 2.5f, y1 - 0.4f, 23f);
+            lamp.type = LightType.Point; lamp.color = new Color(1f, 0.82f, 0.6f); lamp.intensity = 1.6f; lamp.range = 8f; lamp.shadows = LightShadows.Soft;
+        }
+
+        /// <summary>L'oratorio: un giardino recintato dietro la chiesa, con panchine, un albero, un'altalena, la sabbiera.</summary>
+        static void Oratory(Transform g)
+        {
+            float x0 = 98f, x1 = 128f, z0 = -28f, z1 = 10f;
+            Material fence = EditorAssetUtil.Mat("Messa Staccionata", new Color(0.88f, 0.86f, 0.8f), 0.2f);
+            Material leaves = EditorAssetUtil.Mat("Messa Chioma", new Color(0.25f, 0.42f, 0.18f), 0.05f);
+            Material sand = EditorAssetUtil.Mat("Messa Sabbia", new Color(0.86f, 0.78f, 0.58f), 0.05f);
+            // staccionata bianca (con un cancello aperto verso la chiesa)
+            void Side(Vector3 a, Vector3 b, float gapAt = -1f)
+            {
+                float len = Vector3.Distance(a, b);
+                Vector3 dirV = (b - a).normalized;
+                for (float d = 0f; d <= len + 0.01f; d += 2.5f)
+                {
+                    if (gapAt >= 0f && Mathf.Abs(d - gapAt) < 1.4f) continue;
+                    Box("Paletto", g, a + dirV * d + Vector3.up * 0.6f, new Vector3(0.12f, 1.2f, 0.12f), fence);
+                }
+                for (float d = 0f; d < len; d += 2.5f)
+                {
+                    if (gapAt >= 0f && Mathf.Abs(d + 1.25f - gapAt) < 1.4f) continue;
+                    foreach (float h in new[] { 0.5f, 1f })
+                    {
+                        var rail = Box("Traversa", g, a + dirV * (d + 1.25f) + Vector3.up * h, new Vector3(0.05f, 0.1f, 2.5f), fence);
+                        rail.transform.rotation = Quaternion.LookRotation(dirV);
+                    }
+                }
+            }
+            Side(new Vector3(x0, 0f, z0), new Vector3(x0, 0f, z1), 30f);  // cancello a ovest, verso il retro della chiesa
+            Side(new Vector3(x0, 0f, z1), new Vector3(x1, 0f, z1));
+            Side(new Vector3(x1, 0f, z1), new Vector3(x1, 0f, z0));
+            Side(new Vector3(x1, 0f, z0), new Vector3(x0, 0f, z0));
+            // panchine
+            foreach (var (p, yaw) in new[] { (new Vector3(103f, 0f, -20f), 90f), (new Vector3(103f, 0f, -12f), 90f), (new Vector3(118f, 0f, 6f), 180f) })
+            {
+                var t = Group("Panchina", g);
+                t.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f));
+                Part(t, "Seduta", new Vector3(0f, 0.45f, 0f), new Vector3(1.8f, 0.08f, 0.45f), wood, true);
+                Part(t, "Schienale", new Vector3(0f, 0.8f, -0.2f), new Vector3(1.8f, 0.5f, 0.06f), wood, true);
+                Part(t, "Gamba", new Vector3(-0.8f, 0.22f, 0f), new Vector3(0.08f, 0.44f, 0.4f), darkWood);
+                Part(t, "Gamba", new Vector3(0.8f, 0.22f, 0f), new Vector3(0.08f, 0.44f, 0.4f), darkWood);
+            }
+            // un albero grande
+            Box("Tronco", g, new Vector3(112f, 2.2f, -8f), new Vector3(0.6f, 4.4f, 0.6f), darkWood);
+            Box("Chioma", g, new Vector3(112f, 5.6f, -8f), new Vector3(4.6f, 3.4f, 4.6f), leaves);
+            Box("Chioma", g, new Vector3(112.6f, 7.3f, -7.4f), new Vector3(3f, 2f, 3f), leaves).transform.rotation = Quaternion.Euler(0f, 30f, 0f);
+            // altalena
+            Box("Palo altalena", g, new Vector3(120f, 1.3f, -22f), new Vector3(0.12f, 2.6f, 0.12f), stone);
+            Box("Palo altalena", g, new Vector3(124f, 1.3f, -22f), new Vector3(0.12f, 2.6f, 0.12f), stone);
+            Box("Trave altalena", g, new Vector3(122f, 2.6f, -22f), new Vector3(4.2f, 0.12f, 0.12f), stone);
+            foreach (float x in new[] { 121f, 123f })
+            {
+                NoCollider(Box("Catena", g, new Vector3(x, 1.75f, -22f), new Vector3(0.03f, 1.7f, 0.03f), wire));
+                Box("Seggiolino", g, new Vector3(x, 0.85f, -22f), new Vector3(0.5f, 0.06f, 0.3f), wood);
+            }
+            // sabbiera
+            Box("Sabbiera", g, new Vector3(118f, 0.1f, -10f), new Vector3(3f, 0.2f, 3f), wood);
+            NoCollider(Box("Sabbia", g, new Vector3(118f, 0.16f, -10f), new Vector3(2.7f, 0.1f, 2.7f), sand));
+        }
+
+        /// <summary>
+        /// Le porte d'ingresso sono grandi tessuti che chiudono tutto il vano: uno sulla facciata e uno tra l'atrio e
+        /// l'aula. Strisce appese in alto che chi passa scosta (CurtainDoor).
+        /// </summary>
+        static void Curtains(Transform g)
+        {
+            Material cloth = EditorAssetUtil.Mat("Messa Tenda dell'ingresso", new Color(0.42f, 0.1f, 0.12f), 0.15f);
+            Curtain(g, "Tenda della facciata", new Vector3(VestX0 + 0.05f, 3.4f, 0f), 4.2f, 3.4f, cloth);
+            Curtain(g, "Tenda tra l'atrio e l'aula", new Vector3(C.x - RWall - 0.35f, 4.8f, 0f), 8.4f, 4.8f, cloth);
+        }
+
+        static void Curtain(Transform g, string name, Vector3 top, float width, float height, Material m)
+        {
+            var root = new GameObject(name);
+            root.transform.SetParent(g, false);
+            root.transform.SetPositionAndRotation(top, Quaternion.Euler(0f, 90f, 0f)); // la tenda si stende lungo Z del mondo
+            int n = Mathf.Max(2, Mathf.RoundToInt(width / 0.42f));
+            float w = width / n;
+            var strips = new List<Transform>();
+            for (int i = 0; i < n; i++)
+            {
+                var pivot = new GameObject("Striscia").transform;
+                pivot.SetParent(root.transform, false);
+                pivot.localPosition = new Vector3(-width * 0.5f + (i + 0.5f) * w, 0f, 0f);
+                var cloth = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                cloth.name = "Tessuto";
+                Object.DestroyImmediate(cloth.GetComponent<Collider>());
+                cloth.transform.SetParent(pivot, false);
+                cloth.transform.localPosition = new Vector3(0f, -height * 0.5f + 0.02f, 0f);
+                cloth.transform.localScale = new Vector3(w + 0.01f, height - 0.04f, 0.04f);
+                cloth.GetComponent<MeshRenderer>().sharedMaterial = m;
+                strips.Add(pivot);
+            }
+            var c = root.AddComponent<CurtainDoor>();
+            c.strips = strips.ToArray();
+            c.height = height;
+        }
+
         // ------------------------------------------------------------------ macchine, sassi, uccelli
 
-        static void Cars(Transform g, out Transform carDoor)
+        static void Cars(Transform g, out Transform carDoor, out Transform momCarSide)
         {
             Color[] colors = { new Color(0.55f, 0.12f, 0.12f), new Color(0.75f, 0.72f, 0.65f), new Color(0.2f, 0.3f, 0.5f), new Color(0.3f, 0.38f, 0.25f),
                                new Color(0.6f, 0.5f, 0.3f), new Color(0.15f, 0.15f, 0.17f), new Color(0.5f, 0.55f, 0.6f) };
-            // la macchina della mamma: muso verso la chiesa (est), il figliolo scende dal lato del passeggero (sud)
-            Car(g, "Macchina della mamma", new Vector3(14f, 0f, -10f), 90f, new Color(0.62f, 0.66f, 0.72f));
-            carDoor = Marker("Portiera del passeggero", g, new Vector3(13.6f, 0f, -11.4f));
-            var spots = new[] { new Vector3(14f, 0f, -4f), new Vector3(14f, 0f, 2f), new Vector3(14f, 0f, 8f), new Vector3(14f, 0f, 14f),
-                                new Vector3(24f, 0f, -16f), new Vector3(24f, 0f, -4f), new Vector3(24f, 0f, 10f), new Vector3(24f, 0f, 16f),
-                                new Vector3(8f, 0f, -16f), new Vector3(8f, 0f, 18f) };
-            for (int i = 0; i < spots.Length; i++)
-                Car(g, "Macchina", spots[i], (i % 3 == 0 ? 270f : 90f) + R(-4f, 4f), colors[i % colors.Length]);
+            // la macchina della mamma: muso verso la chiesa (sud); il figliolo scende dal lato del passeggero (ovest)
+            Car(g, "Macchina della mamma", new Vector3(30f, 0f, 46f), 180f, new Color(0.62f, 0.66f, 0.72f));
+            carDoor = Marker("Portiera del passeggero", g, new Vector3(28.6f, 0f, 46.3f));
+            momCarSide = Marker("Lato guida (la mamma aspetta qui)", g, new Vector3(31.6f, 0f, 46.6f));
+            int k = 0;
+            foreach (float z in new[] { 46f, 60f })
+                for (float x = 25f; x <= 58f; x += 3.3f)
+                {
+                    if (z == 46f && Mathf.Abs(x - 30f) < 2f) continue; // il posto della mamma
+                    if (rng.NextDouble() < 0.3) continue;            // qualche posto libero
+                    Car(g, "Macchina", new Vector3(x + R(-0.3f, 0.3f), 0f, z + R(-0.4f, 0.4f)), (z < 50f ? 180f : 0f) + R(-5f, 5f), colors[k++ % colors.Length]);
+                }
         }
 
         static void Car(Transform g, string name, Vector3 at, float yaw, Color c)
@@ -522,7 +680,7 @@ namespace FantaLandia.Messa.EditorTools
             Material m = EditorAssetUtil.Mat("Messa Sasso", new Color(0.55f, 0.53f, 0.5f), 0.1f);
             for (int i = 0; i < 45; i++)
             {
-                Vector3 p = new Vector3(R(8f, 33f), 0.2f, R(-18f, 16f));
+                Vector3 p = i < 25 ? new Vector3(R(24f, 58f), 0.2f, R(39f, 69f)) : new Vector3(R(26f, 36f), 0.2f, R(-6f, 36f));
                 float s = R(0.07f, 0.15f);
                 var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 go.name = "Sasso";
@@ -534,6 +692,7 @@ namespace FantaLandia.Messa.EditorTools
                 rb.mass = 0.3f;
                 rb.interpolation = RigidbodyInterpolation.Interpolate;
                 go.layer = 2; // non fermano la NavMesh né le persone
+                go.AddComponent<Pebble>();
             }
         }
 
@@ -568,7 +727,7 @@ namespace FantaLandia.Messa.EditorTools
             dir.pastor = Npc(people, cast["pastore"], "Pastore", "pastore", pulpit.position, -90f);
 
             // la mamma accanto alla macchina (lato guida)
-            dir.marilu = Npc(people, cast["marilu"], "Marilù", "marilu", new Vector3(14.2f, 0f, -8.3f), 90f);
+            dir.marilu = Npc(people, cast["marilu"], "Marilù", "marilu", new Vector3(31.8f, 0f, 45.6f), 180f);
 
             // il posto della mamma e quello del figliolo: ultima fila, appena a destra del corridoio centrale
             var back = seats.Where(s => s.row == 0 && s.angle > 180f).OrderBy(s => s.angle).ToList();
@@ -594,24 +753,44 @@ namespace FantaLandia.Messa.EditorTools
             };
             chat.ambientDistance = 11f;
             chat.ambientInterval = new Vector2(4f, 7f);
+            // una famiglia sul marciapiede: i bambini zitti, attaccati ai genitori
+            Npc(people, cast["fedele0"], "Padre (famiglia)", "fedele", new Vector3(29.2f, 0f, 30f), 200f);
+            Npc(people, cast["fedele1"], "Madre (famiglia)", "fedela", new Vector3(30.4f, 0f, 29.4f), 250f);
+            Npc(people, cast["bambino1"], "Bambina (famiglia)", "bambino", new Vector3(30.1f, 0f, 30.5f), 220f);
+            Npc(people, cast["bambino2"], "Bambino (famiglia)", "bambino", new Vector3(29.4f, 0f, 29.1f), 190f);
 
-            // i fedeli: le ultime file quasi vuote, le prime piene (Jeff, Earl e Peggy a metà)
-            float[] fill = { 0.03f, 0.03f, 0.04f, 0.05f, 0.07f, 0.1f, 0.18f, 0.32f, 0.55f, 0.85f };
-            var chosen = new List<SeatInfo>();
-            foreach (var s in seats)
-                if (rng.NextDouble() < fill[s.row]) chosen.Add(s);
+            // i fedeli: le ultime file quasi vuote, le prime piene; qualche famiglia con un bambino seduto accanto
+            float[] fill = { 0.04f, 0.04f, 0.05f, 0.07f, 0.1f, 0.16f, 0.28f, 0.45f, 0.7f, 0.92f };
+            var taken = new HashSet<int>();
             var motors = new List<CharacterMotor>();
             var seatMarks = new List<Transform>();
-            int n = 0;
-            foreach (var s in chosen)
+            var parents = new List<int>();
+            int n = 0, kids = 0;
+            void Add(SeatInfo st, string key, string speaker, int parent)
             {
-                string key = n % 23 == 7 ? "bambino" + (1 + n % 2) : "fedele" + (n % MessaCast.Congregation.Length);
-                bool female = key.StartsWith("fedele") && (int.Parse(key.Substring(6)) % 2 == 1);
-                var m = Npc(people, cast[key], "Fedele " + (n + 1), female ? "fedela" : "fedele", s.pos + s.rot * Vector3.forward * 0.7f, s.rot.eulerAngles.y);
+                var m = Npc(people, cast[key], "Fedele " + (n + 1), speaker, st.pos + st.rot * Vector3.forward * 0.7f, st.rot.eulerAngles.y);
                 motors.Add(m);
-                seatMarks.Add(SeatMarker(seatRoot, "Posto " + (n + 1), s));
+                seatMarks.Add(SeatMarker(seatRoot, "Posto " + (n + 1), st));
+                parents.Add(parent);
                 n++;
             }
+            for (int si = 0; si < seats.Count; si++)
+            {
+                var st = seats[si];
+                if (taken.Contains(si) || rng.NextDouble() >= fill[st.row]) continue;
+                taken.Add(si);
+                int variant = n % MessaCast.Congregation.Length;
+                Add(st, "fedele" + variant, variant % 2 == 1 ? "fedela" : "fedele", -1);
+                int adult = motors.Count - 1;
+                // un bambino accanto (stessa panca, posto vicino)
+                if (rng.NextDouble() < 0.25 && si + 1 < seats.Count && !taken.Contains(si + 1) && seats[si + 1].row == st.row && Mathf.Abs(seats[si + 1].angle - st.angle) < 4f)
+                {
+                    taken.Add(si + 1);
+                    Add(seats[si + 1], "bambino" + (kids++ % MessaCast.Kids.Length), "bambino", adult);
+                }
+            }
+            var chosen = new List<SeatInfo>();
+            foreach (int i in taken) chosen.Add(seats[i]);
             // Jeff, Earl e Peggy: in una fila a metà, vicino al corridoio centrale
             var mid = seats.Where(s => s.row == 5 && !chosen.Contains(s) && s.angle < 180f).OrderByDescending(s => s.angle).Take(3).ToList();
             string[] names = { "jeff", "earl", "peggy" }, shown = { "Jeff", "Earl", "Peggy" };
@@ -620,10 +799,12 @@ namespace FantaLandia.Messa.EditorTools
                 var m = Npc(people, cast[names[i]], shown[i], names[i], mid[i].pos + mid[i].rot * Vector3.forward * 0.7f, mid[i].rot.eulerAngles.y);
                 motors.Add(m);
                 seatMarks.Add(SeatMarker(seatRoot, shown[i] + " (posto)", mid[i]));
+                parents.Add(-1);
                 if (i == 0) dir.jeff = m; else if (i == 1) dir.earl = m; else dir.peggy = m;
             }
             dir.congregation = motors.ToArray();
             dir.congregationSeats = seatMarks.ToArray();
+            dir.congregationParent = parents.ToArray();
         }
 
         static CharacterMotor Npc(Transform parent, GameObject prefab, string name, string speakerId, Vector3 pos, float yaw)
@@ -631,6 +812,7 @@ namespace FantaLandia.Messa.EditorTools
             var m = HorrorTestSceneBuilder.BuildNpc(parent, prefab, name, speakerId, pos, yaw);
             m.GetComponent<NpcActor>().keepPersonalSpace = false; // in chiesa nessuno dice "spazio vitale!"
             var rig = m.GetComponentInChildren<BodyRig>();
+            if (rig != null) rig.gameObject.AddComponent<Gestures>(); // applausi, il "vieni qui" della mamma
             if (rig != null && rig.height < 1.5f)
             {
                 // un bambino: capsula e agente più piccoli
@@ -673,20 +855,20 @@ namespace FantaLandia.Messa.EditorTools
             return seat;
         }
 
-        /// <summary>Il figliolo: un bambino (circa 1,3 m), occhi a 1,18 m.</summary>
+        /// <summary>Il figliolo: un bambino (circa 1,2 m), occhi a 1,08 m.</summary>
         static void Player(GameObject prefab, Vector3 position, float yaw)
         {
             var root = new GameObject("Figliolo (giocatore)");
             root.layer = 2;
             root.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
             var cc = root.AddComponent<CharacterController>();
-            cc.height = 1.3f; cc.radius = 0.22f; cc.center = new Vector3(0f, 0.65f, 0f);
+            cc.height = 1.2f; cc.radius = 0.21f; cc.center = new Vector3(0f, 0.6f, 0f);
             cc.stepOffset = 0.3f; cc.slopeLimit = 50f;
 
             var camGo = new GameObject("Camera");
             camGo.tag = "MainCamera";
             camGo.transform.SetParent(root.transform, false);
-            camGo.transform.localPosition = new Vector3(0f, 1.18f, 0.1f);
+            camGo.transform.localPosition = new Vector3(0f, 1.08f, 0.1f);
             var cam = camGo.AddComponent<Camera>();
             cam.nearClipPlane = 0.03f;
             cam.farClipPlane = 3500f;
@@ -706,11 +888,11 @@ namespace FantaLandia.Messa.EditorTools
             var fpc = root.AddComponent<FirstPersonController>();
             fpc.cam = cam;
             fpc.body = model.GetComponent<BodyRig>();
-            fpc.eyeHeight = 1.18f;
-            fpc.crouchEyeHeight = 0.8f;
-            fpc.standHeight = 1.3f;
-            fpc.crouchHeight = 0.9f;
-            fpc.seatEyeOffset = 0.62f;
+            fpc.eyeHeight = 1.08f;
+            fpc.crouchEyeHeight = 0.74f;
+            fpc.standHeight = 1.2f;
+            fpc.crouchHeight = 0.82f;
+            fpc.seatEyeOffset = 0.57f;
             fpc.walkSpeed = 1.5f;
             fpc.runSpeed = 3.3f;
             fpc.eyeForward = 0.1f;

@@ -39,15 +39,23 @@ namespace FantaLandia.Messa.EditorTools
 
         public static readonly System.Func<Shape>[] Congregation =
         {
-            () => Adult("Fedele_1", false, "#c99a7a", "#3a2a1a", HairStyle.Short, Top.LongSleeve, "#e8e4d8", Bottom.Slacks, "#3a3a44", Shoes.Loafers, "#2a1a10", 0.3f),
-            () => Adult("Fedele_2", true, "#e8c4ae", "#8a6a4a", HairStyle.Bob, Top.Cardigan, "#7a8aa8", Bottom.Slacks, "#2e3448", Shoes.Loafers, "#3a2a20", 0.1f),
-            () => Adult("Fedele_3", false, "#a87a5a", "#1a1410", HairStyle.Buzz, Top.LongSleeve, "#8aa0b8", Bottom.Slacks, "#4a3a2a", Shoes.Loafers, "#1a1410", 0.5f),
-            () => Adult("Fedele_4", true, "#d8b49a", "#c8c4bc", HairStyle.Curly, Top.Cardigan, "#a86a6a", Bottom.Slacks, "#4a4a52", Shoes.Loafers, "#2a2a2a", 0.3f),
-            () => Adult("Fedele_5", false, "#e0b898", "#9a9690", HairStyle.Bald, Top.Cardigan, "#6a5a3a", Bottom.Slacks, "#5a5048", Shoes.Loafers, "#2a1a10", 0.6f),
-            () => Adult("Fedele_6", true, "#8a5a3e", "#1a1210", HairStyle.Ponytail, Top.LongSleeve, "#d8c890", Bottom.Slacks, "#3a3020", Shoes.Loafers, "#1a1410", 0f),
-            () => Adult("Fedele_7", false, "#d4a888", "#6a4a2a", HairStyle.Short, Top.Flannel, "#5a2a2a", Bottom.Jeans, "#33465e", Shoes.HighTops, "#3a2a1a", 0.2f),
-            () => Adult("Fedele_8", true, "#f0d0b8", "#d8b060", HairStyle.Long, Top.LongSleeve, "#e0b8c8", Bottom.Slacks, "#6a6070", Shoes.Loafers, "#4a3a3a", 0f),
+            () => Farmer(Adult("Fedele_1", false, "#c99a7a", "#3a2a1a", HairStyle.Short, Top.Flannel, "#7a2a22", Bottom.Jeans, "#34465e", Shoes.HighTops, "#5a3a1a", 0.35f), "#2a2a2a", true, "#3a5a2a"),
+            () => Farmer(Adult("Fedele_2", true, "#e8c4ae", "#8a6a4a", HairStyle.Bob, Top.Cardigan, "#a89060", Bottom.Slacks, "#5a4a3a", Shoes.Loafers, "#4a3020", 0.1f), "#e8e0d0"),
+            () => Farmer(Adult("Fedele_3", false, "#a87a5a", "#1a1410", HairStyle.Buzz, Top.Flannel, "#3a5a3a", Bottom.Jeans, "#3a4a60", Shoes.HighTops, "#6a4a2a", 0.5f), "#1a1a1a", true, "#b8a888"),
+            () => Farmer(Adult("Fedele_4", true, "#d8b49a", "#c8c4bc", HairStyle.Curly, Top.Cardigan, "#7a4a3a", Bottom.Slacks, "#4a3e34", Shoes.Loafers, "#2a2018", 0.3f), "#d8c8a8"),
+            () => Farmer(Adult("Fedele_5", false, "#e0b898", "#9a9690", HairStyle.Bald, Top.LongSleeve, "#c8b890", Bottom.Jeans, "#3a4658", Shoes.HighTops, "#4a3018", 0.6f), "#1a1a1a", true, "#8a2a22"),
+            () => Farmer(Adult("Fedele_6", true, "#8a5a3e", "#1a1210", HairStyle.Ponytail, Top.Flannel, "#6a3a5a", Bottom.Jeans, "#3a4a66", Shoes.HighTops, "#5a3a22", 0f), "#2a1a2a"),
+            () => Farmer(Adult("Fedele_7", false, "#d4a888", "#6a4a2a", HairStyle.Short, Top.Flannel, "#8a6a2a", Bottom.Jeans, "#33465e", Shoes.HighTops, "#3a2a1a", 0.2f), "#1a1a1a", true, "#2a3a6a"),
+            () => Farmer(Adult("Fedele_8", true, "#f0d0b8", "#d8b060", HairStyle.Long, Top.Cardigan, "#6a7a4a", Bottom.Slacks, "#5a4a40", Shoes.Loafers, "#4a3a2a", 0f), "#e8dcc0"),
         };
+
+        /// <summary>Gente di campagna: il secondo colore (quadri della flanella, bordi) e, per gli uomini, il cappellino.</summary>
+        static Shape Farmer(Shape s, string second, bool cap = false, string capColor = "#3a5a2a")
+        {
+            s.outfit.topColor2 = C(second);
+            if (cap) { s.outfit.hat = Hat.Cap; s.outfit.hatColor = C(capColor); }
+            return s;
+        }
 
         public static readonly System.Func<Shape>[] Kids =
         {
@@ -59,31 +67,31 @@ namespace FantaLandia.Messa.EditorTools
         /// <summary>Il figliolo: camicia bianca della domenica, pantaloni blu scuri, scarpe buone. Capelli castani spettinati.</summary>
         public static Shape Figliolo()
         {
-            Shape s = Child(Male());
+            Shape s = Child(Male(), 0.66f);
             s.id = "Messa_Figliolo"; s.displayName = "Figliolo";
             s.skin = C("#e6b898"); s.hair = C("#6a4424"); s.pupil = C("#5a7aa0");
             s.hairStyle = HairStyle.Short;
             s.outfit = new Outfit
             {
-                top = Top.LongSleeve, topColor = C("#eeeae0"), topColor2 = C("#d8d4c8"),
-                bottom = Bottom.Slacks, bottomColor = C("#2a3450"),
-                shoes = Shoes.Loafers, shoeColor = C("#3a2418"), shoeColor2 = C("#3a2418"),
+                top = Top.Flannel, topColor = C("#5a7aa8"), topColor2 = C("#e8e4d8"),
+                bottom = Bottom.Jeans, bottomColor = C("#3a4a6a"),
+                shoes = Shoes.Sneakers, shoeColor = C("#e8e4dc"), shoeColor2 = C("#8a2a22"),
             };
             return s;
         }
 
-        /// <summary>Marilù: capelli raccolti, golfino color crema sopra una camicetta, gonna-pantalone scura.</summary>
+        /// <summary>Marilù, donna di campagna: coda di cavallo, camicia di flanella rosa e crema, jeans, stivaletti di cuoio.</summary>
         public static Shape Marilu()
         {
             Shape s = Female();
             s.id = "Messa_Marilu"; s.displayName = "Marilù";
             s.skin = C("#ecc8ae"); s.hair = C("#7a4a2a"); s.pupil = C("#4a6a8a"); s.lips = C("#b05a64");
-            s.hairStyle = HairStyle.Bob;
+            s.hairStyle = HairStyle.Ponytail;
             s.outfit = new Outfit
             {
-                top = Top.Cardigan, topColor = C("#e8dcc0"), topColor2 = C("#a83a4a"),
-                bottom = Bottom.Slacks, bottomColor = C("#3a3448"),
-                shoes = Shoes.Loafers, shoeColor = C("#2a1a1a"), shoeColor2 = C("#2a1a1a"),
+                top = Top.Flannel, topColor = C("#c89a8a"), topColor2 = C("#f0e6d6"),
+                bottom = Bottom.Jeans, bottomColor = C("#4a5a76"),
+                shoes = Shoes.HighTops, shoeColor = C("#6a4428"), shoeColor2 = C("#4a2c18"),
             };
             return s;
         }
@@ -107,14 +115,14 @@ namespace FantaLandia.Messa.EditorTools
 
         public static Shape Earl()
         {
-            Shape s = Adult("Messa_Earl", false, "#c89070", "#9a968c", HairStyle.Short, Top.LongSleeve, "#c8d8c0", Bottom.Slacks, "#4a4a3a", Shoes.Loafers, "#2a1a10", 0.45f);
+            Shape s = Farmer(Adult("Messa_Earl", false, "#c89070", "#9a968c", HairStyle.Short, Top.Flannel, "#4a5a3a", Bottom.Jeans, "#3a4658", Shoes.HighTops, "#5a3a1a", 0.45f), "#1a1a1a", true, "#8a6a3a");
             s.displayName = "Earl"; s.beard = BeardStyle.Full;
             return s;
         }
 
         public static Shape Peggy()
         {
-            Shape s = Adult("Messa_Peggy", true, "#f0ccb4", "#e0c890", HairStyle.Curly, Top.Cardigan, "#c88a50", Bottom.Slacks, "#5a4030", Shoes.Loafers, "#3a2a1a", 0.35f);
+            Shape s = Farmer(Adult("Messa_Peggy", true, "#f0ccb4", "#e0c890", HairStyle.Curly, Top.Cardigan, "#a8804a", Bottom.Slacks, "#5a4030", Shoes.Loafers, "#3a2a1a", 0.35f), "#e8dcc0");
             s.displayName = "Peggy";
             return s;
         }
@@ -160,9 +168,9 @@ namespace FantaLandia.Messa.EditorTools
         /// Proporzioni da bambino di 8-9 anni (circa 1,3 m): tutto più corto e stretto, la testa meno (resta grande
         /// rispetto al corpo, come nei bambini); niente pancia né barba.
         /// </summary>
-        public static Shape Child(Shape s)
+        public static Shape Child(Shape s, float k = 0.72f)
         {
-            const float k = 0.72f, kw = 0.78f, kh = 0.88f;
+            float kw = Mathf.Lerp(1f, 0.78f, (1f - k) / 0.28f), kh = Mathf.Lerp(1f, 0.88f, (1f - k) / 0.28f);
             s.ankleH *= k; s.shinLen *= k; s.thighLen *= k; s.hipJointDrop *= k; s.hipJointX *= kw;
             s.thighW *= kw; s.shinW *= kw; s.footW *= kw; s.footLen *= k;
             s.pelvisW *= kw; s.pelvisD *= kw; s.pelvisH *= k;

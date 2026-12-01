@@ -74,7 +74,7 @@ namespace FantaLandia.Messa
                 b.wingL.localRotation = Quaternion.Euler(0f, 0f, ang);
                 b.wingR.localRotation = Quaternion.Euler(0f, 0f, -ang);
             }
-            if (Time.time > nextChirp && birds.Length > 0)
+            if (Time.time > nextChirp && birds.Length > 0 && !Chapter1Director.PlayerInChurch) // in chiesa non si sentono
             {
                 nextChirp = Time.time + Random.Range(chirpEvery * 0.4f, chirpEvery * 1.6f);
                 var b = birds[Random.Range(0, birds.Length)];

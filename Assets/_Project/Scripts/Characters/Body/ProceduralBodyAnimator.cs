@@ -692,6 +692,15 @@ namespace FantaLandia.Characters.Body
                 Vector3 onThigh = Vector3.Lerp(thigh.position, knee.position, 0.6f) + Vector3.up * 0.1f - transform.right * side * 0.02f;
                 Vector3 pole = transform.right * side * 0.8f - transform.forward * 0.6f + Vector3.down * 0.2f;
                 Transform a = side < 0 ? armL : armR, b = side < 0 ? foreL : foreR, c = side < 0 ? handL : handR;
+                int ek = side < 0 ? 0 : 1;
+                if (extWeight[ek] > 0.001f)
+                {
+                    // da seduti le mani possono fare altro (applaudire, indicare): comanda chi chiama SetExternalHandIK
+                    TwoBoneIK.Solve(a, b, c, extTarget[ek], extPole[ek], extWeight[ek], true);
+                    if (extHasRot[ek]) c.rotation = extRot[ek];
+                    extWeight[ek] = 0f;
+                    continue;
+                }
                 TwoBoneIK.Solve(a, b, c, onThigh, pole, seatHandW, true);
                 // mano distesa sulla coscia: dita in avanti, palmo in giù
                 c.rotation = Quaternion.Slerp(c.rotation, PalmDown(side, transform.forward), seatHandW);

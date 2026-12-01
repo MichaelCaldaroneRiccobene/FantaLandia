@@ -1,0 +1,69 @@
+using FantaLandia.Characters.Body;
+using UnityEngine;
+
+namespace FantaLandia.Messa
+{
+    /// <summary>
+    /// Gesti delle mani di un personaggio, sopra l'animazione procedurale: l'applauso (tutti insieme, comandato dalla
+    /// regia con ApplaudFor) e il "vieni qui" della mamma (Beckon). Funziona anche da seduti.
+    /// </summary>
+    [RequireComponent(typeof(BodyRig))]
+    public class Gestures : MonoBehaviour
+    {
+        /// <summary>Fino a quando applaudono tutti (tempo di gioco).</summary>
+        public static float ClapUntil;
+        public static void ApplaudFor(float seconds) => ClapUntil = Time.time + seconds;
+
+        ProceduralBodyAnimator anim;
+        BodyRig rig;
+        float beckonUntil, phase, clapRate, clapStartDelay, clapStopEarly;
+
+        void Awake()
+        {
+            anim = GetComponent<ProceduralBodyAnimator>();
+            rig = GetComponent<BodyRig>();
+            phase = Random.value * 10f;
+            clapRate = Random.Range(10f, 14f);      // ognuno batte le mani al suo ritmo
+            clapStartDelay = Random.Range(0f, 0.5f);
+            clapStopEarly = Random.Range(0f, 1.2f);
+        }
+
+        /// <summary>Il gesto "vieni qui": la mano destra si alza davanti e si richiude verso il petto, più volte.</summary>
+        public void Beckon(float seconds = 1.6f) => beckonUntil = Time.time + seconds;
+
+        void Update()
+        {
+            if (anim == null || rig == null) return;
+            Transform chest = rig.Joint(BodyPart.Chest);
+            if (chest == null) return;
+            Vector3 fwd = transform.forward, right = transform.right, up = Vector3.up;
+            Vector3 c = chest.position + fwd * 0.28f + up * 0.02f;
+            float t = Time.time;
+
+            bool clapping = t < ClapUntil - clapStopEarly && t > ClapUntil - 4.5f + clapStartDelay;
+            if (clapping)
+            {
+                phase += Time.deltaTime * clapRate;
+                float open = 0.05f + 0.09f * Mathf.Abs(Mathf.Sin(phase));   // le mani si aprono e si richiudono
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Vector3 wrist = c + right * (side * open) + fwd * 0.04f;
+                    Vector3 pole = right * side - fwd * 0.3f + Vector3.down * 0.6f;
+                    Quaternion palm = Quaternion.LookRotation(fwd, -right * side); // palmi che si guardano
+                    anim.SetExternalHandIK(side, wrist, pole, 1f, palm);
+                }
+                return;
+            }
+
+            if (t < beckonUntil)
+            {
+                phase += Time.deltaTime * 7f;
+                float k = 0.5f + 0.5f * Mathf.Sin(phase);                     // avanti… e verso di sé
+                Vector3 wrist = chest.position + up * 0.12f + right * 0.2f + fwd * Mathf.Lerp(0.22f, 0.5f, k);
+                Vector3 pole = right - fwd * 0.2f + Vector3.down * 0.5f;
+                Quaternion palm = Quaternion.LookRotation(up, -fwd) * Quaternion.Euler(-60f * k, 0f, 0f); // palmo verso l'alto, dita che chiamano
+                anim.SetExternalHandIK(1, wrist, pole, 1f, palm);
+            }
+        }
+    }
+}

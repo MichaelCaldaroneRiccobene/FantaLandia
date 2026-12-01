@@ -27,6 +27,8 @@ namespace FantaLandia.Messa
         public CharacterMotor[] congregation;
         public Transform[] congregationSeats;
         public float pewSeatHeight = 0.45f;
+        [Tooltip("Per ogni fedele: l'indice del genitore che segue uscendo (i bambini), o -1")]
+        public int[] congregationParent;
         [Tooltip("Dove vanno i fedeli usciti (posteggio, davanti e accanto alla chiesa)")]
         public Transform[] outsideSpots;
 
@@ -40,6 +42,12 @@ namespace FantaLandia.Messa
         public Transform organPoint;       // da dove viene la musica
         public Transform[] buzzingPoles;   // i pali vicino al posteggio
         public Transform crowdCenter;      // dove nascono risate e applausi
+        public Transform momCarSide;       // dove aspetta la mamma alla macchina (lato guida)
+        [Tooltip("Il dentro della chiesa (atrio, aula, ufficio): lì i suoni di fuori non si sentono e l'organo è pieno")]
+        public Bounds churchInside = new Bounds(new Vector3(66.5f, 0f, 0f), new Vector3(61f, 30f, 63f));
+
+        /// <summary>Il figliolo è dentro la chiesa (gli uccelli tacciono).</summary>
+        public static bool PlayerInChurch { get; private set; }
 
         [Header("Sermone (segnaposto)")]
         [Tooltip("Una riga per battuta: 'testo' (il pastore), 'id|testo' (un altro), '@risata', '@applauso', '@silenzio 3'")]
@@ -70,6 +78,9 @@ namespace FantaLandia.Messa
             "peggy|Allora ci vediamo domenica.";
 
         FirstPersonController fpc;
+        AudioLowPassFilter organFilter;
+        float organOutside = 1f; // 0 dentro, 1 fuori (morbido)
+        float organLevel = 0.55f;
         Transform player;
         AudioSource organ;
         float fade = 1f;
@@ -89,13 +100,22 @@ namespace FantaLandia.Messa
             if (fpc != null) player = fpc.transform;
             if (organPoint != null)
             {
-                organ = HorrorAudio.CreateLoop(organPoint, ChurchAudio.Organ(), 0.55f * GameSettings.Music, true, 140f);
+                organ = HorrorAudio.CreateLoop(organPoint, ChurchAudio.Organ(), 0.55f * GameSettings.Music, false); // 2D: il volume lo decide Update
                 organ.minDistance = 8f;
                 organ.Play();
             }
             if (buzzingPoles != null)
                 foreach (var p in buzzingPoles)
-                    if (p != null) HorrorAudio.CreateLoop(p, ChurchAudio.PoleBuzz(), 0.18f * GameSettings.Effects, true, 9f).Play();
+                    if (p != null)
+                    {
+                        var buzz = HorrorAudio.CreateLoop(p, ChurchAudio.PoleBuzz(), 0.18f * GameSettings.Effects, true, 9f);
+                        buzz.Play();
+                        OutdoorSounds.Register(buzz, 0.18f);
+                    }
+            var wind = HorrorAudio.CreateLoop(transform, ChurchAudio.Wind(), 0.22f * GameSettings.Effects, false);
+            wind.Play();
+            OutdoorSounds.Register(wind, 0.22f);
+            if (organ != null) organFilter = organ.gameObject.AddComponent<AudioLowPassFilter>();
             StartCoroutine(Main());
         }
 
@@ -140,6 +160,7 @@ namespace FantaLandia.Messa
             fpc.canStandUp = true;
             TutorialHint.Show("Messa", "Alzati ed esci con la mamma  (<b>WASD</b>)", 8f);
             while (fpc.IsSeated) yield return null;
+            if (kidSeat != null) kidSeat.enabled = false; // la messa è finita: non ci si siede più
             StartCoroutine(CongregationLeaves(5f));
             var mom = Actor(marilu);
             marilu.StandUp(momSeat.position + momSeat.forward * 0.7f);
@@ -153,18 +174,62 @@ namespace FantaLandia.Messa
             for (float w = 0f; w < 45f && !FriendsArrived(); w += Time.deltaTime) yield return null;
             foreach (var f in new[] { jeff, earl, peggy }) if (f != null) StartCoroutine(Actor(f).FaceTowards(marilu.transform.position, 0.6f));
             yield return mom.FaceTowards(jeff != null ? jeff.transform.position : player.position, 0.6f);
+            HoldLook(marilu, jeff);
+            HoldLook(jeff, marilu); HoldLook(earl, marilu); HoldLook(peggy, marilu);
             yield return Talk(parkingTalk, marilu, 500f); // il figliolo può girare per tutto il posteggio
+            foreach (var f in new[] { marilu, jeff, earl, peggy }) HoldLook(f, null);
             yield return new WaitForSeconds(1.5f);
 
-            // --- la fine: alla macchina
-            DialogueSystem.Bark(Speakers.Marilu, "Figliolo, vai alla macchina. Ti raggiungo subito.", Eye(marilu));
+            // --- la fine: la mamma va alla macchina e chiama il figliolo con la mano
+            yield return mom.FaceTowards(player.position, 0.5f);
+            DialogueSystem.Bark(Speakers.Marilu, "Andiamo, figliolo. A casa.", Eye(marilu));
+            if (Flat(player.position, marilu.transform.position) > 5f) yield return Beckon();
             TutorialHint.Show("Messa", "Vai alla macchina", 8f);
-            while (Flat(player.position, carDoor.position) > 1.6f) yield return null;
+            marilu.SetGait(Gait.Walk);
+            marilu.MoveTo(momCarSide != null ? momCarSide.position : carDoor.position, false);
+            float nextCall = Time.time + 4f;
+            bool atCar = false;
+            while (Flat(player.position, carDoor.position) > 1.6f)
+            {
+                if (!atCar && momCarSide != null && Flat(marilu.transform.position, momCarSide.position) < 0.6f) atCar = true;
+                // arrivata alla macchina, ogni tanto si gira verso il figliolo e gli fa segno di venire
+                if (atCar && Time.time > nextCall)
+                {
+                    nextCall = Time.time + Random.Range(6f, 9f);
+                    StartCoroutine(TurnAndBeckon());
+                }
+                yield return null;
+            }
             if (fpc != null) fpc.inputLocked = true;
             HorrorAudio.Play2D(ChurchAudio.CarDoor(), 0.7f);
             for (float t = 0f; t < 1f; t += Time.deltaTime / 1.5f) { fade = t; yield return null; }
             fade = 1f;
             endTitle = "Fine del capitolo 1";
+        }
+
+        IEnumerator Beckon()
+        {
+            var g = marilu.GetComponentInChildren<Gestures>();
+            if (g != null) g.Beckon(1.8f);
+            yield return new WaitForSeconds(1.8f);
+        }
+
+        IEnumerator TurnAndBeckon()
+        {
+            yield return Actor(marilu).FaceTowards(player.position, 0.5f);
+            var g = marilu.GetComponentInChildren<Gestures>();
+            if (g != null) g.Beckon(1.6f);
+            if (Random.value < 0.5f) DialogueSystem.Bark(Speakers.Marilu, "Dai, figliolo, che si fa tardi!", Eye(marilu));
+        }
+
+        /// <summary>Blocca lo sguardo di un personaggio su un altro (null = libero).</summary>
+        static void HoldLook(CharacterMotor m, CharacterMotor other)
+        {
+            var sp = m != null ? m.GetComponent<NpcSpeaker>() : null;
+            if (sp == null) return;
+            var o = other != null ? other.GetComponent<NpcSpeaker>() : null;
+            sp.holdLook = o != null ? o.LookPoint : null;
+            sp.holdBrow = 0f;
         }
 
         /// <summary>I fedeli sono già seduti quando si arriva (i più vicini al pastore sono le file piene).</summary>
@@ -234,11 +299,29 @@ namespace FantaLandia.Messa
         IEnumerator FadeOrgan(float to, float seconds)
         {
             if (organ == null) yield break;
-            float from = organ.volume, target = to * GameSettings.Music;
-            if (to > 0f && !organ.isPlaying) organ.Play();
-            for (float t = 0f; t < 1f; t += Time.deltaTime / seconds) { organ.volume = Mathf.Lerp(from, target, t); yield return null; }
-            organ.volume = target;
+            float from = organLevel;
+            if (to > 0f && !organ.isPlaying) organ.UnPause();
+            for (float t = 0f; t < 1f; t += Time.deltaTime / seconds) { organLevel = Mathf.Lerp(from, to, t); yield return null; }
+            organLevel = to;
             if (to <= 0f) organ.Pause();
+        }
+
+        /// <summary>
+        /// Dentro la chiesa i suoni di fuori (vento, ronzio dei pali, uccelli) spariscono e l'organo si sente pieno;
+        /// fuori l'organo arriva ovattato e più basso, attraverso le tende dell'ingresso.
+        /// </summary>
+        void Update()
+        {
+            if (player == null) return;
+            bool inside = churchInside.Contains(player.position);
+            PlayerInChurch = inside;
+            OutdoorSounds.Update(inside ? 1f : 0f, inside ? 0.04f : 1f, Time.deltaTime);
+            organOutside = Mathf.MoveTowards(organOutside, inside ? 0f : 1f, Time.deltaTime * 1.5f);
+            if (organ != null)
+            {
+                organ.volume = organLevel * Mathf.Lerp(1.35f, 0.45f, organOutside) * GameSettings.Music;
+                if (organFilter != null) organFilter.cutoffFrequency = Mathf.Lerp(22000f, 900f, organOutside);
+            }
         }
 
         // ------------------------------------------------------------------ sermone e conversazioni
@@ -251,7 +334,7 @@ namespace FantaLandia.Messa
                 string line = raw.Trim();
                 if (line.Length == 0) continue;
                 if (line.StartsWith("@risata")) { Crowd(ChurchAudio.Laughter(), 0.8f); yield return new WaitForSeconds(3.4f); continue; }
-                if (line.StartsWith("@applauso")) { Crowd(ChurchAudio.Applause(), 0.75f); yield return new WaitForSeconds(4.6f); continue; }
+                if (line.StartsWith("@applauso")) { Crowd(ChurchAudio.Applause(), 0.75f); Gestures.ApplaudFor(4.5f); yield return new WaitForSeconds(4.6f); continue; }
                 if (line.StartsWith("@silenzio"))
                 {
                     float s = 3f;
@@ -314,18 +397,26 @@ namespace FantaLandia.Messa
                 var m = congregation[i];
                 if (m == null) continue;
                 Vector3 target;
+                int parent = congregationParent != null && i < congregationParent.Length ? congregationParent[i] : -1;
+                if (parent >= 0) continue; // i bambini escono insieme al genitore (vedi sotto)
                 if (m == jeff && friendSpots.Length > 0) target = friendSpots[0].position;
                 else if (m == earl && friendSpots.Length > 1) target = friendSpots[1].position;
                 else if (m == peggy && friendSpots.Length > 2) target = friendSpots[2].position;
                 else target = outsideSpots[spot++ % outsideSpots.Length].position + new Vector3(Random.Range(-1.5f, 1.5f), 0f, Random.Range(-1.5f, 1.5f));
                 StartCoroutine(LeaveChurch(m, congregationSeats[i], target));
+                // i suoi bambini: si alzano subito dopo e gli stanno accanto
+                if (congregationParent != null)
+                    for (int c = 0; c < congregationParent.Length; c++)
+                        if (congregationParent[c] == i && congregation[c] != null)
+                            StartCoroutine(LeaveChurch(congregation[c], congregationSeats[c], target + new Vector3(0.8f, 0f, 0.5f), 0.6f));
                 // a gruppetti: qualcuno insieme, poi una pausa
                 yield return new WaitForSeconds(k % 4 == 3 ? Random.Range(1.5f, 3f) : Random.Range(0.1f, 0.5f));
             }
         }
 
-        IEnumerator LeaveChurch(CharacterMotor m, Transform seat, Vector3 target)
+        IEnumerator LeaveChurch(CharacterMotor m, Transform seat, Vector3 target, float delay = 0f)
         {
+            if (delay > 0f) yield return new WaitForSeconds(delay);
             m.StandUp(seat.position + seat.forward * 0.7f);
             yield return new WaitForSeconds(1.3f);
             yield return Actor(m).WalkTo(target, Gait.Walk, 90f);
