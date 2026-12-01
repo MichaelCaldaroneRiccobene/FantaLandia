@@ -51,6 +51,36 @@ namespace FantaLandia.Horror.EditorTools
             return tex;
         }
 
+        /// <summary>
+        /// La stessa texture ad alta risoluzione e filtrata (trilineare, anisotropa), per il terreno visto da vicino e di
+        /// sbieco (prato, ghiaia, strada, marciapiede): niente pixel grossi e niente sfarfallio. Salvata a parte.
+        /// </summary>
+        public static Texture2D GetHiRes(Kind kind, int size = 512)
+        {
+            EditorAssetUtil.EnsureFolder(Folder);
+            string path = $"{Folder}/{kind} {size}.asset";
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            bool create = tex == null || tex.width != size;
+            if (create)
+            {
+                if (tex != null) AssetDatabase.DeleteAsset(path);
+                tex = new Texture2D(size, size, TextureFormat.RGBA32, true) { name = kind + " " + size };
+            }
+            tex.filterMode = FilterMode.Trilinear;
+            tex.wrapMode = TextureWrapMode.Repeat;
+            tex.anisoLevel = 9;
+            var px = new Color[size * size];
+            var rng = new System.Random((int)kind * 7919 + 13);
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                    px[y * size + x] = Sample(kind, x / (float)size, y / (float)size, x, y, size, rng);
+            tex.SetPixels(px);
+            tex.Apply(true);
+            if (create) AssetDatabase.CreateAsset(tex, path);
+            else EditorUtility.SetDirty(tex);
+            return tex;
+        }
+
         // rumore ripetibile (si ripete esattamente ogni 'period' celle: la texture non ha giunture)
         static float H(int x, int y, int s) { unchecked { int h = x * 374761393 + y * 668265263 + s * 982451653; h = (h ^ (h >> 13)) * 1274126177; return ((h ^ (h >> 16)) & 0xffff) / 65535f; } }
         static float VNoise(float u, float v, int period, int seed)
@@ -184,9 +214,9 @@ namespace FantaLandia.Horror.EditorTools
                 case Kind.Gravel:
                 {
                     // ghiaia: sassolini di 4 pixel con luminosità diverse, qualche fuga d'ombra tra uno e l'altro
-                    int cx = x / 4, cy = y / 4;
+                    int cell = Mathf.Max(1, size / 32), cx = x / cell, cy = y / cell;            // 32 sassolini per lato a ogni risoluzione
                     float tone = (H(cx, cy, 111) - 0.5f) * 0.3f;
-                    float gap = (x % 4 == 0 && H(cx, cy, 113) > 0.45f) || (y % 4 == 0 && H(cx, cy, 115) > 0.45f) ? -0.13f : 0f;
+                    float gap = (x % cell == 0 && H(cx, cy, 113) > 0.45f) || (y % cell == 0 && H(cx, cy, 115) > 0.45f) ? -0.13f : 0f;
                     float big = (Fbm(u, v, 4, 117) - 0.5f) * 0.1f;
                     return G(0.5f + tone + gap + big + fine * 0.06f);
                 }

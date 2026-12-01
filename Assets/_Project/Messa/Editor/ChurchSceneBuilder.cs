@@ -278,7 +278,8 @@ namespace FantaLandia.Messa.EditorTools
             Path(SetSurface(Box("Marciapiede", g, new Vector3(30f, 0.04f, 21f), new Vector3(4f, 0.08f, 34f), curb), Horror.Audio.Surface.Concrete));
             foreach (float x in new[] { 27.9f, 32.1f })
                 SetSurface(Box("Cordolo del marciapiede", g, new Vector3(x, 0.07f, 21f), new Vector3(0.22f, 0.14f, 34f), marble), Horror.Audio.Surface.Concrete);
-            Path(SetSurface(Box("Sagrato", g, new Vector3(31f, 0.05f, 0f), new Vector3(10f, 0.1f, 14f), stone), Horror.Audio.Surface.Concrete));
+            Path(SetSurface(Box("Sagrato", g, new Vector3(31f, 0.05f, 0f), new Vector3(10f, 0.1f, 14f),
+                SmoothMT("Messa Sagrato", "#8a8379", ProceduralTextures.Kind.StoneBlocks, 3f, 0.08f, 0.12f)), Horror.Audio.Surface.Concrete));
 
             // i campi: grandi rettangoli di grano, mais verde, terra arata (solo colore, sopra il prato)
             // una griglia di appezzamenti da 110 m, ognuno diviso in 1-3 strisce con un bordo d'erba: non si
@@ -1252,28 +1253,13 @@ namespace FantaLandia.Messa.EditorTools
         static float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
 
         /// <summary>
-        /// Come HouseKit.MT, ma con la texture filtrata (trilineare, anisotropa): sul terreno visto di sbieco i pixel
-        /// netti "ballano" quando ci si muove; così il prato, la ghiaia e la strada restano fermi.
+        /// Come HouseKit.MT, ma con la texture a 512 pixel e filtrata (trilineare, anisotropa): sul terreno, visto da vicino
+        /// e di sbieco, i pixel grossi si notano e "ballano" quando ci si muove.
         /// </summary>
         static Material SmoothMT(string name, string hex, ProceduralTextures.Kind kind, float tile, float smooth, float bigNoise)
         {
             Material m = HouseKit.MT(name, hex, kind, tile, smooth, bigNoise);
-            Texture2D src = ProceduralTextures.Get(kind);
-            string path = Folder + "/Generated/Texture liscia " + kind + ".asset";
-            EditorAssetUtil.EnsureFolder(Folder + "/Generated");
-            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-            if (tex == null || tex.width != src.width)
-            {
-                if (tex != null) AssetDatabase.DeleteAsset(path);
-                tex = new Texture2D(src.width, src.height, TextureFormat.RGBA32, true);
-                tex.SetPixels(src.GetPixels());
-                tex.Apply(true);
-                AssetDatabase.CreateAsset(tex, path);
-            }
-            else { tex.SetPixels(src.GetPixels()); tex.Apply(true); EditorUtility.SetDirty(tex); }
-            tex.filterMode = FilterMode.Trilinear;
-            tex.anisoLevel = 9;
-            tex.wrapMode = TextureWrapMode.Repeat;
+            Texture2D tex = ProceduralTextures.GetHiRes(kind, 512);
             m.SetTexture("_DetailMap", tex);
             EditorUtility.SetDirty(m);
             return m;
