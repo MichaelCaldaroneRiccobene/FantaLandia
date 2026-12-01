@@ -9,6 +9,7 @@ using FantaLandia.Horror.Interaction;
 using FantaLandia.Horror.Player;
 using FantaLandia.Horror.Story;
 using FantaLandia.Horror.World;
+using FantaLandia.World;
 using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
