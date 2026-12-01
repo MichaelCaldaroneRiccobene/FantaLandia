@@ -651,8 +651,8 @@ namespace FantaLandia.Messa.EditorTools
             var root = new GameObject(name);
             root.transform.SetParent(g, false);
             root.transform.SetPositionAndRotation(top, Quaternion.Euler(0f, 90f, 0f)); // la tenda si stende lungo Z del mondo
-            int n = Mathf.Max(2, Mathf.RoundToInt(width / 0.2f));   // strisce strette (20 cm)
-            const int Segments = 12;                                 // giunti per striscia: si piega in modo continuo
+            int n = Mathf.Max(2, Mathf.RoundToInt(width / 0.1f));   // strisce strettissime (10 cm)
+            const int Segments = 24;                                 // giunti per striscia (14-20 cm l'uno): si piega in modo continuo
             float w = width / n, seg = height / Segments;
             var strips = new List<Transform>();
             for (int i = 0; i < n; i++)
@@ -668,7 +668,8 @@ namespace FantaLandia.Messa.EditorTools
                     Object.DestroyImmediate(piece.GetComponent<Collider>());
                     piece.transform.SetParent(joint, false);
                     piece.transform.localPosition = new Vector3(0f, -seg * 0.5f, 0f);
-                    piece.transform.localScale = new Vector3(w + 0.012f, seg + 0.02f, 0.035f); // un filo sovrapposti: niente fessure piegando
+                    piece.transform.localScale = new Vector3(w + 0.008f, seg + 0.012f, 0.03f); // un filo sovrapposti: niente fessure piegando
+                    piece.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; // migliaia di pezzi: niente ombre
                     piece.GetComponent<MeshRenderer>().sharedMaterial = m;
                     if (k == Segments - 1) break;
                     var next = new GameObject("Giunto").transform;

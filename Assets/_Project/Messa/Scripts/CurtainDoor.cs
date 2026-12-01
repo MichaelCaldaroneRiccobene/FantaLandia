@@ -74,33 +74,56 @@ namespace FantaLandia.Messa
                 near.Add(l + Vector3.up * 1.1f);
             }
 
-            foreach (var c in chains)
+            for (int si = 0; si < chains.Length; si++)
             {
+                var c = chains[si];
                 int n = c.joints.Length;
+                Strip left = si > 0 ? chains[si - 1] : null, right = si < chains.Length - 1 ? chains[si + 1] : null;
+
+                // ferma e lontana da tutti: non serve calcolarla (le tende sono fatte di migliaia di pezzi)
+                bool touched = false;
+                foreach (var p in near) if (Mathf.Abs(p.x - c.rest[0].x) < reach + 0.4f) { touched = true; break; }
+                if (!touched && Mathf.Abs(c.ax[n - 1]) < 0.05f && Mathf.Abs(c.vx[n - 1]) < 0.05f && Mathf.Abs(c.az[n - 1]) < 0.05f && Mathf.Abs(c.vz[n - 1]) < 0.05f
+                    && (left == null || Mathf.Abs(left.ax[n - 1]) < 0.05f) && (right == null || Mathf.Abs(right.ax[n - 1]) < 0.05f))
+                    continue;
+
                 float parentX = 0f, parentZ = 0f;
                 for (int k = 0; k < n; k++)
                 {
                     float tx = 0f, tz = 0f;
-                    foreach (var p in near)
-                    {
-                        Vector3 d = p - c.rest[k];
-                        if (Mathf.Abs(d.y) > height / n + 0.4f) continue;
-                        float flat = new Vector2(d.x, d.z).magnitude;
-                        if (flat > reach) continue;
-                        float f = 1f - flat / reach;
-                        float a = (d.z >= 0f ? 1f : -1f) * maxAngle * f;          // via dalla parte opposta (X positivo: il fondo va verso −Z)
-                        float side = (d.x >= 0f ? 1f : -1f) * maxAngle * 0.45f * f; // e un po' di lato, aprendosi
-                        if (Mathf.Abs(a) > Mathf.Abs(tx)) tx = a;
-                        if (Mathf.Abs(side) > Mathf.Abs(tz)) tz = side;
-                    }
+                    if (touched)
+                        foreach (var p in near)
+                        {
+                            Vector3 d = p - c.rest[k];
+                            if (Mathf.Abs(d.y) > height / n + 0.45f) continue;
+                            float flat = new Vector2(d.x, d.z).magnitude;
+                            if (flat > reach) continue;
+                            float f = 1f - flat / reach;
+                            f = f * f * (3f - 2f * f);                                       // contatto morbido
+                            float a = (d.z >= 0f ? 1f : -1f) * maxAngle * f;               // via dalla parte opposta (X positivo: il fondo va verso −Z)
+                            float side = (d.x >= 0f ? 1f : -1f) * maxAngle * 0.4f * f;     // e un po' di lato, aprendosi
+                            if (Mathf.Abs(a) > Mathf.Abs(tx)) tx = a;
+                            if (Mathf.Abs(side) > Mathf.Abs(tz)) tz = side;
+                        }
                     // il pezzo sotto segue quello sopra (il tessuto pende dal punto in cui è stato spinto)
                     if (k > 0)
                     {
-                        if (Mathf.Abs(c.ax[k - 1]) * 0.97f > Mathf.Abs(tx)) tx = c.ax[k - 1] * 0.97f;
-                        if (Mathf.Abs(c.az[k - 1]) * 0.97f > Mathf.Abs(tz)) tz = c.az[k - 1] * 0.97f;
+                        if (Mathf.Abs(c.ax[k - 1]) * 0.985f > Mathf.Abs(tx)) tx = c.ax[k - 1] * 0.985f;
+                        if (Mathf.Abs(c.az[k - 1]) * 0.985f > Mathf.Abs(tz)) tz = c.az[k - 1] * 0.985f;
+                    }
+                    // la stoffa è una sola: le strisce accanto si tirano dietro questa (l'onda si allarga di lato)
+                    float nbX = 0f, nbZ = 0f; int nb = 0;
+                    if (left != null) { nbX += left.ax[k]; nbZ += left.az[k]; nb++; }
+                    if (right != null) { nbX += right.ax[k]; nbZ += right.az[k]; nb++; }
+                    if (nb > 0)
+                    {
+                        nbX /= nb; nbZ /= nb;
+                        if (Mathf.Abs(nbX) * 0.9f > Mathf.Abs(tx)) tx = Mathf.Lerp(tx, nbX * 0.9f, 0.6f);
+                        if (Mathf.Abs(nbZ) * 0.9f > Mathf.Abs(tz)) tz = Mathf.Lerp(tz, nbZ * 0.9f, 0.6f);
                     }
                     // molla smorzata: i pezzi in basso sono più morbidi (ondeggiano di più)
-                    float stiff = Mathf.Lerp(45f, 22f, k / (float)Mathf.Max(1, n - 1)), damp = Mathf.Lerp(7f, 3.5f, k / (float)Mathf.Max(1, n - 1));
+                    float u = k / (float)Mathf.Max(1, n - 1);
+                    float stiff = Mathf.Lerp(48f, 20f, u), damp = Mathf.Lerp(7.5f, 3.2f, u);
                     c.vx[k] += ((tx - c.ax[k]) * stiff - c.vx[k] * damp) * dt;
                     c.ax[k] += c.vx[k] * dt;
                     c.vz[k] += ((tz - c.az[k]) * stiff - c.vz[k] * damp) * dt;
