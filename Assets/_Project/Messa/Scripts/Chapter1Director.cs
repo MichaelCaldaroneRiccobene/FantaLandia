@@ -43,6 +43,8 @@ namespace FantaLandia.Messa
         public Transform[] friendSpots;    // Jeff, Earl, Peggy attorno a lei
         public Vector3 chatCircleCenter;   // il centro del cerchio in cui chiacchierano
         public Transform carDoor;          // la portiera del passeggero
+        [Tooltip("Le due porte (le tende): chi esce ci passa in un punto a caso della larghezza, non tutti dallo stesso")]
+        public Vector3 innerDoor = new Vector3(47.6f, 0f, 0f), outerDoor = new Vector3(34.6f, 0f, 0f);
         public Transform organPoint;       // da dove viene la musica
         public Transform[] buzzingPoles;   // i pali vicino al posteggio
         public Transform crowdCenter;      // dove nascono risate e applausi
@@ -124,6 +126,12 @@ namespace FantaLandia.Messa
             // camminare sull'erba "costa" otto volte il marciapiede: si fa il giro sui percorsi invece di tagliare
             UnityEngine.AI.NavMesh.SetAreaCost(0, 8f);
             UnityEngine.AI.NavMesh.SetAreaCost(PathArea, 1f);
+            // ogni agente ha i suoi costi (copiati quando nasce): vanno messi anche a loro, sennò tagliano per il prato
+            foreach (var ag in FindObjectsByType<UnityEngine.AI.NavMeshAgent>(FindObjectsSortMode.None))
+            {
+                ag.SetAreaCost(0, 8f);
+                ag.SetAreaCost(PathArea, 1f);
+            }
             fpc = FindFirstObjectByType<FirstPersonController>();
             if (fpc != null) player = fpc.transform;
             if (organPoint != null)
@@ -239,7 +247,7 @@ namespace FantaLandia.Messa
             yield return mom.FaceTowards(player.position, 0.6f);
             float nextCall = Time.time + 2.5f;
             // si chiude il capitolo quando sono alla macchina tutti e due
-            while (Flat(player.position, carDoor.position) > 2.2f)
+            while (DistanceToMomCar(player.position) > 1.6f)
             {
                 if (Time.time > nextCall)
                 {
@@ -714,8 +722,7 @@ namespace FantaLandia.Messa
             for (float x = 26f; x <= 34.6f; x += 1.2f)
                 for (float z = -6f; z <= 6f; z += 1.2f)
                     if (!(x > 31.5f && Mathf.Abs(z) < 2.4f)) pts.Add(new Vector3(x, 0f, z));     // sagrato (non davanti alla porta)
-            for (float x = 37f; x <= 56f; x += 1.3f)
-                for (float z = 32.6f; z <= 35.4f; z += 1.4f) pts.Add(new Vector3(x, 0f, z));     // prato lungo il lato della chiesa
+            for (float x = 24f; x <= 72f; x += 1.3f) pts.Add(new Vector3(x, 0f, 38.8f));      // il bordo del posteggio (non sul prato)
             for (float x = 24f; x <= 72f; x += 1.3f)
             {
                 pts.Add(new Vector3(x, 0f, 40.2f));                                                // davanti alla prima fila di macchine
@@ -758,11 +765,38 @@ namespace FantaLandia.Messa
             m.MoveTo(m.transform.position, false); // fermo lì
         }
 
+        /// <summary>Quanto si è lontani dalla carrozzeria della macchina della mamma (un rettangolo 2 x 5,2 m, muso a sud), da qualsiasi lato.</summary>
+        float DistanceToMomCar(Vector3 p)
+        {
+            Vector3 c = momCarSide != null ? (carDoor.position + momCarSide.position) * 0.5f : carDoor.position + Vector3.right * 1.4f;
+            float dx = Mathf.Max(0f, Mathf.Abs(p.x - c.x) - 1f), dz = Mathf.Max(0f, Mathf.Abs(p.z - c.z) - 2.6f);
+            return Mathf.Sqrt(dx * dx + dz * dz);
+        }
+
+        /// <summary>Passa da un punto (entro un metro), senza fermarsi; se resta bloccato tra la gente va avanti lo stesso.</summary>
+        IEnumerator Through(CharacterMotor m, Vector3 p)
+        {
+            m.SetGait(Gait.Walk);
+            float stuck = 0f;
+            for (float t = 0f; t < 45f; t += 0.2f)
+            {
+                float d = Flat(m.transform.position, p);
+                if (d < 1f) yield break;
+                if (d < 3f && m.CurrentSpeed < 0.2f) { stuck += 0.2f; if (stuck > 1.5f) yield break; } else stuck = 0f;
+                m.MoveTo(p, false);
+                yield return new WaitForSeconds(0.2f);
+            }
+        }
+
         IEnumerator LeaveChurch(CharacterMotor m, Transform seat, Vector3 target, float delay = 0f)
         {
             if (delay > 0f) yield return new WaitForSeconds(delay);
             m.StandUp(seat.position + seat.forward * 0.7f);
             yield return new WaitForSeconds(1.3f);
+            // fuori dalle due tende, ognuno nella sua "corsia" (non tutti dallo stesso punto)
+            float lane = Random.Range(-1f, 1f);
+            yield return Through(m, innerDoor + new Vector3(0f, 0f, lane * 1.5f));
+            yield return Through(m, outerDoor + new Vector3(0f, 0f, lane * 1.8f));
             // verso il posteggio si passa dal marciapiede (chi al centro, chi di lato); verso il sagrato si va dritti
             if (target.z > 28f)
             {

@@ -158,19 +158,19 @@ namespace FantaLandia.Messa.EditorTools
         static void Materials()
         {
             // con le texture "nel mondo" (si ripetono in metri, non si stirano sui blocchi), come le case di Guys Night
-            grass = HouseKit.MT("Messa Prato", "#6b8c40", ProceduralTextures.Kind.Grass, 3f, 0.05f, 0.2f);
-            wheat = HouseKit.MT("Messa Grano", "#d1b361", ProceduralTextures.Kind.Grass, 6f, 0.05f, 0.15f);
-            plowed = HouseKit.MT("Messa Campo arato", "#6b5238", ProceduralTextures.Kind.Boards, 5f, 0.02f, 0.15f);
-            greenField = HouseKit.MT("Messa Campo verde", "#548033", ProceduralTextures.Kind.Grass, 5f, 0.05f, 0.15f);
-            asphalt = HouseKit.MT("Messa Asfalto", "#333336", ProceduralTextures.Kind.Asphalt, 3f, 0.15f, 0.1f);
+            grass = SmoothMT("Messa Prato", "#6b8c40", ProceduralTextures.Kind.Grass, 3f, 0.05f, 0.2f);
+            wheat = SmoothMT("Messa Grano", "#d1b361", ProceduralTextures.Kind.Grass, 6f, 0.05f, 0.15f);
+            plowed = SmoothMT("Messa Campo arato", "#6b5238", ProceduralTextures.Kind.Boards, 5f, 0.02f, 0.15f);
+            greenField = SmoothMT("Messa Campo verde", "#548033", ProceduralTextures.Kind.Grass, 5f, 0.05f, 0.15f);
+            asphalt = SmoothMT("Messa Asfalto", "#333336", ProceduralTextures.Kind.Asphalt, 3f, 0.15f, 0.1f);
             lineYellow = EditorAssetUtil.Mat("Messa Linea gialla", new Color(0.9f, 0.75f, 0.2f), 0.2f);
-            gravel = HouseKit.MT("Messa Ghiaia", "#998f85", ProceduralTextures.Kind.Gravel, 1.2f, 0.05f, 0.15f);
+            gravel = SmoothMT("Messa Ghiaia", "#998f85", ProceduralTextures.Kind.Gravel, 1.2f, 0.05f, 0.15f);
             stone = HouseKit.MT("Messa Roccia viva", "#7a736b", ProceduralTextures.Kind.StoneBlocks, 2.4f, 0.08f, 0.12f);
             marble = HouseKit.MT("Messa Marmo", "#e0dbd1", ProceduralTextures.Kind.Marble, 2f, 0.7f, 0.05f);
             wood = HouseKit.MT("Messa Legno panche", "#734a29", ProceduralTextures.Kind.WoodGrain, 1f, 0.35f, 0.05f);
             darkWood = HouseKit.MT("Messa Legno scuro", "#472e1c", ProceduralTextures.Kind.Boards, 1.5f, 0.25f, 0.05f);
             roof = HouseKit.MT("Messa Tetto", "#4d3d38", ProceduralTextures.Kind.Shingles, 1.5f, 0.1f, 0.12f);
-            curb = HouseKit.MT("Messa Cordolo", "#a8a49a", ProceduralTextures.Kind.Concrete, 1f, 0.1f, 0.1f);
+            curb = SmoothMT("Messa Marciapiede", "#a8a49a", ProceduralTextures.Kind.Slabs, 2.4f, 0.1f, 0.25f);
             lead = EditorAssetUtil.Mat("Messa Piombo delle vetrate", new Color(0.12f, 0.12f, 0.13f), 0.4f);
             goldM = EditorAssetUtil.Mat("Messa Oro", new Color(0.8f, 0.65f, 0.25f), 0.75f);
             lunette = EditorAssetUtil.Mat("Messa Lunetta", new Color(0.2f, 0.32f, 0.55f), 0.2f);
@@ -549,6 +549,7 @@ namespace FantaLandia.Messa.EditorTools
                         float chordOut = 2f * rOut * Mathf.Sin(step * 0.5f * Mathf.Deg2Rad) + 0.08f;
                         var tier = Box("Gradone " + (i + 1), g, Polar(rMid, mid) + Vector3.up * ((yTop - 9f) * 0.5f), new Vector3(chordOut, yTop + 9f, Band + 0.02f), stone);
                         tier.transform.rotation = rot;
+                        SetSurface(tier, Horror.Audio.Surface.Wood);
                         var top = Box("Pavimento gradone", g, Polar(rMid, mid) + Vector3.up * (yTop - 0.01f), new Vector3(chordOut, 0.06f, Band), wood);
                         top.transform.rotation = rot;
                         SetSurface(top, Horror.Audio.Surface.Wood);
@@ -583,7 +584,7 @@ namespace FantaLandia.Messa.EditorTools
                 {
                     float y0 = -i * Drop, y1 = yTop;
                     float len = Mathf.Sqrt(Band * Band + Drop * Drop);
-                    var ramp = Box("Corridoio in discesa", g, Polar(rMid, a) + Vector3.up * ((y0 + y1) * 0.5f - 0.2f), new Vector3(AisleHalfW * 2f + 0.1f, 0.4f, len + 0.05f), marble);
+                    var ramp = Box("Corridoio in discesa", g, Polar(rMid, a) + Vector3.up * ((y0 + y1) * 0.5f - 0.17f), new Vector3(AisleHalfW * 2f + 0.1f, 0.4f, len + 0.05f), marble);
                     // la rampa scende verso il centro: +Z locale guarda il pastore, la rotazione su X la inclina in giù
                     ramp.transform.rotation = Quaternion.Euler(0f, Yaw(a), 0f) * Quaternion.Euler(Mathf.Atan2(Drop, Band) * Mathf.Rad2Deg, 0f, 0f);
                     SetSurface(ramp, Horror.Audio.Surface.Concrete);
@@ -1249,6 +1250,34 @@ namespace FantaLandia.Messa.EditorTools
         // ------------------------------------------------------------------ pezzi
 
         static float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
+
+        /// <summary>
+        /// Come HouseKit.MT, ma con la texture filtrata (trilineare, anisotropa): sul terreno visto di sbieco i pixel
+        /// netti "ballano" quando ci si muove; così il prato, la ghiaia e la strada restano fermi.
+        /// </summary>
+        static Material SmoothMT(string name, string hex, ProceduralTextures.Kind kind, float tile, float smooth, float bigNoise)
+        {
+            Material m = HouseKit.MT(name, hex, kind, tile, smooth, bigNoise);
+            Texture2D src = ProceduralTextures.Get(kind);
+            string path = Folder + "/Generated/Texture liscia " + kind + ".asset";
+            EditorAssetUtil.EnsureFolder(Folder + "/Generated");
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (tex == null || tex.width != src.width)
+            {
+                if (tex != null) AssetDatabase.DeleteAsset(path);
+                tex = new Texture2D(src.width, src.height, TextureFormat.RGBA32, true);
+                tex.SetPixels(src.GetPixels());
+                tex.Apply(true);
+                AssetDatabase.CreateAsset(tex, path);
+            }
+            else { tex.SetPixels(src.GetPixels()); tex.Apply(true); EditorUtility.SetDirty(tex); }
+            tex.filterMode = FilterMode.Trilinear;
+            tex.anisoLevel = 9;
+            tex.wrapMode = TextureWrapMode.Repeat;
+            m.SetTexture("_DetailMap", tex);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
 
         static Transform Group(string name, Transform parent)
         {
