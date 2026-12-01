@@ -35,6 +35,10 @@ namespace FantaLandia.Horror.Player
         [Tooltip("La camera sta un po' avanti rispetto al centro del corpo, così non si vede l'interno della testa")]
         public float eyeForward = 0.12f;
         public float headBob = 0.015f;
+        [Tooltip("Altezza della capsula in piedi e abbassati (un bambino è più basso)")]
+        public float standHeight = 1.8f, crouchHeight = 1.25f;
+        [Tooltip("Da seduti, quanto stanno gli occhi sopra il sedile")]
+        public float seatEyeOffset = 0.86f;
 
         /// <summary>Bloccato da scene e dialoghi.</summary>
         public bool inputLocked;
@@ -166,7 +170,7 @@ namespace FantaLandia.Horror.Player
 
             // --- abbassarsi: capsula più bassa e camera più giù
             crouchT = Mathf.MoveTowards(crouchT, IsCrouching ? 1f : 0f, dt * 4f);
-            float height = Mathf.Lerp(1.8f, 1.25f, crouchT);
+            float height = Mathf.Lerp(standHeight, crouchHeight, crouchT);
             controller.height = height;
             controller.center = new Vector3(0f, height * 0.5f, 0f);
 
@@ -238,7 +242,7 @@ namespace FantaLandia.Horror.Player
             controller.enabled = false;
             velocity = Vector3.zero;
             seatYaw = s.transform.eulerAngles.y;
-            seatEyeHeight = s.height + 0.86f; // all'altezza degli occhi degli altri seduti
+            seatEyeHeight = s.height + seatEyeOffset; // all'altezza degli occhi degli altri seduti
             Vector3 p0 = transform.position, p1 = s.transform.position;
             float y0 = yaw, pi0 = pitch;
             IsSeated = true;

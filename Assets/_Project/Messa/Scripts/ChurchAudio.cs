@@ -1,0 +1,213 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace FantaLandia.Messa
+{
+    /// <summary>
+    /// Suoni segnaposto generati dal codice per il capitolo della messa (verranno sostituiti da registrazioni):
+    /// la musica d'organo, il ronzio dei pali della luce, il cinguettio degli uccelli, gli applausi e le risate
+    /// dei fedeli, i sassi calciati.
+    /// </summary>
+    public static class ChurchAudio
+    {
+        const int Rate = 44100;
+        static readonly Dictionary<string, AudioClip> cache = new Dictionary<string, AudioClip>();
+
+        static AudioClip Build(string name, float seconds, System.Action<float[], System.Random> fill, int seed = 1)
+        {
+            if (cache.TryGetValue(name, out AudioClip c) && c != null) return c;
+            var d = new float[Mathf.CeilToInt(seconds * Rate)];
+            fill(d, new System.Random(seed));
+            float peak = 0.0001f;
+            foreach (float v in d) peak = Mathf.Max(peak, Mathf.Abs(v));
+            float k = 0.9f / peak;
+            for (int i = 0; i < d.Length; i++) d[i] *= k;
+            c = AudioClip.Create(name, d.Length, 1, Rate, false);
+            c.SetData(d, 0);
+            cache[name] = c;
+            return c;
+        }
+
+        static float Noise(System.Random r) => (float)r.NextDouble() * 2f - 1f;
+        static float Freq(int midi) => 440f * Mathf.Pow(2f, (midi - 69) / 12f);
+
+        /// <summary>
+        /// L'organo della chiesa: accordi lenti, quasi tutti minori (malinconia), con un passaggio in maggiore
+        /// che apre uno spiraglio di speranza. In loop (circa 48 secondi).
+        /// </summary>
+        public static AudioClip Organ()
+        {
+            // la minore - fa - re minore - mi | la minore - fa - do (speranza) - sol - la minore - re minore - mi - la minore
+            int[][] chords =
+            {
+                new[] { 45, 57, 60, 64 }, new[] { 41, 57, 60, 65 }, new[] { 38, 57, 62, 65 }, new[] { 40, 56, 59, 64 },
+                new[] { 45, 57, 60, 64 }, new[] { 41, 57, 60, 65 }, new[] { 48, 55, 60, 64 }, new[] { 43, 55, 59, 62 },
+                new[] { 45, 57, 60, 64 }, new[] { 38, 57, 62, 65 }, new[] { 40, 56, 59, 64 }, new[] { 45, 57, 60, 64 },
+            };
+            const float chordLen = 4f;
+            return Build("Organo della chiesa", chords.Length * chordLen, (d, r) =>
+            {
+                float total = d.Length / (float)Rate;
+                for (int c = 0; c < chords.Length; c++)
+                {
+                    int s0 = (int)(c * chordLen * Rate), s1 = Mathf.Min(d.Length, (int)((c + 1) * chordLen * Rate + 0.6f * Rate));
+                    foreach (int note in chords[c])
+                    {
+                        float f = Freq(note);
+                        float ph = (float)r.NextDouble() * 6f;
+                        for (int i = s0; i < s1; i++)
+                        {
+                            float t = (i - s0) / (float)Rate;
+                            float env = Mathf.Clamp01(t / 0.8f) * Mathf.Clamp01((chordLen + 0.6f - t) / 0.9f);
+                            float w = 2f * Mathf.PI * f * t + ph;
+                            // canne d'organo: fondamentale, ottava, quinta sopra, un po' di vibrato lento
+                            float vib = 1f + 0.002f * Mathf.Sin(2f * Mathf.PI * 4.5f * t);
+                            float s = Mathf.Sin(w * vib) + 0.45f * Mathf.Sin(2f * w) + 0.22f * Mathf.Sin(3f * w) + 0.1f * Mathf.Sin(4f * w);
+                            d[i % d.Length] += s * env * (note < 50 ? 0.55f : 0.32f);
+                        }
+                    }
+                }
+                // riverbero povero: qualche eco della navata
+                var copy = (float[])d.Clone();
+                foreach (var (delay, g) in new[] { (0.11f, 0.35f), (0.23f, 0.25f), (0.41f, 0.18f), (0.67f, 0.12f) })
+                {
+                    int off = (int)(delay * Rate);
+                    for (int i = 0; i < d.Length; i++) d[i] += copy[(i - off + d.Length) % d.Length] * g;
+                }
+                _ = total;
+            }, 11);
+        }
+
+        /// <summary>Il ronzio elettrico dei pali della luce (50/60 Hz con armoniche, in loop).</summary>
+        public static AudioClip PoleBuzz()
+        {
+            return Build("Ronzio del palo", 2f, (d, r) =>
+            {
+                for (int i = 0; i < d.Length; i++)
+                {
+                    float t = i / (float)Rate;
+                    float w = 2f * Mathf.PI * 60f * t;
+                    d[i] = 0.5f * Mathf.Sin(w * 2f) + 0.3f * Mathf.Sin(w * 4f) + 0.18f * Mathf.Sign(Mathf.Sin(w * 2f)) * 0.3f + Noise(r) * 0.04f;
+                }
+            }, 3);
+        }
+
+        /// <summary>Un cinguettio (variante 0..5): rapidi trilli che salgono e scendono.</summary>
+        public static AudioClip Chirp(int variant)
+        {
+            return Build("Uccello " + variant, 0.6f + variant * 0.08f, (d, r) =>
+            {
+                int notes = 2 + variant % 4;
+                float baseF = 2600f + variant * 350f;
+                float len = d.Length / (float)Rate;
+                for (int n = 0; n < notes; n++)
+                {
+                    float start = n * len / notes, dur = len / notes * 0.7f;
+                    float f0 = baseF * (0.9f + (float)r.NextDouble() * 0.3f), f1 = f0 * (variant % 2 == 0 ? 1.35f : 0.75f);
+                    float ph = 0f;
+                    for (int i = (int)(start * Rate); i < Mathf.Min(d.Length, (int)((start + dur) * Rate)); i++)
+                    {
+                        float u = (i / (float)Rate - start) / dur;
+                        float f = Mathf.Lerp(f0, f1, u) + 300f * Mathf.Sin(u * 40f);
+                        ph += 2f * Mathf.PI * f / Rate;
+                        d[i] += Mathf.Sin(ph) * Mathf.Sin(Mathf.PI * u);
+                    }
+                }
+            }, 20 + variant);
+        }
+
+        /// <summary>Un applauso della folla (tanti battiti di mani sparsi), circa 4 secondi.</summary>
+        public static AudioClip Applause()
+        {
+            return Build("Applauso", 4.5f, (d, r) =>
+            {
+                int claps = 900;
+                for (int k = 0; k < claps; k++)
+                {
+                    float t = (float)r.NextDouble();
+                    float env = Mathf.Clamp01(t / 0.12f) * Mathf.Clamp01((1f - t) / 0.45f);
+                    if (r.NextDouble() > env) continue;
+                    int s0 = (int)(t * (d.Length - Rate / 20));
+                    float amp = 0.3f + (float)r.NextDouble() * 0.7f;
+                    float bright = 0.4f + (float)r.NextDouble() * 0.5f;
+                    float lp = 0f;
+                    for (int i = 0; i < Rate / 25; i++)
+                    {
+                        float n = Noise(r);
+                        lp += (n - lp) * bright;
+                        d[s0 + i] += lp * amp * Mathf.Exp(-i / (Rate * 0.006f));
+                    }
+                }
+            }, 7);
+        }
+
+        /// <summary>
+        /// Una risata collettiva (segnaposto: tante voci "ah-ah" sovrapposte, sillabe vocali brevi a toni diversi), circa 3 secondi.
+        /// </summary>
+        public static AudioClip Laughter()
+        {
+            return Build("Risata dei fedeli", 3.2f, (d, r) =>
+            {
+                int voices = 28;
+                for (int v = 0; v < voices; v++)
+                {
+                    float f0 = (float)(r.NextDouble() < 0.5 ? 110 + r.NextDouble() * 60 : 200 + r.NextDouble() * 90);
+                    float start = (float)r.NextDouble() * 0.6f;
+                    int syll = 3 + r.Next(5);
+                    float rate = 4.5f + (float)r.NextDouble() * 2.5f;
+                    float amp = 0.3f + (float)r.NextDouble() * 0.7f;
+                    for (int s = 0; s < syll; s++)
+                    {
+                        float t0 = start + s / rate, dur = 0.6f / rate;
+                        float fall = 1f - s * 0.04f;
+                        float ph = 0f;
+                        for (int i = (int)(t0 * Rate); i < Mathf.Min(d.Length, (int)((t0 + dur) * Rate)); i++)
+                        {
+                            float u = (i / (float)Rate - t0) / dur;
+                            float f = f0 * fall * (1f + 0.08f * (1f - u));
+                            ph += 2f * Mathf.PI * f / Rate;
+                            // vocale "a": armoniche rinforzate attorno a 800 Hz, più un soffio
+                            float voice = 0f;
+                            for (int h = 1; h <= 8; h++) voice += Mathf.Sin(ph * h) / h * (1f + 1.5f * Mathf.Exp(-Mathf.Pow(f * h - 800f, 2f) / 120000f));
+                            float env = Mathf.Sin(Mathf.PI * u);
+                            d[i] += (voice * 0.6f + Noise(r) * 0.25f) * env * amp * Mathf.Clamp01(1f - (t0 - start) / 2.6f);
+                        }
+                    }
+                }
+            }, 9);
+        }
+
+        /// <summary>Un sasso calciato sulla ghiaia.</summary>
+        public static AudioClip Pebble()
+        {
+            return Build("Sasso", 0.35f, (d, r) =>
+            {
+                for (int k = 0; k < 6; k++)
+                {
+                    int s0 = (int)((k * 0.05f + (float)r.NextDouble() * 0.02f) * Rate);
+                    float f = 1800f + (float)r.NextDouble() * 2200f;
+                    for (int i = 0; i < Rate / 40 && s0 + i < d.Length; i++)
+                    {
+                        float t = i / (float)Rate;
+                        d[s0 + i] += (Mathf.Sin(2f * Mathf.PI * f * t) * 0.5f + Noise(r) * 0.5f) * Mathf.Exp(-t * 120f) * (1f - k * 0.13f);
+                    }
+                }
+            }, 5);
+        }
+
+        /// <summary>La portiera della macchina che si chiude.</summary>
+        public static AudioClip CarDoor()
+        {
+            return Build("Portiera", 0.6f, (d, r) =>
+            {
+                float lp = 0f;
+                for (int i = 0; i < d.Length; i++)
+                {
+                    float t = i / (float)Rate;
+                    lp += (Noise(r) - lp) * 0.08f;
+                    d[i] = (lp * 2.5f + Mathf.Sin(2f * Mathf.PI * 70f * t) * 0.8f) * Mathf.Exp(-t * 14f) + Mathf.Sin(2f * Mathf.PI * 900f * t) * 0.15f * Mathf.Exp(-t * 60f);
+                }
+            }, 4);
+        }
+    }
+}

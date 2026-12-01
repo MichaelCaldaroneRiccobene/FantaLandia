@@ -44,7 +44,22 @@ namespace FantaLandia.Horror.Dialogue
         public static readonly Speaker Military = new Speaker("militare", "Militare", new Color(0.6f, 0.75f, 0.55f), 0.75f);
         public static readonly Speaker PizzaBoy = new Speaker("fattorino", "Fattorino", new Color(1f, 0.85f, 0.55f), 1.1f);
 
-        static readonly Speaker[] All = { Muark, Tom, Jef, Roy, NeighborMan, NeighborWoman, Tv, Frank, Martha, Gary, Linda, Radio, Ham, Military, PizzaBoy };
+        // il secondo gioco (la messa): il figliolo, la mamma, il pastore e la gente della chiesa
+        public static readonly Speaker Figliolo = new Speaker("figliolo", "Figliolo", new Color(0.6f, 0.85f, 1f), 1.35f);
+        public static readonly Speaker Marilu = new Speaker("marilu", "Marilù", new Color(1f, 0.78f, 0.82f), 1.25f);
+        public static readonly Speaker Giustino = new Speaker("giustino", "Giustino", new Color(0.85f, 0.75f, 0.55f), 0.8f);
+        public static readonly Speaker Jeff = new Speaker("jeff", "Jeff", new Color(0.7f, 0.85f, 1f), 0.78f);
+        public static readonly Speaker Earl = new Speaker("earl", "Earl", new Color(0.8f, 0.9f, 0.7f), 0.7f);
+        public static readonly Speaker Peggy = new Speaker("peggy", "Peggy", new Color(0.95f, 0.85f, 0.6f), 1.3f);
+        public static readonly Speaker Pastore = new Speaker("pastore", "Pastore", new Color(0.92f, 0.92f, 0.85f), 0.85f);
+        public static readonly Speaker Fedele = new Speaker("fedele", "Fedele", new Color(0.78f, 0.78f, 0.78f), 0.9f);
+        public static readonly Speaker Fedela = new Speaker("fedela", "Fedele", new Color(0.85f, 0.8f, 0.85f), 1.3f);
+        public static readonly Speaker Hank = new Speaker("hank", "Hank", new Color(0.8f, 0.75f, 0.65f), 0.72f);
+        public static readonly Speaker Walt = new Speaker("walt", "Walt", new Color(0.7f, 0.8f, 0.75f), 0.9f);
+        public static readonly Speaker Doris = new Speaker("doris", "Doris", new Color(0.95f, 0.8f, 0.7f), 1.25f);
+
+        static readonly Speaker[] All = { Muark, Tom, Jef, Roy, NeighborMan, NeighborWoman, Tv, Frank, Martha, Gary, Linda, Radio, Ham, Military, PizzaBoy,
+                                          Figliolo, Marilu, Giustino, Jeff, Earl, Peggy, Pastore, Fedele, Fedela, Hank, Walt, Doris };
 
         public static Speaker Find(string id)
         {
