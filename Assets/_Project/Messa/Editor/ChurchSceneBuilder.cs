@@ -217,10 +217,11 @@ namespace FantaLandia.Messa.EditorTools
             RenderSettings.ambientMode = AmbientMode.Skybox;
             RenderSettings.ambientIntensity = 1f;
             RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.74f, 0.82f, 0.9f);
-            RenderSettings.fogStartDistance = 400f;
-            RenderSettings.fogEndDistance = 9000f;  // le montagne (a 2-4 km) nella foschia, ma si vedono
+            // foschia esponenziale: vicino alla chiesa quasi niente (1-2% a 200 m), le montagne a 2 km velate (60%),
+            // quelle in fondo e la fine della strada spariscono (oltre il 90% a 3,5 km)
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = new Color(0.72f, 0.8f, 0.88f);
+            RenderSettings.fogDensity = 0.00045f;
             DynamicGI.UpdateEnvironment();
         }
 
