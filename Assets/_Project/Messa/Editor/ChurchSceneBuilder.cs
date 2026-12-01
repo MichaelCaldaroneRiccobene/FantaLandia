@@ -219,8 +219,8 @@ namespace FantaLandia.Messa.EditorTools
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = new Color(0.74f, 0.82f, 0.9f);
-            RenderSettings.fogStartDistance = 180f;
-            RenderSettings.fogEndDistance = 2600f;
+            RenderSettings.fogStartDistance = 400f;
+            RenderSettings.fogEndDistance = 9000f;  // le montagne (a 2-4 km) nella foschia, ma si vedono
             DynamicGI.UpdateEnvironment();
         }
 
@@ -258,7 +258,7 @@ namespace FantaLandia.Messa.EditorTools
         static void Ground(Transform g)
         {
             // il terreno: quattro lastre attorno all'aula della chiesa (lì dentro c'è la conca delle panche)
-            float L = 3200f; // fin sotto le montagne
+            float L = 7000f; // fin sotto le montagne
             SetSurface(Box("Terreno", g, new Vector3(49f - L * 0.5f, -2f, 0f), new Vector3(L, 4f, 2f * L), grass), Horror.Audio.Surface.Grass);
             SetSurface(Box("Terreno (dietro la chiesa)", g, new Vector3(96f + L * 0.5f, -2f, 0f), new Vector3(L, 4f, 2f * L), grass), Horror.Audio.Surface.Grass);
             SetSurface(Box("Terreno (nord)", g, new Vector3(72.5f, -2f, 31f + L * 0.5f), new Vector3(47f, 4f, L), grass), Horror.Audio.Surface.Grass);
@@ -285,6 +285,9 @@ namespace FantaLandia.Messa.EditorTools
             // sovrappongono mai (prima i campi uno sull'altro sfarfallavano)
             Material[] crops = { wheat, greenField, plowed, wheat, greenField };
             const float Cell = 110f, Edge = 3f;
+            var wheatRects = new List<Vector4>();
+            var meadowRects = new List<Vector4>();
+            Vector3 home = new Vector3(50f, 0f, 20f);
             for (int gx = -8; gx < 8; gx++)
                 for (int gz = -8; gz < 8; gz++)
                 {
@@ -302,11 +305,48 @@ namespace FantaLandia.Messa.EditorTools
                         if (s1 - s0 < 4f || o1 - o0 < 4f) continue;
                         Vector3 center = alongX ? new Vector3((s0 + s1) * 0.5f, 0.02f, (o0 + o1) * 0.5f) : new Vector3((o0 + o1) * 0.5f, 0.02f, (s0 + s1) * 0.5f);
                         Vector3 size = alongX ? new Vector3(s1 - s0, 0.04f, o1 - o0) : new Vector3(o1 - o0, 0.04f, s1 - s0);
-                        var f = Box("Campo", g, center, size, crops[rng.Next(crops.Length)]);
+                        Material crop = crops[rng.Next(crops.Length)];
+                        var f = Box("Campo", g, center, size, crop);
                         NoCollider(f);
                         f.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+                        // le spighe e l'erba alta, solo sui campi vicini (lontano basta il colore)
+                        if (Vector3.Distance(center, home) < 280f)
+                        {
+                            var rect = new Vector4(center.x - size.x * 0.5f, center.z - size.z * 0.5f, center.x + size.x * 0.5f, center.z + size.z * 0.5f);
+                            if (crop == wheat) wheatRects.Add(rect);
+                            else if (crop == greenField) meadowRects.Add(rect);
+                        }
                     }
                 }
+
+            // il grano: ciuffi alti e dorati con la spiga più chiara; l'erba alta nei campi verdi; l'erba sul prato attorno alla chiesa
+            Material windCrop = EditorAssetUtil.WindMat("Grano al vento", Color.white, 0.08f, 0f, 1.2f, true);
+            Material windGrass = EditorAssetUtil.WindMat("Erba al vento", Color.white, 0.06f, 0f, 1f, true);
+            var wheatField = new GameObject("Grano (spighe)").AddComponent<CropField>();
+            wheatField.transform.SetParent(g, false);
+            wheatField.material = windCrop;
+            wheatField.rects = wheatRects.ToArray();
+            wheatField.density = 1.3f;
+            wheatField.tuftWidth = 0.4f;
+            wheatField.heightRange = new Vector2(0.75f, 1.05f);
+            wheatField.seed = 11;
+            var meadow = new GameObject("Erba alta dei campi verdi").AddComponent<CropField>();
+            meadow.transform.SetParent(g, false);
+            meadow.material = windCrop;
+            meadow.rects = meadowRects.ToArray();
+            meadow.density = 0.8f;
+            meadow.tuftWidth = 0.34f;
+            meadow.heightRange = new Vector2(0.35f, 0.6f);
+            meadow.bottomColor = new Color32(52, 78, 34, 255);
+            meadow.topColors = new[] { new Color32(96, 140, 58, 255), new Color32(110, 152, 64, 255), new Color32(84, 126, 50, 255) };
+            meadow.seed = 23;
+            var lawn = new GameObject("Erba del prato").AddComponent<GrassField>();
+            lawn.transform.SetParent(g, false);
+            lawn.material = windGrass;
+            lawn.areaMin = new Vector2(-20f, -55f);
+            lawn.areaMax = new Vector2(105f, 100f);
+            lawn.density = 3f;
+            lawn.seed = 1990;
         }
 
         /// <summary>Pali della luce di legno lungo la strada, piantati un po' storti, con i fili; quelli vicino al posteggio ronzano.</summary>
@@ -1129,7 +1169,7 @@ namespace FantaLandia.Messa.EditorTools
             camGo.transform.localPosition = new Vector3(0f, 1.08f, 0.1f);
             var cam = camGo.AddComponent<Camera>();
             cam.nearClipPlane = 0.03f;
-            cam.farClipPlane = 3500f;
+            cam.farClipPlane = 7500f;
             cam.fieldOfView = 72f;
             cam.clearFlags = CameraClearFlags.Skybox;
             HorrorVisuals.SetupCamera(cam);

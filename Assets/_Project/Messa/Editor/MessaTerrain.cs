@@ -111,13 +111,12 @@ namespace FantaLandia.Messa.EditorTools
         // ------------------------------------------------------------------ montagne
 
         // la linea della catena: due bracci (z = ±R, verso ovest) uniti da un semicerchio a est (centro cx)
-        const float URadius = 1150f, UCenterX = 700f;
+        const float URadius = 2300f, UCenterX = 900f;
 
         static float Ridge(float x, float z)
         {
             float n = Mathf.PerlinNoise(x, z);
-            n = 1f - Mathf.Abs(n * 2f - 1f);
-            return n * n;
+            return 1f - Mathf.Abs(n * 2f - 1f);
         }
 
         /// <summary>L'altezza della catena in (x, z): 0 nella valle, creste a 400-750 m, un passo dove i bracci incrociano la strada.</summary>
@@ -131,17 +130,17 @@ namespace FantaLandia.Messa.EditorTools
                 s = rr - URadius;
                 along = Mathf.Atan2(z, x - UCenterX) * URadius + 5000f;
             }
-            s += (Mathf.PerlinNoise(along * 0.004f, 1.3f) - 0.5f) * 260f;            // la cresta non è dritta
-            float amp = 380f + 300f * Mathf.PerlinNoise(along * 0.0025f, 3.7f);
-            float width = 300f + 160f * Mathf.PerlinNoise(along * 0.003f, 9.1f);
+            s += (Mathf.PerlinNoise(along * 0.002f, 1.3f) - 0.5f) * 420f;            // la cresta non è dritta
+            float amp = 650f + 450f * Mathf.PerlinNoise(along * 0.0013f, 3.7f);
+            float width = 650f + 250f * Mathf.PerlinNoise(along * 0.0016f, 9.1f);
             float q = s / width;
             float prof = Mathf.Exp(-q * q);
             if (prof < 0.003f) return 0f;
-            float detail = Ridge(x * 0.0028f + 0.5f, z * 0.0028f + 0.5f) * 0.55f
-                         + Ridge(x * 0.0061f + 17f, z * 0.0061f + 5f) * 0.3f
-                         + Ridge(x * 0.013f + 31f, z * 0.013f + 11f) * 0.15f;
-            float h = amp * prof * (0.3f + 0.95f * detail);
-            if (Mathf.Abs(z) > 500f) h *= 1f - 0.97f * Mathf.Exp(-(x / 150f) * (x / 150f)); // il passo della strada
+            // dolci: rumore morbido a grande scala e creste larghe (niente punte sottili)
+            float soft = Mathf.PerlinNoise(x * 0.0011f + 0.5f, z * 0.0011f + 0.5f) * 0.6f + Mathf.PerlinNoise(x * 0.0024f + 7f, z * 0.0024f + 3f) * 0.4f;
+            float ridge = Ridge(x * 0.0016f + 17f, z * 0.0016f + 5f) * 0.7f + Ridge(x * 0.0035f + 31f, z * 0.0035f + 11f) * 0.3f;
+            float h = amp * prof * (0.35f + 0.45f * soft + 0.35f * ridge);
+            if (Mathf.Abs(z) > 900f) h *= 1f - 0.97f * Mathf.Exp(-(x / 320f) * (x / 320f)); // il passo della strada
             return h;
         }
 
@@ -151,12 +150,31 @@ namespace FantaLandia.Messa.EditorTools
         /// </summary>
         public static GameObject Mountains(Transform parent, Material forest, Material rock, Material snow)
         {
-            const float cell = 30f, x0 = -2700f, x1 = 2300f, z0 = -2100f, z1 = 2100f;
+            const float cell = 50f, x0 = -6500f, x1 = 4600f, z0 = -3900f, z1 = 3900f;
             int nx = Mathf.RoundToInt((x1 - x0) / cell), nz = Mathf.RoundToInt((z1 - z0) / cell);
             var h = new float[nx + 1, nz + 1];
             for (int i = 0; i <= nx; i++)
                 for (int j = 0; j <= nz; j++)
                     h[i, j] = Height(x0 + i * cell, z0 + j * cell);
+            // due passate di media 3x3: pendii più morbidi, niente spigoli vivi
+            for (int pass = 0; pass < 2; pass++)
+            {
+                var b = new float[nx + 1, nz + 1];
+                for (int i = 0; i <= nx; i++)
+                    for (int j = 0; j <= nz; j++)
+                    {
+                        float sum = 0f; int n = 0;
+                        for (int di = -1; di <= 1; di++)
+                            for (int dj = -1; dj <= 1; dj++)
+                            {
+                                int a = i + di, c = j + dj;
+                                if (a < 0 || c < 0 || a > nx || c > nz) continue;
+                                sum += h[a, c]; n++;
+                            }
+                        b[i, j] = sum / n;
+                    }
+                h = b;
+            }
 
             var verts = new List<Vector3>();
             var sub = new[] { new List<int>(), new List<int>(), new List<int>() };
@@ -167,16 +185,16 @@ namespace FantaLandia.Messa.EditorTools
                 if (n.y < 0f) n = -n;
                 n.Normalize();
                 Vector3 ctr = (a + b + c) / 3f;
-                float snowLine = 330f + 110f * Mathf.PerlinNoise(ctr.x * 0.003f, ctr.z * 0.003f);
-                float treeLine = 70f + 90f * Mathf.PerlinNoise(ctr.x * 0.005f + 7f, ctr.z * 0.005f);
-                int k = ctr.y > snowLine && n.y > 0.5f ? 2 : ctr.y > treeLine || n.y < 0.62f ? 1 : 0;
+                float snowLine = 560f + 160f * Mathf.PerlinNoise(ctr.x * 0.0015f, ctr.z * 0.0015f);
+                float treeLine = 160f + 140f * Mathf.PerlinNoise(ctr.x * 0.0025f + 7f, ctr.z * 0.0025f);
+                int k = ctr.y > snowLine && n.y > 0.45f ? 2 : ctr.y > treeLine || n.y < 0.55f ? 1 : 0;
                 Tri(verts, sub[k], a, b, c, Vector3.up);
             }
             for (int i = 0; i < nx; i++)
                 for (int j = 0; j < nz; j++)
                 {
                     float m = Mathf.Max(Mathf.Max(h[i, j], h[i + 1, j]), Mathf.Max(h[i, j + 1], h[i + 1, j + 1]));
-                    if (m < 2f) continue;                                             // valle: niente
+                    if (m < 3f) continue;                                             // valle: niente
                     Vector3 a = P(i, j), b = P(i + 1, j), c = P(i + 1, j + 1), d = P(i, j + 1);
                     if (((i + j) & 1) == 0) { Add(a, b, c); Add(a, c, d); }        // diagonali alternate: meno righe dritte
                     else { Add(a, b, d); Add(b, c, d); }
