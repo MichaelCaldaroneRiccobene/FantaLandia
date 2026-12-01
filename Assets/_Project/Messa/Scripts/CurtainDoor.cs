@@ -122,7 +122,7 @@ namespace FantaLandia.Messa
                     float tx = ownX[k], tz = ownZ[k];
                     // tutta la striscia si inclina dal punto in cui è appesa (anche sopra il contatto)
                     if (Mathf.Abs(baseX) > Mathf.Abs(tx)) tx = baseX;
-                        }
+                    if (Mathf.Abs(baseZ) > Mathf.Abs(tz)) tz = baseZ;
                     // il pezzo sotto segue quello sopra (il tessuto pende dal punto in cui è stato spinto)
                     if (k > 0)
                     {
