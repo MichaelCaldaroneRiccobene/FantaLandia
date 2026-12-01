@@ -51,6 +51,9 @@ namespace FantaLandia.Messa
         [Tooltip("Il dentro della chiesa (atrio, aula, ufficio): lì i suoni di fuori non si sentono e l'organo è pieno")]
         public Bounds churchInside = new Bounds(new Vector3(66.5f, 0f, 0f), new Vector3(61f, 30f, 63f));
 
+        [Tooltip("Dove la gente si raduna dopo la messa: lì si sente il brusio delle chiacchiere (più gente, più forte)")]
+        public Vector3[] chatterSpots = { new Vector3(29f, 1.4f, 0f), new Vector3(30f, 1.4f, 24f), new Vector3(44f, 1.4f, 52f) };
+
         [Tooltip("Oltre questa X si è passata la seconda tenda (dentro l'aula)")]
         public float hallEntranceX = 49.4f;
 
@@ -86,6 +89,9 @@ namespace FantaLandia.Messa
             "peggy|Allora ci vediamo domenica.";
 
         FirstPersonController fpc;
+        AudioSource[] chatter;
+        float[] chatterLevel;
+        float chatterCheck;
         AudioLowPassFilter organFilter;
         float organOutside = 1f; // 0 dentro, 1 fuori (morbido)
         float organLevel = 0.55f;
@@ -124,6 +130,19 @@ namespace FantaLandia.Messa
             wind.Play();
             OutdoorSounds.Register(wind, 0.22f);
             if (organ != null) organFilter = organ.gameObject.AddComponent<AudioLowPassFilter>();
+            // il brusio dei gruppetti fuori (parte a zero: cresce quando la gente esce e si raduna)
+            chatter = new AudioSource[chatterSpots.Length];
+            for (int i = 0; i < chatterSpots.Length; i++)
+            {
+                var go = new GameObject("Brusio della gente " + (i + 1));
+                go.transform.SetParent(transform, false);
+                go.transform.position = chatterSpots[i];
+                chatter[i] = HorrorAudio.CreateLoop(go.transform, ChurchAudio.Murmur(), 0f, true, 24f);
+                chatter[i].minDistance = 3f;
+                chatter[i].timeSamples = Random.Range(0, chatter[i].clip.samples); // non tutti in coro
+                chatter[i].Play();
+                OutdoorSounds.Register(chatter[i], 0f);
+            }
             StartCoroutine(Main());
         }
 
@@ -405,10 +424,36 @@ namespace FantaLandia.Messa
             PlayerInChurch = inside;
             OutdoorSounds.Update(inside ? 1f : 0f, inside ? 0.04f : 1f, Time.deltaTime);
             organOutside = Mathf.MoveTowards(organOutside, inside ? 0f : 1f, Time.deltaTime * 1.5f);
+            UpdateChatter();
             if (organ != null)
             {
                 organ.volume = organLevel * Mathf.Lerp(1.35f, 0.45f, organOutside) * GameSettings.Music;
                 if (organFilter != null) organFilter.cutoffFrequency = Mathf.Lerp(22000f, 900f, organOutside);
+            }
+        }
+
+        /// <summary>Il brusio di ogni area segue quante persone ci sono in piedi lì attorno (fino a una decina).</summary>
+        void UpdateChatter()
+        {
+            if (chatter == null) return;
+            if (chatterLevel == null) chatterLevel = new float[chatter.Length];
+            if (Time.time > chatterCheck)
+            {
+                chatterCheck = Time.time + 0.5f;
+                for (int i = 0; i < chatter.Length; i++)
+                {
+                    int count = 0;
+                    if (congregation != null)
+                        foreach (var m in congregation)
+                            if (m != null && !m.IsSeated && !m.IsSitting && Flat(m.transform.position, chatterSpots[i]) < 10f) count++;
+                    chatterLevel[i] = 0.4f * Mathf.Clamp01(count / 10f);
+                }
+            }
+            for (int i = 0; i < chatter.Length; i++)
+            {
+                if (chatter[i] == null) continue;
+                float now = OutdoorSounds.GetBase(chatter[i]);
+                OutdoorSounds.SetBase(chatter[i], Mathf.MoveTowards(now, chatterLevel[i], Time.deltaTime * 0.08f)); // sale e scende piano
             }
         }
 

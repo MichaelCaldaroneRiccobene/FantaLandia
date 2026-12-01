@@ -207,6 +207,63 @@ namespace FantaLandia.Messa
             }, 9);
         }
 
+        /// <summary>
+        /// Il brusio di tanta gente che chiacchiera (segnaposto): tante voci di uomini e donne, sillabe con vocali diverse,
+        /// pause e risatine, filtrato come da qualche metro. In loop (14 secondi, senza scatti).
+        /// </summary>
+        public static AudioClip Murmur()
+        {
+            const string name = "Brusio della gente";
+            if (cache.TryGetValue(name, out AudioClip clip) && clip != null) return clip;
+            var r = new System.Random(31);
+            int n = 14 * Rate, x = Rate;
+            var d = new float[n + x];
+            float[] formant = { 700f, 400f, 300f, 550f, 850f };   // a, e, i, o, a aperta
+            for (int v = 0; v < 26; v++)
+            {
+                bool female = r.NextDouble() < 0.5;
+                float f0 = female ? 190f + (float)r.NextDouble() * 70f : 100f + (float)r.NextDouble() * 45f;
+                float amp = 0.3f + (float)r.NextDouble() * 0.7f;
+                float t = (float)r.NextDouble() * 1.5f;
+                while (t < (n + x) / (float)Rate - 0.4f)
+                {
+                    // una frase: 3-9 sillabe, poi una pausa
+                    int syll = 3 + r.Next(7);
+                    for (int sy = 0; sy < syll; sy++)
+                    {
+                        float dur = 0.09f + (float)r.NextDouble() * 0.12f;
+                        float f = f0 * (1f + 0.12f * ((float)r.NextDouble() - 0.5f)) * (1f - sy * 0.012f);
+                        float form = formant[r.Next(formant.Length)];
+                        float ph = 0f;
+                        int s0 = (int)(t * Rate), s1 = Mathf.Min(d.Length, (int)((t + dur) * Rate));
+                        for (int i = s0; i < s1; i++)
+                        {
+                            float u = (i - s0) / (float)(s1 - s0);
+                            ph += 2f * Mathf.PI * f / Rate;
+                            float voice = 0f;
+                            for (int h = 1; h <= 7; h++) voice += Mathf.Sin(ph * h) / h * (1f + 2f * Mathf.Exp(-Mathf.Pow(f * h - form, 2f) / 90000f));
+                            d[i] += (voice * 0.5f + Noise(r) * 0.12f) * Mathf.Sin(Mathf.PI * u) * amp;
+                        }
+                        t += dur + 0.02f;
+                    }
+                    t += 0.25f + (float)r.NextDouble() * 1.4f;
+                }
+            }
+            // da qualche metro: niente acuti
+            float lp = 0f;
+            for (int i = 0; i < d.Length; i++) { lp += (d[i] - lp) * 0.25f; d[i] = lp; }
+            var o = new float[n];
+            for (int i = 0; i < n; i++) o[i] = d[i];
+            for (int i = 0; i < x; i++) { float k = i / (float)x; o[i] = d[n + i] * (1f - k) + d[i] * k; }
+            float peak = 0.0001f;
+            foreach (float s in o) peak = Mathf.Max(peak, Mathf.Abs(s));
+            for (int i = 0; i < n; i++) o[i] *= 0.9f / peak;
+            clip = AudioClip.Create(name, n, 1, Rate, false);
+            clip.SetData(o, 0);
+            cache[name] = clip;
+            return clip;
+        }
+
         /// <summary>Un sasso calciato sulla ghiaia.</summary>
         public static AudioClip Pebble()
         {
