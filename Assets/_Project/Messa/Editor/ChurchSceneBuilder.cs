@@ -84,6 +84,7 @@ namespace FantaLandia.Messa.EditorTools
             var dir = new GameObject("Regia capitolo 1").AddComponent<Chapter1Director>();
             Cast(people, cast, seats, pulpit, dir);
             Player(cast["figliolo"], new Vector3(28.4f, 0.06f, 46f), 180f);
+            Effects(world);
 
             dir.organPoint = organPoint;
             dir.crowdCenter = crowd;
@@ -128,6 +129,98 @@ namespace FantaLandia.Messa.EditorTools
             list.Insert(0, new EditorBuildSettingsScene(ScenePath, true)); // su questo ramo il gioco parte dalla messa
             EditorBuildSettings.scenes = list.ToArray();
             Debug.Log("[FantaLandia Messa] Capitolo 1 creato: " + ScenePath);
+        }
+
+        /// <summary>
+        /// Abbellimenti: le nuvole volumetriche, le particelle (sbuffi, frammenti, polline, moscerini, fumo delle sigarette,
+        /// polvere nella luce dentro la chiesa), farfalle e api, i frammenti d'erba sotto i piedi del figliolo.
+        /// </summary>
+        static void Effects(Transform world)
+        {
+            MessaSky.Clouds(world);
+
+            var fx = new GameObject("Effetti a particelle").AddComponent<MessaFx>();
+            fx.transform.SetParent(world, false);
+            fx.softMaterial = ParticleMat("Messa Particella morbida", SoftDot());
+            fx.bitMaterial = ParticleMat("Messa Particella quadrata", Texture2D.whiteTexture);
+            var smokers = new List<Transform>();
+            foreach (string n in new[] { "Hank", "Walt", "Doris" }) { var s = GameObject.Find(n); if (s != null) smokers.Add(s.transform); }
+            fx.smokers = smokers.ToArray();
+            fx.gnatSpots = new[]
+            {
+                new Vector3(41f, 1.2f, 9.7f), new Vector3(44f, 1.3f, -9.7f), new Vector3(24f, 1.8f, -24f), new Vector3(40f, 1.9f, -38f),
+                new Vector3(17.5f, 1.7f, 70f), new Vector3(63.5f, 1.8f, 44f), new Vector3(112f, 2.2f, -8f), new Vector3(108f, 1.6f, 17f),
+            };
+
+            var bugs = new GameObject("Farfalle e api").AddComponent<Insects>();
+            bugs.transform.SetParent(world, false);
+            Material Wing(string name, string hex)
+            {
+                ColorUtility.TryParseHtmlString(hex, out Color c);
+                var m = EditorAssetUtil.Mat(name, c, 0.2f);
+                if (m.HasProperty("_Cull")) m.SetFloat("_Cull", 0f); // ali visibili dai due lati
+                m.doubleSidedGI = true;
+                EditorUtility.SetDirty(m);
+                return m;
+            }
+            bugs.butterflyMaterials = new[]
+            {
+                Wing("Messa Farfalla cavolaia", "#f2f0e6"), Wing("Messa Farfalla gialla", "#f0d040"), Wing("Messa Farfalla arancione", "#e07a28"),
+                Wing("Messa Farfalla azzurra", "#6a9ae0"), Wing("Messa Farfalla bianca 2", "#e8e6dc"),
+            };
+            bugs.beeWingMaterial = Wing("Messa Ala d'ape", "#d8dde0");
+            bugs.beeBodyMaterial = EditorAssetUtil.Mat("Messa Corpo d'insetto", new Color(0.55f, 0.42f, 0.15f), 0.3f);
+
+            // la polvere che si vede nella luce dentro l'aula
+            HorrorVisuals.Dust(world, "aula della chiesa", new Bounds(new Vector3(62f, 3f, 0f), new Vector3(34f, 14f, 54f)), 1400);
+
+            // i frammenti d'erba (e la polvere sulla ghiaia) sotto i piedi del figliolo
+            var fpc = Object.FindFirstObjectByType<FirstPersonController>();
+            if (fpc != null) fpc.gameObject.AddComponent<FootFx>();
+        }
+
+        /// <summary>Un puntino morbido (bianco, trasparente ai bordi) per la polvere e il polline.</summary>
+        static Texture2D SoftDot()
+        {
+            string path = Folder + "/Generated/Puntino morbido.asset";
+            EditorAssetUtil.EnsureFolder(Folder + "/Generated");
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (tex != null) return tex;
+            const int n = 32;
+            tex = new Texture2D(n, n, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n * 0.5f, n * 0.5f)) / (n * 0.5f);
+                    float a = Mathf.Clamp01(1f - d);
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a * a * (3f - 2f * a)));
+                }
+            tex.Apply(true);
+            AssetDatabase.CreateAsset(tex, path);
+            return tex;
+        }
+
+        /// <summary>Materiale per le particelle (URP Particles/Unlit, trasparente, col colore delle particelle).</summary>
+        static Material ParticleMat(string name, Texture tex)
+        {
+            Shader sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            EditorAssetUtil.EnsureFolder(EditorAssetUtil.MaterialFolder);
+            string path = $"{EditorAssetUtil.MaterialFolder}/{name}.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(sh); AssetDatabase.CreateAsset(m, path); }
+            else if (sh != null) m.shader = sh;
+            m.SetTexture("_BaseMap", tex);
+            m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.renderQueue = (int)RenderQueue.Transparent;
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         /// <summary>I passi registrati di Guys Night (legno, pietra, erba) e la ghiaia del posteggio.</summary>
@@ -512,6 +605,7 @@ namespace FantaLandia.Messa.EditorTools
                 cl.transform.SetParent(g, false);
                 cl.transform.position = lp + Vector3.down * 0.5f;
                 cl.type = LightType.Point; cl.color = new Color(1f, 0.8f, 0.55f); cl.intensity = 1.2f; cl.range = 12f; cl.shadows = LightShadows.None;
+                cl.gameObject.AddComponent<LightFlicker>().amount = 0.07f;
             }
             pulpit = Marker("Pulpito (il pastore)", g, new Vector3(C.x - 2.6f, StageY + 0.5f, 0f));
             for (int i = -7; i <= 7; i++)
@@ -529,6 +623,7 @@ namespace FantaLandia.Messa.EditorTools
             warm.transform.SetParent(g, false);
             warm.transform.position = new Vector3(C.x - 2f, StageY + 2.5f, 0f);
             warm.type = LightType.Point; warm.color = new Color(1f, 0.75f, 0.45f); warm.intensity = 2.2f; warm.range = 14f;
+            warm.gameObject.AddComponent<LightFlicker>();
             var fill = new GameObject("Luce delle vetrate (riempimento)").AddComponent<Light>();
             fill.transform.SetParent(g, false);
             fill.transform.position = new Vector3(C.x - 16f, 12f, 0f);

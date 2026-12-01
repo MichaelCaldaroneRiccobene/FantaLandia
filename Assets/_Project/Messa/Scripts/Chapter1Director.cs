@@ -43,6 +43,8 @@ namespace FantaLandia.Messa
         public Transform[] friendSpots;    // Jeff, Earl, Peggy attorno a lei
         public Vector3 chatCircleCenter;   // il centro del cerchio in cui chiacchierano
         public Transform carDoor;          // la portiera del passeggero
+        [Tooltip("Dove guarda il figliolo quando gli si dà la visuale: la chiesa, a metà altezza")]
+        public Vector3 churchLook = new Vector3(62f, 9f, 0f);
         [Tooltip("Le due porte (le tende): chi esce ci passa in un punto a caso della larghezza, non tutti dallo stesso")]
         public Vector3 innerDoor = new Vector3(47.6f, 0f, 0f), outerDoor = new Vector3(34.6f, 0f, 0f);
         public Transform organPoint;       // da dove viene la musica
@@ -178,6 +180,7 @@ namespace FantaLandia.Messa
             SmokersLookAtEachOther();
             if (fpc != null) fpc.inputLocked = true;
             if (showIntro) yield return Intro();
+            else LookAtChurch();
 
             // --- 1. il posteggio: portiere, schermo che si apre
             HorrorAudio.Play2D(ChurchAudio.CarDoor(), 0.7f);
@@ -330,6 +333,7 @@ namespace FantaLandia.Messa
             fade = 1f;
             for (float t = 0f; t < 0.6f && music.volume > 0f; t += Time.deltaTime) { music.volume = Mathf.Lerp(0.8f * GameSettings.Music, 0f, t / 0.6f); yield return null; }
             music.Stop();
+            LookAtChurch();
             fpc.enabled = true; // la camera torna agli occhi del figliolo
             yield return new WaitForSeconds(0.4f);
         }
@@ -763,6 +767,16 @@ namespace FantaLandia.Messa
                 yield return new WaitForSeconds(0.2f);
             }
             m.MoveTo(m.transform.position, false); // fermo lì
+        }
+
+        /// <summary>Il figliolo guarda la chiesa, a metà altezza (quando gli si dà la visuale).</summary>
+        void LookAtChurch()
+        {
+            if (fpc == null || player == null) return;
+            Vector3 d = churchLook - (player.position + Vector3.up * 1.1f);
+            float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            float pitch = -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg;
+            fpc.SetLook(yaw, pitch);
         }
 
         /// <summary>Quanto si è lontani dalla carrozzeria della macchina della mamma (un rettangolo 2 x 5,2 m, muso a sud), da qualsiasi lato.</summary>

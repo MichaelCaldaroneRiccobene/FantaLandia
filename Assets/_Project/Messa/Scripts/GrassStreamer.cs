@@ -30,6 +30,28 @@ namespace FantaLandia.Messa
             new Color32(108, 142, 68, 255), new Color32(88, 126, 52, 255),
         };
 
+        // margherite, ranuncoli, viole, papaveri, fiordalisi, trifoglio rosa
+        static readonly Color32[] Flowers =
+        {
+            new Color32(242, 242, 236, 255), new Color32(242, 208, 64, 255), new Color32(150, 110, 205, 255),
+            new Color32(212, 52, 40, 255), new Color32(92, 132, 222, 255), new Color32(232, 142, 182, 255),
+        };
+
+        static void AddQuad(List<Vector3> v, List<Color32> c, List<Vector3> n, List<int> t, Vector3 at, float angle,
+                            float wBottom, float wTop, float y0, float y1, Color32 bottom, Color32 top)
+        {
+            Vector3 side = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+            int s = v.Count;
+            v.Add(at - side * (wBottom * 0.5f) + Vector3.up * y0);
+            v.Add(at - side * (wTop * 0.5f) + Vector3.up * y1);
+            v.Add(at + side * (wTop * 0.5f) + Vector3.up * y1);
+            v.Add(at + side * (wBottom * 0.5f) + Vector3.up * y0);
+            c.Add(bottom); c.Add(top); c.Add(top); c.Add(bottom);
+            for (int k = 0; k < 4; k++) n.Add(Vector3.up);
+            t.Add(s); t.Add(s + 1); t.Add(s + 2);
+            t.Add(s); t.Add(s + 2); t.Add(s + 3);
+        }
+
         class Chunk { public GameObject go; public Mesh mesh; public int lod; }
         readonly Dictionary<Vector2Int, Chunk> chunks = new Dictionary<Vector2Int, Chunk>();
         readonly List<Vector2Int> toRemove = new List<Vector2Int>();
@@ -118,6 +140,18 @@ namespace FantaLandia.Messa
                 var surf = hit.collider.GetComponentInParent<FootstepSurface>();
                 if (surf == null || surf.surface != Surface.Grass) continue;
                 Vector3 basePos = hit.point - origin;
+                // qua e là un fiore: lo stelo e la corolla (due rettangoli incrociati in cima, col centro più scuro)
+                if (rng.NextDouble() < (lod == 0 ? 0.035 : 0.02))
+                {
+                    Color32 petal = Flowers[rng.Next(Flowers.Length)];
+                    float fh = lod == 0 ? Mathf.Lerp(0.22f, 0.42f, (float)rng.NextDouble()) : 0.5f;
+                    float head = lod == 0 ? 0.065f : 0.16f;
+                    AddQuad(verts, cols, norms, tris, basePos, yaw, 0.012f, 0.01f, 0f, fh, new Color32(58, 96, 38, 0), new Color32(70, 115, 46, 230));
+                    var heart = new Color32((byte)(petal.r * 0.75f), (byte)(petal.g * 0.65f), (byte)(petal.b * 0.4f), 255);
+                    for (int q = 0; q < 2; q++)
+                        AddQuad(verts, cols, norms, tris, basePos, yaw + q * Mathf.PI * 0.5f, head * 0.5f, head, fh - head * 0.3f, fh + head * 0.55f, heart, petal);
+                    continue;
+                }
                 for (int q = 0; q < 2; q++)
                 {
                     float a = yaw + q * Mathf.PI * 0.5f;

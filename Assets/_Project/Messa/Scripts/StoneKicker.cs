@@ -75,6 +75,9 @@ namespace FantaLandia.Messa
                     kicked.AddForce(dir * kick * Random.Range(0.85f, 1.2f), ForceMode.Impulse);
                     kicked.AddTorque(Random.insideUnitSphere * 0.15f, ForceMode.Impulse);
                     HorrorAudio.PlayAt(ChurchAudio.Pebble(), kicked.position, 0.4f, Random.Range(0.85f, 1.2f), 10f);
+                    // lo sbuffo di polvere e i sassolini che schizzano via col sasso
+                    MessaFx.Dust(kicked.position, new Color(0.72f, 0.68f, 0.62f, 0.45f), 7, 0.7f, 0.22f, 1.3f);
+                    MessaFx.Bits(kicked.position, new Color(0.42f, 0.4f, 0.37f), new Color(0.66f, 0.63f, 0.58f), 6, 1.1f, 0.5f, 0.025f, 1f, look * 1.6f);
                 }
                 if (kickU >= 1f) kickU = -1f;
             }
