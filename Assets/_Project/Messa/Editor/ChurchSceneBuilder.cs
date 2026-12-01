@@ -403,6 +403,8 @@ namespace FantaLandia.Messa.EditorTools
                 r.transform.rotation = Quaternion.Euler(s * 26f, 0f, 0f);
             }
             Box("Gradino della porta", g, new Vector3(VestX0 - 0.6f, 0.08f, 0f), new Vector3(1.2f, 0.16f, 5f), marble);
+            foreach (int s in new[] { -1, 1 })
+                SetSurface(Box("Pavimento atrio (angolo)", g, new Vector3(49.65f, 0.02f, s * 5.3f), new Vector3(1.5f, 0.04f, 5.4f), marble), Horror.Audio.Surface.Concrete);
             Facade(g);
             BellTower(g, new Vector3(VestX0 + 3f, 0f, 0f));
             // le acquasantiere nell'atrio, contro i muri
@@ -417,6 +419,15 @@ namespace FantaLandia.Messa.EditorTools
                 Vector3 p = Polar(RWall, mid);
                 float chord = 2f * RWall * Mathf.Sin(3.75f * Mathf.Deg2Rad) + 0.35f;
                 Quaternion rot = Quaternion.Euler(0f, Yaw(mid), 0f);
+                if (Mathf.Abs(Mathf.DeltaAngle(mid, 180f)) < 12f)
+                {
+                    // accanto al passaggio: dietro c'è l'atrio, quindi muro pieno (le vetrate si vedevano dall'atrio)
+                    Box("Muro aula (accanto all'atrio)", g, p + Vector3.up * ((StageY - 0.5f + 16.2f) * 0.5f), new Vector3(chord, 16.2f - StageY + 0.5f, 0.7f), stone)
+                        .transform.rotation = rot;
+                    var pil = Box("Pilastro", g, Polar(RWall - 0.1f, a) + Vector3.up * 9.1f, new Vector3(0.6f, 9.4f, 0.8f), stone);
+                    pil.transform.rotation = Quaternion.Euler(0f, Yaw(a), 0f);
+                    continue;
+                }
                 var low = Box("Muro aula", g, p + Vector3.up * (StageY + (4.2f - StageY) * 0.5f - 0.5f), new Vector3(chord, 4.2f - StageY + 1f, 0.7f), stone);
                 low.transform.rotation = rot;
                 var high = Box("Muro aula (sopra le vetrate)", g, p + Vector3.up * 15f, new Vector3(chord, 2.4f, 0.7f), stone);
@@ -637,7 +648,7 @@ namespace FantaLandia.Messa.EditorTools
         {
             float fx = VestX0 - 0.42f; // davanti al muro della facciata (che sporge fino a x 35,7)
             foreach (int s in new[] { -1, 1 })
-                Box("Zoccolo della facciata", g, new Vector3(VestX0 - 0.1f, 0.3f, s * 5.25f), new Vector3(0.8f, 0.6f, 6.3f), marble);
+                Box("Zoccolo della facciata", g, new Vector3(VestX0 - 0.25f, 0.3f, s * 5.25f), new Vector3(0.8f, 0.6f, 6.3f), marble);
             Box("Cornice della facciata", g, new Vector3(VestX0 - 0.15f, 10.1f, 0f), new Vector3(0.9f, 0.35f, VestHalfZ * 2f + 0.9f), marble);
             // il tetto dell'atrio scende di 0,488 m per metro dal colmo (14,1): ogni gradone del timpano resta sotto
             for (int k = 0; k < 12; k++)
@@ -799,36 +810,59 @@ namespace FantaLandia.Messa.EditorTools
         /// </summary>
         static void Curtains(Transform g)
         {
-            Material cloth = EditorAssetUtil.Mat("Messa Tenda dell'ingresso", new Color(0.42f, 0.1f, 0.12f), 0.15f);
-            Curtain(g, "Tenda della facciata", new Vector3(VestX0 + 0.05f, 3.4f, 0f), 4.2f, 3.4f, cloth);
-            Curtain(g, "Tenda tra l'atrio e l'aula", new Vector3(C.x - RWall - 0.35f, 4.8f, 0f), 8.4f, 4.8f, cloth);
+            // velluto rosso: sei toni (le pieghe), oro per la frangia, la fascia, la croce ricamata e il bastone
+            var shades = new Material[6];
+            for (int i = 0; i < shades.Length; i++)
+            {
+                float k = 0.8f + 0.2f * Mathf.Cos(i / (float)shades.Length * Mathf.PI * 2f);
+                shades[i] = EditorAssetUtil.Mat("Messa Tenda velluto " + i, new Color(0.6f * k, 0.12f * k, 0.15f * k), 0.35f);
+            }
+            Material valance = EditorAssetUtil.Mat("Messa Tenda mantovana", new Color(0.45f, 0.08f, 0.11f), 0.3f);
+            Curtain(g, "Tenda della facciata", new Vector3(VestX0 + 0.05f, 3.4f, 0f), 4.2f, 3.4f, shades, valance);
+            Curtain(g, "Tenda tra l'atrio e l'aula", new Vector3(C.x - RWall - 0.35f, 4.8f, 0f), 8.4f, 4.8f, shades, valance);
         }
 
-        static void Curtain(Transform g, string name, Vector3 top, float width, float height, Material m)
+        /// <summary>
+        /// Una tenda a strisce da 10 cm, ognuna una catena di giunti (CurtainDoor). Le pieghe: ogni striscia è un po'
+        /// avanti o indietro e di un tono diverso (un'onda ogni 60 cm); in basso la frangia d'oro, in alto una fascia
+        /// d'oro, al centro una croce ricamata; sopra, la mantovana con il bordo d'oro e il bastone.
+        /// </summary>
+        static void Curtain(Transform g, string name, Vector3 top, float width, float height, Material[] shades, Material valance)
         {
             var root = new GameObject(name);
             root.transform.SetParent(g, false);
             root.transform.SetPositionAndRotation(top, Quaternion.Euler(0f, 90f, 0f)); // la tenda si stende lungo Z del mondo
             int n = Mathf.Max(2, Mathf.RoundToInt(width / 0.1f));   // strisce strettissime (10 cm)
-            const int Segments = 24;                                 // giunti per striscia (14-20 cm l'uno): si piega in modo continuo
+            const int Segments = 24;                                 // giunti per striscia: si piega in modo continuo
             float w = width / n, seg = height / Segments;
+            float mid = (n - 1) * 0.5f;
+            int crossTop = Mathf.RoundToInt(Segments * 0.22f), crossBottom = Mathf.RoundToInt(Segments * 0.62f), crossArm = Mathf.RoundToInt(Segments * 0.34f);
             var strips = new List<Transform>();
             for (int i = 0; i < n; i++)
             {
                 var first = new GameObject("Striscia").transform;
                 first.SetParent(root.transform, false);
                 first.localPosition = new Vector3(-width * 0.5f + (i + 0.5f) * w, 0f, 0f);
+                float pleat = Mathf.Sin(i / (float)shades.Length * Mathf.PI * 2f) * 0.035f;
+                Material cloth = shades[i % shades.Length];
                 Transform joint = first;
                 for (int k = 0; k < Segments; k++)
                 {
+                    bool fringe = k == Segments - 1;
+                    bool band = k == 1;
+                    bool cross = (Mathf.Abs(i - mid) < 1.1f && k >= crossTop && k <= crossBottom)
+                                 || (Mathf.Abs(i - mid) < 4.6f && (k == crossArm || k == crossArm + 1));
                     var piece = GameObject.CreatePrimitive(PrimitiveType.Cube);
                     piece.name = "Tessuto";
                     Object.DestroyImmediate(piece.GetComponent<Collider>());
                     piece.transform.SetParent(joint, false);
-                    piece.transform.localPosition = new Vector3(0f, -seg * 0.5f, 0f);
-                    piece.transform.localScale = new Vector3(w + 0.008f, seg + 0.012f, 0.03f); // un filo sovrapposti: niente fessure piegando
-                    piece.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; // migliaia di pezzi: niente ombre
-                    piece.GetComponent<MeshRenderer>().sharedMaterial = m;
+                    piece.transform.localPosition = new Vector3(0f, -seg * 0.5f, pleat);
+                    // la frangia: più stretta e un filo più lunga
+                    piece.transform.localScale = fringe ? new Vector3(w * 0.8f, seg + 0.05f, 0.025f) : new Vector3(w + 0.008f, seg + 0.012f, 0.03f);
+                    if (fringe) piece.transform.localPosition += Vector3.down * 0.025f;
+                    var mr = piece.GetComponent<MeshRenderer>();
+                    mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; // migliaia di pezzi: niente ombre
+                    mr.sharedMaterial = fringe || band || cross ? goldM : cloth;
                     if (k == Segments - 1) break;
                     var next = new GameObject("Giunto").transform;
                     next.SetParent(joint, false);
@@ -837,6 +871,12 @@ namespace FantaLandia.Messa.EditorTools
                 }
                 strips.Add(first);
             }
+            // la mantovana (copre gli attacchi delle strisce), il suo bordo d'oro, il bastone con i pomelli
+            Part(root.transform, "Mantovana", new Vector3(0f, -0.1f, 0f), new Vector3(width + 0.3f, 0.32f, 0.16f), valance);
+            Part(root.transform, "Bordo della mantovana", new Vector3(0f, -0.27f, 0f), new Vector3(width + 0.32f, 0.04f, 0.18f), goldM);
+            Part(root.transform, "Bastone", new Vector3(0f, 0.1f, 0.09f), new Vector3(width + 0.5f, 0.06f, 0.06f), goldM);
+            foreach (int s in new[] { -1, 1 })
+                Part(root.transform, "Pomello", new Vector3(s * (width * 0.5f + 0.27f), 0.1f, 0.09f), new Vector3(0.1f, 0.1f, 0.1f), goldM);
             var c = root.AddComponent<CurtainDoor>();
             c.strips = strips.ToArray();
             c.height = height;

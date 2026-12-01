@@ -14,8 +14,8 @@ namespace FantaLandia.Messa
     {
         public float reach = 1.4f;
         public float kick = 1.6f;
-        [Tooltip("Quanto un sasso può stare di lato rispetto a dove si guarda (0 = solo dritto davanti)")]
-        public float aim = 0.15f;
+        [Tooltip("Quanto può essere lontano (in gradi) dal centro dello schermo: bisogna guardarlo")]
+        public float lookAngle = 9f;
         [Tooltip("Durata del calcio (secondi): carica, colpo, ritorno")]
         public float kickTime = 0.6f;
 
@@ -44,7 +44,10 @@ namespace FantaLandia.Messa
             look.y = 0f;
             if (look.sqrMagnitude < 1e-4f) return;
             look.Normalize();
-            float best = reach;
+            // solo il sasso che si sta guardando (vicino al centro dello schermo) e a portata di piede
+            Vector3 eye = cam != null ? cam.transform.position : feet + Vector3.up * 1.1f;
+            Vector3 view = cam != null ? cam.transform.forward : transform.forward;
+            float best = lookAngle;
             foreach (var p in pebbles)
             {
                 if (p == null) continue;
@@ -52,9 +55,11 @@ namespace FantaLandia.Messa
                 if (Mathf.Abs(d.y) > 0.6f) continue;
                 d.y = 0f;
                 float dist = d.magnitude;
-                if (dist > best || dist < 0.05f) continue;
-                if (Vector3.Dot(d / dist, look) < aim) continue;
-                best = dist;
+                if (dist > reach || dist < 0.05f) continue;
+                // i sassi piccoli e vicini ai piedi: un po' di tolleranza in più quando sono vicinissimi
+                float angle = Vector3.Angle(view, p.transform.position - eye) - Mathf.Clamp01(0.6f - dist) * 6f;
+                if (angle > best) continue;
+                best = angle;
                 target = p.GetComponent<Rigidbody>();
             }
             // il calcio: la gamba carica, colpisce a metà, torna giù; il sasso parte nel momento del colpo
