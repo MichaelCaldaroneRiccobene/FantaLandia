@@ -278,7 +278,7 @@ namespace FantaLandia.Messa.EditorTools
             Path(SetSurface(Box("Marciapiede", g, new Vector3(30f, 0.04f, 21f), new Vector3(4f, 0.08f, 34f), curb), Horror.Audio.Surface.Concrete));
             foreach (float x in new[] { 27.9f, 32.1f })
                 SetSurface(Box("Cordolo del marciapiede", g, new Vector3(x, 0.07f, 21f), new Vector3(0.22f, 0.14f, 34f), marble), Horror.Audio.Surface.Concrete);
-            Path(SetSurface(Box("Sagrato", g, new Vector3(31f, 0.041f, 0f), new Vector3(10f, 0.08f, 14f), stone), Horror.Audio.Surface.Concrete));
+            Path(SetSurface(Box("Sagrato", g, new Vector3(31f, 0.05f, 0f), new Vector3(10f, 0.1f, 14f), stone), Horror.Audio.Surface.Concrete));
 
             // i campi: grandi rettangoli di grano, mais verde, terra arata (solo colore, sopra il prato)
             // una griglia di appezzamenti da 110 m, ognuno diviso in 1-3 strisce con un bordo d'erba: non si
@@ -287,6 +287,7 @@ namespace FantaLandia.Messa.EditorTools
             const float Cell = 110f, Edge = 3f;
             var wheatRects = new List<Vector4>();
             var meadowRects = new List<Vector4>();
+            var allFields = new List<Vector4>();
             Vector3 home = new Vector3(50f, 0f, 20f);
             for (int gx = -8; gx < 8; gx++)
                 for (int gz = -8; gz < 8; gz++)
@@ -309,10 +310,11 @@ namespace FantaLandia.Messa.EditorTools
                         var f = Box("Campo", g, center, size, crop);
                         NoCollider(f);
                         f.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+                        var rect = new Vector4(center.x - size.x * 0.5f, center.z - size.z * 0.5f, center.x + size.x * 0.5f, center.z + size.z * 0.5f);
+                        allFields.Add(rect);
                         // le spighe e l'erba alta, solo sui campi vicini (lontano basta il colore)
                         if (Vector3.Distance(center, home) < 280f)
                         {
-                            var rect = new Vector4(center.x - size.x * 0.5f, center.z - size.z * 0.5f, center.x + size.x * 0.5f, center.z + size.z * 0.5f);
                             if (crop == wheat) wheatRects.Add(rect);
                             else if (crop == greenField) meadowRects.Add(rect);
                         }
@@ -340,13 +342,11 @@ namespace FantaLandia.Messa.EditorTools
             meadow.bottomColor = new Color32(52, 78, 34, 255);
             meadow.topColors = new[] { new Color32(96, 140, 58, 255), new Color32(110, 152, 64, 255), new Color32(84, 126, 50, 255) };
             meadow.seed = 23;
-            var lawn = new GameObject("Erba del prato").AddComponent<GrassField>();
+            // l'erba su tutto il prato, a livelli di dettaglio attorno alla camera (fitta vicino, rada più in là)
+            var lawn = new GameObject("Erba del prato (a blocchi attorno alla camera)").AddComponent<GrassStreamer>();
             lawn.transform.SetParent(g, false);
             lawn.material = windGrass;
-            lawn.areaMin = new Vector2(-20f, -55f);
-            lawn.areaMax = new Vector2(105f, 100f);
-            lawn.density = 3f;
-            lawn.seed = 1990;
+            lawn.excluded = allFields.ToArray();
         }
 
         /// <summary>Pali della luce di legno lungo la strada, piantati un po' storti, con i fili; quelli vicino al posteggio ronzano.</summary>
@@ -488,7 +488,7 @@ namespace FantaLandia.Messa.EditorTools
                                new Vector3(2f * RIn * Mathf.Sin(3f * Mathf.Deg2Rad) + 0.3f, 4f, RIn - RBack), marble);
                 walk.transform.rotation = rot;
                 SetSurface(walk, Horror.Audio.Surface.Concrete);
-                var earth = Box("Terra attorno all'aula", g, Polar((RIn + ROut) * 0.5f, mid) + Vector3.down * 2.04f,
+                var earth = Box("Terra attorno all'aula", g, Polar((RIn + ROut) * 0.5f, mid) + Vector3.down * 2f,
                                 new Vector3(2f * ROut * Mathf.Sin(3f * Mathf.Deg2Rad) + 0.3f, 4f, ROut - RIn), grass);
                 earth.transform.rotation = rot;
                 SetSurface(earth, Horror.Audio.Surface.Grass);
@@ -982,7 +982,7 @@ namespace FantaLandia.Messa.EditorTools
             for (float a = 100f; a < 262f; a += 14f)
             {
                 if (Mathf.Abs(Mathf.DeltaAngle(a, 180f)) < 20f) continue; // l'atrio
-                HouseKit.Place(bush, g, Polar(32.6f, a + R(-3f, 3f)) + Vector3.down * 0.04f, R(0f, 360f));
+                HouseKit.Place(bush, g, Polar(32.6f, a + R(-3f, 3f)), R(0f, 360f));
             }
         }
 
