@@ -44,12 +44,15 @@ namespace FantaLandia.Messa
             if (clapping)
             {
                 phase += Time.deltaTime * clapRate;
-                float open = 0.05f + 0.09f * Mathf.Abs(Mathf.Sin(phase));   // le mani si aprono e si richiudono
+                // le mani si aprono e si richiudono; chiuse restano a 9 cm (lo spessore di due mani: si toccano, non si compenetrano)
+                float open = 0.045f + 0.07f * Mathf.Abs(Mathf.Sin(phase));
+                Vector3 fingers = (fwd + up * 0.7f).normalized;
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    Vector3 wrist = c + right * (side * open) + fwd * 0.04f;
-                    Vector3 pole = right * side - fwd * 0.3f + Vector3.down * 0.6f;
-                    Quaternion palm = Quaternion.LookRotation(fwd, -right * side); // palmi che si guardano
+                    Vector3 wrist = c + fwd * 0.12f + up * 0.06f + right * (side * open);
+                    Vector3 pole = right * side * 1.2f + fwd * 0.2f + Vector3.down * 0.35f; // gomiti in fuori, non dentro il busto
+                    // palmo in giù, poi girato attorno alle dita di 90° verso l'altra mano
+                    Quaternion palm = Quaternion.AngleAxis(-side * 90f, fingers) * ProceduralBodyAnimator.PalmDown(side, fingers);
                     anim.SetExternalHandIK(side, wrist, pole, 1f, palm);
                 }
                 return;

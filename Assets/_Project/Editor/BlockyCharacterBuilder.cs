@@ -122,8 +122,9 @@ namespace FantaLandia.EditorTools
                 case HairStyle.Short:
                 case HairStyle.Mullet:
                 case HairStyle.Spiky:
-                    b.AddRounded(new Vector3(0f, H + 0.008f, -0.004f), new Vector3(W + 0.024f, 0.055f, D + 0.024f), h, 0.018f);
-                    if (style != HairStyle.Spiky) // il ciuffo davanti: si muove un po' camminando e girando la testa
+                    bool hat = s.outfit != null && s.outfit.hat != Hat.None; // col cappello: niente strato sopra né ciuffo
+                    if (!hat) b.AddRounded(new Vector3(0f, H + 0.008f, -0.004f), new Vector3(W + 0.024f, 0.055f, D + 0.024f), h, 0.018f);
+                    if (style != HairStyle.Spiky && !hat) // il ciuffo davanti: si muove un po' camminando e girando la testa
                         f.Piece(new Vector3(W * 0.08f, H + 0.03f, D * 0.3f - 0.03f), -12f, 10f, 12f, 70f)
                          .AddRounded(new Vector3(W * 0.08f, H + 0.03f, D * 0.3f), new Vector3(W * 0.7f, 0.04f, 0.06f), h, 0.012f);
                     b.AddRounded(new Vector3(0f, H * 0.72f, -face - 0.009f), new Vector3(W + 0.024f, H * 0.55f, 0.03f), h, 0.01f);
@@ -135,7 +136,7 @@ namespace FantaLandia.EditorTools
                     if (style == HairStyle.Mullet) // corto davanti, lungo dietro: anni '90 puri (la parte lunga oscilla)
                         f.Dyn(new Vector3(0f, H * 0.75f, -face - 0.014f))
                          .AddRounded(new Vector3(0f, H * 0.3f, -face - 0.014f), new Vector3(W * 0.9f, H * 1.0f, 0.04f), h, 0.012f);
-                    if (style == HairStyle.Spiky)
+                    if (style == HairStyle.Spiky && !hat)
                         for (int x = -2; x <= 2; x++)
                             for (int z = -1; z <= 1; z++)
                                 b.Add(new Vector3(x * W * 0.18f, H + 0.05f + ((x + z) & 1) * 0.015f, z * D * 0.28f), new Vector3(0.028f, 0.05f, 0.028f), h);

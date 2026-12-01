@@ -245,15 +245,24 @@ namespace FantaLandia.Horror.Player
             seatEyeHeight = s.height + seatEyeOffset; // all'altezza degli occhi degli altri seduti
             Vector3 p0 = transform.position, p1 = s.transform.position;
             float y0 = yaw, pi0 = pitch;
+            // 1) ci si gira di spalle al sedile, guardando avanti
+            for (float t = 0f; t < 1f;)
+            {
+                t = Mathf.Min(1f, t + Time.deltaTime / 0.45f);
+                float e = t * t * (3f - 2f * t);
+                yaw = Mathf.LerpAngle(y0, seatYaw, e);
+                pitch = Mathf.Lerp(pi0, 4f, e);
+                yield return null;
+            }
+            // 2) ci si lascia andare indietro sul sedile: gli occhi scendono, la testa si piega un attimo in avanti e torna su
             IsSeated = true;
             if (animator != null) { animator.externalSeated = true; animator.externalSeatHeight = s.height; }
             for (float t = 0f; t < 1f;)
             {
-                t = Mathf.Min(1f, t + Time.deltaTime / 1.1f);
-                float e = t * t * (3f - 2f * t);
+                t = Mathf.Min(1f, t + Time.deltaTime / 0.85f);
+                float e = t * t * t * (t * (t * 6f - 15f) + 10f);
                 transform.position = Vector3.Lerp(p0, p1, e);
-                yaw = Mathf.LerpAngle(y0, seatYaw, e);
-                pitch = Mathf.Lerp(pi0, 8f, e);
+                pitch = 4f + Mathf.Sin(Mathf.PI * t) * 9f + 4f * e;
                 yield return null;
             }
             sitting = false;
@@ -272,10 +281,14 @@ namespace FantaLandia.Horror.Player
             p1.y = p0.y;
             if (animator != null) animator.externalSeated = false;
             IsSeated = false;
+            float pi0 = pitch;
             for (float t = 0f; t < 1f;)
             {
-                t = Mathf.Min(1f, t + Time.deltaTime / 0.7f);
-                transform.position = Vector3.Lerp(p0, p1, t * t * (3f - 2f * t));
+                t = Mathf.Min(1f, t + Time.deltaTime / 0.9f);
+                float e = t * t * t * (t * (t * 6f - 15f) + 10f);
+                transform.position = Vector3.Lerp(p0, p1, e);
+                // per alzarsi ci si sporge in avanti, poi si torna dritti
+                pitch = pi0 + Mathf.Sin(Mathf.PI * Mathf.Clamp01(t * 1.3f)) * 14f;
                 yield return null;
             }
             controller.enabled = true;

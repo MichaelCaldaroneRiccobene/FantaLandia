@@ -66,6 +66,8 @@ namespace FantaLandia.Horror.Story
         public IEnumerator WalkTo(Vector3 point, Gait gait = Gait.Walk, float timeout = 20f)
         {
             StopLeaning();
+            // se si sta ancora alzando (agente spento per un attimo) aspetta di essere in piedi
+            for (float w = 0f; w < 1.5f && Motor.Agent != null && !Motor.Agent.enabled && !Motor.IsSitting; w += Time.deltaTime) yield return null;
             Motor.SetGait(gait);
             Motor.MoveTo(point, false);
             float t = 0f;

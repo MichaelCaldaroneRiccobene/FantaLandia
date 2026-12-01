@@ -130,13 +130,35 @@ namespace FantaLandia.Characters
         /// <summary>Si alza e torna sulla NavMesh nel punto indicato.</summary>
         public void StandUp(Vector3 standPosition)
         {
-            // anche se si stava ancora sedendo: interrompe il movimento e si rialza subito
+            // anche se si stava ancora sedendo: interrompe il movimento e si rialza
             if (sitRoutine != null) { StopCoroutine(sitRoutine); sitRoutine = null; }
             IsSitting = false;
-            IsSeated = false;
-            transform.position = standPosition;
+            if (!IsSeated || !gameObject.activeInHierarchy)
+            {
+                IsSeated = false;
+                transform.position = standPosition;
+                agent.enabled = true;
+                if (NavMesh.SamplePosition(standPosition, out NavMeshHit h0, 1.5f, NavMesh.AllAreas)) agent.Warp(h0.position);
+                return;
+            }
+            sitRoutine = StartCoroutine(StandRoutine(standPosition));
+        }
+
+        /// <summary>Si alza con calma: il bacino sale mentre il corpo avanza dal sedile al punto davanti, poi torna sulla NavMesh.</summary>
+        System.Collections.IEnumerator StandRoutine(Vector3 standPosition)
+        {
+            IsSeated = false; // l'animazione passa alla posa in piedi: il bacino sale piano (non di colpo)
+            Vector3 p0 = transform.position, p1 = standPosition;
+            p1.y = p0.y;
+            for (float t = 0f; t < 1f;)
+            {
+                t = Mathf.Min(1f, t + Time.deltaTime / 0.8f);
+                transform.position = Vector3.Lerp(p0, p1, Smoother(t));
+                yield return null;
+            }
             agent.enabled = true;
             if (NavMesh.SamplePosition(standPosition, out NavMeshHit hit, 1.5f, NavMesh.AllAreas)) agent.Warp(hit.position);
+            sitRoutine = null;
         }
 
         /// <summary>Svenuto: non si muove e non accetta ordini.</summary>

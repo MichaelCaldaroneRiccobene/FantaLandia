@@ -16,6 +16,8 @@ namespace FantaLandia.Horror.Interaction
         public string label = "Siediti";
         [Tooltip("Posti dello stesso gruppo (es. il salotto): se questo è occupato si cerca tra questi")]
         public string group = "salotto";
+        [Tooltip("Se > 0 il giocatore si può sedere solo stando entro questa distanza dal punto davanti al posto")]
+        public float maxFrontDistance;
 
         /// <summary>Chi è seduto qui (un personaggio, il giocatore) o null.</summary>
         public Object Occupant { get; private set; }
@@ -48,7 +50,14 @@ namespace FantaLandia.Horror.Interaction
         {
             if (!enabled || Occupant != null) return false;
             var fpc = who.GetComponent<Player.FirstPersonController>();
-            return fpc != null && !fpc.IsSeated;
+            if (fpc == null || fpc.IsSeated) return false;
+            if (maxFrontDistance > 0f)
+            {
+                Vector3 d = who.transform.position - FrontPosition;
+                d.y = 0f;
+                if (d.magnitude > maxFrontDistance) return false;
+            }
+            return true;
         }
 
         public override void Interact(Interactor who)

@@ -33,6 +33,7 @@ namespace FantaLandia.Characters.Body
         float brow, browTarget;
         float lookW;
         float headYaw, headPitch;   // dove guarda la testa adesso (si avvicina piano al bersaglio: niente scatti)
+        float headYawVel, headPitchVel;
         Vector2 wander, wanderTarget;
         float nextWander;
 
@@ -131,9 +132,9 @@ namespace FantaLandia.Characters.Body
                 float yaw = Mathf.Clamp(Mathf.Atan2(l.x, l.z) * Mathf.Rad2Deg, -70f, 70f);
                 float pitch = Mathf.Clamp(Mathf.Atan2(l.y, new Vector2(l.x, l.z).magnitude) * Mathf.Rad2Deg, -35f, 35f);
                 // la testa gira come una testa vera: parte piano, accelera, rallenta arrivando (niente scatti quando cambia bersaglio)
-                float k = 1f - Mathf.Exp(-4f * dt);
-                headYaw = Mathf.LerpAngle(headYaw, yaw, k);
-                headPitch = Mathf.Lerp(headPitch, pitch, k);
+                // molla critica: parte piano, prende velocità, rallenta arrivando (al massimo ~110° al secondo)
+                headYaw = Mathf.SmoothDampAngle(headYaw, yaw, ref headYawVel, 0.38f, 110f, dt);
+                headPitch = Mathf.SmoothDamp(headPitch, pitch, ref headPitchVel, 0.38f, 80f, dt);
                 Quaternion want = root.rotation * Quaternion.Euler(-headPitch, headYaw, 0f);
                 float w = lookW * lookW * (3f - 2f * lookW);
                 head.rotation = Quaternion.Slerp(head.rotation, want, w * 0.85f);
@@ -146,7 +147,7 @@ namespace FantaLandia.Characters.Body
                     {
                         Vector3 flat = new Vector3(dir.x, 0f, dir.z);
                         if (flat.sqrMagnitude > 0.01f)
-                            root.rotation = Quaternion.RotateTowards(root.rotation, Quaternion.LookRotation(flat), 140f * dt);
+                            root.rotation = Quaternion.RotateTowards(root.rotation, Quaternion.LookRotation(flat), 80f * dt);
                     }
                 }
             }

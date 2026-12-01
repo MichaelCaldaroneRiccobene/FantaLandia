@@ -43,7 +43,8 @@ namespace FantaLandia.Characters.Body
             Vector3 pos = hair.position;
             if (!started) { lastPos = pos; lastVel = Vector3.zero; started = true; }
             Vector3 vel = (pos - lastPos) / dt;
-            Vector3 acc = Vector3.ClampMagnitude((vel - lastVel) / dt, 40f);
+            if (vel.magnitude > 12f) { vel = Vector3.zero; lastVel = Vector3.zero; } // spostato di colpo: non è un movimento
+            Vector3 acc = Vector3.ClampMagnitude((vel - lastVel) / dt, 22f);
             lastPos = pos;
             lastVel = vel;
 

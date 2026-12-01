@@ -86,17 +86,17 @@ namespace FantaLandia.Messa.EditorTools
             dir.momCarSide = momCarSide;
             dir.buzzingPoles = buzzing.ToArray();
             dir.entranceOutside = Marker("Davanti alla porta", world, new Vector3(VestX0 - 2.5f, 0f, 0f));
-            dir.momWaitOutside = Marker("Mamma: aspetta qui dopo la messa", world, new Vector3(30.5f, 0f, 10f));
+            dir.momWaitOutside = Marker("Mamma: aspetta qui dopo la messa", world, new Vector3(24.6f, 0f, 9.4f));
             dir.friendSpots = new[]
             {
-                Marker("Jeff (sul marciapiede)", world, new Vector3(29.2f, 0f, 11.3f)),
-                Marker("Earl (sul marciapiede)", world, new Vector3(31.6f, 0f, 11.6f)),
-                Marker("Peggy (sul marciapiede)", world, new Vector3(32.3f, 0f, 9.6f)),
+                Marker("Jeff (sul prato)", world, new Vector3(23.4f, 0f, 10.6f)),
+                Marker("Earl (sul prato)", world, new Vector3(23.2f, 0f, 8.6f)),
+                Marker("Peggy (sul prato)", world, new Vector3(24.7f, 0f, 7.9f)),
             };
             var spots = new List<Transform>();
             foreach (var p in new[] { new Vector3(28f, 0f, -4f), new Vector3(27f, 0f, 4f), new Vector3(33f, 0f, -5f), new Vector3(26f, 0f, 0f),
                                       new Vector3(36f, 0f, 46f), new Vector3(44f, 0f, 50f), new Vector3(52f, 0f, 46f), new Vector3(40f, 0f, 62f),
-                                      new Vector3(50f, 0f, 60f), new Vector3(30f, 0f, 30f), new Vector3(33f, 0f, 22f), new Vector3(42f, 0f, 35f),
+                                      new Vector3(50f, 0f, 60f), new Vector3(34.6f, 0f, 28f), new Vector3(34.4f, 0f, 20f), new Vector3(42f, 0f, 35f),
                                       new Vector3(55f, 0f, 35f), new Vector3(24f, 0f, -8f), new Vector3(34f, 0f, -12f), new Vector3(58f, 0f, 55f) })
                 spots.Add(Marker("Fuori: gruppetto", world, p));
             dir.outsideSpots = spots.ToArray();
@@ -557,17 +557,17 @@ namespace FantaLandia.Messa.EditorTools
             {
                 float len = Vector3.Distance(a, b);
                 Vector3 dirV = (b - a).normalized;
-                for (float d = 0f; d <= len + 0.01f; d += 2.5f)
+                int spans = Mathf.Max(1, Mathf.RoundToInt(len / 2.5f));
+                float step = len / spans;                       // campate uguali: l'ultimo paletto cade nell'angolo
+                int gate = gapAt >= 0f ? Mathf.Clamp(Mathf.FloorToInt(gapAt / step), 0, spans - 1) : -1;
+                for (int k = 0; k <= spans; k++)
+                    Box("Paletto", g, a + dirV * (k * step) + Vector3.up * 0.6f, new Vector3(0.12f, 1.2f, 0.12f), fence);
+                for (int k = 0; k < spans; k++)
                 {
-                    if (gapAt >= 0f && Mathf.Abs(d - gapAt) < 1.4f) continue;
-                    Box("Paletto", g, a + dirV * d + Vector3.up * 0.6f, new Vector3(0.12f, 1.2f, 0.12f), fence);
-                }
-                for (float d = 0f; d < len; d += 2.5f)
-                {
-                    if (gapAt >= 0f && Mathf.Abs(d + 1.25f - gapAt) < 1.4f) continue;
+                    if (k == gate) continue; // il cancello: una campata aperta tra due paletti
                     foreach (float h in new[] { 0.5f, 1f })
                     {
-                        var rail = Box("Traversa", g, a + dirV * (d + 1.25f) + Vector3.up * h, new Vector3(0.05f, 0.1f, 2.5f), fence);
+                        var rail = Box("Traversa", g, a + dirV * ((k + 0.5f) * step) + Vector3.up * h, new Vector3(0.05f, 0.1f, step - 0.12f), fence);
                         rail.transform.rotation = Quaternion.LookRotation(dirV);
                     }
                 }
@@ -755,10 +755,11 @@ namespace FantaLandia.Messa.EditorTools
             chat.ambientDistance = 11f;
             chat.ambientInterval = new Vector2(4f, 7f);
             // una famiglia sul marciapiede: i bambini zitti, attaccati ai genitori
-            Npc(people, cast["fedele0"], "Padre (famiglia)", "fedele", new Vector3(29.2f, 0f, 30f), 200f);
-            Npc(people, cast["fedele1"], "Madre (famiglia)", "fedela", new Vector3(30.4f, 0f, 29.4f), 250f);
-            Npc(people, cast["bambino1"], "Bambina (famiglia)", "bambino", new Vector3(30.1f, 0f, 30.5f), 220f);
-            Npc(people, cast["bambino2"], "Bambino (famiglia)", "bambino", new Vector3(29.4f, 0f, 29.1f), 190f);
+            // (sul prato accanto al marciapiede, non in mezzo: lasciano passare)
+            Npc(people, cast["fedele0"], "Padre (famiglia)", "fedele", new Vector3(25.6f, 0f, 30f), 110f);
+            Npc(people, cast["fedele1"], "Madre (famiglia)", "fedela", new Vector3(26.7f, 0f, 31f), 200f);
+            Npc(people, cast["bambino1"], "Bambina (famiglia)", "bambino", new Vector3(26.5f, 0f, 29.6f), 250f);
+            Npc(people, cast["bambino2"], "Bambino (famiglia)", "bambino", new Vector3(25.4f, 0f, 31.1f), 150f);
 
             // i fedeli: le ultime file quasi vuote, le prime piene; qualche famiglia con un bambino seduto accanto
             float[] fill = { 0.04f, 0.04f, 0.05f, 0.07f, 0.1f, 0.16f, 0.28f, 0.45f, 0.7f, 0.92f };
@@ -852,6 +853,7 @@ namespace FantaLandia.Messa.EditorTools
             seat.front = front;
             seat.height = 0.45f;
             seat.label = "Siediti accanto alla mamma";
+            seat.maxFrontDistance = 0.75f; // solo stando davanti al posto, non da lontano o di lato
             seat.group = "chiesa";
             return seat;
         }

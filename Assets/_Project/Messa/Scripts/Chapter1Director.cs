@@ -126,6 +126,7 @@ namespace FantaLandia.Messa
             yield return null; // gli agenti si attivano dopo la NavMesh
             yield return null;
             SeatCongregation();
+            SmokersLookAtEachOther();
             if (fpc != null) fpc.inputLocked = true;
 
             // --- 1. il posteggio: portiere, schermo che si apre
@@ -249,9 +250,32 @@ namespace FantaLandia.Messa
             }
         }
 
+        /// <summary>
+        /// La mamma va davanti al suo posto e aspetta in piedi, girata verso il figliolo, seria: si siede solo quando
+        /// si è seduto lui.
+        /// </summary>
         IEnumerator MomSits()
         {
-            yield return Actor(marilu).SitOn(momSeat, momSeat.position + momSeat.forward * 0.7f, pewSeatHeight);
+            var mom = Actor(marilu);
+            yield return mom.WalkTo(momSeat.position + momSeat.forward * 0.7f);
+            yield return mom.FaceTowards(player.position, 0.6f);
+            var sp = marilu.GetComponent<NpcSpeaker>();
+            if (sp != null && fpc != null && fpc.cam != null) { sp.holdLook = fpc.cam.transform; sp.holdBrow = -0.8f; }
+            while (fpc != null && !fpc.IsSeated) yield return null;
+            if (sp != null) { sp.holdLook = null; sp.holdBrow = 0f; }
+            yield return new WaitForSeconds(0.4f);
+            marilu.SitDown(momSeat.position, momSeat.rotation, pewSeatHeight);
+        }
+
+        /// <summary>I fumatori davanti alla chiesa parlano tra loro: si guardano a vicenda, non il figliolo.</summary>
+        void SmokersLookAtEachOther()
+        {
+            var hank = NpcSpeaker.Find("hank");
+            var walt = NpcSpeaker.Find("walt");
+            var doris = NpcSpeaker.Find("doris");
+            if (hank != null && walt != null) hank.holdLook = walt.LookPoint;
+            if (walt != null && doris != null) walt.holdLook = doris.LookPoint;
+            if (doris != null && hank != null) doris.holdLook = hank.LookPoint;
         }
 
         /// <summary>Chi fuma davanti alla chiesa saluta mamma e figlio quando passano.</summary>
