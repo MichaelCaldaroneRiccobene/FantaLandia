@@ -93,13 +93,17 @@ namespace FantaLandia.Messa.EditorTools
             };
             dir.buzzingPoles = buzzing.ToArray();
             dir.entranceOutside = Marker("Davanti alla porta", world, new Vector3(VestX0 - 2.5f, 0f, 0f));
-            dir.momWaitOutside = Marker("Mamma: aspetta qui dopo la messa", world, new Vector3(24.6f, 0f, 9.4f));
+            // la mamma e i suoi amici in cerchio sul prato (centro, raggio 1,15 m): lei verso il sagrato, gli altri attorno
+            Vector3 ring = new Vector3(23.8f, 0f, 9f);
+            Vector3 OnRing(float deg) => ring + new Vector3(Mathf.Cos(deg * Mathf.Deg2Rad), 0f, Mathf.Sin(deg * Mathf.Deg2Rad)) * 1.15f;
+            dir.momWaitOutside = Marker("Mamma: aspetta qui dopo la messa", world, OnRing(0f));
             dir.friendSpots = new[]
             {
-                Marker("Jeff (sul prato)", world, new Vector3(23.4f, 0f, 10.6f)),
-                Marker("Earl (sul prato)", world, new Vector3(23.2f, 0f, 8.6f)),
-                Marker("Peggy (sul prato)", world, new Vector3(24.7f, 0f, 7.9f)),
+                Marker("Jeff (nel cerchio)", world, OnRing(90f)),
+                Marker("Earl (nel cerchio)", world, OnRing(180f)),
+                Marker("Peggy (nel cerchio)", world, OnRing(270f)),
             };
+            dir.chatCircleCenter = ring;
             var spots = new List<Transform>();
             foreach (var p in new[] { new Vector3(28f, 0f, -4f), new Vector3(27f, 0f, 4f), new Vector3(33f, 0f, -5f), new Vector3(26f, 0f, 0f),
                                       new Vector3(36f, 0f, 46f), new Vector3(44f, 0f, 50f), new Vector3(52f, 0f, 46f), new Vector3(40f, 0f, 62f),
@@ -855,6 +859,9 @@ namespace FantaLandia.Messa.EditorTools
         {
             var m = HorrorTestSceneBuilder.BuildNpc(parent, prefab, name, speakerId, pos, yaw);
             m.GetComponent<NpcActor>().keepPersonalSpace = false; // in chiesa nessuno dice "spazio vitale!"
+            // chi chiacchiera fuori lo guardano solo quelli del suo gruppetto; il pastore lo guarda tutta la chiesa
+            var spk = m.GetComponent<FantaLandia.Horror.Dialogue.NpcSpeaker>();
+            if (spk != null) spk.audienceRadius = speakerId == "pastore" ? 45f : 3.5f;
             var rig = m.GetComponentInChildren<BodyRig>();
             if (rig != null) rig.gameObject.AddComponent<Gestures>(); // applausi, il "vieni qui" della mamma
             // priorità diverse: tra tanti, chi incrocia qualcuno cede il passo invece di spingere (niente ingorghi)

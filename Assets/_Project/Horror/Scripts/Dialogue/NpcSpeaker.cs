@@ -14,6 +14,8 @@ namespace FantaLandia.Horror.Dialogue
         public string speakerId = "tom";
         [Tooltip("Distanza entro cui si gira verso chi parla")]
         public float listenDistance = 8f;
+        [Tooltip("Quando parlo io, si girano a guardarmi quelli entro questa distanza (il pastore: tutta la chiesa); 0 = usa la loro listenDistance")]
+        public float audienceRadius;
 
         /// <summary>
         /// La regia può bloccare lo sguardo (es. tutti fissano la creatura, o guardano Tom che fa da capo):
@@ -23,6 +25,22 @@ namespace FantaLandia.Horror.Dialogue
         [System.NonSerialized] public float holdBrow;
 
         static readonly List<NpcSpeaker> all = new List<NpcSpeaker>();
+
+        /// <summary>
+        /// Chi deve guardare chi parla nella prossima battuta (id di un personaggio, o "player"/"figliolo"/"muark" per il
+        /// giocatore); null = continua a guardare chi guardava. La regia lo imposta subito prima della battuta.
+        /// </summary>
+        public static string NextLookAt;
+
+        /// <summary>Il bersaglio di sguardo per un id (un personaggio, o la camera del giocatore).</summary>
+        public static Transform LookTargetFor(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            string l = id.ToLowerInvariant();
+            if (l == "player" || l == "figliolo" || l == "muark" || l == "giocatore") return Camera.main != null ? Camera.main.transform : null;
+            var n = Find(id);
+            return n != null ? n.LookPoint : null;
+        }
         FaceAnimator face;
         float releaseAt = -1f;
 
@@ -115,15 +133,19 @@ namespace FantaLandia.Horror.Dialogue
                     gestureEnd = Time.time + Mathf.Clamp(text.Length * 0.05f, 1.2f, 3f);
                     gestureSide = Random.value < 0.5f ? -1 : 1;
                 }
-                // parlo io: guardo il giocatore; sopracciglia secondo il tono della frase
-                face.lookTarget = player;
+                // parlo io: guardo chi mi dice la regia; altrimenti continuo a guardare chi guardavo (chi ascolta guarda me);
+                // se non guardavo nessuno, il compagno più vicino o, da solo, il giocatore
+                Transform explicitTarget = LookTargetFor(NextLookAt);
+                if (explicitTarget != null) face.lookTarget = explicitTarget;
+                else if (face.lookTarget == null || face.lookTarget == LookPoint) face.lookTarget = NearestMate(2.6f) ?? player;
                 face.SetExpression(text.Contains("?") ? 0.7f : text.Contains("!") ? 1f : text.Contains("...") ? -0.5f : 0.15f);
             }
             else
             {
                 NpcSpeaker other = Find(s.id);
                 Transform target = other != null ? other.LookPoint : player;
-                if (target != null && Vector3.Distance(target.position, transform.position) <= listenDistance)
+                float range = other != null && other.audienceRadius > 0f ? other.audienceRadius : listenDistance;
+                if (target != null && Vector3.Distance(target.position, transform.position) <= range)
                 {
                     face.lookTarget = target;
                     face.SetExpression(0f);
@@ -133,5 +155,19 @@ namespace FantaLandia.Horror.Dialogue
         }
 
         void OnEnded() => releaseAt = Time.time + 1.5f;
+
+        /// <summary>Il personaggio più vicino entro 'radius' (il compagno di chiacchiere), o null.</summary>
+        Transform NearestMate(float radius)
+        {
+            Transform best = null;
+            float bestD = radius;
+            foreach (var n in all)
+            {
+                if (n == null || n == this || !n.isActiveAndEnabled) continue;
+                float d = Vector3.Distance(n.transform.position, transform.position);
+                if (d < bestD) { bestD = d; best = n.LookPoint; }
+            }
+            return best;
+        }
     }
 }

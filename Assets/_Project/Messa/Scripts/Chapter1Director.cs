@@ -41,6 +41,7 @@ namespace FantaLandia.Messa
         public Transform entranceOutside;  // davanti alla porta della chiesa
         public Transform momWaitOutside;   // dove la mamma si ferma a chiacchierare dopo la messa
         public Transform[] friendSpots;    // Jeff, Earl, Peggy attorno a lei
+        public Vector3 chatCircleCenter;   // il centro del cerchio in cui chiacchierano
         public Transform carDoor;          // la portiera del passeggero
         public Transform organPoint;       // da dove viene la musica
         public Transform[] buzzingPoles;   // i pali vicino al posteggio
@@ -71,7 +72,7 @@ namespace FantaLandia.Messa
         public static bool PlayerInChurch { get; private set; }
 
         [Header("Sermone (segnaposto)")]
-        [Tooltip("Una riga per battuta: 'testo' (il pastore), 'id|testo' (un altro), '@risata', '@applauso', '@silenzio 3'")]
+        [Tooltip("Una riga per battuta: 'testo' (il pastore), 'id|testo' (un altro), 'id>chi|testo' (detto guardando qualcuno), '@risata', '@applauso', '@silenzio 3'")]
         [TextArea(4, 20)]
         public string sermon =
             "Fratelli, sorelle. Buongiorno.\n" +
@@ -90,13 +91,13 @@ namespace FantaLandia.Messa
         [Header("Dialogo sul posteggio (segnaposto)")]
         [TextArea(4, 20)]
         public string parkingTalk =
-            "jeff|Marilù! Che bella messa, eh?\n" +
-            "marilu|Bellissima. Il pastore oggi era ispirato.\n" +
-            "peggy|E il tuo ometto si è comportato benissimo.\n" +
-            "earl|Giustino non viene mai, eh?\n" +
-            "marilu|Lo conosci. Ha la fattoria.\n" +
+            "jeff>marilu|Marilù! Che bella messa, eh?\n" +
+            "marilu>jeff|Bellissima. Il pastore oggi era ispirato.\n" +
+            "peggy>figliolo|E il tuo ometto si è comportato benissimo.\n" +
+            "earl>marilu|Giustino non viene mai, eh?\n" +
+            "marilu>earl|Lo conosci. Ha la fattoria.\n" +
             "jeff|Prima o poi verrà anche lui.\n" +
-            "peggy|Allora ci vediamo domenica.";
+            "peggy>marilu|Allora ci vediamo domenica.";
 
         FirstPersonController fpc;
         AudioSource[] chatter;
@@ -220,12 +221,11 @@ namespace FantaLandia.Messa
 
             // --- 7. gli amici della mamma: si chiacchiera; il figliolo può ascoltare o girare per il posteggio
             for (float w = 0f; w < 25f && !FriendsArrived(); w += Time.deltaTime) yield return null;
-            foreach (var f in new[] { jeff, earl, peggy }) if (f != null) StartCoroutine(Actor(f).FaceTowards(marilu.transform.position, 0.6f));
-            yield return mom.FaceTowards(jeff != null ? jeff.transform.position : player.position, 0.6f);
-            HoldLook(marilu, jeff);
-            HoldLook(jeff, marilu); HoldLook(earl, marilu); HoldLook(peggy, marilu);
+            // in cerchio: il corpo verso il centro, la testa verso chi parla
+            foreach (var f in new[] { jeff, earl, peggy }) if (f != null) StartCoroutine(Actor(f).FaceTowards(chatCircleCenter, 0.6f));
+            yield return mom.FaceTowards(chatCircleCenter, 0.6f);
+            LookAtMate(marilu, jeff); LookAtMate(jeff, marilu); LookAtMate(earl, marilu); LookAtMate(peggy, marilu);
             yield return Chat(parkingTalk); // chiacchiere di sottofondo: il figliolo può ascoltare o andarsene
-            foreach (var f in new[] { marilu, jeff, earl, peggy }) HoldLook(f, null);
             yield return new WaitForSeconds(0.4f);
 
             // --- la fine: la mamma va alla macchina (dal marciapiede); arrivata si gira verso il figliolo e lo chiama
@@ -268,6 +268,14 @@ namespace FantaLandia.Messa
             var g = marilu.GetComponentInChildren<Gestures>();
             if (g != null) g.Beckon(1.6f);
             DialogueSystem.Bark(Speakers.Marilu, Random.value < 0.5f ? "Dai, figliolo, che si fa tardi!" : "Figliolo! Vieni, andiamo.", Eye(marilu));
+        }
+
+        /// <summary>Lo sguardo di partenza (non bloccato: poi segue chi parla).</summary>
+        static void LookAtMate(CharacterMotor m, CharacterMotor other)
+        {
+            var sp = m != null ? m.GetComponent<NpcSpeaker>() : null;
+            var o = other != null ? other.GetComponent<NpcSpeaker>() : null;
+            if (sp != null && sp.Face != null && o != null) sp.Face.lookTarget = o.LookPoint;
         }
 
         /// <summary>Blocca lo sguardo di un personaggio su un altro (null = libero).</summary>
@@ -379,9 +387,10 @@ namespace FantaLandia.Messa
             var hank = NpcSpeaker.Find("hank");
             var walt = NpcSpeaker.Find("walt");
             var doris = NpcSpeaker.Find("doris");
-            if (hank != null && walt != null) hank.holdLook = walt.LookPoint;
-            if (walt != null && doris != null) walt.holdLook = doris.LookPoint;
-            if (doris != null && hank != null) doris.holdLook = hank.LookPoint;
+            // (non bloccati: chi parla continua a guardare chi guardava, gli altri guardano lui)
+            if (hank != null && walt != null && hank.Face != null) hank.Face.lookTarget = walt.LookPoint;
+            if (walt != null && doris != null && walt.Face != null) walt.Face.lookTarget = hank != null ? hank.LookPoint : doris.LookPoint;
+            if (doris != null && hank != null && doris.Face != null) doris.Face.lookTarget = hank.LookPoint;
         }
 
         /// <summary>Chi fuma davanti alla chiesa saluta mamma e figlio quando passano.</summary>
@@ -575,13 +584,19 @@ namespace FantaLandia.Messa
                 Speaker who = Speakers.Pastore;
                 Vector3 at = pulpit;
                 int bar = line.IndexOf('|');
+                string lookAt = null;
                 if (bar > 0)
                 {
-                    who = Speakers.Find(line.Substring(0, bar));
+                    string id = line.Substring(0, bar);
+                    int gt = id.IndexOf('>');
+                    if (gt > 0) { lookAt = id.Substring(gt + 1).Trim(); id = id.Substring(0, gt).Trim(); }
+                    who = Speakers.Find(id);
                     line = line.Substring(bar + 1);
                     at = who == Speakers.Marilu ? Eye(marilu) : pulpit;
                 }
+                NpcSpeaker.NextLookAt = lookAt;
                 DialogueSystem.Bark(who, line, at);
+                NpcSpeaker.NextLookAt = null;
                 yield return Wait(2.6f + line.Length * 0.055f);
             }
         }
@@ -600,10 +615,15 @@ namespace FantaLandia.Messa
                 string line = raw.Trim();
                 int bar = line.IndexOf('|');
                 if (bar <= 0) continue;
-                string id = line.Substring(0, bar), text = line.Substring(bar + 1);
+                string id = line.Substring(0, bar), text = line.Substring(bar + 1), lookAt = null;
+                int gt = id.IndexOf('>');
+                if (gt > 0) { lookAt = id.Substring(gt + 1).Trim(); id = id.Substring(0, gt).Trim(); }
                 var sp = NpcSpeaker.Find(id);
                 Vector3 at = sp != null ? sp.EyePoint : marilu.transform.position + Vector3.up * 1.6f;
+                // chi parla guarda chi dice il copione (o chi guardava già); gli altri del cerchio guardano chi parla
+                NpcSpeaker.NextLookAt = lookAt;
                 DialogueSystem.Bark(Speakers.Find(id), text, at, true);
+                NpcSpeaker.NextLookAt = null;
                 yield return new WaitForSeconds(0.8f + text.Length * 0.045f); // botta e risposta, niente pause morte
             }
         }

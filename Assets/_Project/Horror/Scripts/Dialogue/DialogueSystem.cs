@@ -100,6 +100,9 @@ namespace FantaLandia.Horror.Dialogue
 
             public Builder Say(Speaker who, string text) { steps.Add(new Step { speaker = who, text = FantaLandia.Horror.UI.Loc.T(text) }); return this; }
 
+            /// <summary>Una battuta detta guardando qualcuno in particolare ('lookAt' = id di un personaggio, o "player").</summary>
+            public Builder Say(Speaker who, string text, string lookAt) { steps.Add(new Step { speaker = who, text = FantaLandia.Horror.UI.Loc.T(text), lookAt = lookAt }); return this; }
+
             /// <summary>
             /// Il giocatore sceglie una risposta (tasti 1/2/3); la callback riceve l'indice scelto.
             /// Con 'timeout' > 0, se non risponde entro quei secondi Muark resta zitto e la callback non viene chiamata.
@@ -130,6 +133,7 @@ namespace FantaLandia.Horror.Dialogue
 
         internal class Step
         {
+            public string lookAt;
             public Speaker speaker;
             public string text;
             public string[] options;
@@ -350,7 +354,7 @@ namespace FantaLandia.Horror.Dialogue
             insertCursor = index + 1;
             choiceStart = Time.time;
             PlayLineVoice(s);
-            if (s.options == null) LineStarted?.Invoke(s.speaker, s.text);
+            if (s.options == null) { NpcSpeaker.NextLookAt = s.lookAt; LineStarted?.Invoke(s.speaker, s.text); NpcSpeaker.NextLookAt = null; }
         }
 
         void Finish()
