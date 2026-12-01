@@ -100,7 +100,8 @@ Shader "FantaLandia/WorldTextured"
                 inputData.normalWS = n;
                 inputData.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 inputData.shadowCoord = TransformWorldToShadowCoord(i.positionWS);
-                inputData.fogCoord = i.fogFactor;
+                // la nebbia per pixel: sui blocchi enormi (prato, strada) quella dei vertici, lontanissimi, sbiancava tutto
+                inputData.fogCoord = ComputeFogFactor(TransformWorldToHClip(i.positionWS).z);
                 inputData.bakedGI = SampleSH(n);
                 inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
                 inputData.shadowMask = half4(1, 1, 1, 1);

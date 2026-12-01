@@ -716,11 +716,13 @@ namespace FantaLandia.Messa
                     if (!(x > 31.5f && Mathf.Abs(z) < 2.4f)) pts.Add(new Vector3(x, 0f, z));     // sagrato (non davanti alla porta)
             for (float x = 37f; x <= 56f; x += 1.3f)
                 for (float z = 32.6f; z <= 35.4f; z += 1.4f) pts.Add(new Vector3(x, 0f, z));     // prato lungo il lato della chiesa
-            for (float x = 24f; x <= 58f; x += 1.3f)
+            for (float x = 24f; x <= 72f; x += 1.3f)
             {
                 pts.Add(new Vector3(x, 0f, 40.2f));                                                // davanti alla prima fila di macchine
-                pts.Add(new Vector3(x, 0f, 52.2f));                                                // corsia tra le due file
-                pts.Add(new Vector3(x, 0f, 53.6f));
+                pts.Add(new Vector3(x, 0f, 51.6f));                                                // le due corsie tra le file
+                pts.Add(new Vector3(x, 0f, 53f));
+                pts.Add(new Vector3(x, 0f, 69.4f));
+                pts.Add(new Vector3(x, 0f, 70.8f));
             }
             return pts;
         }

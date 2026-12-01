@@ -62,7 +62,7 @@ namespace FantaLandia.Messa.EditorTools
             Sky();
             Ground(Group("Campi e strada", world));
             Poles(Group("Pali della luce", world), out List<Transform> buzzing);
-            Mountains(Group("Montagne (est)", world));
+            Mountains(Group("Montagne (catena a U)", world));
             var church = Group("Chiesa", world);
             var seats = Church(church, out Transform organPoint, out Transform crowd, out Transform pulpit);
             Office(church);
@@ -179,7 +179,7 @@ namespace FantaLandia.Messa.EditorTools
             wire = EditorAssetUtil.Mat("Messa Filo", new Color(0.08f, 0.08f, 0.08f), 0.3f);
             organPipe = EditorAssetUtil.Mat("Messa Canne d'organo", new Color(0.75f, 0.68f, 0.45f), 0.8f);
             candle = EditorAssetUtil.Emissive("Messa Candela", new Color(1f, 0.78f, 0.45f), 2f);
-            mountain = HouseKit.MT("Messa Montagna", "#6b7385", ProceduralTextures.Kind.Concrete, 60f, 0.05f, 0.3f);
+            mountain = HouseKit.MT("Messa Montagna", "#6b6e78", ProceduralTextures.Kind.StoneBlocks, 40f, 0.05f, 0.3f);
             snowCap = EditorAssetUtil.Mat("Messa Neve sulle cime", new Color(0.92f, 0.94f, 0.97f), 0.3f);
             birdMat = EditorAssetUtil.Mat("Messa Uccello", new Color(0.12f, 0.11f, 0.12f), 0.1f);
             AssetDatabase.SaveAssets();
@@ -258,7 +258,7 @@ namespace FantaLandia.Messa.EditorTools
         static void Ground(Transform g)
         {
             // il terreno: quattro lastre attorno all'aula della chiesa (lì dentro c'è la conca delle panche)
-            float L = 1600f;
+            float L = 3200f; // fin sotto le montagne
             SetSurface(Box("Terreno", g, new Vector3(49f - L * 0.5f, -2f, 0f), new Vector3(L, 4f, 2f * L), grass), Horror.Audio.Surface.Grass);
             SetSurface(Box("Terreno (dietro la chiesa)", g, new Vector3(96f + L * 0.5f, -2f, 0f), new Vector3(L, 4f, 2f * L), grass), Horror.Audio.Surface.Grass);
             SetSurface(Box("Terreno (nord)", g, new Vector3(72.5f, -2f, 31f + L * 0.5f), new Vector3(47f, 4f, L), grass), Horror.Audio.Surface.Grass);
@@ -272,7 +272,7 @@ namespace FantaLandia.Messa.EditorTools
             for (float z = -300f; z < 300f; z += 9f)
                 NoCollider(Box("Mezzeria", g, new Vector3(0f, 0.055f, z), new Vector3(0.14f, 0.01f, 4f), lineYellow));
             // il posteggio di ghiaia a sinistra della chiesa (a nord), con l'accesso dalla strada
-            Path(SetSurface(Box("Posteggio (ghiaia)", g, new Vector3(41f, 0.025f, 54f), new Vector3(38f, 0.05f, 32f), gravel), Horror.Audio.Surface.Gravel));
+            Path(SetSurface(Box("Posteggio (ghiaia)", g, new Vector3(49f, 0.025f, 61f), new Vector3(54f, 0.05f, 46f), gravel), Horror.Audio.Surface.Gravel));
             Path(SetSurface(Box("Accesso al posteggio", g, new Vector3(12.5f, 0.024f, 54f), new Vector3(19f, 0.048f, 8f), gravel), Horror.Audio.Surface.Gravel));
             // il marciapiede largo dal posteggio all'ingresso, e il sagrato davanti alla porta
             Path(SetSurface(Box("Marciapiede", g, new Vector3(30f, 0.04f, 21f), new Vector3(4f, 0.08f, 34f), curb), Horror.Audio.Surface.Concrete));
@@ -281,19 +281,32 @@ namespace FantaLandia.Messa.EditorTools
             Path(SetSurface(Box("Sagrato", g, new Vector3(31f, 0.041f, 0f), new Vector3(10f, 0.08f, 14f), stone), Horror.Audio.Surface.Concrete));
 
             // i campi: grandi rettangoli di grano, mais verde, terra arata (solo colore, sopra il prato)
+            // una griglia di appezzamenti da 110 m, ognuno diviso in 1-3 strisce con un bordo d'erba: non si
+            // sovrappongono mai (prima i campi uno sull'altro sfarfallavano)
             Material[] crops = { wheat, greenField, plowed, wheat, greenField };
-            for (int i = 0; i < 160; i++)
-            {
-                float x = R(-900f, 900f), z = R(-900f, 900f);
-                if (x > -15f && x < 130f && z > -50f && z < 80f) continue; // posteggio, chiesa e oratorio
-                if (Mathf.Abs(x) < 8f) continue;                         // la strada
-                float w = R(50f, 160f), d = R(40f, 140f);
-                if (x < 0f && x + w * 0.5f > -6f) w = Mathf.Max(10f, (-6f - x) * 2f);
-                if (x > 0f && x - w * 0.5f < 6f) w = Mathf.Max(10f, (x - 6f) * 2f);
-                var f = Box("Campo", g, new Vector3(x, 0.005f + i * 0.0001f, z), new Vector3(w, 0.01f, d), crops[i % crops.Length]);
-                NoCollider(f);
-                f.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
-            }
+            const float Cell = 110f, Edge = 3f;
+            for (int gx = -8; gx < 8; gx++)
+                for (int gz = -8; gz < 8; gz++)
+                {
+                    float cx0 = gx * Cell, cz0 = gz * Cell, cx1 = cx0 + Cell, cz1 = cz0 + Cell;
+                    if (cx1 > -25f && cx0 < 150f && cz1 > -70f && cz0 < 110f) continue;  // chiesa, posteggio, oratorio, alberi
+                    if (cx0 < 8f && cx1 > -8f) { if (cx0 < 0f) cx1 = -8f; else cx0 = 8f; } // lontano dalla strada
+                    if (rng.NextDouble() < 0.15) continue;                              // ogni tanto resta prato
+                    int strips = 1 + rng.Next(3);
+                    bool alongX = rng.NextDouble() < 0.5;
+                    for (int k = 0; k < strips; k++)
+                    {
+                        float a0 = alongX ? cx0 : cz0, a1 = alongX ? cx1 : cz1;
+                        float s0 = Mathf.Lerp(a0, a1, k / (float)strips) + Edge, s1 = Mathf.Lerp(a0, a1, (k + 1) / (float)strips) - Edge;
+                        float o0 = (alongX ? cz0 : cx0) + Edge, o1 = (alongX ? cz1 : cx1) - Edge;
+                        if (s1 - s0 < 4f || o1 - o0 < 4f) continue;
+                        Vector3 center = alongX ? new Vector3((s0 + s1) * 0.5f, 0.02f, (o0 + o1) * 0.5f) : new Vector3((o0 + o1) * 0.5f, 0.02f, (s0 + s1) * 0.5f);
+                        Vector3 size = alongX ? new Vector3(s1 - s0, 0.04f, o1 - o0) : new Vector3(o1 - o0, 0.04f, s1 - s0);
+                        var f = Box("Campo", g, center, size, crops[rng.Next(crops.Length)]);
+                        NoCollider(f);
+                        f.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+                    }
+                }
         }
 
         /// <summary>Pali della luce di legno lungo la strada, piantati un po' storti, con i fili; quelli vicino al posteggio ronzano.</summary>
@@ -324,23 +337,11 @@ namespace FantaLandia.Messa.EditorTools
                 }
         }
 
-        /// <summary>Le montagne a est, dietro la chiesa: grandi blocchi ruotati (creste) con la neve in cima, nella foschia.</summary>
+        /// <summary>Le montagne: una catena a U attorno alla valle (aperta a ovest), con i boschi, la roccia e la neve; la strada passa dai passi.</summary>
         static void Mountains(Transform g)
         {
-            for (int i = 0; i < 16; i++)
-            {
-                float z = -1300f + i * 170f + R(-60f, 60f);
-                float x = R(1050f, 1500f);
-                float s = R(260f, 460f);
-                var rot = Quaternion.Euler(45f, R(20f, 70f), 35f);
-                var m = Box("Montagna", g, new Vector3(x, -s * 0.25f, z), new Vector3(s, s, s * R(0.8f, 1.3f)), mountain);
-                m.transform.rotation = rot;
-                NoCollider(m);
-                // la neve: lo stesso blocco più piccolo, spostato verso la cima
-                var cap = Box("Neve", g, m.transform.position + Vector3.up * s * 0.5f, new Vector3(s, s, s) * 0.32f, snowCap);
-                cap.transform.rotation = rot;
-                NoCollider(cap);
-            }
+            Material forest = EditorAssetUtil.Mat("Messa Bosco di montagna", new Color(0.24f, 0.33f, 0.2f), 0.05f);
+            MessaTerrain.Mountains(g, forest, mountain, snowCap);
         }
 
         // ------------------------------------------------------------------ la chiesa
@@ -358,7 +359,7 @@ namespace FantaLandia.Messa.EditorTools
             Box("Soffitto atrio", g, new Vector3((VestX0 + vx1) * 0.5f, 10.2f, 0f), new Vector3(vx1 - VestX0 + 0.6f, 0.4f, VestHalfZ * 2f + 0.6f), darkWood);
             for (int s = -1; s <= 1; s += 2)
             {
-                var r = Box("Tetto atrio", g, new Vector3((VestX0 + vx1) * 0.5f, 12f, s * VestHalfZ * 0.5f), new Vector3(vx1 - VestX0 + 1.2f, 0.4f, VestHalfZ * 1.25f), roof);
+                var r = Box("Tetto atrio", g, new Vector3((VestX0 - 0.6f + vx1 - 0.5f) * 0.5f, 12f, s * VestHalfZ * 0.5f), new Vector3(vx1 - VestX0 + 0.1f, 0.4f, VestHalfZ * 1.25f), roof);
                 r.transform.rotation = Quaternion.Euler(s * 26f, 0f, 0f);
             }
             Box("Gradino della porta", g, new Vector3(VestX0 - 0.6f, 0.08f, 0f), new Vector3(1.2f, 0.16f, 5f), marble);
@@ -436,7 +437,7 @@ namespace FantaLandia.Messa.EditorTools
                                new Vector3(2f * RIn * Mathf.Sin(3f * Mathf.Deg2Rad) + 0.3f, 4f, RIn - RBack), marble);
                 walk.transform.rotation = rot;
                 SetSurface(walk, Horror.Audio.Surface.Concrete);
-                var earth = Box("Terra attorno all'aula", g, Polar((RIn + ROut) * 0.5f, mid) + Vector3.down * 2.01f,
+                var earth = Box("Terra attorno all'aula", g, Polar((RIn + ROut) * 0.5f, mid) + Vector3.down * 2.04f,
                                 new Vector3(2f * ROut * Mathf.Sin(3f * Mathf.Deg2Rad) + 0.3f, 4f, ROut - RIn), grass);
                 earth.transform.rotation = rot;
                 SetSurface(earth, Horror.Audio.Surface.Grass);
@@ -497,7 +498,7 @@ namespace FantaLandia.Messa.EditorTools
                         float chordOut = 2f * rOut * Mathf.Sin(step * 0.5f * Mathf.Deg2Rad) + 0.08f;
                         var tier = Box("Gradone " + (i + 1), g, Polar(rMid, mid) + Vector3.up * ((yTop - 9f) * 0.5f), new Vector3(chordOut, yTop + 9f, Band + 0.02f), stone);
                         tier.transform.rotation = rot;
-                        var top = Box("Pavimento gradone", g, Polar(rMid, mid) + Vector3.up * (yTop - 0.03f), new Vector3(chordOut, 0.06f, Band), wood);
+                        var top = Box("Pavimento gradone", g, Polar(rMid, mid) + Vector3.up * (yTop - 0.01f), new Vector3(chordOut, 0.06f, Band), wood);
                         top.transform.rotation = rot;
                         SetSurface(top, Horror.Audio.Surface.Wood);
                         NoCollider(top);
@@ -815,16 +816,17 @@ namespace FantaLandia.Messa.EditorTools
             carDoor = Marker("Portiera del passeggero", g, new Vector3(28.6f, 0f, 46.3f));
             momCarSide = Marker("Lato guida (la mamma aspetta qui)", g, new Vector3(31.6f, 0f, 46.6f));
             int k = 0;
-            foreach (float z in new[] { 46f, 60f })
-                for (float x = 25f; x <= 58f; x += 3.3f)
+            // quattro file (muso a sud, a nord, a sud, a nord): due corsie larghe 7 m
+            foreach (var (z, south) in new[] { (46f, true), (58f, false), (64f, true), (76f, false) })
+                for (float x = 25f; x <= 73.5f; x += 3.3f)
                 {
                     // il fermaruote davanti a ogni posto (cemento con la striscia gialla)
-                    float stopZ = z < 50f ? z - 2.75f : z + 2.75f;
+                    float stopZ = south ? z - 2.75f : z + 2.75f;
                     Box("Fermaruote", g, new Vector3(x, 0.11f, stopZ), new Vector3(1.5f, 0.12f, 0.2f), curb);
                     NoCollider(Box("Striscia del fermaruote", g, new Vector3(x, 0.172f, stopZ), new Vector3(1.2f, 0.005f, 0.2f), lineYellow));
                     if (z == 46f && Mathf.Abs(x - 30f) < 2f) continue; // il posto della mamma
-                    if (rng.NextDouble() < 0.3) continue;            // qualche posto libero
-                    Car(g, models[(k++ * 7 + rng.Next(3)) % models.Count], "Macchina", new Vector3(x + R(-0.3f, 0.3f), 0f, z + R(-0.4f, 0.4f)), (z < 50f ? 180f : 0f) + R(-5f, 5f));
+                    if (rng.NextDouble() < 0.15) continue;           // qualche posto libero
+                    Car(g, models[(k++ * 7 + rng.Next(3)) % models.Count], "Macchina", new Vector3(x + R(-0.3f, 0.3f), 0f, z + R(-0.4f, 0.4f)), (south ? 180f : 0f) + R(-5f, 5f));
                 }
         }
 
@@ -836,45 +838,87 @@ namespace FantaLandia.Messa.EditorTools
         }
 
         /// <summary>
-        /// Alberi (quelli voxel di Guys Night, più grandi) attorno al posteggio, sul prato a sud della chiesa, dietro
-        /// l'oratorio e oltre la strada; cespugli lungo i muri dell'atrio e attorno all'aula. Lontani da dove si cammina.
+        /// Gli alberi (quelli voxel di Guys Night, più grandi): file attorno al posteggio, sul prato a sud della chiesa,
+        /// attorno all'oratorio, filari lungo la strada, una cintura attorno a tutto il terreno della chiesa e tanti
+        /// boschetti sparsi nella pianura. Lontani da dove si cammina. Quelli lontani non hanno collisioni (non servono).
+        /// Cespugli lungo i muri dell'atrio e attorno all'aula.
         /// </summary>
         static void Trees(Transform g)
         {
             GameObject tree = VoxelFurniture.Get("Albero"), bush = VoxelFurniture.Get("Cespuglio");
+            // dove non devono stare: strada, posteggio e accesso, marciapiede e sagrato, chiesa, oratorio
+            bool Blocked(Vector3 p, float m) =>
+                Mathf.Abs(p.x) < 9f + m
+                || (p.x > 20f - m && p.x < 78f + m && p.z > 36f - m && p.z < 86f + m)
+                || (p.x > 0f - m && p.x < 23f + m && p.z > 48f - m && p.z < 60f + m)
+                || (p.x > 14f - m && p.x < 37f + m && p.z > -16f - m && p.z < 42f + m)
+                || (new Vector2(p.x - C.x, p.z - C.z).magnitude < 36f + m && p.x > 30f - m)
+                || (p.x > 34f - m && p.x < 100f + m && p.z > -33f - m && p.z < 33f + m)
+                || (p.x > 96f - m && p.x < 130f + m && p.z > -30f - m && p.z < 12f + m);
             var spots = new List<Vector3>();
-            for (float x = 24f; x <= 60f; x += 7f) spots.Add(new Vector3(x + R(-1f, 1f), 0f, 73.5f + R(-0.8f, 0.8f)));   // dietro il posteggio
-            for (float z = 42f; z <= 70f; z += 7f) spots.Add(new Vector3(63.5f + R(-0.8f, 0.8f), 0f, z));               // a est del posteggio
+            void Try(Vector3 p, float m) { if (!Blocked(p, m)) spots.Add(p); }
+
+            for (float x = 22f; x <= 78f; x += 5.5f) { Try(new Vector3(x + R(-1f, 1f), 0f, 88.5f + R(-0.8f, 0.8f)), 0f); Try(new Vector3(x + R(-1f, 1f), 0f, 95f + R(-1f, 1f)), 0f); }
+            for (float z = 40f; z <= 86f; z += 5.5f) Try(new Vector3(80.5f + R(-0.8f, 0.8f), 0f, z), 0f);       // a est del posteggio
+            for (float z = 62f; z <= 86f; z += 6f) Try(new Vector3(17.5f + R(-0.6f, 0.6f), 0f, z), 0f);        // a ovest, dopo l'accesso
+            for (float z = -420f; z <= 420f; z += 16f)                                                            // filari lungo la strada
+                foreach (int side in new[] { -1, 1 })
+                    if (R(0f, 1f) < 0.8f) Try(new Vector3(side * R(11f, 13f), 0f, z + R(-3f, 3f)), 0f);
+            for (float a = 0f; a < 360f; a += 4.5f)                                                               // la cintura attorno al terreno della chiesa
+            {
+                float rr = R(105f, 135f) + Mathf.Sin(a * 3f * Mathf.Deg2Rad) * 12f;
+                Try(new Vector3(55f + Mathf.Cos(a * Mathf.Deg2Rad) * rr, 0f, 20f + Mathf.Sin(a * Mathf.Deg2Rad) * rr), 0f);
+            }
+            for (int c = 0; c < 60; c++)                                                                          // boschetti nella pianura
+            {
+                Vector3 center = new Vector3(R(-750f, 950f), 0f, R(-800f, 800f));
+                int n = 5 + rng.Next(12);
+                for (int k = 0; k < n; k++)
+                {
+                    float ang = R(0f, 2f * Mathf.PI), rad = R(0f, 24f);
+                    Try(center + new Vector3(Mathf.Cos(ang) * rad, 0f, Mathf.Sin(ang) * rad), 1f);
+                }
+            }
             spots.AddRange(new[]
             {
-                new Vector3(40f, 0f, -26f), new Vector3(47f, 0f, -33f), new Vector3(56f, 0f, -41f), new Vector3(38f, 0f, -38f),
-                new Vector3(66f, 0f, -44f), new Vector3(75f, 0f, -47f), new Vector3(30f, 0f, -30f),            // prato a sud
+                new Vector3(40f, 0f, -38f), new Vector3(47f, 0f, -40f), new Vector3(56f, 0f, -41f), new Vector3(38f, 0f, -46f),
+                new Vector3(66f, 0f, -44f), new Vector3(75f, 0f, -47f), new Vector3(30f, 0f, -30f), new Vector3(24f, 0f, -24f),
                 new Vector3(133f, 0f, -20f), new Vector3(135f, 0f, -4f), new Vector3(132f, 0f, 12f), new Vector3(124f, 0f, 17f),
-                new Vector3(108f, 0f, 17f), new Vector3(102f, 0f, -33f), new Vector3(118f, 0f, -34f),         // attorno all'oratorio
-                new Vector3(88f, 0f, 40f), new Vector3(96f, 0f, 47f), new Vector3(78f, 0f, 52f),              // dietro la chiesa, a nord
-                new Vector3(-12f, 0f, -62f), new Vector3(-14f, 0f, -30f), new Vector3(-11f, 0f, 28f), new Vector3(-15f, 0f, 52f),
-                new Vector3(-12f, 0f, 85f), new Vector3(-20f, 0f, 118f), new Vector3(-26f, 0f, 6f), new Vector3(-18f, 0f, -12f), // oltre la strada
-                new Vector3(18f, 0f, 86f), new Vector3(42f, 0f, 90f), new Vector3(66f, 0f, 84f), new Vector3(12f, 0f, -42f), new Vector3(14f, 0f, -72f),
+                new Vector3(108f, 0f, 17f), new Vector3(102f, 0f, -36f), new Vector3(118f, 0f, -34f), new Vector3(88f, 0f, 40f),
+                new Vector3(96f, 0f, 47f), new Vector3(86f, 0f, 58f),
             });
+            Vector3 home = new Vector3(50f, 0f, 20f);
             foreach (var p in spots)
-                HouseKit.Place(tree, g, p, R(0f, 360f)).transform.localScale = Vector3.one * R(1.15f, 1.75f);
+            {
+                var t = HouseKit.Place(tree, g, p, R(0f, 360f));
+                t.transform.localScale = Vector3.one * R(1.1f, 1.8f);
+                if (Vector3.Distance(p, home) > 140f)
+                    foreach (var col in t.GetComponentsInChildren<Collider>()) col.enabled = false;
+            }
             for (float x = 38f; x <= 47f; x += 3f)
                 foreach (int s in new[] { -1, 1 })
                     HouseKit.Place(bush, g, new Vector3(x + R(-0.4f, 0.4f), 0f, s * 9.1f), R(0f, 360f));
             for (float a = 100f; a < 262f; a += 14f)
             {
                 if (Mathf.Abs(Mathf.DeltaAngle(a, 180f)) < 20f) continue; // l'atrio
-                HouseKit.Place(bush, g, Polar(32.6f, a + R(-3f, 3f)), R(0f, 360f));
+                HouseKit.Place(bush, g, Polar(32.6f, a + R(-3f, 3f)) + Vector3.down * 0.04f, R(0f, 360f));
             }
         }
 
         static void Stones(Transform g)
         {
-            Material m = EditorAssetUtil.Mat("Messa Sasso", new Color(0.55f, 0.53f, 0.5f), 0.1f);
-            for (int i = 0; i < 170; i++)
+            var meshes = new Mesh[MessaTerrain.RockVariants];
+            for (int k = 0; k < meshes.Length; k++) meshes[k] = MessaTerrain.Rock(k);
+            Material[] mats =
+            {
+                HouseKit.MT("Messa Sasso grigio", "#8a857c", ProceduralTextures.Kind.Concrete, 0.25f, 0.15f, 0.25f),
+                HouseKit.MT("Messa Sasso chiaro", "#a8a296", ProceduralTextures.Kind.Concrete, 0.25f, 0.2f, 0.25f),
+                HouseKit.MT("Messa Sasso bruno", "#7a6a58", ProceduralTextures.Kind.Concrete, 0.25f, 0.12f, 0.25f),
+            };
+            for (int i = 0; i < 230; i++)
             {
                 Vector3 p;
-                if (i < 80) p = new Vector3(R(23f, 59f), 0.2f, R(39f, 69f));                       // il posteggio
+                if (i < 80 || i >= 170) p = new Vector3(R(23f, 75f), 0.2f, R(39f, 83f));                       // il posteggio
                 else if (i < 95) p = new Vector3(R(4f, 22f), 0.2f, R(50.5f, 57.5f));                // l'accesso al posteggio
                 else if (i < 145)                                                                   // lungo il marciapiede, sui bordi e nell'erba accanto
                 {
@@ -882,13 +926,17 @@ namespace FantaLandia.Messa.EditorTools
                     p = new Vector3(R(0f, 1f) < 0.25f ? R(28.5f, 31.5f) : edge, 0.2f, R(3f, 38.5f));
                 }
                 else p = new Vector3(R(25.5f, 36.5f), 0.2f, R(-7.5f, 7.5f));                         // il sagrato
-                float s = R(0.07f, 0.15f);
-                var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                go.name = "Sasso";
+                float s = R(0.09f, 0.2f);
+                var go = new GameObject("Sasso");
                 go.transform.SetParent(g, false);
-                go.transform.SetPositionAndRotation(p, Quaternion.Euler(R(0f, 360f), R(0f, 360f), R(0f, 360f)));
-                go.transform.localScale = new Vector3(s, s * 0.7f, s * 1.2f);
-                go.GetComponent<MeshRenderer>().sharedMaterial = m;
+                go.transform.SetPositionAndRotation(p, Quaternion.Euler(R(-20f, 20f), R(0f, 360f), R(-20f, 20f)));
+                go.transform.localScale = Vector3.one * s;
+                Mesh rockMesh = meshes[rng.Next(meshes.Length)];
+                go.AddComponent<MeshFilter>().sharedMesh = rockMesh;
+                go.AddComponent<MeshRenderer>().sharedMaterial = mats[rng.Next(mats.Length)];
+                var col = go.AddComponent<MeshCollider>();
+                col.sharedMesh = rockMesh;
+                col.convex = true;
                 var rb = go.AddComponent<Rigidbody>();
                 rb.mass = 0.3f;
                 rb.interpolation = RigidbodyInterpolation.Interpolate;
@@ -914,8 +962,8 @@ namespace FantaLandia.Messa.EditorTools
             var surface = go.AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.Volume;
             // deve contenere anche il posteggio (fino a z 70) e la strada d'accesso: prima finiva a z 40 e là non c'era NavMesh
-            surface.center = new Vector3(47f, -2f, 16f);
-            surface.size = new Vector3(114f, 16f, 122f);
+            surface.center = new Vector3(47f, -2f, 24f);
+            surface.size = new Vector3(114f, 16f, 136f);
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             surface.layerMask = ~((1 << 2) | (1 << HorrorTestSceneBuilder.DoorLayer) | (1 << HorrorTestSceneBuilder.CharacterLayer));
             go.AddComponent<RuntimeNavMeshBaker>();
