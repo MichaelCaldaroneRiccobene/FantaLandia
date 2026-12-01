@@ -1,3 +1,4 @@
+using FantaLandia.Characters.Body;
 using FantaLandia.Core;
 using FantaLandia.Horror.Audio;
 using FantaLandia.Horror.UI;
@@ -5,29 +6,33 @@ using UnityEngine;
 
 namespace FantaLandia.Messa
 {
-    /// <summary>Un sasso del posteggio (si può calciare).</summary>
-    public class Pebble : MonoBehaviour { }
-
     /// <summary>
     /// Calciare i sassi: quando un sasso è davanti ai piedi del figliolo compare "Clic sinistro: calcia il sasso";
     /// col tasto sinistro del mouse il sasso vola via, con il rumore sulla ghiaia.
     /// </summary>
     public class StoneKicker : MonoBehaviour
     {
-        public float reach = 1.1f;
+        public float reach = 1.4f;
         public float kick = 1.6f;
         [Tooltip("Quanto un sasso può stare di lato rispetto a dove si guarda (0 = solo dritto davanti)")]
-        public float aim = 0.35f;
+        public float aim = 0.15f;
+        [Tooltip("Durata del calcio (secondi): carica, colpo, ritorno")]
+        public float kickTime = 0.6f;
 
         Pebble[] pebbles;
         Rigidbody target;
         Camera cam;
         GUIStyle style;
+        ProceduralBodyAnimator body;
+        float kickU = -1f;          // < 0: non sta calciando
+        Rigidbody kicked;
+        bool hit;
 
         void Start()
         {
             pebbles = FindObjectsByType<Pebble>(FindObjectsSortMode.None);
             cam = GetComponentInChildren<Camera>();
+            body = GetComponentInChildren<ProceduralBodyAnimator>();
         }
 
         void Update()
@@ -52,13 +57,23 @@ namespace FantaLandia.Messa
                 best = dist;
                 target = p.GetComponent<Rigidbody>();
             }
-            if (target != null && GameInput.LeftDown)
+            // il calcio: la gamba carica, colpisce a metà, torna giù; il sasso parte nel momento del colpo
+            if (kickU < 0f && target != null && GameInput.LeftDown) { kickU = 0f; kicked = target; hit = false; }
+            if (kickU >= 0f)
             {
-                Vector3 dir = (look + Vector3.up * Random.Range(0.15f, 0.35f) + Random.insideUnitSphere * 0.1f).normalized;
-                target.AddForce(dir * kick * Random.Range(0.85f, 1.2f), ForceMode.Impulse);
-                target.AddTorque(Random.insideUnitSphere * 0.15f, ForceMode.Impulse);
-                HorrorAudio.PlayAt(ChurchAudio.Pebble(), target.position, 0.4f, Random.Range(0.85f, 1.2f), 10f);
+                kickU += Time.deltaTime / kickTime;
+                if (!hit && kickU >= 0.45f && kicked != null)
+                {
+                    hit = true;
+                    Vector3 dir = (look + Vector3.up * Random.Range(0.15f, 0.35f) + Random.insideUnitSphere * 0.1f).normalized;
+                    kicked.WakeUp();
+                    kicked.AddForce(dir * kick * Random.Range(0.85f, 1.2f), ForceMode.Impulse);
+                    kicked.AddTorque(Random.insideUnitSphere * 0.15f, ForceMode.Impulse);
+                    HorrorAudio.PlayAt(ChurchAudio.Pebble(), kicked.position, 0.4f, Random.Range(0.85f, 1.2f), 10f);
+                }
+                if (kickU >= 1f) kickU = -1f;
             }
+            if (body != null) body.externalKick = kickU >= 0f ? kickU : 0f;
         }
 
         void OnGUI()

@@ -47,6 +47,10 @@ namespace FantaLandia.Characters.Body
 
         [Tooltip("Inclinazione in avanti del busto imposta dall'esterno (gradi), es. appoggiati a una ringhiera")]
         public float externalLean;
+        [Tooltip("Posa da fermo: -1 a caso (fissa per personaggio), 0 normale, 1 braccia conserte, 2 mani dietro la schiena, 3 mani in tasca, 4 mano sul fianco (lui) / mani giunte (lei)")]
+        public int idleStyle = -1;
+        [Tooltip("Un calcio con la gamba destra in corso: 0 niente, poi da 0 a 1 (lo fa avanzare chi calcia)")]
+        [System.NonSerialized] public float externalKick;
 
         [Tooltip("Seduto per volere esterno (il giocatore in prima persona non ha un CharacterMotor)")]
         public bool externalSeated;
@@ -180,6 +184,7 @@ namespace FantaLandia.Characters.Body
 
             desiredHipsLocal = hipsRest;
             lastPos = transform.position;
+            if (idleStyle < 0) idleStyle = Mathf.Abs(GetInstanceID() * 7919) % 5;
             breathPhase = Random.value * 10f;
             idleSwapTimer = Random.Range(6f, 12f);
             supportSide = Random.value < 0.5f ? -1 : 1;
@@ -449,6 +454,39 @@ namespace FantaLandia.Characters.Body
                 Add(BodyPart.Pelvis, 0f, Mathf.Sin(t * 0.4f) * 2f * idle, Mathf.Sin(t * 0.4f) * 1.5f * idle);
             }
 
+            // --- posa delle braccia da fermi (varia da persona a persona)
+            if (idle > 0.05f && idleStyle > 0 && !carryLeft && !stunned)
+            {
+                float w = idle * idle * (3f - 2f * idle);
+                Transform chestJ = rig.Joint(BodyPart.Chest);
+                Vector3 chestW = chestJ != null ? chestJ.position : hipsW + Vector3.up * 0.35f;
+                Vector3 up = Vector3.up, down = Vector3.down;
+                switch (idleStyle)
+                {
+                    case 1: // braccia conserte
+                        SetIK(2, chestW + fwd * 0.2f + right * 0.11f - up * 0.13f, -right - fwd * 0.2f + down * 0.4f, w);
+                        SetIK(3, chestW + fwd * 0.24f - right * 0.1f - up * 0.09f, right - fwd * 0.2f + down * 0.4f, w);
+                        break;
+                    case 2: // mani dietro la schiena
+                        SetIK(2, hipsW - fwd * 0.17f - right * 0.035f + up * 0.03f, -right - fwd * 0.5f + down * 0.2f, w);
+                        SetIK(3, hipsW - fwd * 0.17f + right * 0.035f + up * 0.03f, right - fwd * 0.5f + down * 0.2f, w);
+                        break;
+                    case 3: // mani in tasca
+                        for (int side = -1; side <= 1; side += 2)
+                            SetIK(side < 0 ? 2 : 3, hipsW + right * (side * (hipHalfWidth * 1.45f + 0.02f)) + fwd * 0.06f - up * 0.05f, right * side - fwd * 0.4f + down * 0.2f, w);
+                        break;
+                    case 4:
+                        if (female) // mani giunte davanti
+                        {
+                            SetIK(2, hipsW + fwd * 0.17f - right * 0.02f + up * 0.04f, -right + down * 0.3f, w);
+                            SetIK(3, hipsW + fwd * 0.17f + right * 0.02f + up * 0.04f, right + down * 0.3f, w);
+                        }
+                        else // una mano sul fianco
+                            SetIK(3, hipsW + right * (hipHalfWidth * 1.9f + 0.05f) + up * 0.06f - fwd * 0.01f, right - fwd * 0.4f + down * 0.2f, w);
+                        break;
+                }
+            }
+
             if (stunned)
             {
                 // atterraggio duro: busto giù, una mano a terra
@@ -469,6 +507,24 @@ namespace FantaLandia.Characters.Body
                 SetIK(i, f.pos + f.normal * ankleH, kneePole, 1f);
                 SetEnd(i, FootRotation(f, fwd, footYaw[i]));
             }
+            ApplyKick();
+        }
+
+        /// <summary>Il calcio (gamba destra a comando): carica indietro, scatta in avanti, torna giù.</summary>
+        void ApplyKick()
+        {
+            float u = externalKick;
+            if (u <= 0f) return;
+            float thigh = u < 0.35f ? Mathf.Lerp(0f, 26f, Smooth01(u / 0.35f)) : u < 0.6f ? Mathf.Lerp(26f, -62f, Smooth01((u - 0.35f) / 0.25f)) : Mathf.Lerp(-62f, 0f, Smooth01((u - 0.6f) / 0.4f));
+            float shin = u < 0.35f ? Mathf.Lerp(0f, 75f, Smooth01(u / 0.35f)) : u < 0.6f ? Mathf.Lerp(75f, 6f, Smooth01((u - 0.35f) / 0.25f)) : Mathf.Lerp(6f, 0f, Smooth01((u - 0.6f) / 0.4f));
+            float w = Mathf.Clamp01(Mathf.Sin(Mathf.PI * u) * 2.5f);
+            ikTargetWeight[1] *= 1f - w;           // la gamba destra la muove il calcio, non i piedi a terra
+            Rot(BodyPart.ThighR, thigh, 0f, 3f);
+            Rot(BodyPart.ShinR, shin, 0f, 0f);
+            Rot(BodyPart.FootR, 15f * w, 0f, 0f);
+            Add(BodyPart.Abdomen, -6f * w, 0f, 0f);  // il busto bilancia
+            Add(BodyPart.UpperArmL, -22f * w, 0f, -10f * w);
+            Add(BodyPart.UpperArmR, 12f * w, 0f, 12f * w);
         }
 
         float cyclePhase;

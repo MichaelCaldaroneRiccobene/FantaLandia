@@ -17,6 +17,7 @@ namespace FantaLandia.Messa
         ProceduralBodyAnimator anim;
         BodyRig rig;
         float beckonUntil, phase, clapRate, clapStartDelay, clapStopEarly;
+        float clapW, beckonW; // quanto è "dentro" il gesto (le mani ci arrivano e se ne vanno piano)
 
         void Awake()
         {
@@ -41,8 +42,11 @@ namespace FantaLandia.Messa
             float t = Time.time;
 
             bool clapping = t < ClapUntil - clapStopEarly && t > ClapUntil - 4.5f + clapStartDelay;
-            if (clapping)
+            clapW = Mathf.MoveTowards(clapW, clapping ? 1f : 0f, Time.deltaTime * 3.5f);
+            beckonW = Mathf.MoveTowards(beckonW, t < beckonUntil ? 1f : 0f, Time.deltaTime * 3f);
+            if (clapW > 0.001f)
             {
+                float cw = clapW * clapW * (3f - 2f * clapW);
                 phase += Time.deltaTime * clapRate;
                 // le mani si aprono e si richiudono; chiuse restano a 9 cm (lo spessore di due mani: si toccano, non si compenetrano)
                 float open = 0.045f + 0.07f * Mathf.Abs(Mathf.Sin(phase));
@@ -53,19 +57,20 @@ namespace FantaLandia.Messa
                     Vector3 pole = right * side * 1.2f + fwd * 0.2f + Vector3.down * 0.35f; // gomiti in fuori, non dentro il busto
                     // palmo in giù, poi girato attorno alle dita di 90° verso l'altra mano
                     Quaternion palm = Quaternion.AngleAxis(-side * 90f, fingers) * ProceduralBodyAnimator.PalmDown(side, fingers);
-                    anim.SetExternalHandIK(side, wrist, pole, 1f, palm);
+                    anim.SetExternalHandIK(side, wrist, pole, cw, palm);
                 }
                 return;
             }
 
-            if (t < beckonUntil)
+            if (beckonW > 0.001f)
             {
+                float bw = beckonW * beckonW * (3f - 2f * beckonW);
                 phase += Time.deltaTime * 7f;
                 float k = 0.5f + 0.5f * Mathf.Sin(phase);                     // avanti… e verso di sé
                 Vector3 wrist = chest.position + up * 0.12f + right * 0.2f + fwd * Mathf.Lerp(0.22f, 0.5f, k);
                 Vector3 pole = right - fwd * 0.2f + Vector3.down * 0.5f;
                 Quaternion palm = Quaternion.LookRotation(up, -fwd) * Quaternion.Euler(-60f * k, 0f, 0f); // palmo verso l'alto, dita che chiamano
-                anim.SetExternalHandIK(1, wrist, pole, 1f, palm);
+                anim.SetExternalHandIK(1, wrist, pole, bw, palm);
             }
         }
     }

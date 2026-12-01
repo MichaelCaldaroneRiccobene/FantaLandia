@@ -6,60 +6,110 @@ using UnityEngine;
 namespace FantaLandia.Messa
 {
     /// <summary>
-    /// Una porta fatta di un grande tessuto che chiude tutto il vano: è divisa in strisce appese in alto; chi passa
-    /// (il figliolo o un fedele) le scosta, e loro ondeggiano e tornano giù da sole. Non ha collisioni: ci si passa
-    /// attraverso. Le strisce le costruisce il generatore della scena (figli di questo oggetto, con il perno in alto).
-    /// Il tessuto pende lungo l'asse X locale; dall'altra parte del vano c'è +Z / −Z.
+    /// Una porta fatta di un grande tessuto che chiude tutto il vano, diviso in strisce appese in alto. Ogni striscia è
+    /// una catena di giunti (le "ossa"): chi passa la spinge dove la tocca, la parte sotto segue quella sopra con un po'
+    /// di ritardo, le strisce si aprono anche di lato e tornano giù ondeggiando. Non ha collisioni.
+    /// Il tessuto si stende lungo l'asse X locale; dall'altra parte del vano c'è +Z / −Z.
+    /// Le catene le costruisce il generatore della scena: strips[i] è il primo giunto (in alto); i giunti successivi
+    /// sono figli che si chiamano "Giunto".
     /// </summary>
     public class CurtainDoor : MonoBehaviour
     {
-        [Tooltip("Le strisce del tessuto (perni in alto)")]
         public Transform[] strips;
         public float height = 3.4f;
-        [Tooltip("Distanza a cui chi passa sposta una striscia")]
-        public float reach = 0.8f;
-        public float maxAngle = 75f;
+        [Tooltip("Distanza a cui chi passa sposta un pezzo di tessuto")]
+        public float reach = 0.75f;
+        public float maxAngle = 70f;
 
-        float[] angle, vel;
+        class Strip
+        {
+            public Transform[] joints;
+            public Vector3[] rest;        // centro di ogni pezzo a riposo, in coordinate della tenda
+            public float[] ax, vx, az, vz; // angoli assoluti (avanti/indietro e di lato) e velocità
+        }
+
+        Strip[] chains;
         readonly List<Transform> movers = new List<Transform>();
+        readonly List<Vector3> near = new List<Vector3>();
 
         void Start()
         {
-            angle = new float[strips.Length];
-            vel = new float[strips.Length];
             var fpc = FindFirstObjectByType<FirstPersonController>();
             if (fpc != null) movers.Add(fpc.transform);
             foreach (var m in FindObjectsByType<CharacterMotor>(FindObjectsSortMode.None)) movers.Add(m.transform);
+
+            chains = new Strip[strips.Length];
+            for (int i = 0; i < strips.Length; i++)
+            {
+                var list = new List<Transform>();
+                for (Transform t = strips[i]; t != null; t = NextJoint(t)) list.Add(t);
+                int n = list.Count;
+                float seg = height / n;
+                var c = new Strip { joints = list.ToArray(), rest = new Vector3[n], ax = new float[n], vx = new float[n], az = new float[n], vz = new float[n] };
+                Vector3 top = transform.InverseTransformPoint(strips[i].position);
+                for (int k = 0; k < n; k++) c.rest[k] = top + Vector3.down * (seg * (k + 0.5f));
+                chains[i] = c;
+            }
+        }
+
+        static Transform NextJoint(Transform t)
+        {
+            foreach (Transform child in t) if (child.name == "Giunto") return child;
+            return null;
         }
 
         void Update()
         {
+            if (chains == null) return;
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
-            for (int i = 0; i < strips.Length; i++)
+
+            // chi è vicino alla tenda (in coordinate della tenda): petto e gambe toccano il tessuto
+            near.Clear();
+            foreach (var m in movers)
             {
-                Transform s = strips[i];
-                if (s == null) continue;
-                // il punto a metà altezza della striscia a riposo
-                Vector3 mid = s.parent.TransformPoint(s.localPosition + Vector3.down * height * 0.5f);
-                float push = 0f;
-                foreach (var m in movers)
+                if (m == null) continue;
+                Vector3 l = transform.InverseTransformPoint(m.position);
+                if (Mathf.Abs(l.z) > reach + 0.5f || Mathf.Abs(l.x) > 6f) continue;
+                near.Add(l + Vector3.up * 0.4f);
+                near.Add(l + Vector3.up * 1.1f);
+            }
+
+            foreach (var c in chains)
+            {
+                int n = c.joints.Length;
+                float parentX = 0f, parentZ = 0f;
+                for (int k = 0; k < n; k++)
                 {
-                    if (m == null) continue;
-                    Vector3 p = m.position + Vector3.up * 0.8f;
-                    Vector3 local = transform.InverseTransformPoint(p) - transform.InverseTransformPoint(mid);
-                    if (Mathf.Abs(local.y) > height * 0.6f) continue;
-                    float flat = new Vector2(local.x, local.z).magnitude;
-                    if (flat > reach) continue;
-                    // la striscia va dalla parte opposta a chi la tocca
-                    float side = local.z >= 0f ? 1f : -1f; // una rotazione positiva su X porta il fondo verso −Z
-                    float a = side * maxAngle * (1f - flat / reach);
-                    if (Mathf.Abs(a) > Mathf.Abs(push)) push = a;
+                    float tx = 0f, tz = 0f;
+                    foreach (var p in near)
+                    {
+                        Vector3 d = p - c.rest[k];
+                        if (Mathf.Abs(d.y) > height / n + 0.4f) continue;
+                        float flat = new Vector2(d.x, d.z).magnitude;
+                        if (flat > reach) continue;
+                        float f = 1f - flat / reach;
+                        float a = (d.z >= 0f ? 1f : -1f) * maxAngle * f;          // via dalla parte opposta (X positivo: il fondo va verso −Z)
+                        float side = (d.x >= 0f ? 1f : -1f) * maxAngle * 0.45f * f; // e un po' di lato, aprendosi
+                        if (Mathf.Abs(a) > Mathf.Abs(tx)) tx = a;
+                        if (Mathf.Abs(side) > Mathf.Abs(tz)) tz = side;
+                    }
+                    // il pezzo sotto segue quello sopra (il tessuto pende dal punto in cui è stato spinto)
+                    if (k > 0)
+                    {
+                        if (Mathf.Abs(c.ax[k - 1]) * 0.92f > Mathf.Abs(tx)) tx = c.ax[k - 1] * 0.92f;
+                        if (Mathf.Abs(c.az[k - 1]) * 0.92f > Mathf.Abs(tz)) tz = c.az[k - 1] * 0.92f;
+                    }
+                    // molla smorzata: i pezzi in basso sono più morbidi (ondeggiano di più)
+                    float stiff = Mathf.Lerp(45f, 22f, k / (float)Mathf.Max(1, n - 1)), damp = Mathf.Lerp(7f, 3.5f, k / (float)Mathf.Max(1, n - 1));
+                    c.vx[k] += ((tx - c.ax[k]) * stiff - c.vx[k] * damp) * dt;
+                    c.ax[k] += c.vx[k] * dt;
+                    c.vz[k] += ((tz - c.az[k]) * stiff - c.vz[k] * damp) * dt;
+                    c.az[k] += c.vz[k] * dt;
+                    // ogni giunto ruota di quanto in più piega rispetto al pezzo sopra
+                    c.joints[k].localRotation = Quaternion.Euler(c.ax[k] - parentX, 0f, c.az[k] - parentZ);
+                    parentX = c.ax[k];
+                    parentZ = c.az[k];
                 }
-                // molla smorzata: segue la spinta, poi torna giù ondeggiando
-                float targetA = push;
-                vel[i] += ((targetA - angle[i]) * 40f - vel[i] * 6f) * dt;
-                angle[i] += vel[i] * dt;
-                s.localRotation = Quaternion.Euler(angle[i], 0f, 0f);
             }
         }
     }

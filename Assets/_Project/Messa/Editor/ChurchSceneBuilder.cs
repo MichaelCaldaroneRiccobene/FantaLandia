@@ -84,6 +84,13 @@ namespace FantaLandia.Messa.EditorTools
             dir.crowdCenter = crowd;
             dir.carDoor = carDoor;
             dir.momCarSide = momCarSide;
+            dir.sidewalk = new[]
+            {
+                Marker("Marciapiede: dal posteggio", world, new Vector3(30f, 0f, 37f)),
+                Marker("Marciapiede: metà", world, new Vector3(30f, 0f, 24f)),
+                Marker("Marciapiede: verso il sagrato", world, new Vector3(30f, 0f, 11f)),
+                Marker("Sagrato", world, new Vector3(31f, 0f, 3.5f)),
+            };
             dir.buzzingPoles = buzzing.ToArray();
             dir.entranceOutside = Marker("Davanti alla porta", world, new Vector3(VestX0 - 2.5f, 0f, 0f));
             dir.momWaitOutside = Marker("Mamma: aspetta qui dopo la messa", world, new Vector3(24.6f, 0f, 9.4f));
@@ -620,22 +627,32 @@ namespace FantaLandia.Messa.EditorTools
             var root = new GameObject(name);
             root.transform.SetParent(g, false);
             root.transform.SetPositionAndRotation(top, Quaternion.Euler(0f, 90f, 0f)); // la tenda si stende lungo Z del mondo
-            int n = Mathf.Max(2, Mathf.RoundToInt(width / 0.42f));
-            float w = width / n;
+            int n = Mathf.Max(2, Mathf.RoundToInt(width / 0.3f));   // strisce strette
+            const int Segments = 5;                                  // giunti per striscia: si piega a pezzi
+            float w = width / n, seg = height / Segments;
             var strips = new List<Transform>();
             for (int i = 0; i < n; i++)
             {
-                var pivot = new GameObject("Striscia").transform;
-                pivot.SetParent(root.transform, false);
-                pivot.localPosition = new Vector3(-width * 0.5f + (i + 0.5f) * w, 0f, 0f);
-                var cloth = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                cloth.name = "Tessuto";
-                Object.DestroyImmediate(cloth.GetComponent<Collider>());
-                cloth.transform.SetParent(pivot, false);
-                cloth.transform.localPosition = new Vector3(0f, -height * 0.5f + 0.02f, 0f);
-                cloth.transform.localScale = new Vector3(w + 0.01f, height - 0.04f, 0.04f);
-                cloth.GetComponent<MeshRenderer>().sharedMaterial = m;
-                strips.Add(pivot);
+                var first = new GameObject("Striscia").transform;
+                first.SetParent(root.transform, false);
+                first.localPosition = new Vector3(-width * 0.5f + (i + 0.5f) * w, 0f, 0f);
+                Transform joint = first;
+                for (int k = 0; k < Segments; k++)
+                {
+                    var piece = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    piece.name = "Tessuto";
+                    Object.DestroyImmediate(piece.GetComponent<Collider>());
+                    piece.transform.SetParent(joint, false);
+                    piece.transform.localPosition = new Vector3(0f, -seg * 0.5f, 0f);
+                    piece.transform.localScale = new Vector3(w + 0.012f, seg + 0.02f, 0.035f); // un filo sovrapposti: niente fessure piegando
+                    piece.GetComponent<MeshRenderer>().sharedMaterial = m;
+                    if (k == Segments - 1) break;
+                    var next = new GameObject("Giunto").transform;
+                    next.SetParent(joint, false);
+                    next.localPosition = new Vector3(0f, -seg, 0f);
+                    joint = next;
+                }
+                strips.Add(first);
             }
             var c = root.AddComponent<CurtainDoor>();
             c.strips = strips.ToArray();

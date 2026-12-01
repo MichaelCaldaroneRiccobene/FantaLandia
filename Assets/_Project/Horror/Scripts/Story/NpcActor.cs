@@ -89,6 +89,7 @@ namespace FantaLandia.Horror.Story
             dir.y = 0f;
             if (dir.sqrMagnitude < 0.001f) yield break;
             Quaternion from = transform.rotation, to = Quaternion.LookRotation(dir);
+            duration = Mathf.Max(duration, Quaternion.Angle(from, to) / 140f); // girarsi di 180° richiede più tempo che di 20°
             float t = 0f;
             while (t < 1f)
             {

@@ -8,6 +8,9 @@ using FantaLandia.Horror.Player;
 using FantaLandia.Horror.Story;
 using FantaLandia.Horror.UI;
 using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 namespace FantaLandia.Messa
 {
@@ -43,6 +46,8 @@ namespace FantaLandia.Messa
         public Transform[] buzzingPoles;   // i pali vicino al posteggio
         public Transform crowdCenter;      // dove nascono risate e applausi
         public Transform momCarSide;       // dove aspetta la mamma alla macchina (lato guida)
+        [Tooltip("Il marciapiede dal posteggio al sagrato, in ordine (la mamma e la gente camminano lì sopra)")]
+        public Transform[] sidewalk;
         [Tooltip("Il dentro della chiesa (atrio, aula, ufficio): lì i suoni di fuori non si sentono e l'organo è pieno")]
         public Bounds churchInside = new Bounds(new Vector3(66.5f, 0f, 0f), new Vector3(61f, 30f, 63f));
 
@@ -142,7 +147,7 @@ namespace FantaLandia.Messa
 
             // --- 2. davanti alla chiesa (i fumatori salutano quando passi)
             StartCoroutine(GreetingsOnTheWay());
-            yield return Lead(marilu, entranceOutside.position, 7f);
+            yield return LeadRoute(marilu, Route(true, 0.6f, entranceOutside.position), 7f);
             while (Flat(player.position, entranceOutside.position) > 3f) yield return null;
 
             // --- 3–4. dentro, ultime file: la mamma si siede, il figliolo accanto a lei
@@ -150,7 +155,8 @@ namespace FantaLandia.Messa
             TutorialHint.Show("Messa", "Siediti accanto alla mamma  (<b>E</b>)", 10f);
             while (fpc != null && !fpc.IsSeated) yield return null;
             fpc.canStandUp = false;
-            yield return new WaitForSeconds(4f);
+            TutorialHint.Show("Messa", "(Prova) <b>L</b>: salta la messa", 5f);
+            yield return Wait(4f);
 
             // --- 5. il sermone
             yield return FadeOrgan(0f, 3f);
@@ -166,7 +172,7 @@ namespace FantaLandia.Messa
             var mom = Actor(marilu);
             marilu.StandUp(momSeat.position + momSeat.forward * 0.7f);
             yield return new WaitForSeconds(1.2f);
-            yield return Lead(marilu, momWaitOutside.position, 8f);
+            yield return LeadRoute(marilu, new[] { entranceOutside.position, momWaitOutside.position }, 8f);
             while (Flat(player.position, momWaitOutside.position) > 4f) yield return null;
             DialogueSystem.Bark(Speakers.Marilu, "Aspetta qui con me, figliolo.", Eye(marilu));
             yield return mom.FaceTowards(player.position, 0.5f);
@@ -177,26 +183,25 @@ namespace FantaLandia.Messa
             yield return mom.FaceTowards(jeff != null ? jeff.transform.position : player.position, 0.6f);
             HoldLook(marilu, jeff);
             HoldLook(jeff, marilu); HoldLook(earl, marilu); HoldLook(peggy, marilu);
-            yield return Talk(parkingTalk, marilu, 500f); // il figliolo può girare per tutto il posteggio
+            yield return Chat(parkingTalk); // chiacchiere di sottofondo: il figliolo può ascoltare o andarsene
             foreach (var f in new[] { marilu, jeff, earl, peggy }) HoldLook(f, null);
             yield return new WaitForSeconds(1.5f);
 
-            // --- la fine: la mamma va alla macchina e chiama il figliolo con la mano
+            // --- la fine: la mamma va alla macchina (dal marciapiede); arrivata si gira verso il figliolo e lo chiama
             yield return mom.FaceTowards(player.position, 0.5f);
             DialogueSystem.Bark(Speakers.Marilu, "Andiamo, figliolo. A casa.", Eye(marilu));
             if (Flat(player.position, marilu.transform.position) > 5f) yield return Beckon();
             TutorialHint.Show("Messa", "Vai alla macchina", 8f);
-            marilu.SetGait(Gait.Walk);
-            marilu.MoveTo(momCarSide != null ? momCarSide.position : carDoor.position, false);
-            float nextCall = Time.time + 4f;
-            bool atCar = false;
-            while (Flat(player.position, carDoor.position) > 1.6f)
+            Vector3 carSide = momCarSide != null ? momCarSide.position : carDoor.position;
+            yield return FollowRoute(marilu, Route(false, -0.6f, carSide));
+            yield return mom.FaceTowards(player.position, 0.6f);
+            float nextCall = Time.time + 2.5f;
+            // si chiude il capitolo quando sono alla macchina tutti e due
+            while (Flat(player.position, carDoor.position) > 2.2f)
             {
-                if (!atCar && momCarSide != null && Flat(marilu.transform.position, momCarSide.position) < 0.6f) atCar = true;
-                // arrivata alla macchina, ogni tanto si gira verso il figliolo e gli fa segno di venire
-                if (atCar && Time.time > nextCall)
+                if (Time.time > nextCall)
                 {
-                    nextCall = Time.time + Random.Range(6f, 9f);
+                    nextCall = Time.time + Random.Range(6f, 8f);
                     StartCoroutine(TurnAndBeckon());
                 }
                 yield return null;
@@ -220,7 +225,7 @@ namespace FantaLandia.Messa
             yield return Actor(marilu).FaceTowards(player.position, 0.5f);
             var g = marilu.GetComponentInChildren<Gestures>();
             if (g != null) g.Beckon(1.6f);
-            if (Random.value < 0.5f) DialogueSystem.Bark(Speakers.Marilu, "Dai, figliolo, che si fa tardi!", Eye(marilu));
+            DialogueSystem.Bark(Speakers.Marilu, Random.value < 0.5f ? "Dai, figliolo, che si fa tardi!" : "Figliolo! Vieni, andiamo.", Eye(marilu));
         }
 
         /// <summary>Blocca lo sguardo di un personaggio su un altro (null = libero).</summary>
@@ -289,11 +294,54 @@ namespace FantaLandia.Messa
         }
 
         /// <summary>Un personaggio va verso 'target'; se il figliolo resta indietro si ferma e lo chiama.</summary>
-        IEnumerator Lead(CharacterMotor m, Vector3 target, float waitDistance)
+        /// <summary>
+        /// Il percorso lungo il marciapiede: 'toChurch' dal posteggio verso la chiesa (altrimenti al contrario),
+        /// spostato di 'lateral' metri di lato (+ a destra di chi va verso la chiesa), poi la meta.
+        /// </summary>
+        Vector3[] Route(bool toChurch, float lateral, Vector3 goal)
+        {
+            var pts = new List<Vector3>();
+            if (sidewalk != null && sidewalk.Length > 0)
+            {
+                // tornando indietro si parte dal tratto dopo il sagrato (niente giro inutile)
+                for (int i = toChurch ? 0 : 1; i < sidewalk.Length; i++)
+                {
+                    Transform t = sidewalk[toChurch ? i : sidewalk.Length - 1 - i];
+                    // il marciapiede va da nord (posteggio) a sud (sagrato): verso la chiesa la destra è −X
+                    pts.Add(t.position + new Vector3(toChurch ? -lateral : lateral, 0f, 0f));
+                }
+            }
+            pts.Add(goal);
+            return pts.ToArray();
+        }
+
+        /// <summary>Accompagna lungo i punti di un percorso (senza fermarsi a ogni punto), aspettando il figliolo se resta indietro.</summary>
+        IEnumerator LeadRoute(CharacterMotor m, Vector3[] points, float waitDistance)
+        {
+            for (int i = 0; i < points.Length; i++)
+                yield return Lead(m, points[i], waitDistance, i == points.Length - 1 ? 0.5f : 1.3f);
+        }
+
+        /// <summary>Cammina lungo i punti di un percorso senza fermarsi a ognuno (chi esce dalla chiesa).</summary>
+        IEnumerator FollowRoute(CharacterMotor m, Vector3[] points)
+        {
+            m.SetGait(Gait.Walk);
+            for (int i = 0; i < points.Length - 1; i++)
+            {
+                for (float t = 0f; t < 40f && Flat(m.transform.position, points[i]) > 1.4f; t += 0.25f)
+                {
+                    m.MoveTo(points[i], false);
+                    yield return new WaitForSeconds(0.25f);
+                }
+            }
+            yield return Actor(m).WalkTo(points[points.Length - 1], Gait.Walk, 60f);
+        }
+
+        IEnumerator Lead(CharacterMotor m, Vector3 target, float waitDistance, float arrive = 0.5f)
         {
             float nextCall = 0f;
             m.SetGait(Gait.Walk);
-            while (Flat(m.transform.position, target) > 0.5f)
+            while (Flat(m.transform.position, target) > arrive)
             {
                 if (player != null && Flat(player.position, m.transform.position) > waitDistance)
                 {
@@ -337,6 +385,7 @@ namespace FantaLandia.Messa
         void Update()
         {
             if (player == null) return;
+            if (!skipMass && fpc != null && fpc.IsSeated && SkipKey()) skipMass = true;
             bool inside = churchInside.Contains(player.position);
             PlayerInChurch = inside;
             OutdoorSounds.Update(inside ? 1f : 0f, inside ? 0.04f : 1f, Time.deltaTime);
@@ -350,20 +399,38 @@ namespace FantaLandia.Messa
 
         // ------------------------------------------------------------------ sermone e conversazioni
 
+        bool skipMass;
+
+        /// <summary>Un'attesa che finisce subito se si salta la messa (tasto L).</summary>
+        IEnumerator Wait(float seconds)
+        {
+            for (float t = 0f; t < seconds && !skipMass; t += Time.deltaTime) yield return null;
+        }
+
+        static bool SkipKey()
+        {
+#if ENABLE_INPUT_SYSTEM
+            return Keyboard.current != null && Keyboard.current.lKey.wasPressedThisFrame;
+#else
+            return Input.GetKeyDown(KeyCode.L);
+#endif
+        }
+
         IEnumerator Sermon()
         {
             Vector3 pulpit = Eye(pastor);
             foreach (string raw in sermon.Split('\n'))
             {
+                if (skipMass) yield break;
                 string line = raw.Trim();
                 if (line.Length == 0) continue;
-                if (line.StartsWith("@risata")) { Crowd(ChurchAudio.Laughter(), 0.8f); yield return new WaitForSeconds(3.4f); continue; }
-                if (line.StartsWith("@applauso")) { Crowd(ChurchAudio.Applause(), 0.75f); Gestures.ApplaudFor(4.5f); yield return new WaitForSeconds(4.6f); continue; }
+                if (line.StartsWith("@risata")) { Crowd(ChurchAudio.Laughter(), 0.8f); yield return Wait(3.4f); continue; }
+                if (line.StartsWith("@applauso")) { Crowd(ChurchAudio.Applause(), 0.75f); Gestures.ApplaudFor(4.5f); yield return Wait(4.6f); continue; }
                 if (line.StartsWith("@silenzio"))
                 {
                     float s = 3f;
                     float.TryParse(line.Substring(9).Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out s);
-                    yield return new WaitForSeconds(Mathf.Max(0.5f, s));
+                    yield return Wait(Mathf.Max(0.5f, s));
                     continue;
                 }
                 Speaker who = Speakers.Pastore;
@@ -376,7 +443,7 @@ namespace FantaLandia.Messa
                     at = who == Speakers.Marilu ? Eye(marilu) : pulpit;
                 }
                 DialogueSystem.Bark(who, line, at);
-                yield return new WaitForSeconds(2.6f + line.Length * 0.055f);
+                yield return Wait(2.6f + line.Length * 0.055f);
             }
         }
 
@@ -384,6 +451,22 @@ namespace FantaLandia.Messa
         {
             Vector3 p = crowdCenter != null ? crowdCenter.position : pastor.transform.position;
             HorrorAudio.PlayAt(clip, p, volume, Random.Range(0.96f, 1.04f), 90f);
+        }
+
+        /// <summary>Chiacchiere tra adulti: frasi sopra la testa di chi parla (non nei sottotitoli principali), una dopo l'altra.</summary>
+        IEnumerator Chat(string script)
+        {
+            foreach (string raw in script.Split('\n'))
+            {
+                string line = raw.Trim();
+                int bar = line.IndexOf('|');
+                if (bar <= 0) continue;
+                string id = line.Substring(0, bar), text = line.Substring(bar + 1);
+                var sp = NpcSpeaker.Find(id);
+                Vector3 at = sp != null ? sp.EyePoint : marilu.transform.position + Vector3.up * 1.6f;
+                DialogueSystem.Bark(Speakers.Find(id), text, at, true);
+                yield return new WaitForSeconds(2.4f + text.Length * 0.055f);
+            }
         }
 
         /// <summary>Conversazione "camminando": il figliolo può allontanarsi (entro 'radius' dalla mamma).</summary>
@@ -443,7 +526,9 @@ namespace FantaLandia.Messa
             if (delay > 0f) yield return new WaitForSeconds(delay);
             m.StandUp(seat.position + seat.forward * 0.7f);
             yield return new WaitForSeconds(1.3f);
-            yield return Actor(m).WalkTo(target, Gait.Walk, 90f);
+            // verso il posteggio si passa dal marciapiede (chi al centro, chi di lato); verso il sagrato si va dritti
+            if (target.z > 28f) yield return FollowRoute(m, Route(false, Random.Range(-1.3f, 1.3f), target));
+            else yield return Actor(m).WalkTo(target, Gait.Walk, 90f);
             // arrivati: si girano verso chi gli sta vicino (chiacchiere)
             yield return Actor(m).FaceTowards(target + Random.insideUnitSphere * 3f, 0.6f);
         }
