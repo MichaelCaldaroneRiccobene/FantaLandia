@@ -338,7 +338,8 @@ namespace FantaLandia.Messa.EditorTools
             }
             // muri del lato del pastore (est) e i due spigoli
             // muro dietro il pastore, con la porta dell'ufficio tutta in fondo a sinistra (guardando il pastore: a nord)
-            const float DoorZ0 = 28.2f, DoorZ1 = 29.1f, DoorH = 2.2f, WallX = C.x + 6.3f;
+            const float DoorZ0 = 28.2f, DoorZ1 = 29.1f, DoorH = 2.2f;
+            float WallX = C.x + 6.3f;
             Box("Muro dietro il pastore", g, new Vector3(WallX, (StageY + 16.2f) * 0.5f, (-RWall - 0.35f + DoorZ0) * 0.5f), new Vector3(0.7f, 16.2f - StageY, DoorZ0 + RWall + 0.35f), marble);
             Box("Muro dietro il pastore (dopo la porta)", g, new Vector3(WallX, (StageY + 16.2f) * 0.5f, (DoorZ1 + RWall + 0.35f) * 0.5f), new Vector3(0.7f, 16.2f - StageY, RWall + 0.35f - DoorZ1), marble);
             Box("Sopra la porta dell'ufficio", g, new Vector3(WallX, (StageY + DoorH + 16.2f) * 0.5f, (DoorZ0 + DoorZ1) * 0.5f), new Vector3(0.7f, 16.2f - StageY - DoorH, DoorZ1 - DoorZ0), marble);
