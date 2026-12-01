@@ -191,6 +191,7 @@ namespace FantaLandia.Messa
             while (fpc.IsSeated) yield return null;
             if (kidSeat != null) kidSeat.enabled = false; // la messa è finita: non ci si siede più
             StartCoroutine(CongregationLeaves(5f));
+            StartCoroutine(FriendsLeave(0.8f)); // gli amici della mamma escono subito dietro di lei
             var mom = Actor(marilu);
             marilu.StandUp(momSeat.position + momSeat.forward * 0.7f);
             yield return new WaitForSeconds(1.2f);
@@ -200,14 +201,14 @@ namespace FantaLandia.Messa
             yield return mom.FaceTowards(player.position, 0.5f);
 
             // --- 7. gli amici della mamma: si chiacchiera; il figliolo può ascoltare o girare per il posteggio
-            for (float w = 0f; w < 45f && !FriendsArrived(); w += Time.deltaTime) yield return null;
+            for (float w = 0f; w < 25f && !FriendsArrived(); w += Time.deltaTime) yield return null;
             foreach (var f in new[] { jeff, earl, peggy }) if (f != null) StartCoroutine(Actor(f).FaceTowards(marilu.transform.position, 0.6f));
             yield return mom.FaceTowards(jeff != null ? jeff.transform.position : player.position, 0.6f);
             HoldLook(marilu, jeff);
             HoldLook(jeff, marilu); HoldLook(earl, marilu); HoldLook(peggy, marilu);
             yield return Chat(parkingTalk); // chiacchiere di sottofondo: il figliolo può ascoltare o andarsene
             foreach (var f in new[] { marilu, jeff, earl, peggy }) HoldLook(f, null);
-            yield return new WaitForSeconds(1.5f);
+            yield return new WaitForSeconds(0.4f);
 
             // --- la fine: la mamma va alla macchina (dal marciapiede); arrivata si gira verso il figliolo e lo chiama
             yield return mom.FaceTowards(player.position, 0.5f);
@@ -532,7 +533,7 @@ namespace FantaLandia.Messa
                 var sp = NpcSpeaker.Find(id);
                 Vector3 at = sp != null ? sp.EyePoint : marilu.transform.position + Vector3.up * 1.6f;
                 DialogueSystem.Bark(Speakers.Find(id), text, at, true);
-                yield return new WaitForSeconds(2.4f + text.Length * 0.055f);
+                yield return new WaitForSeconds(0.8f + text.Length * 0.045f); // botta e risposta, niente pause morte
             }
         }
 
@@ -556,6 +557,22 @@ namespace FantaLandia.Messa
         // ------------------------------------------------------------------ l'uscita dei fedeli
 
         /// <summary>I fedeli si alzano qualche secondo dopo il figliolo, a gruppetti, ed escono sparpagliandosi fuori.</summary>
+        /// <summary>Jeff, Earl e Peggy escono subito dietro la mamma e la raggiungono fuori.</summary>
+        IEnumerator FriendsLeave(float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            var friends = new[] { jeff, earl, peggy };
+            for (int f = 0; f < friends.Length; f++)
+            {
+                var m = friends[f];
+                if (m == null || congregation == null) continue;
+                int i = System.Array.IndexOf(congregation, m);
+                if (i < 0 || friendSpots == null || f >= friendSpots.Length) continue;
+                StartCoroutine(LeaveChurch(m, congregationSeats[i], friendSpots[f].position));
+                yield return new WaitForSeconds(0.35f);
+            }
+        }
+
         IEnumerator CongregationLeaves(float delay)
         {
             yield return new WaitForSeconds(delay);
@@ -569,7 +586,7 @@ namespace FantaLandia.Messa
             {
                 int i = order[k];
                 var m = congregation[i];
-                if (m == null) continue;
+                if (m == null || m == jeff || m == earl || m == peggy) continue; // loro escono con la mamma (FriendsLeave)
                 Vector3 target;
                 int parent = congregationParent != null && i < congregationParent.Length ? congregationParent[i] : -1;
                 if (parent >= 0) continue; // i bambini escono insieme al genitore (vedi sotto)
