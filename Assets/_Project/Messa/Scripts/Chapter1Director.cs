@@ -209,10 +209,14 @@ namespace FantaLandia.Messa
             var mom = Actor(marilu);
             marilu.StandUp(momSeat.position + momSeat.forward * 0.7f);
             yield return new WaitForSeconds(1.2f);
-            yield return LeadRoute(marilu, new[] { entranceOutside.position, momWaitOutside.position }, 8f);
-            while (Flat(player.position, momWaitOutside.position) > 4f) yield return null;
-            DialogueSystem.Bark(Speakers.Marilu, "Aspetta qui con me, figliolo.", Eye(marilu));
-            yield return mom.FaceTowards(player.position, 0.5f);
+            // la mamma esce e va dai suoi amici anche se il figliolo non la segue (non lo aspetta)
+            yield return FollowRoute(marilu, new[] { entranceOutside.position, momWaitOutside.position });
+            yield return Arrive(marilu, momWaitOutside.position);
+            if (Flat(player.position, marilu.transform.position) < 8f)
+            {
+                DialogueSystem.Bark(Speakers.Marilu, "Aspetta qui con me, figliolo.", Eye(marilu));
+                yield return mom.FaceTowards(player.position, 0.5f);
+            }
 
             // --- 7. gli amici della mamma: si chiacchiera; il figliolo può ascoltare o girare per il posteggio
             for (float w = 0f; w < 25f && !FriendsArrived(); w += Time.deltaTime) yield return null;
