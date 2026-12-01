@@ -170,20 +170,22 @@ namespace FantaLandia.Messa.EditorTools
         /// </summary>
         public static Shape Child(Shape s, float k = 0.72f)
         {
-            float kw = Mathf.Lerp(1f, 0.78f, (1f - k) / 0.28f), kh = Mathf.Lerp(1f, 0.88f, (1f - k) / 0.28f);
-            s.ankleH *= k; s.shinLen *= k; s.thighLen *= k; s.hipJointDrop *= k; s.hipJointX *= kw;
+            // proporzioni da bambino: gambe e busto corti e stretti, la TESTA quasi come quella di un adulto
+            // (nei bambini la testa è grande rispetto al corpo: è questo che li fa sembrare bambini), collo corto
+            float kw = 0.76f, torso = k * 0.94f, head = 0.97f;
+            s.ankleH *= k; s.shinLen *= k * 0.96f; s.thighLen *= k * 0.96f; s.hipJointDrop *= k; s.hipJointX *= kw;
             s.thighW *= kw; s.shinW *= kw; s.footW *= kw; s.footLen *= k;
-            s.pelvisW *= kw; s.pelvisD *= kw; s.pelvisH *= k;
-            s.absW *= kw; s.absD *= kw; s.absH *= k;
-            s.chestW *= kw; s.chestD *= kw; s.chestH *= k;
-            s.shoulderX *= kw; s.shoulderDrop *= k;
+            s.pelvisW *= kw; s.pelvisD *= kw; s.pelvisH *= torso;
+            s.absW *= kw; s.absD *= kw; s.absH *= torso;
+            s.chestW *= kw * 0.95f; s.chestD *= kw; s.chestH *= torso;
+            s.shoulderX *= kw * 0.95f; s.shoulderDrop *= k;
             s.upperArmLen *= k; s.upperArmW *= kw; s.forearmLen *= k; s.forearmW *= kw; s.handLen *= k;
-            s.neckW *= kw; s.neckH *= k;
-            s.headW *= kh; s.headH *= kh; s.headD *= kh;
+            s.neckW *= kw; s.neckH *= 0.5f;
+            s.headW *= head; s.headH *= head * 0.96f; s.headD *= head;
             s.belly = 0f;
             s.beard = BeardStyle.None;
             s.child = true;               // petto piatto, viso paffuto
-            s.headW *= 1.05f;             // testa un po' più tonda
+            s.headW *= 1.04f;             // testa un po' più tonda
             return s;
         }
     }

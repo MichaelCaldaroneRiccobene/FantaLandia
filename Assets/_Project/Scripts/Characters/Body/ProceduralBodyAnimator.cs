@@ -463,10 +463,18 @@ namespace FantaLandia.Characters.Body
                 Vector3 up = Vector3.up, down = Vector3.down;
                 switch (idleStyle)
                 {
-                    case 1: // braccia conserte
-                        SetIK(2, chestW + fwd * 0.2f + right * 0.11f - up * 0.13f, -right - fwd * 0.2f + down * 0.4f, w);
-                        SetIK(3, chestW + fwd * 0.24f - right * 0.1f - up * 0.09f, right - fwd * 0.2f + down * 0.4f, w);
+                    case 1: // braccia conserte: avambracci stretti contro il petto, le mani infilate sotto il braccio opposto
+                    {
+                        float front = (rig.height * 0.06f) + 0.05f;   // appena davanti al petto (circa mezzo spessore del torace)
+                        Vector3 baseC = chestW + up * (rig.height * 0.045f);
+                        // il sinistro sopra: il polso arriva al gomito destro
+                        SetIK(2, baseC + fwd * front + right * (rig.height * 0.085f) + up * 0.02f, -right * 0.9f + down * 0.6f + fwd * 0.1f, w);
+                        SetEnd(2, PalmDown(-1, right));
+                        // il destro sotto: la mano sparisce sotto il braccio sinistro
+                        SetIK(3, baseC + fwd * (front - 0.03f) - right * (rig.height * 0.09f) - up * 0.02f, right * 0.9f + down * 0.6f + fwd * 0.1f, w);
+                        SetEnd(3, PalmDown(1, -right));
                         break;
+                    }
                     case 2: // mani dietro la schiena
                         SetIK(2, hipsW - fwd * 0.17f - right * 0.035f + up * 0.03f, -right - fwd * 0.5f + down * 0.2f, w);
                         SetIK(3, hipsW - fwd * 0.17f + right * 0.035f + up * 0.03f, right - fwd * 0.5f + down * 0.2f, w);
