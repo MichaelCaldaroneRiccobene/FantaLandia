@@ -223,6 +223,7 @@ namespace FantaLandia.Messa
             TutorialHint.Show("Messa", "Vai alla macchina", 8f);
             Vector3 carSide = momCarSide != null ? momCarSide.position : carDoor.position;
             yield return FollowRoute(marilu, Route(false, -0.6f, carSide));
+            yield return Arrive(marilu, carSide);
             yield return mom.FaceTowards(player.position, 0.6f);
             float nextCall = Time.time + 2.5f;
             // si chiude il capitolo quando sono alla macchina tutti e due
@@ -382,7 +383,12 @@ namespace FantaLandia.Messa
                     yield return new WaitForSeconds(0.25f);
                 }
             }
-            yield return Actor(m).WalkTo(points[points.Length - 1], Gait.Walk, 60f);
+            // l'ultimo punto: basta passarci vicino (la meta vera, se c'è, la fa chi chiama)
+            for (float t = 0f; t < 12f && Flat(m.transform.position, points[points.Length - 1]) > 2.5f; t += 0.25f)
+            {
+                m.MoveTo(points[points.Length - 1], false);
+                yield return new WaitForSeconds(0.25f);
+            }
         }
 
         IEnumerator Lead(CharacterMotor m, Vector3 target, float waitDistance, float arrive = 0.5f)
@@ -587,7 +593,9 @@ namespace FantaLandia.Messa
             for (int i = 0; i < congregation.Length; i++) order.Add(i);
             // le file in fondo (le ultime del vettore) escono prima: sono più vicine alla porta
             order.Sort((a, b) => b.CompareTo(a));
-            int spot = 0;
+            var free = GatherPoints();
+            Vector3 groupCenter = Vector3.zero;
+            int inGroup = 0;
             for (int k = 0; k < order.Count; k++)
             {
                 int i = order[k];
@@ -599,7 +607,13 @@ namespace FantaLandia.Messa
                 if (m == jeff && friendSpots.Length > 0) target = friendSpots[0].position;
                 else if (m == earl && friendSpots.Length > 1) target = friendSpots[1].position;
                 else if (m == peggy && friendSpots.Length > 2) target = friendSpots[2].position;
-                else target = outsideSpots[spot++ % outsideSpots.Length].position + new Vector3(Random.Range(-1.5f, 1.5f), 0f, Random.Range(-1.5f, 1.5f));
+                else
+                {
+                    // ognuno il suo posto, a gruppetti di 3-4 vicini (chiacchierano tra loro)
+                    if (inGroup == 0 && free.Count > 0) groupCenter = free[Random.Range(0, free.Count)];
+                    inGroup = (inGroup + 1) % Random.Range(3, 5);
+                    target = TakeNearest(free, groupCenter);
+                }
                 StartCoroutine(LeaveChurch(m, congregationSeats[i], target));
                 // i suoi bambini: si alzano subito dopo e gli stanno accanto
                 if (congregationParent != null)
@@ -611,14 +625,71 @@ namespace FantaLandia.Messa
             }
         }
 
+        /// <summary>
+        /// I posti dove la gente si ferma dopo la messa: sagrato (lasciando libera la porta), prato lungo la chiesa e le
+        /// corsie del posteggio (tra le file di macchine). Tanti punti a 1,2-1,3 m l'uno dall'altro: nessuno condiviso.
+        /// </summary>
+        static List<Vector3> GatherPoints()
+        {
+            var pts = new List<Vector3>();
+            for (float x = 26f; x <= 34.6f; x += 1.2f)
+                for (float z = -6f; z <= 6f; z += 1.2f)
+                    if (!(x > 31.5f && Mathf.Abs(z) < 2.4f)) pts.Add(new Vector3(x, 0f, z));     // sagrato (non davanti alla porta)
+            for (float x = 37f; x <= 56f; x += 1.3f)
+                for (float z = 32.6f; z <= 35.4f; z += 1.4f) pts.Add(new Vector3(x, 0f, z));     // prato lungo il lato della chiesa
+            for (float x = 24f; x <= 58f; x += 1.3f)
+            {
+                pts.Add(new Vector3(x, 0f, 40.2f));                                                // davanti alla prima fila di macchine
+                pts.Add(new Vector3(x, 0f, 52.2f));                                                // corsia tra le due file
+                pts.Add(new Vector3(x, 0f, 53.6f));
+            }
+            return pts;
+        }
+
+        static Vector3 TakeNearest(List<Vector3> pts, Vector3 near)
+        {
+            if (pts.Count == 0) return near + Random.insideUnitSphere.normalized * 2f;
+            int best = 0;
+            float bestD = float.MaxValue;
+            for (int i = 0; i < pts.Count; i++)
+            {
+                float d = (pts[i] - near).sqrMagnitude;
+                if (d < bestD) { bestD = d; best = i; }
+            }
+            Vector3 p = pts[best];
+            pts.RemoveAt(best);
+            return p;
+        }
+
+        /// <summary>Va verso il suo posto; se ci arriva vicino e non riesce a fare l'ultimo metro (c'è gente), si ferma lì.</summary>
+        IEnumerator Arrive(CharacterMotor m, Vector3 target)
+        {
+            m.SetGait(Gait.Walk);
+            float stuck = 0f;
+            for (float t = 0f; t < 60f; t += 0.2f)
+            {
+                float d = Flat(m.transform.position, target);
+                if (d < 0.6f) break;
+                if (d < 3f && m.CurrentSpeed < 0.25f) { stuck += 0.2f; if (stuck > 1.2f) break; } else stuck = 0f;
+                m.MoveTo(target, false);
+                yield return new WaitForSeconds(0.2f);
+            }
+            m.MoveTo(m.transform.position, false); // fermo lì
+        }
+
         IEnumerator LeaveChurch(CharacterMotor m, Transform seat, Vector3 target, float delay = 0f)
         {
             if (delay > 0f) yield return new WaitForSeconds(delay);
             m.StandUp(seat.position + seat.forward * 0.7f);
             yield return new WaitForSeconds(1.3f);
             // verso il posteggio si passa dal marciapiede (chi al centro, chi di lato); verso il sagrato si va dritti
-            if (target.z > 28f) yield return FollowRoute(m, Route(false, Random.Range(-1.3f, 1.3f), target));
-            else yield return Actor(m).WalkTo(target, Gait.Walk, 90f);
+            if (target.z > 28f)
+            {
+                var route = Route(false, Random.Range(-1.3f, 1.3f), target);
+                System.Array.Resize(ref route, route.Length - 1);          // il marciapiede...
+                if (route.Length > 0) yield return FollowRoute(m, route);   // (senza l'ultimo tratto)
+            }
+            yield return Arrive(m, target);                                 // ...e poi il proprio posto
             // arrivati: si girano verso chi gli sta vicino (chiacchiere)
             yield return Actor(m).FaceTowards(target + Random.insideUnitSphere * 3f, 0.6f);
         }
