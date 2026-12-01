@@ -121,8 +121,8 @@ namespace FantaLandia.Messa
 
         void Start()
         {
-            // camminare sull'erba "costa" quattro volte il marciapiede: si fa il giro sui percorsi invece di tagliare
-            UnityEngine.AI.NavMesh.SetAreaCost(0, 4f);
+            // camminare sull'erba "costa" otto volte il marciapiede: si fa il giro sui percorsi invece di tagliare
+            UnityEngine.AI.NavMesh.SetAreaCost(0, 8f);
             UnityEngine.AI.NavMesh.SetAreaCost(PathArea, 1f);
             fpc = FindFirstObjectByType<FirstPersonController>();
             if (fpc != null) player = fpc.transform;

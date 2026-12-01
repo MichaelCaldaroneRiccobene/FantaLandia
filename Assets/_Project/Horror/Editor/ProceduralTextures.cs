@@ -13,7 +13,8 @@ namespace FantaLandia.Horror.EditorTools
     /// </summary>
     public static class ProceduralTextures
     {
-        public enum Kind { Clapboard, Plaster, Wallpaper, Shingles, Grass, Asphalt, Slabs, Boards, VerticalBoards, CinderBlock, Brick, WoodGrain, Concrete }
+        public enum Kind { Clapboard, Plaster, Wallpaper, Shingles, Grass, Asphalt, Slabs, Boards, VerticalBoards, CinderBlock, Brick, WoodGrain, Concrete,
+                          Gravel, StoneBlocks, Marble }
 
         const string Folder = "Assets/_Project/Horror/Generated/Texture";
         static readonly Dictionary<Kind, Texture2D> cache = new Dictionary<Kind, Texture2D>();
@@ -179,6 +180,37 @@ namespace FantaLandia.Horror.EditorTools
                     float mortar = fr < 0.15f || fu < 0.05f ? 0.18f : 0f;
                     float tone = (H(Mathf.FloorToInt(cu), row, 97) - 0.5f) * 0.16f;
                     return Tint(0.5f + mortar + tone + fine * 0.06f, 1f, mortar > 0f ? 1.1f : 1f, mortar > 0f ? 1.15f : 1f);
+                }
+                case Kind.Gravel:
+                {
+                    // ghiaia: sassolini di 4 pixel con luminosità diverse, qualche fuga d'ombra tra uno e l'altro
+                    int cx = x / 4, cy = y / 4;
+                    float tone = (H(cx, cy, 111) - 0.5f) * 0.3f;
+                    float gap = (x % 4 == 0 && H(cx, cy, 113) > 0.45f) || (y % 4 == 0 && H(cx, cy, 115) > 0.45f) ? -0.13f : 0f;
+                    float big = (Fbm(u, v, 4, 117) - 0.5f) * 0.1f;
+                    return G(0.5f + tone + gap + big + fine * 0.06f);
+                }
+                case Kind.StoneBlocks:
+                {
+                    // conci di pietra: 4 file per riquadro, da 2 a 4 conci per fila, malta scura, spigoli chiari, superficie ruvida
+                    float rows = 4f, r = v * rows, fr = r - Mathf.Floor(r);
+                    int row = Mathf.FloorToInt(r);
+                    int n = 2 + (int)(H(row, 0, 121) * 2.99f);
+                    float cu = u * n + H(row, 1, 123), fu = cu - Mathf.Floor(cu);
+                    int block = Mathf.FloorToInt(cu) % n;
+                    float mortar = fr < 0.07f || fu < 0.035f ? -0.22f : 0f;
+                    float tone = (H(block, row, 125) - 0.5f) * 0.2f;
+                    float bevel = fr > 0.92f || fu > 0.975f ? 0.06f : 0f;
+                    float rough = (Fbm(u, v, 8, 127) - 0.5f) * 0.14f;
+                    return G(0.5f + mortar + tone + bevel + rough + fine * 0.07f);
+                }
+                case Kind.Marble:
+                {
+                    // marmo: lastre da mezzo riquadro con venature morbide
+                    float vein = Mathf.Abs(Mathf.Sin((2f * u + v) * 6.2832f + Fbm(u, v, 4, 131) * 5f));
+                    float line = vein < 0.06f ? -0.14f : vein < 0.15f ? -0.05f : 0f;
+                    float slab = Mathf.Repeat(u * 2f, 1f) < 0.012f || Mathf.Repeat(v * 2f, 1f) < 0.012f ? -0.1f : 0f;
+                    return G(0.55f + line + slab + (Fbm(u, v, 6, 133) - 0.5f) * 0.06f + fine * 0.02f);
                 }
                 case Kind.WoodGrain:
                 default:
