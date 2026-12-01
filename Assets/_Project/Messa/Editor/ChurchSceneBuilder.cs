@@ -905,6 +905,8 @@ namespace FantaLandia.Messa.EditorTools
             model.name = "Corpo";
             model.transform.SetParent(root.transform, false);
 
+            var anim = model.GetComponent<ProceduralBodyAnimator>();
+            if (anim != null) anim.idleStyle = 0; // il figliolo: braccia lungo i fianchi (le pose sono per gli altri)
             var fpc = root.AddComponent<FirstPersonController>();
             fpc.cam = cam;
             fpc.body = model.GetComponent<BodyRig>();
