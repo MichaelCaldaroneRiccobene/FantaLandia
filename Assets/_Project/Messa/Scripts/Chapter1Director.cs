@@ -54,6 +54,13 @@ namespace FantaLandia.Messa
         [Tooltip("Dove la gente si raduna dopo la messa: lì si sente il brusio delle chiacchiere (più gente, più forte)")]
         public Vector3[] chatterSpots = { new Vector3(29f, 1.4f, 0f), new Vector3(30f, 1.4f, 24f), new Vector3(44f, 1.4f, 52f) };
 
+        [Header("Apertura (inquadratura dall'alto con il titolo)")]
+        public bool showIntro = true;
+        public float introSeconds = 14f;
+        public Vector3 introFrom = new Vector3(-22f, 50f, 128f), introTo = new Vector3(2f, 38f, 102f);
+        public Vector3 introLook = new Vector3(62f, 0f, 10f);
+        public string chapterTitle = "CAPITOLO 1", chapterSubtitle = "La Chiesa";
+
         [Tooltip("Oltre questa X si è passata la seconda tenda (dentro l'aula)")]
         public float hallEntranceX = 49.4f;
 
@@ -161,6 +168,7 @@ namespace FantaLandia.Messa
             SeatCongregation();
             SmokersLookAtEachOther();
             if (fpc != null) fpc.inputLocked = true;
+            if (showIntro) yield return Intro();
 
             // --- 1. il posteggio: portiere, schermo che si apre
             HorrorAudio.Play2D(ChurchAudio.CarDoor(), 0.7f);
@@ -266,6 +274,53 @@ namespace FantaLandia.Messa
             var o = other != null ? other.GetComponent<NpcSpeaker>() : null;
             sp.holdLook = o != null ? o.LookPoint : null;
             sp.holdBrow = 0f;
+        }
+
+        Font pixelFont;
+        float titleAlpha;
+        float introFade;
+
+        /// <summary>
+        /// L'apertura: la chiesa vista dall'alto con un lento movimento di camera (per mostrarne l'architettura), la
+        /// musica drammatica, "CAPITOLO 1" e sotto "La Chiesa" con il font pixelato; poi nero e si comincia.
+        /// Spazio la salta.
+        /// </summary>
+        IEnumerator Intro()
+        {
+            if (fpc == null || fpc.cam == null) yield break;
+            pixelFont = Resources.Load<Font>("Fonts/PressStart2P-Regular");
+            Transform cam = fpc.cam.transform;
+            fpc.enabled = false; // la camera la muove l'apertura
+            var music = HorrorAudio.CreateLoop(transform, ChurchAudio.DramaticIntro(), 0.8f * GameSettings.Music, false);
+            music.loop = false;
+            music.Play();
+            fade = 1f;
+            for (float t = 0f; t < introSeconds; t += Time.deltaTime)
+            {
+                float u = t / introSeconds;
+                float e = u * u * (3f - 2f * u);
+                cam.position = Vector3.Lerp(introFrom, introTo, e);
+                cam.rotation = Quaternion.LookRotation(introLook - cam.position);
+                fade = Mathf.Clamp01(1f - t / 2f) + Mathf.Clamp01((t - (introSeconds - 1.5f)) / 1.5f); // dal nero... e di nuovo nero
+                titleAlpha = Mathf.Clamp01((t - 2.2f) / 1.5f) * Mathf.Clamp01((introSeconds - 2.2f - t) / 1.2f);
+                if (SkipIntroKey()) break;
+                yield return null;
+            }
+            titleAlpha = 0f;
+            fade = 1f;
+            for (float t = 0f; t < 0.6f && music.volume > 0f; t += Time.deltaTime) { music.volume = Mathf.Lerp(0.8f * GameSettings.Music, 0f, t / 0.6f); yield return null; }
+            music.Stop();
+            fpc.enabled = true; // la camera torna agli occhi del figliolo
+            yield return new WaitForSeconds(0.4f);
+        }
+
+        static bool SkipIntroKey()
+        {
+#if ENABLE_INPUT_SYSTEM
+            return Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
+#else
+            return Input.GetKeyDown(KeyCode.Space);
+#endif
         }
 
         /// <summary>I fedeli sono già seduti quando si arriva (i più vicini al pastore sono le file piene).</summary>
@@ -696,8 +751,29 @@ namespace FantaLandia.Messa
 
         // ------------------------------------------------------------------ schermo
 
+        /// <summary>"CAPITOLO 1" grande e sotto "La Chiesa", con il font pixelato e un'ombra netta.</summary>
+        void DrawTitle()
+        {
+            GUI.depth = -60;
+            float h = Screen.height;
+            var big = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(h * 0.065f), alignment = TextAnchor.MiddleCenter, font = pixelFont };
+            var small = new GUIStyle(big) { fontSize = Mathf.RoundToInt(h * 0.03f) };
+            var r1 = new Rect(0f, h * 0.36f, Screen.width, h * 0.12f);
+            var r2 = new Rect(0f, h * 0.48f, Screen.width, h * 0.07f);
+            float off = Mathf.Max(2f, h * 0.004f);
+            GUI.color = new Color(0f, 0f, 0f, 0.85f * titleAlpha);
+            GUI.Label(new Rect(r1.x + off, r1.y + off, r1.width, r1.height), chapterTitle, big);
+            GUI.Label(new Rect(r2.x + off, r2.y + off, r2.width, r2.height), chapterSubtitle, small);
+            GUI.color = new Color(1f, 0.97f, 0.9f, titleAlpha);
+            GUI.Label(r1, chapterTitle, big);
+            GUI.color = new Color(0.85f, 0.82f, 0.75f, titleAlpha);
+            GUI.Label(r2, chapterSubtitle, small);
+            GUI.color = Color.white;
+        }
+
         void OnGUI()
         {
+            if (titleAlpha > 0.001f) DrawTitle();
             if (fade <= 0.001f && string.IsNullOrEmpty(endTitle)) return;
             GUI.depth = -50;
             GUI.color = new Color(0f, 0f, 0f, fade);

@@ -264,6 +264,48 @@ namespace FantaLandia.Messa
             return clip;
         }
 
+        /// <summary>
+        /// La musica drammatica dell'apertura (segnaposto, circa 14 secondi): un bordone basso di archi in re minore che
+        /// cresce, colpi di timpano lenti, un accordo dissonante che sale verso la fine e si spegne.
+        /// </summary>
+        public static AudioClip DramaticIntro()
+        {
+            return Build("Apertura drammatica", 14f, (d, r) =>
+            {
+                float len = d.Length / (float)Rate;
+                // archi: re basso + la + fa (re minore), più tardi un si bemolle che stride; sega filtrata, vibrato lento
+                var voices = new (float f, float start, float amp)[] { (73.4f, 0f, 1f), (110f, 0.5f, 0.7f), (87.3f, 2f, 0.6f), (146.8f, 4f, 0.5f), (174.6f, 7f, 0.45f), (233.1f, 9.5f, 0.4f), (220f, 9.5f, 0.35f) };
+                foreach (var v in voices)
+                {
+                    float ph = (float)r.NextDouble(), lp = 0f;
+                    for (int i = (int)(v.start * Rate); i < d.Length; i++)
+                    {
+                        float t = i / (float)Rate;
+                        float vib = 1f + 0.004f * Mathf.Sin(2f * Mathf.PI * 5f * t + v.f);
+                        ph += v.f * vib / Rate;
+                        float saw = (ph % 1f) * 2f - 1f;
+                        lp += (saw - lp) * 0.06f;                                    // archi morbidi, niente ronzio
+                        float swell = Mathf.Clamp01((t - v.start) / 3.5f) * Mathf.Clamp01((len - t) / 2.2f);
+                        float tremolo = t > 9.5f ? 0.75f + 0.25f * Mathf.Sin(2f * Mathf.PI * 7f * t) : 1f;
+                        d[i] += lp * v.amp * swell * swell * tremolo * (0.4f + 0.6f * t / len);
+                    }
+                }
+                // timpani: colpi bassi sempre più vicini
+                foreach (float hit in new[] { 0.2f, 3.2f, 5.8f, 8f, 9.6f, 10.8f, 11.6f })
+                {
+                    int s0 = (int)(hit * Rate);
+                    float lp2 = 0f;
+                    for (int i = 0; i < Rate * 2 && s0 + i < d.Length; i++)
+                    {
+                        float t = i / (float)Rate;
+                        lp2 += (Noise(r) - lp2) * 0.03f;
+                        float f = 58f * (1f + 0.15f * Mathf.Exp(-t * 20f));
+                        d[s0 + i] += (Mathf.Sin(2f * Mathf.PI * f * t) * 1.6f + lp2 * 1.2f) * Mathf.Exp(-t * 2.6f) * (0.6f + hit / 14f);
+                    }
+                }
+            }, 41);
+        }
+
         /// <summary>Un sasso calciato sulla ghiaia.</summary>
         public static AudioClip Pebble()
         {
