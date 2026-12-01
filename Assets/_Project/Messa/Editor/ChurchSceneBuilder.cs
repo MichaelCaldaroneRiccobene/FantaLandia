@@ -109,6 +109,7 @@ namespace FantaLandia.Messa.EditorTools
             dir.outsideSpots = spots.ToArray();
 
             new GameObject("Impostazioni").AddComponent<FantaLandia.Horror.UI.SettingsApplier>();
+            Footsteps();
             PostProcessing(world);
 
             System.IO.Directory.CreateDirectory(Folder + "/Scenes");
@@ -118,6 +119,29 @@ namespace FantaLandia.Messa.EditorTools
             list.Insert(0, new EditorBuildSettingsScene(ScenePath, true)); // su questo ramo il gioco parte dalla messa
             EditorBuildSettings.scenes = list.ToArray();
             Debug.Log("[FantaLandia Messa] Capitolo 1 creato: " + ScenePath);
+        }
+
+        /// <summary>I passi registrati di Guys Night (legno, pietra, erba) e la ghiaia del posteggio.</summary>
+        static void Footsteps()
+        {
+            const string steps = "Assets/_Project/Horror/Audio/Footsteps - Essentials";
+            var lib = new GameObject("Suoni registrati (passi)").AddComponent<SoundLibrary>();
+            lib.woodWalk = Clips($"{steps}/Footsteps_Wood/Footsteps_Wood_Walk");
+            lib.woodRun = Clips($"{steps}/Footsteps_Wood/Footsteps_Wood_Run");
+            lib.tileWalk = Clips($"{steps}/Footsteps_Tile/Footsteps_Tile_Walk");
+            lib.tileRun = Clips($"{steps}/Footsteps_Tile/Footsteps_Tile_Run");
+            lib.grassWalk = Clips($"{steps}/Footsteps_Grass/Footsteps_Grass_Walk");
+            lib.grassRun = Clips($"{steps}/Footsteps_Grass/Footsteps_Grass_Run");
+            lib.gravelWalk = Clips($"{steps}/Footsteps_Gravel/Footsteps_Gravel_Walk");
+            lib.gravelRun = Clips($"{steps}/Footsteps_Gravel/Footsteps_Gravel_Run");
+        }
+
+        static AudioClip[] Clips(string folder)
+        {
+            if (!AssetDatabase.IsValidFolder(folder)) { Debug.LogWarning("[La messa] Cartella di suoni mancante: " + folder); return new AudioClip[0]; }
+            return AssetDatabase.FindAssets("t:AudioClip", new[] { folder })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(c => c != null).OrderBy(c => c.name).ToArray();
         }
 
         // ------------------------------------------------------------------ materiali e cielo
@@ -234,8 +258,8 @@ namespace FantaLandia.Messa.EditorTools
             for (float z = -300f; z < 300f; z += 9f)
                 NoCollider(Box("Mezzeria", g, new Vector3(0f, 0.055f, z), new Vector3(0.14f, 0.01f, 4f), lineYellow));
             // il posteggio di ghiaia a sinistra della chiesa (a nord), con l'accesso dalla strada
-            SetSurface(Box("Posteggio (ghiaia)", g, new Vector3(41f, 0.025f, 54f), new Vector3(38f, 0.05f, 32f), gravel), Horror.Audio.Surface.Concrete);
-            SetSurface(Box("Accesso al posteggio", g, new Vector3(12.5f, 0.024f, 54f), new Vector3(19f, 0.048f, 8f), gravel), Horror.Audio.Surface.Concrete);
+            SetSurface(Box("Posteggio (ghiaia)", g, new Vector3(41f, 0.025f, 54f), new Vector3(38f, 0.05f, 32f), gravel), Horror.Audio.Surface.Gravel);
+            SetSurface(Box("Accesso al posteggio", g, new Vector3(12.5f, 0.024f, 54f), new Vector3(19f, 0.048f, 8f), gravel), Horror.Audio.Surface.Gravel);
             // il marciapiede largo dal posteggio all'ingresso, e il sagrato davanti alla porta
             SetSurface(Box("Marciapiede", g, new Vector3(30f, 0.04f, 21f), new Vector3(4f, 0.08f, 34f), stone), Horror.Audio.Surface.Concrete);
             SetSurface(Box("Sagrato", g, new Vector3(31f, 0.041f, 0f), new Vector3(10f, 0.08f, 14f), stone), Horror.Audio.Surface.Concrete);

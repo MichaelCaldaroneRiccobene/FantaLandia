@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace FantaLandia.Horror.Audio
 {
-    public enum Surface { Wood, Grass, Concrete, Carpet }
+    public enum Surface { Wood, Grass, Concrete, Carpet, Gravel }
 
     /// <summary>
     /// Suoni generati dal codice (niente file audio): passi, porte, colpi, grilli, TV...

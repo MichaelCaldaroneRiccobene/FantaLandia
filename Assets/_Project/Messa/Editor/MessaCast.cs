@@ -182,6 +182,8 @@ namespace FantaLandia.Messa.EditorTools
             s.headW *= kh; s.headH *= kh; s.headD *= kh;
             s.belly = 0f;
             s.beard = BeardStyle.None;
+            s.child = true;               // petto piatto, viso paffuto
+            s.headW *= 1.05f;             // testa un po' più tonda
             return s;
         }
     }

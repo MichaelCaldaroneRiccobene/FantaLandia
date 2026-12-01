@@ -23,6 +23,8 @@ namespace FantaLandia.EditorTools
         {
             public string id, displayName;
             public bool female;
+            [Tooltip("Un bambino o una bambina: niente seno né pettorali, viso più paffuto")]
+            public bool child;
 
             public float ankleH, shinLen, thighLen, hipJointDrop, hipJointX;
             public float thighW, shinW, footW, footLen;
@@ -206,7 +208,7 @@ namespace FantaLandia.EditorTools
             b.Add(new Vector3(0f, H * 0.2f, 0f), new Vector3(W * 0.85f + 2f * t, H * 0.4f + 0.002f, D * 0.95f + 2f * t), c1);
             b.AddRounded(new Vector3(0f, H * 0.7f, 0f), new Vector3(W + 2f * t, H * 0.6f, D + 2f * t), c1, 0.025f);
             b.Add(new Vector3(0f, H + 0.01f, -0.01f), new Vector3(W * 0.55f + 2f * t, 0.04f + t, D * 0.6f + 2f * t), c1);
-            if (s.female)
+            if (s.female && !s.child)
                 for (int c = -1; c <= 1; c += 2)
                     b.AddRounded(new Vector3(c * 0.068f, H * 0.5f, D * 0.5f + 0.03f), new Vector3(0.14f, 0.125f, 0.085f), c1, 0.018f);
             float front = D * 0.5f + t + 0.002f;
@@ -739,6 +741,7 @@ namespace FantaLandia.EditorTools
             skin.AddRounded(new Vector3(0f, H * 0.7f, 0f), new Vector3(W, H * 0.6f, D), m.skin, 0.025f); // spalle
             skin.Add(new Vector3(0f, H + 0.01f, -0.01f), new Vector3(W * 0.55f, 0.04f, D * 0.6f), m.skin); // trapezio
             skin.Add(new Vector3(0f, H * 0.62f, -D * 0.5f - 0.008f), new Vector3(W * 0.7f, H * 0.5f, 0.016f), m.skin); // scapole
+            if (s.child) return; // un bambino o una bambina: petto piatto
 
             if (!s.female)
             {
@@ -804,7 +807,22 @@ namespace FantaLandia.EditorTools
 
         static BoxMesh Head(Shape s, Mats m, out FaceParts face)
         {
-            return s.female ? FemaleHead(s, m, out face) : MaleHead(s, m, out face);
+            BoxMesh b = s.female ? FemaleHead(s, m, out face) : MaleHead(s, m, out face);
+            if (s.child) Chubby(b, s, m);
+            return b;
+        }
+
+        /// <summary>Viso da bambino: guance tonde e piene (sporgono un po' ai lati del naso, più in basso degli zigomi) e rosate.</summary>
+        static void Chubby(BoxMesh b, Shape s, Mats m)
+        {
+            float W = s.headW, H = s.headH, face = s.headD * 0.5f;
+            for (int c = -1; c <= 1; c += 2)
+            {
+                b.AddRounded(new Vector3(c * W * 0.29f, H * 0.33f, face - 0.016f), new Vector3(W * 0.3f, H * 0.27f, 0.045f), m.skin, 0.018f);
+                b.Add(new Vector3(c * W * 0.3f, H * 0.36f, face + 0.0065f), new Vector3(0.034f, 0.02f, 0.004f), m.blush);
+            }
+            // il mento e la mascella più morbidi: un cuscinetto sotto le guance
+            b.AddRounded(new Vector3(0f, H * 0.2f, face - 0.03f), new Vector3(W * 0.62f, H * 0.18f, 0.05f), m.skin, 0.02f);
         }
 
         /// <summary>Viso femminile: lineamenti morbidi, occhi grandi con ciglia, labbra piene, guance rosate.</summary>
