@@ -651,8 +651,8 @@ namespace FantaLandia.Messa.EditorTools
             var root = new GameObject(name);
             root.transform.SetParent(g, false);
             root.transform.SetPositionAndRotation(top, Quaternion.Euler(0f, 90f, 0f)); // la tenda si stende lungo Z del mondo
-            int n = Mathf.Max(2, Mathf.RoundToInt(width / 0.3f));   // strisce strette
-            const int Segments = 5;                                  // giunti per striscia: si piega a pezzi
+            int n = Mathf.Max(2, Mathf.RoundToInt(width / 0.2f));   // strisce strette (20 cm)
+            const int Segments = 12;                                 // giunti per striscia: si piega in modo continuo
             float w = width / n, seg = height / Segments;
             var strips = new List<Transform>();
             for (int i = 0; i < n; i++)

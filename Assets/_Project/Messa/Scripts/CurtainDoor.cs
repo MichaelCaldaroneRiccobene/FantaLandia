@@ -96,8 +96,8 @@ namespace FantaLandia.Messa
                     // il pezzo sotto segue quello sopra (il tessuto pende dal punto in cui è stato spinto)
                     if (k > 0)
                     {
-                        if (Mathf.Abs(c.ax[k - 1]) * 0.92f > Mathf.Abs(tx)) tx = c.ax[k - 1] * 0.92f;
-                        if (Mathf.Abs(c.az[k - 1]) * 0.92f > Mathf.Abs(tz)) tz = c.az[k - 1] * 0.92f;
+                        if (Mathf.Abs(c.ax[k - 1]) * 0.97f > Mathf.Abs(tx)) tx = c.ax[k - 1] * 0.97f;
+                        if (Mathf.Abs(c.az[k - 1]) * 0.97f > Mathf.Abs(tz)) tz = c.az[k - 1] * 0.97f;
                     }
                     // molla smorzata: i pezzi in basso sono più morbidi (ondeggiano di più)
                     float stiff = Mathf.Lerp(45f, 22f, k / (float)Mathf.Max(1, n - 1)), damp = Mathf.Lerp(7f, 3.5f, k / (float)Mathf.Max(1, n - 1));

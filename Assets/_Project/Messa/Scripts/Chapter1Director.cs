@@ -51,6 +51,9 @@ namespace FantaLandia.Messa
         [Tooltip("Il dentro della chiesa (atrio, aula, ufficio): lì i suoni di fuori non si sentono e l'organo è pieno")]
         public Bounds churchInside = new Bounds(new Vector3(66.5f, 0f, 0f), new Vector3(61f, 30f, 63f));
 
+        [Tooltip("Oltre questa X si è passata la seconda tenda (dentro l'aula)")]
+        public float hallEntranceX = 49.4f;
+
         /// <summary>Il figliolo è dentro la chiesa (gli uccelli tacciono).</summary>
         public static bool PlayerInChurch { get; private set; }
 
@@ -266,7 +269,19 @@ namespace FantaLandia.Messa
             yield return mom.FaceTowards(player.position, 0.6f);
             var sp = marilu.GetComponent<NpcSpeaker>();
             if (sp != null && fpc != null && fpc.cam != null) { sp.holdLook = fpc.cam.transform; sp.holdBrow = -0.8f; }
-            while (fpc != null && !fpc.IsSeated) yield return null;
+            // appena il figliolo entra nell'aula (passata la seconda tenda) o le arriva vicino, gli dice di sedersi;
+            // se non lo fa, glielo ripete ogni tanto
+            float nextTell = -1f;
+            while (fpc != null && !fpc.IsSeated)
+            {
+                bool close = Flat(player.position, marilu.transform.position) < 3f || player.position.x > hallEntranceX;
+                if (close && Time.time > nextTell)
+                {
+                    DialogueSystem.Bark(Speakers.Marilu, nextTell < 0f ? "Figliolo, vieni. Siediti qui." : "Siediti, figliolo.", Eye(marilu));
+                    nextTell = Time.time + 14f;
+                }
+                yield return null;
+            }
             if (sp != null) { sp.holdLook = null; sp.holdBrow = 0f; }
             yield return new WaitForSeconds(0.4f);
             marilu.SitDown(momSeat.position, momSeat.rotation, pewSeatHeight);
