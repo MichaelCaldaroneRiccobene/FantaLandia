@@ -83,7 +83,7 @@ namespace FantaLandia.Messa.EditorTools
         /// <summary>Marilù, donna di campagna: coda di cavallo, camicia di flanella rosa e crema, jeans, stivaletti di cuoio.</summary>
         public static Shape Marilu()
         {
-            Shape s = Female();
+            Shape s = Tall(Female(), 0.97f);
             s.id = "Messa_Marilu"; s.displayName = "Marilù";
             s.skin = C("#ecc8ae"); s.hair = C("#7a4a2a"); s.pupil = C("#4a6a8a"); s.lips = C("#b05a64");
             s.hairStyle = HairStyle.Ponytail;
@@ -99,7 +99,7 @@ namespace FantaLandia.Messa.EditorTools
         /// <summary>Jeff: si riconosce dalla giacca di jeans chiara e dal cappello (il dettaglio che il figliolo ricorderà).</summary>
         public static Shape Jeff()
         {
-            Shape s = Male();
+            Shape s = Tall(Male(), 1.05f);
             s.id = "Messa_Jeff"; s.displayName = "Jeff";
             s.skin = C("#d4a684"); s.hair = C("#8a7050"); s.pupil = C("#3a5a3a");
             s.hairStyle = HairStyle.Short; s.beard = BeardStyle.Mustache; s.belly = 0.25f;
@@ -130,7 +130,7 @@ namespace FantaLandia.Messa.EditorTools
         /// <summary>Il pastore: tonaca nera lunga con il colletto bianco, capelli grigi pettinati.</summary>
         public static Shape Pastore()
         {
-            Shape s = Male();
+            Shape s = Tall(Male(), 1.07f); // alto, si vede da lontano
             s.id = "Messa_Pastore"; s.displayName = "Pastore";
             s.skin = C("#e0bca0"); s.hair = C("#b8b4ac"); s.pupil = C("#6a7a8a");
             s.hairStyle = HairStyle.Short; s.beard = BeardStyle.None;
@@ -152,6 +152,7 @@ namespace FantaLandia.Messa.EditorTools
         {
             Shape s = female ? Female() : Male();
             s.id = id; s.displayName = id;
+            Tall(s, HeightFor(id));
             s.skin = C(skin); s.hair = C(hair);
             s.hairStyle = hs; s.belly = belly;
             if (!female) s.beard = BeardStyle.None;
@@ -161,6 +162,26 @@ namespace FantaLandia.Messa.EditorTools
                 bottom = bottom, bottomColor = C(botCol),
                 shoes = shoes, shoeColor = C(shoeCol), shoeColor2 = C(shoeCol),
             };
+            return s;
+        }
+
+        /// <summary>Un'altezza un po' diversa per ogni adulto (dal 92% al 108% dello standard), fissa per nome.</summary>
+        static float HeightFor(string id)
+        {
+            int h = 17;
+            foreach (char ch in id) h = h * 31 + ch;
+            return 0.92f + (Mathf.Abs(h) % 1000) / 1000f * 0.16f;
+        }
+
+        /// <summary>Allunga o accorcia un adulto: gambe, busto, braccia e collo; larghezze appena (un alto non è più magro).</summary>
+        public static Shape Tall(Shape s, float k)
+        {
+            float kw = Mathf.Lerp(1f, k, 0.35f);
+            s.ankleH *= k; s.shinLen *= k; s.thighLen *= k; s.hipJointDrop *= k;
+            s.pelvisH *= k; s.absH *= k; s.chestH *= k; s.neckH *= k;
+            s.upperArmLen *= k; s.forearmLen *= k; s.handLen *= k; s.footLen *= Mathf.Lerp(1f, k, 0.6f);
+            s.chestW *= kw; s.absW *= kw; s.pelvisW *= kw; s.shoulderX *= kw;
+            s.thighW *= kw; s.shinW *= kw; s.upperArmW *= kw; s.forearmW *= kw;
             return s;
         }
 

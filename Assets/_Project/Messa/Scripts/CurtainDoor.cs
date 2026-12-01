@@ -29,6 +29,7 @@ namespace FantaLandia.Messa
         }
 
         Strip[] chains;
+        float[] ownX, ownZ;
         readonly List<Transform> movers = new List<Transform>();
         readonly List<Vector3> near = new List<Vector3>();
 
@@ -87,7 +88,10 @@ namespace FantaLandia.Messa
                     && (left == null || Mathf.Abs(left.ax[n - 1]) < 0.05f) && (right == null || Mathf.Abs(right.ax[n - 1]) < 0.05f))
                     continue;
 
-                float parentX = 0f, parentZ = 0f;
+                // prima: dove viene toccata (ogni pezzo la sua spinta). Una striscia spinta a metà ruota tutta dal punto
+                // in cui è appesa: anche i pezzi sopra il contatto si inclinano (quasi quanto quello toccato)
+                if (ownX == null || ownX.Length < n) { ownX = new float[n]; ownZ = new float[n]; }
+                float baseX = 0f, baseZ = 0f;
                 for (int k = 0; k < n; k++)
                 {
                     float tx = 0f, tz = 0f;
@@ -99,11 +103,25 @@ namespace FantaLandia.Messa
                             float flat = new Vector2(d.x, d.z).magnitude;
                             if (flat > reach) continue;
                             float f = 1f - flat / reach;
-                            f = f * f * (3f - 2f * f);                                       // contatto morbido
-                            float a = (d.z >= 0f ? 1f : -1f) * maxAngle * f;               // via dalla parte opposta (X positivo: il fondo va verso −Z)
-                            float side = (d.x >= 0f ? 1f : -1f) * maxAngle * 0.4f * f;     // e un po' di lato, aprendosi
+                            f = f * f * (3f - 2f * f);
+                            float a = (d.z >= 0f ? 1f : -1f) * maxAngle * f;
+                            float side = (d.x >= 0f ? 1f : -1f) * maxAngle * 0.4f * f;
                             if (Mathf.Abs(a) > Mathf.Abs(tx)) tx = a;
                             if (Mathf.Abs(side) > Mathf.Abs(tz)) tz = side;
+                        }
+                    ownX[k] = tx; ownZ[k] = tz;
+                    // l'inclinazione dal punto d'appoggio: serve meno angolo se il contatto è in basso (braccio più lungo)
+                    float lever = Mathf.Lerp(1f, 0.55f, k / (float)Mathf.Max(1, n - 1));
+                    if (Mathf.Abs(tx) * lever > Mathf.Abs(baseX)) baseX = tx * lever;
+                    if (Mathf.Abs(tz) * lever > Mathf.Abs(baseZ)) baseZ = tz * lever;
+                }
+
+                float parentX = 0f, parentZ = 0f;
+                for (int k = 0; k < n; k++)
+                {
+                    float tx = ownX[k], tz = ownZ[k];
+                    // tutta la striscia si inclina dal punto in cui è appesa (anche sopra il contatto)
+                    if (Mathf.Abs(baseX) > Mathf.Abs(tx)) tx = baseX;
                         }
                     // il pezzo sotto segue quello sopra (il tessuto pende dal punto in cui è stato spinto)
                     if (k > 0)
