@@ -856,6 +856,9 @@ namespace FantaLandia.Messa.EditorTools
             m.GetComponent<NpcActor>().keepPersonalSpace = false; // in chiesa nessuno dice "spazio vitale!"
             var rig = m.GetComponentInChildren<BodyRig>();
             if (rig != null) rig.gameObject.AddComponent<Gestures>(); // applausi, il "vieni qui" della mamma
+            // priorità diverse: tra tanti, chi incrocia qualcuno cede il passo invece di spingere (niente ingorghi)
+            var navAgent = m.GetComponent<NavMeshAgent>();
+            if (navAgent != null) navAgent.avoidancePriority = 30 + rng.Next(40);
             if (rig != null && rig.height < 1.5f)
             {
                 // un bambino: capsula e agente più piccoli

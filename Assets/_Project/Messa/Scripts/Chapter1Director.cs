@@ -362,8 +362,15 @@ namespace FantaLandia.Messa
             m.SetGait(Gait.Walk);
             for (int i = 0; i < points.Length - 1; i++)
             {
-                for (float t = 0f; t < 40f && Flat(m.transform.position, points[i]) > 1.4f; t += 0.25f)
+                // si passa al punto dopo appena questo è vicino (3 m) o già superato: in tanti non serve toccarlo
+                Vector3 seg = points[i + 1] - points[i];
+                seg.y = 0f;
+                Vector3 along = seg.sqrMagnitude > 0.01f ? seg.normalized : Vector3.zero;
+                for (float t = 0f; t < 12f; t += 0.25f)
                 {
+                    Vector3 rel = m.transform.position - points[i];
+                    rel.y = 0f;
+                    if (rel.magnitude < 3f || Vector3.Dot(rel, along) > -1f) break;
                     m.MoveTo(points[i], false);
                     yield return new WaitForSeconds(0.25f);
                 }
