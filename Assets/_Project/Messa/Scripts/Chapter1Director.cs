@@ -57,6 +57,9 @@ namespace FantaLandia.Messa
         [Tooltip("Oltre questa X si è passata la seconda tenda (dentro l'aula)")]
         public float hallEntranceX = 49.4f;
 
+        /// <summary>L'area della NavMesh dei percorsi pedonali (marciapiede, sagrato, ghiaia): più economica dell'erba.</summary>
+        public const int PathArea = 2;
+
         /// <summary>Il figliolo è dentro la chiesa (gli uccelli tacciono).</summary>
         public static bool PlayerInChurch { get; private set; }
 
@@ -110,6 +113,9 @@ namespace FantaLandia.Messa
 
         void Start()
         {
+            // camminare sull'erba "costa" quattro volte il marciapiede: si fa il giro sui percorsi invece di tagliare
+            UnityEngine.AI.NavMesh.SetAreaCost(0, 4f);
+            UnityEngine.AI.NavMesh.SetAreaCost(PathArea, 1f);
             fpc = FindFirstObjectByType<FirstPersonController>();
             if (fpc != null) player = fpc.transform;
             if (organPoint != null)

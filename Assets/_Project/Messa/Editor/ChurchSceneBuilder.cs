@@ -258,11 +258,11 @@ namespace FantaLandia.Messa.EditorTools
             for (float z = -300f; z < 300f; z += 9f)
                 NoCollider(Box("Mezzeria", g, new Vector3(0f, 0.055f, z), new Vector3(0.14f, 0.01f, 4f), lineYellow));
             // il posteggio di ghiaia a sinistra della chiesa (a nord), con l'accesso dalla strada
-            SetSurface(Box("Posteggio (ghiaia)", g, new Vector3(41f, 0.025f, 54f), new Vector3(38f, 0.05f, 32f), gravel), Horror.Audio.Surface.Gravel);
-            SetSurface(Box("Accesso al posteggio", g, new Vector3(12.5f, 0.024f, 54f), new Vector3(19f, 0.048f, 8f), gravel), Horror.Audio.Surface.Gravel);
+            Path(SetSurface(Box("Posteggio (ghiaia)", g, new Vector3(41f, 0.025f, 54f), new Vector3(38f, 0.05f, 32f), gravel), Horror.Audio.Surface.Gravel));
+            Path(SetSurface(Box("Accesso al posteggio", g, new Vector3(12.5f, 0.024f, 54f), new Vector3(19f, 0.048f, 8f), gravel), Horror.Audio.Surface.Gravel));
             // il marciapiede largo dal posteggio all'ingresso, e il sagrato davanti alla porta
-            SetSurface(Box("Marciapiede", g, new Vector3(30f, 0.04f, 21f), new Vector3(4f, 0.08f, 34f), stone), Horror.Audio.Surface.Concrete);
-            SetSurface(Box("Sagrato", g, new Vector3(31f, 0.041f, 0f), new Vector3(10f, 0.08f, 14f), stone), Horror.Audio.Surface.Concrete);
+            Path(SetSurface(Box("Marciapiede", g, new Vector3(30f, 0.04f, 21f), new Vector3(4f, 0.08f, 34f), stone), Horror.Audio.Surface.Concrete));
+            Path(SetSurface(Box("Sagrato", g, new Vector3(31f, 0.041f, 0f), new Vector3(10f, 0.08f, 14f), stone), Horror.Audio.Surface.Concrete));
 
             // i campi: grandi rettangoli di grano, mais verde, terra arata (solo colore, sopra il prato)
             Material[] crops = { wheat, greenField, plowed, wheat, greenField };
@@ -1005,6 +1005,18 @@ namespace FantaLandia.Messa.EditorTools
         {
             var c = go.GetComponent<Collider>();
             if (c != null) Object.DestroyImmediate(c);
+        }
+
+        /// <summary>
+        /// Un pezzo di strada pedonale (marciapiede, sagrato, ghiaia): nella NavMesh costa meno dell'erba, così la gente
+        /// ci cammina sopra invece di tagliare per il prato. L'area "percorso" è la 2 (il costo lo mette la regia).
+        /// </summary>
+        static GameObject Path(GameObject go)
+        {
+            var mod = go.AddComponent<NavMeshModifier>();
+            mod.overrideArea = true;
+            mod.area = Chapter1Director.PathArea;
+            return go;
         }
 
         static GameObject SetSurface(GameObject go, Horror.Audio.Surface s)
