@@ -725,9 +725,17 @@ namespace FantaLandia.Messa.EditorTools
         static void Stones(Transform g)
         {
             Material m = EditorAssetUtil.Mat("Messa Sasso", new Color(0.55f, 0.53f, 0.5f), 0.1f);
-            for (int i = 0; i < 45; i++)
+            for (int i = 0; i < 170; i++)
             {
-                Vector3 p = i < 25 ? new Vector3(R(24f, 58f), 0.2f, R(39f, 69f)) : new Vector3(R(26f, 36f), 0.2f, R(-6f, 36f));
+                Vector3 p;
+                if (i < 80) p = new Vector3(R(23f, 59f), 0.2f, R(39f, 69f));                       // il posteggio
+                else if (i < 95) p = new Vector3(R(4f, 22f), 0.2f, R(50.5f, 57.5f));                // l'accesso al posteggio
+                else if (i < 145)                                                                   // lungo il marciapiede, sui bordi e nell'erba accanto
+                {
+                    float edge = R(0f, 1f) < 0.5f ? R(26.6f, 28.4f) : R(31.6f, 33.4f);
+                    p = new Vector3(R(0f, 1f) < 0.25f ? R(28.5f, 31.5f) : edge, 0.2f, R(3f, 38.5f));
+                }
+                else p = new Vector3(R(25.5f, 36.5f), 0.2f, R(-7.5f, 7.5f));                         // il sagrato
                 float s = R(0.07f, 0.15f);
                 var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 go.name = "Sasso";
@@ -759,8 +767,9 @@ namespace FantaLandia.Messa.EditorTools
             var go = new GameObject("NavMesh (chiesa e posteggio)");
             var surface = go.AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.Volume;
-            surface.center = new Vector3(48f, -2f, 0f);
-            surface.size = new Vector3(110f, 16f, 80f);
+            // deve contenere anche il posteggio (fino a z 70) e la strada d'accesso: prima finiva a z 40 e là non c'era NavMesh
+            surface.center = new Vector3(47f, -2f, 16f);
+            surface.size = new Vector3(114f, 16f, 122f);
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             surface.layerMask = ~((1 << 2) | (1 << HorrorTestSceneBuilder.DoorLayer) | (1 << HorrorTestSceneBuilder.CharacterLayer));
             go.AddComponent<RuntimeNavMeshBaker>();
