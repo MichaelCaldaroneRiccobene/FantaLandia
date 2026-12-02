@@ -71,7 +71,7 @@ namespace FantaLandia.Messa.EditorTools
             Cars(Group("Macchine", world), out Transform carDoor, out Transform momCarSide);
             Stones(Group("Sassi del posteggio", world));
             Trees(Group("Alberi e cespugli", world));
-            HouseKit.Place(MessaProps.Get("Messa Cartello chiesa"), world, new Vector3(6.8f, 0f, 18f), -90f);   // sulla strada
+            HouseKit.Place(MessaProps.Get("Messa Cartello chiesa"), world, new Vector3(10.5f, 0f, 18f), -90f);  // sulla strada, oltre il fosso
             HouseKit.Place(MessaProps.Get("Messa Bacheca"), world, new Vector3(33.6f, 0f, 9.5f), -90f);         // accanto al marciapiede
             BirdFlock(world, new Vector3(-60f, 0f, 40f), 9, 18f);
             BirdFlock(world, new Vector3(-25f, 0f, -75f), 6, 12f);
@@ -353,12 +353,21 @@ namespace FantaLandia.Messa.EditorTools
 
         static void Ground(Transform g)
         {
-            // il terreno: quattro lastre attorno all'aula della chiesa (lì dentro c'è la conca delle panche)
-            float L = 7000f; // fin sotto le montagne
-            SetSurface(Box("Terreno", g, new Vector3(49f - L * 0.5f, -2f, 0f), new Vector3(L, 4f, 2f * L), grass), Horror.Audio.Surface.Grass);
-            SetSurface(Box("Terreno (dietro la chiesa)", g, new Vector3(96f + L * 0.5f, -2f, 0f), new Vector3(L, 4f, 2f * L), grass), Horror.Audio.Surface.Grass);
-            SetSurface(Box("Terreno (nord)", g, new Vector3(72.5f, -2f, 31f + L * 0.5f), new Vector3(47f, 4f, L), grass), Horror.Audio.Surface.Grass);
-            SetSurface(Box("Terreno (sud)", g, new Vector3(72.5f, -2f, -31f - L * 0.5f), new Vector3(47f, 4f, L), grass), Horror.Audio.Surface.Grass);
+            // il terreno: piatto attorno alla chiesa (lastre, con il buco dell'aula: lì c'è la conca delle panche),
+            // colline dolci e il fosso lungo la strada tutto intorno (una mesh), di nuovo piatto oltre i 2,6 km
+            void Slab(string name, float x0, float x1, float z0, float z1) =>
+                SetSurface(Box(name, g, new Vector3((x0 + x1) * 0.5f, -2f, (z0 + z1) * 0.5f), new Vector3(x1 - x0, 4f, z1 - z0), grass), Horror.Audio.Surface.Grass);
+            const float FX0 = GroundHeight.FlatX0, FX1 = GroundHeight.FlatX1, FZ0 = GroundHeight.FlatZ0, FZ1 = GroundHeight.FlatZ1;
+            Slab("Terreno (davanti alla chiesa)", FX0, 49f, FZ0, FZ1);
+            Slab("Terreno (nord)", 49f, FX1, 31f, FZ1);
+            Slab("Terreno (sud)", 49f, FX1, FZ0, -31f);
+            Slab("Terreno (dietro la chiesa)", 96f, FX1, -31f, 31f);
+            MessaTerrain.GroundMesh(g, grass);
+            const float E = GroundHeight.Extent, L = 7000f; // fin sotto le montagne
+            Slab("Terreno lontano (ovest)", -L, -E, -L, L);
+            Slab("Terreno lontano (est)", E, L, -L, L);
+            Slab("Terreno lontano (nord)", -E, E, E, L);
+            Slab("Terreno lontano (sud)", -E, E, -L, -E);
             // dietro il muro del pastore: prato (l'oratorio) e, a nord, la terra sopra l'ufficio sotterraneo
             SetSurface(Box("Terreno (dietro, oratorio)", g, new Vector3(91.3f, -2f, -7.5f), new Vector3(9.4f, 4f, 47f), grass), Horror.Audio.Surface.Grass);
             SetSurface(Box("Terra sopra l'ufficio", g, new Vector3(91.3f, -1.4f, 23.5f), new Vector3(9.4f, 2.8f, 15.2f), grass), Horror.Audio.Surface.Grass);
@@ -385,6 +394,7 @@ namespace FantaLandia.Messa.EditorTools
             var wheatRects = new List<Vector4>();
             var meadowRects = new List<Vector4>();
             var allFields = new List<Vector4>();
+            var fv = new List<Vector3>(); var fn = new List<Vector3>(); var ft = new List<int>();
             Vector3 home = new Vector3(50f, 0f, 20f);
             for (int gx = -8; gx < 8; gx++)
                 for (int gz = -8; gz < 8; gz++)
@@ -392,6 +402,12 @@ namespace FantaLandia.Messa.EditorTools
                     float cx0 = gx * Cell, cz0 = gz * Cell, cx1 = cx0 + Cell, cz1 = cz0 + Cell;
                     if (cx1 > -25f && cx0 < 150f && cz1 > -70f && cz0 < 110f) continue;  // chiesa, posteggio, oratorio, alberi
                     if (cx0 < 8f && cx1 > -8f) { if (cx0 < 0f) cx1 = -8f; else cx0 = 8f; } // lontano dalla strada
+                    // le staccionate di legno tra i campi vicini (sul bordo d'erba a nord e a ovest dell'appezzamento)
+                    if (Vector3.Distance(new Vector3((cx0 + cx1) * 0.5f, 0f, (cz0 + cz1) * 0.5f), home) < 520f)
+                    {
+                        if (rng.NextDouble() < 0.55) MessaTerrain.Fence(fv, fn, ft, new Vector3(cx0 + 1.5f, 0f, cz1 - 1.5f), new Vector3(cx1 - 1.5f, 0f, cz1 - 1.5f), rng);
+                        if (rng.NextDouble() < 0.4) MessaTerrain.Fence(fv, fn, ft, new Vector3(cx0 + 1.5f, 0f, cz0 + 1.5f), new Vector3(cx0 + 1.5f, 0f, cz1 - 1.5f), rng);
+                    }
                     if (rng.NextDouble() < 0.15) continue;                              // ogni tanto resta prato
                     int strips = 1 + rng.Next(3);
                     bool alongX = rng.NextDouble() < 0.5;
@@ -404,9 +420,12 @@ namespace FantaLandia.Messa.EditorTools
                         Vector3 center = alongX ? new Vector3((s0 + s1) * 0.5f, 0.02f, (o0 + o1) * 0.5f) : new Vector3((o0 + o1) * 0.5f, 0.02f, (s0 + s1) * 0.5f);
                         Vector3 size = alongX ? new Vector3(s1 - s0, 0.04f, o1 - o0) : new Vector3(o1 - o0, 0.04f, s1 - s0);
                         Material crop = crops[rng.Next(crops.Length)];
-                        var f = Box("Campo", g, center, size, crop);
-                        NoCollider(f);
-                        f.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+                        var f = new GameObject("Campo");
+                        f.transform.SetParent(g, false);
+                        f.AddComponent<MeshFilter>().sharedMesh = MessaTerrain.Drape(center.x - size.x * 0.5f, center.z - size.z * 0.5f, center.x + size.x * 0.5f, center.z + size.z * 0.5f, 10f, 0.04f);
+                        var fr = f.AddComponent<MeshRenderer>();
+                        fr.sharedMaterial = crop;
+                        fr.shadowCastingMode = ShadowCastingMode.Off;
                         var rect = new Vector4(center.x - size.x * 0.5f, center.z - size.z * 0.5f, center.x + size.x * 0.5f, center.z + size.z * 0.5f);
                         allFields.Add(rect);
                         // le spighe e l'erba alta, solo sui campi vicini (lontano basta il colore)
@@ -417,6 +436,8 @@ namespace FantaLandia.Messa.EditorTools
                         }
                     }
                 }
+
+            MessaTerrain.MeshObject(g, "Staccionate tra i campi", fv, fn, ft, EditorAssetUtil.Mat("Messa Staccionata dei campi", new Color(0.45f, 0.37f, 0.28f), 0.08f));
 
             // il grano: ciuffi alti e dorati con la spiga più chiara; l'erba alta nei campi verdi; l'erba sul prato attorno alla chiesa
             Material windCrop = EditorAssetUtil.WindMat("Grano al vento", Color.white, 0.08f, 0f, 1.2f, true);
@@ -1070,7 +1091,7 @@ namespace FantaLandia.Messa.EditorTools
             Vector3 home = new Vector3(50f, 0f, 20f);
             foreach (var p in spots)
             {
-                var t = HouseKit.Place(tree, g, p, R(0f, 360f));
+                var t = HouseKit.Place(tree, g, new Vector3(p.x, GroundHeight.At(p.x, p.z) - 0.05f, p.z), R(0f, 360f));
                 t.transform.localScale = Vector3.one * R(1.1f, 1.8f);
                 if (Vector3.Distance(p, home) > 140f)
                     foreach (var col in t.GetComponentsInChildren<Collider>()) col.enabled = false;

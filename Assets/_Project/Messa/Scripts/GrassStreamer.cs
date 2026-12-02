@@ -136,7 +136,7 @@ namespace FantaLandia.Messa
                 Color32 col = Greens[rng.Next(Greens.Length)];
                 if (Excluded(x, z)) continue;
                 // il raggio parte sotto le chiome degli alberi; solo sull'erba (niente su strada, ghiaia, marciapiede, chiesa)
-                if (!Physics.Raycast(new Vector3(x, 1.35f, z), Vector3.down, out RaycastHit hit, 4f, ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
+                if (!Physics.Raycast(new Vector3(x, GroundHeight.At(x, z) + 1.35f, z), Vector3.down, out RaycastHit hit, 4f, ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
                 var surf = hit.collider.GetComponentInParent<FootstepSurface>();
                 if (surf == null || surf.surface != Surface.Grass) continue;
                 Vector3 basePos = hit.point - origin;

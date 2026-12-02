@@ -42,10 +42,11 @@ namespace FantaLandia.Messa
             var cols = new List<Color32>(count * 8);
             var norms = new List<Vector3>(count * 8);
             var tris = new List<int>(count * 12);
-            Vector3 origin = new Vector3((x0 + x1) * 0.5f, groundY, (z0 + z1) * 0.5f);
+            Vector3 origin = new Vector3((x0 + x1) * 0.5f, 0f, (z0 + z1) * 0.5f);
             for (int i = 0; i < count; i++)
             {
-                Vector3 p = new Vector3(x0 + (float)rng.NextDouble() * (x1 - x0), groundY, z0 + (float)rng.NextDouble() * (z1 - z0)) - origin;
+                float px = x0 + (float)rng.NextDouble() * (x1 - x0), pz = z0 + (float)rng.NextDouble() * (z1 - z0);
+                Vector3 p = new Vector3(px, GroundHeight.At(px, pz) + groundY, pz) - origin;   // sulle colline
                 float h = Mathf.Lerp(heightRange.x, heightRange.y, (float)rng.NextDouble());
                 float yaw = (float)rng.NextDouble() * Mathf.PI;
                 Color32 top = topColors[rng.Next(topColors.Length)];

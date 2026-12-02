@@ -92,7 +92,7 @@ namespace FantaLandia.Messa
         static bool OnGrass(Vector3 p, out float groundY)
         {
             groundY = 0f;
-            if (!Physics.Raycast(p + Vector3.up * 1.35f, Vector3.down, out RaycastHit hit, 4f, ~(1 << 2), QueryTriggerInteraction.Ignore)) return false;
+            if (!Physics.Raycast(new Vector3(p.x, GroundHeight.At(p.x, p.z) + 1.35f, p.z), Vector3.down, out RaycastHit hit, 4f, ~(1 << 2), QueryTriggerInteraction.Ignore)) return false;
             groundY = hit.point.y;
             var s = hit.collider.GetComponentInParent<FootstepSurface>();
             return s != null && s.surface == Surface.Grass;
@@ -139,8 +139,7 @@ namespace FantaLandia.Messa
                     b.retarget = b.bee ? Random.Range(0.8f, 2f) : Random.Range(0.6f, 1.8f);
                     Vector2 o = Random.insideUnitCircle * (b.bee ? 3f : 2.2f);
                     Vector3 q = new Vector3(p.x + o.x, 0f, p.z + o.y);
-                    float gy = 0f;
-                    OnGrass(q, out gy);
+                    if (!OnGrass(q, out float gy)) gy = GroundHeight.At(q.x, q.z);
                     q.y = gy + (b.bee ? Random.Range(0.15f, 0.7f) : Random.Range(0.25f, 1.7f));
                     b.target = q;
                 }
