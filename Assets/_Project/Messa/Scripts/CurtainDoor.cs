@@ -19,9 +19,9 @@ namespace FantaLandia.Messa
         public float height = 3.4f;
         [Tooltip("Distanza a cui chi passa sposta un pezzo di tessuto")]
         public float reach = 0.75f;
-        public float maxAngle = 30f;
+        public float maxAngle = 45f;
         [Tooltip("Quanto pesa la stoffa: più è alto, più è lenta, si apre meno e torna giù senza ondeggiare")]
-        [Range(0f, 1f)] public float heaviness = 0.85f;
+        [Range(0f, 1f)] public float heaviness = 0.5f;
 
         class Strip
         {
