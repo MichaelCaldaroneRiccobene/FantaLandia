@@ -61,7 +61,7 @@ namespace FantaLandia.Messa.EditorTools
         public static Texture3D CloudNoise(int n = 64)
         {
             EditorAssetUtil.EnsureFolder(Folder);
-            string path = Folder + "/Rumore nuvole 3D.asset";
+            string path = Folder + "/Rumore nuvole 3D v2.asset";
             var existing = AssetDatabase.LoadAssetAtPath<Texture3D>(path);
             if (existing != null && existing.width == n) return existing;
             if (existing != null) AssetDatabase.DeleteAsset(path);
@@ -74,7 +74,9 @@ namespace FantaLandia.Messa.EditorTools
                         float u = x / (float)n, v = y / (float)n, w = z / (float)n;
                         float cells = (1f - Worley(u, v, w, 3, 11)) * 0.6f + (1f - Worley(u, v, w, 6, 23)) * 0.28f + (1f - Worley(u, v, w, 12, 37)) * 0.12f;
                         float soft = Value(u, v, w, 4, 5) * 0.6f + Value(u, v, w, 8, 7) * 0.3f + Value(u, v, w, 16, 9) * 0.1f;
+                        // riportata su tutto 0..1 (prima stava quasi tutta tra 0,3 e 0,7: con poca copertura non usciva nessuna nuvola)
                         float shape = Mathf.Clamp01((soft * 0.55f + cells * 0.75f - 0.25f) * 1.25f);
+                        shape = Mathf.Clamp01((shape - 0.3f) / 0.45f);
                         float detail = (1f - Worley(u, v, w, 8, 51)) * 0.55f + (1f - Worley(u, v, w, 16, 63)) * 0.3f + (1f - Worley(u, v, w, 32, 77)) * 0.15f;
                         cols[(z * n + y) * n + x] = new Color32((byte)(shape * 255f), (byte)(Mathf.Clamp01(detail) * 255f), 0, 255);
                     }
@@ -93,6 +95,16 @@ namespace FantaLandia.Messa.EditorTools
             if (mat == null) { mat = new Material(sh); AssetDatabase.CreateAsset(mat, matPath); }
             else if (sh != null) mat.shader = sh;
             mat.SetTexture("_Noise", CloudNoise());
+            // poche nuvole chiare e gonfie (i valori si rimettono a ogni generazione)
+            mat.SetFloat("_Bottom", 1500f);
+            mat.SetFloat("_Top", 2700f);
+            mat.SetFloat("_Scale", 9000f);
+            mat.SetFloat("_DetailScale", 1700f);
+            mat.SetFloat("_Coverage", 0.42f);
+            mat.SetFloat("_Density", 0.006f);
+            mat.SetVector("_Wind", new Vector4(14f, 0f, 6f, 0f));
+            mat.SetColor("_SkyColor", new Color(0.6f, 0.7f, 0.88f));
+            mat.SetFloat("_MaxDistance", 45000f);
             EditorUtility.SetDirty(mat);
 
             var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
