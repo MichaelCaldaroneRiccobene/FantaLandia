@@ -202,7 +202,7 @@ namespace FantaLandia.Messa.EditorTools
         /// smussati di 'bevel': le due facce piatte di lato, lo smusso, e la fascia attorno con le normali morbide (gli
         /// angoli più vivi di 'hardAngle' restano netti).
         /// </summary>
-        static void Extrude(MB mb, List<Vector2> prof, float width, float bevel, float hardAngle = 38f, float zOffset = 0f)
+        static void Extrude(MB mb, List<Vector2> prof, float width, float bevel, float hardAngle = 38f, float zOffset = 0f, System.Func<Vector2, Vector2, bool> openTop = null)
         {
             if (Area(prof) < 0f) prof.Reverse();
             int count = prof.Count;
@@ -223,7 +223,7 @@ namespace FantaLandia.Messa.EditorTools
                 Vector3 nA = new Vector3(na.x, na.y, 0f), nB = new Vector3(nb.x, nb.y, 0f), mid = new Vector3(segN[i].x, segN[i].y, 0f);
                 int a0 = mb.Vert(new Vector3(A.x, A.y, -zf + zOffset), nA), b0 = mb.Vert(new Vector3(B.x, B.y, -zf + zOffset), nB);
                 int a1 = mb.Vert(new Vector3(A.x, A.y, zf + zOffset), nA), b1 = mb.Vert(new Vector3(B.x, B.y, zf + zOffset), nB);
-                mb.Quad(a0, b0, b1, a1, mid);
+                if (openTop == null || !openTop(prof[i], prof[j])) mb.Quad(a0, b0, b1, a1, mid);   // (aperto sopra l'abitacolo)
                 foreach (int side in new[] { -1, 1 })
                 {
                     Vector3 sideN = new Vector3(0f, 0f, side);
@@ -296,6 +296,111 @@ namespace FantaLandia.Messa.EditorTools
                 }
         }
 
+        /// <summary>Una scatola smussata ruotata ('rot') e messa al centro 'c'.</summary>
+        static void OBox(MB mb, Vector3 c, Vector3 size, Quaternion rot, float bevel)
+        {
+            int start = mb.v.Count;
+            RoundBox(mb, Vector3.zero, size, bevel);
+            for (int i = start; i < mb.v.Count; i++) { mb.v[i] = rot * mb.v[i] + c; mb.n[i] = rot * mb.n[i]; }
+        }
+
+        /// <summary>Una trave da a a b, larga w e spessa h (montanti, cornici, piantone, leva del cambio).</summary>
+        static void Beam(MB mb, Vector3 a, Vector3 b, float w, float h)
+        {
+            Vector3 d = b - a;
+            var rot = Quaternion.LookRotation(d.normalized, Mathf.Abs(Vector3.Dot(d.normalized, Vector3.up)) > 0.95f ? Vector3.right : Vector3.up);
+            // la scatola di RoundBox è lunga su X: la giro perché la lunghezza vada lungo la trave (Z della rotazione)
+            OBox(mb, (a + b) * 0.5f, new Vector3(h, w, d.magnitude), rot, Mathf.Min(w, h) * 0.3f);
+        }
+
+        /// <summary>Un solido di rotazione come Lathe, ma con l'asse girato ('rot') e messo in 'c' (volante, strumenti).</summary>
+        static void LatheAt(MB mb, Vector3 c, Quaternion rot, List<Vector2> prof, int seg)
+        {
+            int start = mb.v.Count;
+            Lathe(mb, Vector3.zero, prof, seg);
+            for (int i = start; i < mb.v.Count; i++) { mb.v[i] = rot * mb.v[i] + c; mb.n[i] = rot * mb.n[i]; }
+        }
+
+        /// <summary>
+        /// Gli interni: moquette, pannelli delle portiere coi braccioli e le maniglie, cruscotto con la palpebra degli
+        /// strumenti (due quadranti con le lancette), la radio, il cassetto, il volante a tre razze col piantone, i pedali,
+        /// la leva del cambio, i sedili davanti (seduta, schienale, poggiatesta) e il divano dietro, la cappelliera,
+        /// il cielo (rivestimento del tetto), le alette parasole e lo specchietto. Guida a sinistra (lato +Z).
+        /// </summary>
+        static void Interior(MB seat, MB trim, MB dash, MB carpet, MB head, MB gauge, MB chrome, float W, float Wc)
+        {
+            float zin = W * 0.5f - 0.08f;   // dove stanno i pannelli delle portiere
+            var id = Quaternion.identity;
+            // pavimento e tunnel
+            OBox(carpet, new Vector3(-0.3f, 0.33f, 0f), new Vector3(2.1f, 0.06f, 2f * zin), id, 0.01f);
+            OBox(carpet, new Vector3(-0.2f, 0.4f, 0f), new Vector3(1.7f, 0.1f, 0.22f), id, 0.03f);
+            // pannelli delle portiere, braccioli, maniglie interne
+            foreach (int side in new[] { -1, 1 })
+            {
+                OBox(trim, new Vector3(-0.32f, 0.6f, side * (zin + 0.015f)), new Vector3(2.1f, 0.5f, 0.03f), id, 0.008f);
+                foreach (float x in new[] { 0.12f, -0.82f })
+                {
+                    OBox(trim, new Vector3(x, 0.66f, side * (zin - 0.03f)), new Vector3(0.42f, 0.05f, 0.07f), id, 0.015f);   // bracciolo
+                    OBox(chrome, new Vector3(x + 0.18f, 0.76f, side * (zin - 0.005f)), new Vector3(0.08f, 0.02f, 0.015f), id, 0.005f); // maniglia
+                    for (int k = 0; k < 4; k++) OBox(dash, new Vector3(x, 0.47f + k * 0.03f, side * (zin - 0.002f)), new Vector3(0.38f, 0.006f, 0.008f), id, 0.002f); // tasca
+                }
+            }
+            // cruscotto: base, imbottitura sopra, palpebra degli strumenti, radio, cassetto, bocchette
+            OBox(dash, new Vector3(0.6f, 0.68f, 0f), new Vector3(0.32f, 0.3f, 2f * zin), id, 0.03f);
+            OBox(dash, new Vector3(0.56f, 0.83f, 0f), new Vector3(0.34f, 0.07f, 2f * zin), Quaternion.Euler(0f, 0f, -8f), 0.03f);
+            OBox(dash, new Vector3(0.45f, 0.8f, 0.36f), new Vector3(0.12f, 0.14f, 0.42f), id, 0.03f);
+            var faceRot = Quaternion.LookRotation(Vector3.left);   // i quadranti guardano chi guida (verso -X)
+            foreach (float z in new[] { 0.27f, 0.45f })
+            {
+                LatheAt(gauge, new Vector3(0.387f, 0.79f, z), faceRot, new List<Vector2> { new Vector2(0.065f, 0f), new Vector2(0f, 0.002f) }, 20);
+                LatheAt(chrome, new Vector3(0.388f, 0.79f, z), faceRot, new List<Vector2> { new Vector2(0.07f, -0.004f), new Vector2(0.078f, 0.004f), new Vector2(0.065f, 0.006f) }, 20);
+                OBox(dash, new Vector3(0.383f, 0.805f, z + 0.01f), new Vector3(0.004f, 0.045f, 0.006f), Quaternion.Euler(25f, 0f, 0f), 0.001f); // lancetta
+            }
+            OBox(dash, new Vector3(0.43f, 0.66f, 0f), new Vector3(0.06f, 0.12f, 0.24f), id, 0.01f);              // console
+            OBox(chrome, new Vector3(0.4f, 0.69f, 0f), new Vector3(0.012f, 0.05f, 0.18f), id, 0.004f);           // radio
+            foreach (float z in new[] { -0.05f, 0.05f }) LatheAt(chrome, new Vector3(0.395f, 0.65f, z), faceRot, new List<Vector2> { new Vector2(0.015f, 0f), new Vector2(0.015f, 0.012f), new Vector2(0f, 0.014f) }, 12);
+            OBox(dash, new Vector3(0.44f, 0.72f, -0.4f), new Vector3(0.01f, 0.11f, 0.34f), id, 0.004f);           // sportello del cassetto
+            OBox(chrome, new Vector3(0.436f, 0.75f, -0.4f), new Vector3(0.008f, 0.012f, 0.06f), id, 0.003f);
+            foreach (float z in new[] { -0.62f, 0.62f, -0.12f, 0.12f }) OBox(chrome, new Vector3(0.44f, 0.79f, z), new Vector3(0.01f, 0.05f, 0.09f), id, 0.006f); // bocchette
+            // volante a tre razze, piantone, pedali, leva del cambio
+            Vector3 wheelC = new Vector3(0.3f, 0.82f, 0.36f);
+            var wheelRot = Quaternion.LookRotation(new Vector3(-0.92f, 0.38f, 0f).normalized);
+            var ring = new List<Vector2>();
+            for (int k = 0; k <= 16; k++) { float a = k / 16f * Mathf.PI * 2f; ring.Add(new Vector2(0.19f + Mathf.Cos(a) * 0.018f, Mathf.Sin(a) * 0.018f)); }
+            LatheAt(dash, wheelC, wheelRot, ring, 32);
+            LatheAt(chrome, wheelC, wheelRot, new List<Vector2> { new Vector2(0.05f, -0.02f), new Vector2(0.05f, 0.01f), new Vector2(0f, 0.025f) }, 16);  // il clacson
+            foreach (float ang in new[] { 0f, 120f, 240f })
+            {
+                Vector3 dir = wheelRot * (Quaternion.Euler(0f, 0f, ang + 90f) * Vector3.right);
+                Beam(dash, wheelC + dir * 0.04f, wheelC + dir * 0.18f, 0.03f, 0.012f);
+            }
+            Beam(dash, wheelC + wheelRot * Vector3.forward * 0.03f, new Vector3(0.5f, 0.72f, 0.36f), 0.05f, 0.05f);
+            foreach (float z in new[] { 0.24f, 0.36f, 0.48f }) OBox(dash, new Vector3(0.58f, 0.42f, z), new Vector3(0.02f, 0.07f, 0.06f), Quaternion.Euler(0f, 0f, 25f), 0.006f);
+            Beam(dash, new Vector3(0.18f, 0.44f, 0f), new Vector3(0.13f, 0.64f, 0f), 0.012f, 0.012f);
+            LatheAt(dash, new Vector3(0.125f, 0.66f, 0f), Quaternion.LookRotation(Vector3.up), new List<Vector2> { new Vector2(0f, -0.022f), new Vector2(0.02f, -0.012f), new Vector2(0.022f, 0.008f), new Vector2(0f, 0.022f) }, 12);
+            OBox(dash, new Vector3(0.18f, 0.45f, 0f), new Vector3(0.12f, 0.03f, 0.1f), id, 0.01f);               // cuffia della leva
+            // sedili davanti: seduta, schienale inclinato con le cuciture, poggiatesta
+            foreach (float z in new[] { 0.36f, -0.36f })
+            {
+                OBox(seat, new Vector3(-0.05f, 0.47f, z), new Vector3(0.5f, 0.12f, 0.52f), Quaternion.Euler(0f, 0f, 3f), 0.04f);
+                var back = Quaternion.Euler(0f, 0f, 14f);
+                OBox(seat, new Vector3(-0.33f, 0.78f, z), new Vector3(0.12f, 0.58f, 0.52f), back, 0.04f);
+                for (int k = 0; k < 4; k++) OBox(trim, new Vector3(-0.275f + k * 0.011f, 0.64f + k * 0.11f, z), new Vector3(0.012f, 0.006f, 0.48f), back, 0.002f);
+                OBox(seat, new Vector3(-0.42f, 1.12f, z), new Vector3(0.1f, 0.16f, 0.28f), back, 0.04f);
+                Beam(chrome, new Vector3(-0.41f, 1.03f, z - 0.08f), new Vector3(-0.42f, 1.07f, z - 0.08f), 0.01f, 0.01f);
+                Beam(chrome, new Vector3(-0.41f, 1.03f, z + 0.08f), new Vector3(-0.42f, 1.07f, z + 0.08f), 0.01f, 0.01f);
+            }
+            // il divano dietro e la cappelliera
+            OBox(seat, new Vector3(-0.92f, 0.47f, 0f), new Vector3(0.5f, 0.14f, 2f * zin - 0.06f), Quaternion.Euler(0f, 0f, 4f), 0.05f);
+            OBox(seat, new Vector3(-1.2f, 0.74f, 0f), new Vector3(0.14f, 0.5f, 2f * zin - 0.06f), Quaternion.Euler(0f, 0f, 18f), 0.05f);
+            OBox(trim, new Vector3(-1.32f, 0.93f, 0f), new Vector3(0.18f, 0.03f, Wc - 0.06f), id, 0.01f);
+            // il cielo, le alette parasole, lo specchietto
+            OBox(head, new Vector3(-0.42f, 1.282f, 0f), new Vector3(1.0f, 0.02f, Wc - 0.08f), id, 0.008f);
+            foreach (float z in new[] { 0.36f, -0.36f }) OBox(head, new Vector3(0.0f, 1.26f, z), new Vector3(0.16f, 0.012f, 0.36f), Quaternion.Euler(0f, 0f, -12f), 0.005f);
+            OBox(dash, new Vector3(0.03f, 1.22f, 0f), new Vector3(0.02f, 0.06f, 0.2f), id, 0.008f);
+            OBox(chrome, new Vector3(0.018f, 1.22f, 0f), new Vector3(0.004f, 0.045f, 0.18f), id, 0.002f);
+        }
+
         static void Arc(List<Vector2> p, Vector2 c, float r, float fromDeg, float toDeg, int steps)
         {
             for (int k = 0; k <= steps; k++)
@@ -309,7 +414,7 @@ namespace FantaLandia.Messa.EditorTools
 
         public static GameObject Sedan(string name, Color paintColor)
         {
-            const float W = 1.66f, Wc = 1.46f, WheelR = 0.3f, ArchR = 0.37f, WheelY = 0.3f;
+            const float W = 1.66f, Wc = 1.52f, WheelR = 0.3f, ArchR = 0.37f, WheelY = 0.3f;
             float rearX = -1.25f, frontX = 1.22f;
 
             // --- carrozzeria: profilo di lato con i passaruota
@@ -321,15 +426,26 @@ namespace FantaLandia.Messa.EditorTools
             body.AddRange(new[]
             {
                 new Vector2(2.08f, 0.3f), new Vector2(2.17f, 0.4f), new Vector2(2.18f, 0.7f), new Vector2(2.12f, 0.79f), new Vector2(1.6f, 0.83f),
-                new Vector2(0.72f, 0.86f), new Vector2(-1.25f, 0.86f), new Vector2(-1.65f, 0.85f), new Vector2(-2.07f, 0.82f), new Vector2(-2.15f, 0.75f), new Vector2(-2.16f, 0.4f),
+                new Vector2(0.72f, 0.86f), new Vector2(-1.36f, 0.86f), new Vector2(-1.65f, 0.85f), new Vector2(-2.07f, 0.82f), new Vector2(-2.15f, 0.75f), new Vector2(-2.16f, 0.4f),
             });
             // togli i punti doppi dove l'arco tocca la linea di sotto
             for (int i = body.Count - 1; i > 0; i--) if ((body[i] - body[i - 1]).sqrMagnitude < 1e-6f) body.RemoveAt(i);
             var bodyMB = new MB();
-            Extrude(bodyMB, body, W, 0.06f);
-            // --- abitacolo (più stretto): parabrezza, tetto, lunotto
-            var cabin = new List<Vector2> { new Vector2(0.74f, 0.85f), new Vector2(0.06f, 1.33f), new Vector2(-0.93f, 1.35f), new Vector2(-1.38f, 0.87f), new Vector2(-1.38f, 0.85f) };
-            Extrude(bodyMB, cabin, Wc, 0.07f, 25f);
+            // la carrozzeria è aperta sopra l'abitacolo (tra il parabrezza e il lunotto): dentro si vedono gli interni
+            Extrude(bodyMB, body, W, 0.06f, 38f, 0f, (a, b) => a.y > 0.855f && b.y > 0.855f && a.x <= 0.73f && b.x >= -1.37f && a.x >= -1.37f && b.x <= 0.73f);
+            // --- l'abitacolo è un telaio: tetto sottile, montanti, cornici di parabrezza e lunotto, davanzali delle portiere
+            Extrude(bodyMB, new List<Vector2> { new Vector2(0.1f, 1.295f), new Vector2(0.06f, 1.335f), new Vector2(-0.93f, 1.355f), new Vector2(-0.97f, 1.31f) }, Wc, 0.03f, 25f);
+            foreach (int side in new[] { -1, 1 })
+            {
+                float zp = side * (Wc * 0.5f - 0.03f);
+                Beam(bodyMB, new Vector3(0.74f, 0.86f, zp), new Vector3(0.07f, 1.31f, zp), 0.07f, 0.06f);    // montante A
+                Beam(bodyMB, new Vector3(-0.41f, 0.86f, zp), new Vector3(-0.41f, 1.32f, zp), 0.08f, 0.06f);  // montante B
+                Beam(bodyMB, new Vector3(-1.37f, 0.86f, zp), new Vector3(-0.95f, 1.32f, zp), 0.09f, 0.06f);  // montante C
+                OBox(bodyMB, new Vector3(-0.32f, 0.875f, side * (W * 0.5f - 0.07f)), new Vector3(2.12f, 0.03f, 0.14f), Quaternion.identity, 0.012f); // davanzale
+            }
+            Beam(bodyMB, new Vector3(0.74f, 0.865f, -Wc * 0.5f + 0.02f), new Vector3(0.74f, 0.865f, Wc * 0.5f - 0.02f), 0.05f, 0.04f);  // sotto il parabrezza
+            Beam(bodyMB, new Vector3(0.08f, 1.305f, -Wc * 0.5f + 0.02f), new Vector3(0.08f, 1.305f, Wc * 0.5f - 0.02f), 0.05f, 0.04f);  // sopra il parabrezza
+            Beam(bodyMB, new Vector3(-0.95f, 1.315f, -Wc * 0.5f + 0.02f), new Vector3(-0.95f, 1.315f, Wc * 0.5f - 0.02f), 0.05f, 0.04f); // sopra il lunotto
 
             // --- vetri
             var glassMB = new MB();
@@ -420,6 +536,10 @@ namespace FantaLandia.Messa.EditorTools
             RoundBox(plateMB, new Vector3(2.29f, 0.42f, 0f), new Vector3(0.012f, 0.1f, 0.42f), 0.004f);
             RoundBox(plateMB, new Vector3(-2.165f, 0.56f, 0f), new Vector3(0.012f, 0.1f, 0.42f), 0.004f);
 
+            // --- gli interni
+            var seatMB = new MB(); var trimMB = new MB(); var dashMB = new MB(); var carpetMB = new MB(); var headMB = new MB(); var gaugeMB = new MB();
+            Interior(seatMB, trimMB, dashMB, carpetMB, headMB, gaugeMB, chromeMB, W, Wc);
+
             // --- l'oggetto: una parte per materiale, il collider, il prefab
             var root = new GameObject(name);
             void Part(string pn, MB mb, Material m)
@@ -431,7 +551,13 @@ namespace FantaLandia.Messa.EditorTools
                 go.AddComponent<MeshRenderer>().sharedMaterial = m;
             }
             Part("carrozzeria", bodyMB, Paint(paintColor));
-            Part("vetri", glassMB, Mat("vetro", new Color(0.1f, 0.16f, 0.18f), 0.93f));
+            Part("vetri", glassMB, EditorAssetUtil.Glass("Auto vetro trasparente", new Color(0.55f, 0.68f, 0.7f), 0.3f));
+            Part("interni (sedili)", seatMB, Mat("sedili", new Color(0.42f, 0.27f, 0.17f), 0.45f));
+            Part("interni (pannelli)", trimMB, Mat("pannelli interni", new Color(0.62f, 0.52f, 0.4f), 0.3f));
+            Part("interni (cruscotto)", dashMB, Mat("cruscotto", new Color(0.1f, 0.09f, 0.085f), 0.35f));
+            Part("interni (moquette)", carpetMB, Mat("moquette", new Color(0.16f, 0.12f, 0.1f), 0.05f));
+            Part("interni (cielo)", headMB, Mat("cielo dell'auto", new Color(0.78f, 0.75f, 0.68f), 0.1f));
+            Part("strumenti", gaugeMB, EditorAssetUtil.Emissive("Auto quadranti", new Color(0.85f, 0.9f, 0.8f), 0.25f));
             Part("cromature", chromeMB, Mat("cromo", new Color(0.86f, 0.87f, 0.88f), 0.88f, 1f));
             Part("parti scure", darkMB, Mat("plastica scura", new Color(0.05f, 0.05f, 0.055f), 0.25f));
             Part("gomme", tyreMB, Mat("gomma", new Color(0.07f, 0.07f, 0.07f), 0.18f));
