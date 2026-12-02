@@ -209,11 +209,15 @@ namespace FantaLandia.Horror.Story
             string line = ambientLines[lineIndex++ % ambientLines.Length];
             int bar = line.IndexOf('|');
             if (bar <= 0) return;
-            string who = line.Substring(0, bar);
+            string who = line.Substring(0, bar), look = null;
+            int gt = who.IndexOf('>');                               // "chi>a chi|testo": mentre parla guarda qualcuno
+            if (gt > 0) { look = who.Substring(gt + 1).Trim(); who = who.Substring(0, gt).Trim(); }
             // la frase compare sopra la testa di chi la dice (Martha e Frank condividono la lista: cerca chi parla)
             NpcSpeaker speaker = NpcSpeaker.Find(who);
             Vector3 at = speaker != null ? speaker.EyePoint : transform.position + Vector3.up * 1.6f;
+            NpcSpeaker.NextLookAt = look;
             DialogueSystem.Bark(Speakers.Find(who), line.Substring(bar + 1), at, true);
+            NpcSpeaker.NextLookAt = null;
         }
     }
 }
