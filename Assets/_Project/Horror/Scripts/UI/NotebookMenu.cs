@@ -497,7 +497,13 @@ namespace FantaLandia.Horror.UI
             }
             if (hovering && moved && hover.item >= 0 && hover.item < items.Count && items[hover.item].Selectable)
                 cursor = hover.item;
-            if (cursor != before) { confirmIndex = -1; Scribble(); dirty = true; }
+            if (cursor != before)
+            {
+                confirmIndex = -1;
+                if (pauseMenu) HorrorAudio.Play2D(ProceduralAudio.PaperRustle(UnityEngine.Random.Range(0, 4)), 0.3f, UnityEngine.Random.Range(0.85f, 1.2f)); // carta stropicciata
+                else Scribble();
+                dirty = true;
+            }
 
             // clic sui segnalibri
             if (GameInput.LeftDown)

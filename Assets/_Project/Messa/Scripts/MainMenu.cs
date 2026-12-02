@@ -231,6 +231,15 @@ namespace FantaLandia.Messa
 
         void Scribble() => HorrorAudio.Play2D(ProceduralAudio.Click(), 0.22f, UnityEngine.Random.Range(0.5f, 0.75f));
 
+        /// <summary>Il fruscio di carta stropicciata quando si passa da una voce all'altra o si cambia un valore.</summary>
+        float lastRustle;
+        void Rustle()
+        {
+            if (Time.unscaledTime - lastRustle < 0.05f) return;   // passando veloce col mouse non si accavallano
+            lastRustle = Time.unscaledTime;
+            HorrorAudio.Play2D(ProceduralAudio.PaperRustle(UnityEngine.Random.Range(0, 4)), 0.3f, UnityEngine.Random.Range(0.85f, 1.2f));
+        }
+
         void ActivateLeft(int i)
         {
             var items = LeftItems();
@@ -289,6 +298,7 @@ namespace FantaLandia.Messa
             else if (r.getS != null) r.setS(r.getS() + (wrap && r.getS() >= 10 ? -10 : d));
             else if (r.step != null) r.step(d);
             else if (r.device) dev = 1 - dev;
+            Rustle();
             dirty = true;
         }
 
@@ -342,6 +352,7 @@ namespace FantaLandia.Messa
                 int n = RightRows().Count;
                 if (n > 0) rcur = (rcur + d + n) % n;
             }
+            Rustle();
             dirty = true;
         }
 
@@ -376,8 +387,8 @@ namespace FantaLandia.Messa
             if (GameInput.MenuUp) Move(-1);
             if (GameInput.MenuRight) Side(1);
             if (GameInput.MenuLeft) Side(-1);
-            if (GameInput.TabNext && view == View.Settings) { sec = (sec + 1) % 4; cur = sec; rcur = 0; dirty = true; }
-            if (GameInput.TabPrev && view == View.Settings) { sec = (sec + 3) % 4; cur = sec; rcur = 0; dirty = true; }
+            if (GameInput.TabNext && view == View.Settings) { sec = (sec + 1) % 4; cur = sec; rcur = 0; Rustle(); dirty = true; }
+            if (GameInput.TabPrev && view == View.Settings) { sec = (sec + 3) % 4; cur = sec; rcur = 0; Rustle(); dirty = true; }
             if (GameInput.MenuConfirm) { if (rightPane) ActivateRight(rcur); else ActivateLeft(cur); }
             if (GameInput.MenuBack) Back();
             if (GameInput.UsingPad != lastPad) { lastPad = GameInput.UsingPad; dirty = true; }
@@ -398,10 +409,11 @@ namespace FantaLandia.Messa
                     {
                         cur = i; rightPane = false; ask = null; note = null;
                         if (view == View.Settings && cur < 4) sec = cur;
+                        Rustle();
                         dirty = true;
                     }
                 foreach (var (rt, i) in rightRows)
-                    if (Over(rt, m) && (i != rcur || !rightPane)) { rcur = i; rightPane = true; dirty = true; }
+                    if (Over(rt, m) && (i != rcur || !rightPane)) { rcur = i; rightPane = true; Rustle(); dirty = true; }
             }
             float wheel = GameInput.Scroll;
             if (rightPane && Mathf.Abs(wheel) > 0.5f)

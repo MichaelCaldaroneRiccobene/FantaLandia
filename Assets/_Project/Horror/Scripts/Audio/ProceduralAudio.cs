@@ -168,6 +168,36 @@ namespace FantaLandia.Horror.Audio
             }, 34);
         }
 
+        /// <summary>
+        /// Carta stropicciata (sfogliando o passando da una voce all'altra del quaderno): un fruscio breve con dentro
+        /// tanti piccoli scrocchi secchi, filtrato verso gli acuti. 'variant' 0..3: ognuna un po' diversa.
+        /// </summary>
+        public static AudioClip PaperRustle(int variant)
+        {
+            return Build("carta stropicciata " + variant, 0.17f, (d, r) =>
+            {
+                int n = d.Length;
+                for (int i = 0; i < n; i++)
+                {
+                    float t = i / (float)Rate;
+                    d[i] = Noise(r) * 0.22f * Mathf.Clamp01(t * 70f) * Mathf.Exp(-t * 15f);
+                }
+                int crackles = 12 + variant * 4;
+                for (int k = 0; k < crackles; k++)
+                {
+                    int s0 = (int)(r.NextDouble() * n * 0.75);
+                    float amp = (0.35f + (float)r.NextDouble() * 0.65f) * Mathf.Exp(-s0 / (float)Rate * 9f);
+                    int len = Rate / 900 + r.Next(Rate / 350);
+                    for (int i = s0; i < n && i < s0 + len; i++) d[i] += Noise(r) * amp * (1f - (i - s0) / (float)len);
+                }
+                // togliere i bassi (resta il secco della carta): il segnale meno la sua versione filtrata
+                var low = (float[])d.Clone();
+                LowPass(low, 900f);
+                for (int i = 0; i < n; i++) d[i] -= low[i];
+                LowPass(d, 9000f);
+            }, 70 + variant);
+        }
+
         public static AudioClip Click()
         {
             return Build("click", 0.05f, (d, r) =>
