@@ -1020,13 +1020,12 @@ namespace FantaLandia.Messa.EditorTools
 
         static void Cars(Transform g, out Transform carDoor, out Transform momCarSide)
         {
-            // le macchine voxel: berline, station wagon e pick-up di campagna, più le utilitarie di Guys Night
-            var models = new List<GameObject>();
-            foreach (string n in MessaProps.Cars) models.Add(MessaProps.Get(n));
-            foreach (string n in new[] { "Utilitaria rossa", "Utilitaria gialla", "Utilitaria bianca", "Utilitaria grigia", "Utilitaria verde" })
-                models.Add(VoxelFurniture.Get(n));
-            // la macchina della mamma: muso verso la chiesa (sud); il figliolo scende dal lato del passeggero (ovest)
-            Car(g, MessaProps.Get(MessaProps.MomCar), "Macchina della mamma", new Vector3(30f, 0f, 46f), 180f);
+            // le berline anni '70-'80 (CarBuilder): sei colori, quasi tutte pulite, qualcuna polverosa, rare zozze;
+            // alcune con la roba sul tetto, a qualcuna manca un faro o i copriruota
+            var models = CarBuilder.ParkingCars();
+            // la macchina della mamma: bianca, mediamente sporca, niente sul tetto; muso verso la chiesa (sud),
+            // il figliolo scende dal lato del passeggero (ovest)
+            Car(g, CarBuilder.MomCar(), "Macchina della mamma", new Vector3(30f, 0f, 46f), 180f);
             carDoor = Marker("Portiera del passeggero", g, new Vector3(28.6f, 0f, 46.3f));
             momCarSide = Marker("Lato guida (la mamma aspetta qui)", g, new Vector3(31.6f, 0f, 46.6f));
             int k = 0;
@@ -1044,7 +1043,7 @@ namespace FantaLandia.Messa.EditorTools
                 }
         }
 
-        /// <summary>Una macchina voxel: i modelli hanno il muso verso +X, 'yaw' è dove guarda il muso (0 = nord, +Z).</summary>
+        /// <summary>Una macchina: i modelli hanno il muso verso +X, 'yaw' è dove guarda il muso (0 = nord, +Z).</summary>
         static void Car(Transform g, GameObject prefab, string name, Vector3 at, float yaw)
         {
             var go = HouseKit.Place(prefab, g, at, yaw - 90f);

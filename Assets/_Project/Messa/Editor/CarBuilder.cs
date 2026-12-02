@@ -44,14 +44,18 @@ namespace FantaLandia.Messa.EditorTools
 
             var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
             floor.name = "Piazzale";
-            floor.transform.localScale = Vector3.one * 6f;
+            floor.transform.localScale = Vector3.one * 8f;
             floor.GetComponent<MeshRenderer>().sharedMaterial = HouseKit.MT("Prova macchina asfalto", "#4a4a4e", ProceduralTextures.Kind.Asphalt, 3f, 0.2f, 0.1f);
 
-            // le tre macchine: gialla sulla pedana che gira, bianca e azzurra ferme
-            var yellow = Place(Sedan("Berlina gialla", new Color(0.93f, 0.68f, 0.08f)), new Vector3(0f, 0f, 0f), 30f);
-            yellow.AddComponent<Turntable>();
-            Place(Sedan("Berlina bianca", new Color(0.9f, 0.88f, 0.82f)), new Vector3(-1.2f, 0f, 4.2f), 200f);
-            Place(Sedan("Berlina azzurra", new Color(0.45f, 0.62f, 0.78f)), new Vector3(3.6f, 0f, 3.4f), 160f);
+            // la macchina della mamma sulla pedana che gira; dietro, in due file, tutte quelle del posteggio
+            var mom = Place(MomCar(), new Vector3(0f, 0f, 0f), 30f);
+            mom.AddComponent<Turntable>();
+            var parking = ParkingCars();
+            for (int i = 0; i < parking.Count; i++)
+            {
+                int row = i / 9, col = i % 9;
+                Place(parking[i], new Vector3(-12f + col * 3f, 0f, row == 0 ? 6f : 13f), row == 0 ? 270f : 90f);   // in fila di fianco, i musi verso la corsia in mezzo
+            }
 
             var cam = new GameObject("Camera").AddComponent<Camera>();
             cam.gameObject.tag = "MainCamera";
@@ -84,19 +88,117 @@ namespace FantaLandia.Messa.EditorTools
 
         // ------------------------------------------------------------------ materiali
 
-        static Material Paint(Color c)
+        /// <summary>La vernice: pulita lucida, media un po' opaca con la polvere in basso, zozza col fango.</summary>
+        static Material Paint(Color c, int dirt = 0)
         {
-            var m = EditorAssetUtil.Mat("Auto vernice " + ColorUtility.ToHtmlStringRGB(c), c, 0.78f);
+            string[] suffix = { "", " polverosa", " zozza" };
+            float[] smooth = { 0.78f, 0.5f, 0.28f };
+            var m = EditorAssetUtil.Mat("Auto vernice " + ColorUtility.ToHtmlStringRGB(c) + suffix[dirt], c, smooth[dirt]);
+            var tex = dirt == 0 ? null : DirtTexture(dirt);
+            if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);
+            m.mainTexture = tex;
+            EditorUtility.SetDirty(m);
             return m;
+        }
+
+        /// <summary>
+        /// La texture dello sporco (bianca dove è pulito, si moltiplica col colore): polvere e schizzi di fango che
+        /// salgono dalle ruote e dal fondo, colature verticali; 'level' 1 = media, 2 = zozza (fango anche sopra).
+        /// </summary>
+        static Texture2D DirtTexture(int level)
+        {
+            string path = Gen + "/Sporco " + (level == 1 ? "medio" : "zozzo") + ".asset";
+            // rifatta una volta per sessione dell'editor (se cambio il disegno, la prossima generazione la aggiorna)
+            if (DirtMade.TryGetValue(level, out var made) && made != null) return made;
+            if (AssetDatabase.LoadAssetAtPath<Texture2D>(path) != null) AssetDatabase.DeleteAsset(path);
+            const int N = 256;
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, true) { name = "Sporco", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear };
+            var px = new Color[N * N];
+            Color dust = new Color(0.62f, 0.54f, 0.44f), mud = new Color(0.36f, 0.28f, 0.2f);
+            float seed = level * 17.3f;
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    float u = x / (float)N, v = y / (float)N;
+                    float n1 = Mathf.PerlinNoise(u * 9f + seed, v * 9f + seed);
+                    float n2 = Mathf.PerlinNoise(u * 31f + seed * 2f, v * 31f);
+                    float streak = Mathf.PerlinNoise(u * 70f + seed, v * 3f);   // colature: fitte in larghezza, lunghe in altezza
+                    float spray = Mathf.Clamp01(Mathf.PerlinNoise(u * 55f, v * 55f + seed) * 2.2f - 1.1f);   // schizzi
+                    float low = level == 1 ? Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(0.18f, 0.5f, v)) : Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(0.3f, 0.8f, v));
+                    float dustAmt = (level == 1 ? 0.1f : 0.3f) + low * (level == 1 ? 0.5f : 0.75f);
+                    dustAmt *= 0.6f + 0.6f * n1;
+                    dustAmt += streak * low * 0.25f + n2 * 0.08f;
+                    float mudAmt = level == 1 ? low * spray * 0.5f : Mathf.Clamp01(low * (spray + n1 * 0.6f) * 1.1f + (n2 > 0.72f ? 0.4f : 0f));
+                    var c = Color.Lerp(Color.white, dust, Mathf.Clamp01(dustAmt));
+                    c = Color.Lerp(c, mud, Mathf.Clamp01(mudAmt));
+                    c.a = 1f;
+                    px[y * N + x] = c;
+                }
+            tex.SetPixels(px);
+            tex.Apply(true);
+            AssetDatabase.CreateAsset(tex, path);
+            DirtMade[level] = tex;
+            return tex;
+        }
+
+        static readonly Dictionary<int, Texture2D> DirtMade = new Dictionary<int, Texture2D>();
+
+        /// <summary>Com'è una macchina: colore, sporco, cosa ha sul tetto, cosa le manca.</summary>
+        public class CarLook
+        {
+            public Color paint = Color.white;
+            /// <summary>0 pulita, 1 media (polvere in basso), 2 zozza (fango).</summary>
+            public int dirt;
+            public Roof roof;
+            /// <summary>Faro davanti rotto: 0 nessuno, 1 sinistro, -1 destro. Lo stesso per il fanale dietro.</summary>
+            public int brokenHeadlight, brokenTaillight;
+            /// <summary>Le ruote senza copriruota (bit 0..3: anteriore sinistra, anteriore destra, posteriore sinistra, posteriore destra).</summary>
+            public int bareWheels;
+        }
+
+        public enum Roof { Niente, Portapacchi, Valigie, Scala, Telone }
+
+        public static readonly (string name, Color color)[] Colors =
+        {
+            ("gialla", new Color(0.93f, 0.68f, 0.08f)), ("bianca", new Color(0.9f, 0.88f, 0.82f)), ("azzurra", new Color(0.45f, 0.62f, 0.78f)),
+            ("bordeaux", new Color(0.42f, 0.08f, 0.1f)), ("verde bottiglia", new Color(0.14f, 0.3f, 0.2f)), ("marrone", new Color(0.45f, 0.32f, 0.2f)),
+        };
+
+        /// <summary>La macchina della mamma: bianca, niente sul tetto, niente di rotto, mediamente sporca.</summary>
+        public static GameObject MomCar() => Sedan("Berlina della mamma", new CarLook { paint = Colors[1].color, dirt = 1 });
+
+        /// <summary>
+        /// Le macchine del posteggio: tutti i colori; quasi tutte pulite, alcune medie, rare zozze; alcune con qualcosa
+        /// sul tetto, a qualcuna manca un faro o un fanale, a qualcuna i copriruota. Sempre le stesse (seme fisso).
+        /// </summary>
+        public static List<GameObject> ParkingCars(int count = 18)
+        {
+            var rng = new System.Random(1979);
+            var res = new List<GameObject>();
+            for (int i = 0; i < count; i++)
+            {
+                var col = Colors[i % Colors.Length];
+                var look = new CarLook { paint = col.color };
+                double d = rng.NextDouble();
+                look.dirt = d < 0.1 ? 2 : d < 0.4 ? 1 : 0;
+                if (rng.NextDouble() < 0.4) look.roof = (Roof)(1 + rng.Next(4));
+                if (rng.NextDouble() < 0.18) look.brokenHeadlight = rng.Next(2) == 0 ? 1 : -1;
+                if (rng.NextDouble() < 0.15) look.brokenTaillight = rng.Next(2) == 0 ? 1 : -1;
+                if (rng.NextDouble() < 0.25) look.bareWheels = rng.NextDouble() < 0.5 ? 15 : 1 << rng.Next(4);
+                if (look.dirt == 2 && look.bareWheels == 0 && rng.NextDouble() < 0.6) look.bareWheels = 15;   // le zozze spesso anche spoglie
+                res.Add(Sedan($"Berlina {i + 1:00} {col.name}", look));
+            }
+            return res;
         }
 
         /// <summary>
         /// Il vetro: trasparente, poco tinto, visibile dai due lati, e coi riflessi che seguono la trasparenza (con
         /// "preserve specular" di URP i riflessi del cielo restano pieni e il vetro di sbieco sembra bianco e opaco).
         /// </summary>
-        static Material CarGlass()
+        static Material CarGlass(bool dirty = false)
         {
-            var m = EditorAssetUtil.Glass("Auto vetro trasparente", new Color(0.42f, 0.52f, 0.55f), 0.16f);
+            var m = dirty ? EditorAssetUtil.Glass("Auto vetro sporco", new Color(0.5f, 0.44f, 0.36f), 0.34f)
+                          : EditorAssetUtil.Glass("Auto vetro trasparente", new Color(0.42f, 0.52f, 0.55f), 0.16f);
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.72f);
             if (m.HasProperty("_BlendModePreserveSpecular")) m.SetFloat("_BlendModePreserveSpecular", 0f);
             m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
@@ -136,13 +238,19 @@ namespace FantaLandia.Messa.EditorTools
             public void Quad(int a, int b, int c, int d, Vector3 outward) { Tri(a, b, c, outward); Tri(a, c, d, outward); }
 
             /// <summary>Sposta tutti i vertici (per mettere il perno di una parte mobile nell'origine).</summary>
-            public void Move(Vector3 by) { for (int i = 0; i < v.Count; i++) v[i] += by; }
+            public void Move(Vector3 by) { for (int i = 0; i < v.Count; i++) v[i] += by; shift += by; }
+            Vector3 shift;
 
             public Mesh Build(string name)
             {
                 var m = new Mesh { name = name };
                 if (v.Count > 65000) m.indexFormat = IndexFormat.UInt32;
                 m.SetVertices(v); m.SetNormals(n); m.SetTriangles(t, 0);
+                // UV dalla vista di lato, nelle coordinate della macchina (anche per i pezzi spostati sul perno): u lungo
+                // la macchina, v in altezza. Servono alla texture dello sporco, che sta più in basso.
+                var uv = new List<Vector2>(v.Count);
+                foreach (var p in v) { var q = p - shift; uv.Add(new Vector2((q.x + 2.3f) / 4.6f + q.z * 0.13f, q.y / 1.45f)); }
+                m.SetUVs(0, uv);
                 m.RecalculateBounds();
                 return MessaTerrain.SaveMesh(m, "Auto " + name);
             }
@@ -452,7 +560,9 @@ namespace FantaLandia.Messa.EditorTools
             public MB[] All => new[] { paint, glass, chrome, trim, dark };
         }
 
-        public static GameObject Sedan(string name, Color paintColor)
+        public static GameObject Sedan(string name, Color paintColor) => Sedan(name, new CarLook { paint = paintColor });
+
+        public static GameObject Sedan(string name, CarLook look)
         {
             const float W = 1.66f, Wc = 1.52f, ArchR = 0.37f, WheelY = 0.3f, Bevel = 0.06f;
             float rearX = -1.25f, frontX = 1.22f;
@@ -550,9 +660,12 @@ namespace FantaLandia.Messa.EditorTools
             var lightMB = new MB(); var amberMB = new MB(); var redMB = new MB(); var plateMB = new MB();
             foreach (int side in new[] { -1, 1 })
             {
-                RoundBox(lightMB, new Vector3(2.19f, 0.6f, side * 0.6f), new Vector3(0.024f, 0.13f, 0.296f), 0.01f);
+                // il faro (o, se è rotto, il buco scuro dentro la cornice)
+                if (look.brokenHeadlight == side) RoundBox(darkMB, new Vector3(2.182f, 0.6f, side * 0.6f), new Vector3(0.012f, 0.13f, 0.296f), 0.004f);
+                else RoundBox(lightMB, new Vector3(2.19f, 0.6f, side * 0.6f), new Vector3(0.024f, 0.13f, 0.296f), 0.01f);
                 RoundBox(amberMB, new Vector3(2.284f, 0.42f, side * 0.62f), new Vector3(0.012f, 0.045f, 0.14f), 0.005f);
-                RoundBox(redMB, new Vector3(-2.165f, 0.64f, side * 0.58f), new Vector3(0.03f, 0.13f, 0.34f), 0.012f);
+                if (look.brokenTaillight == side) RoundBox(darkMB, new Vector3(-2.155f, 0.64f, side * 0.58f), new Vector3(0.012f, 0.13f, 0.34f), 0.004f);
+                else RoundBox(redMB, new Vector3(-2.165f, 0.64f, side * 0.58f), new Vector3(0.03f, 0.13f, 0.34f), 0.012f);
                 RoundBox(amberMB, new Vector3(-2.17f, 0.64f, side * 0.8f), new Vector3(0.03f, 0.13f, 0.08f), 0.01f);
             }
             RoundBox(plateMB, new Vector3(2.29f, 0.42f, 0f), new Vector3(0.012f, 0.1f, 0.42f), 0.004f);
@@ -562,6 +675,41 @@ namespace FantaLandia.Messa.EditorTools
             var seatMB = new MB(); var trimMB = new MB(); var dashMB = new MB(); var carpetMB = new MB(); var headMB = new MB(); var gaugeMB = new MB();
             var wheelDashMB = new MB(); var wheelChromeMB = new MB();
             Interior(seatMB, trimMB, dashMB, carpetMB, headMB, gaugeMB, chromeMB, wheelDashMB, wheelChromeMB, W, Wc);
+
+            // --- sul tetto: portapacchi, e sopra valigie, una scala o un fagotto sotto il telone
+            var rackMB = new MB(); var aluMB = new MB(); var cargoMB = new MB(); var tarpMB = new MB();
+            if (look.roof != Roof.Niente)
+            {
+                var id = Quaternion.identity;
+                float RoofY(float x) => Mathf.Lerp(1.335f, 1.355f, (0.06f - x) / 0.99f);
+                foreach (float x in new[] { -0.78f, -0.08f })
+                {
+                    float yr = RoofY(x);
+                    foreach (int sd in new[] { -1, 1 }) OBox(rackMB, new Vector3(x, yr + 0.03f, sd * 0.64f), new Vector3(0.06f, 0.06f, 0.05f), id, 0.01f);
+                    Beam(rackMB, new Vector3(x, yr + 0.07f, -0.7f), new Vector3(x, yr + 0.07f, 0.7f), 0.025f, 0.035f);
+                }
+                float top = 1.445f;
+                switch (look.roof)
+                {
+                    case Roof.Valigie:
+                        OBox(cargoMB, new Vector3(-0.55f, top + 0.085f, 0.22f), new Vector3(0.6f, 0.17f, 0.42f), id, 0.03f);
+                        OBox(cargoMB, new Vector3(-0.25f, top + 0.075f, -0.26f), new Vector3(0.5f, 0.15f, 0.38f), Quaternion.Euler(0f, 7f, 0f), 0.03f);
+                        OBox(rackMB, new Vector3(-0.55f, top + 0.173f, 0.22f), new Vector3(0.04f, 0.008f, 0.43f), id, 0.003f);   // cinghie
+                        OBox(rackMB, new Vector3(-0.25f, top + 0.153f, -0.26f), new Vector3(0.04f, 0.008f, 0.39f), Quaternion.Euler(0f, 7f, 0f), 0.003f);
+                        OBox(aluMB, new Vector3(-0.85f, top + 0.085f, 0.22f), new Vector3(0.012f, 0.03f, 0.12f), id, 0.004f);    // maniglia
+                        break;
+                    case Roof.Scala:
+                        foreach (int sd in new[] { -1, 1 }) Beam(aluMB, new Vector3(-1.25f, top + 0.012f, sd * 0.2f), new Vector3(0.45f, top + 0.012f, sd * 0.2f), 0.05f, 0.025f);
+                        for (float x = -1.15f; x <= 0.4f; x += 0.28f) Beam(aluMB, new Vector3(x, top + 0.012f, -0.2f), new Vector3(x, top + 0.012f, 0.2f), 0.025f, 0.025f);
+                        foreach (float x in new[] { -0.78f, -0.08f }) OBox(rackMB, new Vector3(x, top + 0.045f, 0f), new Vector3(0.03f, 0.008f, 0.46f), id, 0.003f);   // le corde
+                        break;
+                    case Roof.Telone:
+                        OBox(tarpMB, new Vector3(-0.43f, top + 0.11f, 0f), new Vector3(0.82f, 0.22f, 1.0f), id, 0.08f);
+                        OBox(tarpMB, new Vector3(-0.58f, top + 0.25f, 0.1f), new Vector3(0.45f, 0.12f, 0.6f), Quaternion.Euler(0f, 10f, 0f), 0.05f);
+                        foreach (float x in new[] { -0.2f, -0.66f }) OBox(rackMB, new Vector3(x, top + 0.224f, 0f), new Vector3(0.025f, 0.01f, 1.02f), id, 0.004f);
+                        break;
+                }
+            }
 
             // --- le quattro portiere: fianco, davanzale, finestrino, maniglia, modanatura, pannello interno; davanti anche lo specchietto
             // ordine: anteriore sinistra, anteriore destra, posteriore sinistra, posteriore destra (sinistra = +Z)
@@ -627,16 +775,32 @@ namespace FantaLandia.Messa.EditorTools
                 // una piccola tacca sul copriruota, così si vede che gira
                 OBox(rims[s], new Vector3(0.085f, 0f, (s == 0 ? -1f : 1f) * 0.112f), new Vector3(0.05f, 0.016f, 0.012f), Quaternion.identity, 0.004f);
             }
+            // il cerchio in ferro senza copriruota: piatto, col mozzo e i quattro bulloni
+            var bareProf = new List<Vector2> { new Vector2(0.195f, 0.06f), new Vector2(0.195f, 0.09f), new Vector2(0.18f, 0.085f), new Vector2(0.16f, 0.07f),
+                                               new Vector2(0.07f, 0.07f), new Vector2(0.06f, 0.085f), new Vector2(0.035f, 0.09f), new Vector2(0f, 0.09f) };
+            var bare = new MB[2];
+            for (int s = 0; s < 2; s++)
+            {
+                bare[s] = new MB();
+                float sg = s == 0 ? -1f : 1f;
+                Lathe(bare[s], Vector3.zero, s == 0 ? Mirror(bareProf) : bareProf, 28);
+                for (int k = 0; k < 4; k++)
+                {
+                    float a = k * Mathf.PI * 0.5f + 0.4f;
+                    OBox(bare[s], new Vector3(Mathf.Cos(a) * 0.048f, Mathf.Sin(a) * 0.048f, sg * 0.095f), new Vector3(0.018f, 0.018f, 0.016f), Quaternion.identity, 0.005f);
+                }
+            }
 
             // --- l'oggetto: una parte per materiale, le parti mobili sotto i loro perni, il collider, il prefab
-            var paint = Paint(paintColor);
-            var glassM = CarGlass();
+            var paint = Paint(look.paint, look.dirt);
+            var glassM = CarGlass(look.dirt == 2);
             var chromeM = Mat("cromo", new Color(0.86f, 0.87f, 0.88f), 0.88f, 1f);
             var darkM = Mat("plastica scura", new Color(0.05f, 0.05f, 0.055f), 0.25f);
             var trimM = Mat("pannelli interni", new Color(0.62f, 0.52f, 0.4f), 0.3f);
             var dashM = Mat("cruscotto", new Color(0.1f, 0.09f, 0.085f), 0.35f);
             var tyreM = Mat("gomma", new Color(0.07f, 0.07f, 0.07f), 0.18f);
-            var rimM = Mat("cerchio", new Color(0.75f, 0.76f, 0.78f), 0.8f, 0.9f);
+            var rimM = look.dirt == 2 ? Mat("cerchio sporco", new Color(0.5f, 0.47f, 0.42f), 0.4f, 0.6f) : Mat("cerchio", new Color(0.75f, 0.76f, 0.78f), 0.8f, 0.9f);
+            var steelM = Mat("cerchio in ferro", look.dirt == 2 ? new Color(0.17f, 0.15f, 0.13f) : new Color(0.22f, 0.22f, 0.23f), 0.35f, 0.5f);
             var root = new GameObject(name);
             void Part(Transform parent, string pn, MB mb, Material mat)
             {
@@ -671,6 +835,10 @@ namespace FantaLandia.Messa.EditorTools
             Part(R, "frecce", amberMB, Mat("freccia", new Color(0.95f, 0.55f, 0.12f), 0.8f));
             Part(R, "fanali", redMB, Mat("fanale", new Color(0.72f, 0.06f, 0.06f), 0.85f));
             Part(R, "targhe", plateMB, Mat("targa", new Color(0.92f, 0.92f, 0.88f), 0.3f));
+            Part(R, "portapacchi", rackMB, darkM);
+            Part(R, "portapacchi (alluminio)", aluMB, Mat("alluminio", new Color(0.7f, 0.72f, 0.74f), 0.55f, 0.6f));
+            Part(R, "valigie", cargoMB, Mat("valigia", new Color(0.4f, 0.25f, 0.14f), 0.3f));
+            Part(R, "telone", tarpMB, Mat("telone", new Color(0.32f, 0.37f, 0.28f), 0.1f));
 
             var rig = root.AddComponent<CarRig>();
             // il volante
@@ -705,7 +873,8 @@ namespace FantaLandia.Messa.EditorTools
                 var pivot = Pivot(R, wheelNames[k], new Vector3(front ? frontX : rearX, WheelY, (s == 1 ? 1f : -1f) * 0.72f), Quaternion.identity);
                 var spin = Pivot(pivot, "gira", Vector3.zero, Quaternion.identity);
                 Part(spin, "gomma", tyres[s], tyreM);
-                Part(spin, "cerchio", rims[s], rimM);
+                bool isBare = (look.bareWheels >> k & 1) != 0;
+                Part(spin, "cerchio", isBare ? bare[s] : rims[s], isBare ? steelM : rimM);
                 rig.ruote[k] = spin;
                 if (front) rig.sterzanti[k] = pivot;
             }
