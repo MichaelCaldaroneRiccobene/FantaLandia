@@ -97,7 +97,7 @@ namespace FantaLandia.Messa
             var r = new Rect(0f, Screen.height * 0.62f, Screen.width, 40f);
             GUI.color = new Color(0f, 0f, 0f, 0.7f);
             string key = GameInput.UsingPad ? Bindings.PadLabel(Bindings.Pad(GameAction.Kick)) : Bindings.KeyLabel(Bindings.Key(GameAction.Kick));
-            string text = key + ": calcia il sasso";
+            string text = key + ": " + Dialogues.Text("cap1.aiuti", "calcia", "calcia il sasso");
             GUI.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), text, style);
             GUI.color = Color.white;
             GUI.Label(r, text, style);

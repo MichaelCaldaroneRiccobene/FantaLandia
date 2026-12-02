@@ -14,8 +14,9 @@ namespace FantaLandia.Messa
     /// Principale = coi sottotitoli in basso; Secondario = scritte sopra la testa di chi parla (non blocca);
     /// Ambiente = chiacchiere che si ripetono quando passi vicino; Varianti = se ne sceglie UNA a caso ogni volta;
     /// Sermone = il pastore che parla dal pulpito, con risate, applausi e silenzi.
+    /// Testi = scritte a schermo che non sono battute (aiuti, obiettivi, titoli): ogni riga ha il suo nome ('id').
     /// </summary>
-    public enum SceneKind { Principale, Secondario, Ambiente, Varianti, Sermone }
+    public enum SceneKind { Principale, Secondario, Ambiente, Varianti, Sermone, Testi }
 
     [Serializable]
     public class DialogueLine
@@ -25,6 +26,8 @@ namespace FantaLandia.Messa
         [Tooltip("Chi guarda mentre parla (vuoto = chi guardava già; 'figliolo' = il giocatore)")] public string lookAt = "";
         [TextArea(1, 4)] public string text = "";
         [Tooltip("Per il silenzio: quanti secondi")] public float seconds = 3f;
+        [Tooltip("Solo per i Testi: il nome con cui il gioco trova la scritta")] public string id = "";
+        [Tooltip("Solo per i Testi: dove e quando compare (promemoria)")] public string note = "";
     }
 
     [Serializable]
@@ -43,6 +46,7 @@ namespace FantaLandia.Messa
     {
         public string id = "nuovo";
         public string name = "Nuovo";
+        [Tooltip("Chi è (per esempio 'la mamma'): si vede accanto al nome nell'editor")] public string about = "";
         public Color color = Color.white;
         [Tooltip("Tono della voce borbottata (1 = normale)")] public float pitch = 1f;
     }
@@ -120,6 +124,20 @@ namespace FantaLandia.Messa
             if (s == null) return null;
             var lines = s.lines.FindAll(l => l.kind == LineKind.Battuta && !string.IsNullOrWhiteSpace(l.text));
             return lines.Count == 0 ? null : lines[UnityEngine.Random.Range(0, lines.Count)];
+        }
+
+        /// <summary>
+        /// Una scritta a schermo (scena di tipo Testi, riga col nome 'id'); 'fallback' se non c'è.
+        /// I tasti tra parentesi quadre diventano in grassetto: "Siediti [E]" → "Siediti <b>E</b>".
+        /// </summary>
+        public static string Text(string sceneKey, string id, string fallback)
+        {
+            string t = fallback;
+            var s = Get(sceneKey);
+            if (s != null)
+                foreach (var l in s.lines)
+                    if (l.id == id && !string.IsNullOrEmpty(l.text)) { t = l.text; break; }
+            return System.Text.RegularExpressions.Regex.Replace(t, @"\[([^\]]+)\]", "<b>$1</b>");
         }
 
         /// <summary>Le chiacchiere che si ripetono ("id|testo"), per NpcActor.ambientLines; null se la scena non c'è.</summary>

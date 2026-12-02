@@ -132,6 +132,8 @@ namespace FantaLandia.Messa
             // i dialoghi scritti nell'editor (FantaLandia > Dialoghi); se mancano restano quelli qui sotto
             sermon = Dialogues.Script("cap1.sermone", sermon);
             parkingTalk = Dialogues.Script("cap1.posteggio", parkingTalk);
+            chapterTitle = T("titoli", "capitolo", chapterTitle);
+            chapterSubtitle = T("titoli", "sottotitolo", chapterSubtitle);
             Objective("");
             fpc = FindFirstObjectByType<FirstPersonController>();
             if (fpc != null) player = fpc.transform;
@@ -201,7 +203,7 @@ namespace FantaLandia.Messa
             if (fpc != null) fpc.inputLocked = false;
 
             Say("cap1.seguimi", Speakers.Marilu, "Dai, seguimi, andiamo.");
-            Objective("Segui la mamma in chiesa");
+            Objective(T("obiettivi", "segui", "Segui la mamma in chiesa"));
             yield return new WaitForSeconds(1.2f);
 
             // --- 2. davanti alla chiesa (i fumatori salutano quando passi)
@@ -211,23 +213,23 @@ namespace FantaLandia.Messa
 
             // --- 3–4. dentro, ultime file: la mamma si siede, il figliolo accanto a lei
             StartCoroutine(MomSits());
-            TutorialHint.Show("Messa", "Siediti accanto alla mamma  (<b>E</b>)", 10f);
-            Objective("Siediti accanto alla mamma");
+            Hint("siediti", "Siediti accanto alla mamma  ([E])", 10f);
+            Objective(T("obiettivi", "siediti", "Siediti accanto alla mamma"));
             while (fpc != null && !fpc.IsSeated) yield return null;
             fpc.canStandUp = false;
-            TutorialHint.Show("Messa", "(Prova) <b>L</b>: salta la messa", 5f);
+            Hint("salta_messa", "(Prova) [L]: salta la messa", 5f);
             yield return Wait(4f);
 
             // --- 5. il sermone
             yield return FadeOrgan(0f, 3f);
-            Objective("Ascolta la messa");
+            Objective(T("obiettivi", "messa", "Ascolta la messa"));
             yield return Sermon();
             yield return FadeOrgan(0.55f, 4f);
 
             // --- 6. l'uscita
             fpc.canStandUp = true;
-            TutorialHint.Show("Messa", "Alzati ed esci con la mamma  (<b>WASD</b>)", 8f);
-            Objective("Esci dalla chiesa con la mamma");
+            Hint("alzati", "Alzati ed esci con la mamma  ([WASD])", 8f);
+            Objective(T("obiettivi", "esci", "Esci dalla chiesa con la mamma"));
             while (fpc.IsSeated) yield return null;
             if (kidSeat != null) kidSeat.enabled = false; // la messa è finita: non ci si siede più
             StartCoroutine(CongregationLeaves(5f));
@@ -257,8 +259,8 @@ namespace FantaLandia.Messa
             yield return mom.FaceTowards(player.position, 0.5f);
             Say("cap1.andiamo_a_casa", Speakers.Marilu, "Andiamo, figliolo. A casa.");
             if (Flat(player.position, marilu.transform.position) > 5f) yield return Beckon();
-            TutorialHint.Show("Messa", "Vai alla macchina", 8f);
-            Objective("Vai alla macchina con la mamma");
+            Hint("macchina", "Vai alla macchina", 8f);
+            Objective(T("obiettivi", "macchina", "Vai alla macchina con la mamma"));
             Vector3 carSide = momCarSide != null ? momCarSide.position : carDoor.position;
             yield return FollowRoute(marilu, Route(false, -0.6f, carSide));
             yield return Arrive(marilu, carSide);
@@ -279,7 +281,7 @@ namespace FantaLandia.Messa
             for (float t = 0f; t < 1f; t += Time.deltaTime / 1.5f) { fade = t; yield return null; }
             fade = 1f;
             SaveGame.ChapterFinished(1);                         // "Continua" porterà al capitolo 2
-            endTitle = "Fine del capitolo 1";
+            endTitle = T("titoli", "fine", "Fine del capitolo 1");
             yield return new WaitForSeconds(4.5f);
             SaveGame.BackToMenu();
         }
@@ -801,6 +803,12 @@ namespace FantaLandia.Messa
             DialogueSystem.Bark(sp, l != null ? l.text : text, at, overhead);
             NpcSpeaker.NextLookAt = null;
         }
+
+        /// <summary>Una scritta a schermo del capitolo 1, dall'editor dei dialoghi (scena "cap1.&lt;gruppo&gt;", riga 'id').</summary>
+        static string T(string group, string id, string fallback) => Dialogues.Text("cap1." + group, id, fallback);
+
+        /// <summary>Un aiuto a schermo (il foglietto in alto a sinistra), dall'editor dei dialoghi.</summary>
+        static void Hint(string id, string fallback, float seconds) => TutorialHint.Show(T("aiuti", "titolo", "Messa"), T("aiuti", id, fallback), seconds);
 
         /// <summary>Cosa c'è da fare adesso (lo scrive il quaderno del menu di pausa).</summary>
         static void Objective(string s) => FantaLandia.Horror.Story.StoryDirector.Objective = s;

@@ -29,9 +29,9 @@ namespace FantaLandia.Messa.EditorTools
 
         static readonly Color[] KindColors =
         {
-            new Color(0.35f, 0.6f, 1f), new Color(0.45f, 0.8f, 0.5f), new Color(0.85f, 0.75f, 0.35f), new Color(0.8f, 0.5f, 0.85f), new Color(0.95f, 0.55f, 0.45f),
+            new Color(0.35f, 0.6f, 1f), new Color(0.45f, 0.8f, 0.5f), new Color(0.85f, 0.75f, 0.35f), new Color(0.8f, 0.5f, 0.85f), new Color(0.95f, 0.55f, 0.45f), new Color(0.6f, 0.6f, 0.6f),
         };
-        static readonly string[] KindNames = { "Principale", "Secondario", "Ambiente", "Varianti", "Sermone" };
+        static readonly string[] KindNames = { "Principale", "Secondario", "Ambiente", "Varianti", "Sermone", "Testi" };
         static readonly string[] KindHelp =
         {
             "Principale: le battute compaiono coi sottotitoli in basso, una dopo l'altra.",
@@ -39,6 +39,7 @@ namespace FantaLandia.Messa.EditorTools
             "Ambiente: chiacchiere che si ripetono quando il giocatore passa vicino (una battuta ogni tanto, in ordine).",
             "Varianti: ogni volta se ne sceglie UNA a caso (per esempio i richiami della mamma).",
             "Sermone: il pastore dal pulpito; si possono mettere risate, applausi e silenzi tra le battute.",
+            "Testi: scritte a schermo che non sono battute (aiuti, obiettivi, titoli). Cambia solo il testo; i tasti tra parentesi quadre, come [E], vengono in grassetto.",
         };
 
         [MenuItem("FantaLandia/Dialoghi %#d", priority = 0)]
@@ -66,13 +67,21 @@ namespace FantaLandia.Messa.EditorTools
 
         // ------------------------------------------------------------------ personaggi
 
+        /// <summary>
+        /// I personaggi per i menu: prima quelli di questo capitolo ("Marilù — la mamma"), poi gli altri del gioco in un
+        /// sottomenu, e in fondo la voce per aggiungerne uno nuovo (id vuoto).
+        /// </summary>
         List<(string id, string label, Color color)> Characters()
         {
             var res = new List<(string, string, Color)>();
             var seen = new HashSet<string>();
             if (book != null)
-                foreach (var c in book.characters) { res.Add((c.id, c.name + "  (" + c.id + ")", c.color)); seen.Add(c.id); }
-            foreach (var s in Speakers.Builtin) if (!seen.Contains(s.id)) res.Add((s.id, s.name + "  (" + s.id + ")", s.color));
+                foreach (var c in book.characters)
+                {
+                    res.Add((c.id, string.IsNullOrEmpty(c.about) ? c.name : c.name + "  —  " + c.about, c.color));
+                    seen.Add(c.id);
+                }
+            foreach (var s in Speakers.Builtin) if (!seen.Contains(s.id)) res.Add((s.id, "Altri personaggi del gioco/" + s.name, s.color));
             return res;
         }
 
@@ -250,7 +259,8 @@ namespace FantaLandia.Messa.EditorTools
             Lines(s);
             EditorGUILayout.Space(6f);
             EditorGUILayout.BeginHorizontal();
-            if (GUILayout.Button("+ Battuta", GUILayout.Height(28f))) AddLine(s, LineKind.Battuta);
+            if (s.kind != SceneKind.Testi && GUILayout.Button("+ Battuta", GUILayout.Height(28f))) AddLine(s, LineKind.Battuta);
+            if (s.kind == SceneKind.Testi) { /* le scritte le aggiunge chi programma: hanno un nome che il gioco cerca */ }
             if (s.kind == SceneKind.Sermone)
             {
                 if (GUILayout.Button("+ Risata", GUILayout.Height(28f))) AddLine(s, LineKind.Risata);
@@ -307,6 +317,7 @@ namespace FantaLandia.Messa.EditorTools
         float LineHeight(DialogueLine l)
         {
             if (l.kind != LineKind.Battuta) return 30f;
+            if (string.IsNullOrEmpty(l.speaker) && !string.IsNullOrEmpty(l.id)) return 34f + 40f;
             float w = Mathf.Max(200f, position.width - 340f);
             return 34f + Mathf.Max(36f, EditorStyles.textArea.CalcHeight(new GUIContent(l.text), w)) + 6f;
         }
@@ -330,19 +341,41 @@ namespace FantaLandia.Messa.EditorTools
                 RowButtons(s, r, i);
                 return;
             }
-            // chi parla: nome colorato
+            if (s.kind == SceneKind.Testi)
+            {
+                // una scritta a schermo: il nome (che usa il gioco), dove compare, il testo
+                EditorGUI.LabelField(new Rect(r.x + 10f, r.y + 2f, r.width - 150f, 20f), "<b>" + (string.IsNullOrEmpty(l.note) ? l.id : l.note) + "</b>", new GUIStyle(EditorStyles.label) { richText = true });
+                EditorGUI.BeginChangeCheck();
+                string tt = EditorGUI.TextArea(new Rect(r.x + 10f, r.y + 26f, r.width - 10f, r.height - 34f), l.text, new GUIStyle(EditorStyles.textArea) { wordWrap = true, fontSize = 13 });
+                if (EditorGUI.EndChangeCheck()) { Undo.RecordObject(book, "Modifica testo"); l.text = tt; Dirty(); }
+                return;
+            }
+            // chi parla: nome colorato (prima quelli del capitolo, con chi sono)
             int si = chars.FindIndex(c => c.id == l.speaker);
             var color = si >= 0 ? chars[si].color : Color.white;
             EditorGUI.DrawRect(new Rect(r.x, r.y + 2f, 4f, r.height - 8f), color);
+            var names = chars.Select(c => c.label).ToList();
+            names.Add("");
+            names.Add("+ Aggiungi un personaggio…");
             EditorGUI.BeginChangeCheck();
-            int nsi = EditorGUI.Popup(new Rect(r.x + 10f, r.y + 2f, 190f, 20f), si, chars.Select(c => c.label).ToArray());
-            EditorGUI.LabelField(new Rect(r.x + 206f, r.y + 2f, 50f, 20f), "guarda");
+            EditorGUI.LabelField(new Rect(r.x + 10f, r.y + 2f, 40f, 20f), "parla");
+            int nsi = EditorGUI.Popup(new Rect(r.x + 48f, r.y + 2f, 230f, 20f), si, names.ToArray());
+            EditorGUI.LabelField(new Rect(r.x + 286f, r.y + 2f, 50f, 20f), "guarda");
             var lookIds = new List<string> { "", "figliolo" };
             lookIds.AddRange(chars.Select(c => c.id).Where(id => id != "figliolo"));
-            var lookLabels = new List<string> { "(chi guardava già)", "il figliolo (il giocatore)" };
+            var lookLabels = new List<string> { "chi guardava già", "il figliolo (il giocatore)" };
             lookLabels.AddRange(chars.Where(c => c.id != "figliolo").Select(c => c.label));
             int li = Mathf.Max(0, lookIds.IndexOf(l.lookAt ?? ""));
-            int nli = EditorGUI.Popup(new Rect(r.x + 256f, r.y + 2f, 170f, 20f), li, lookLabels.ToArray());
+            int nli = EditorGUI.Popup(new Rect(r.x + 336f, r.y + 2f, 200f, 20f), li, lookLabels.ToArray());
+            if (nsi == names.Count - 1)
+            {
+                // un personaggio nuovo: si va alla scheda Personaggi con la riga pronta da compilare
+                Undo.RecordObject(book, "Nuovo personaggio");
+                book.characters.Add(new DialogueCharacter { id = "nuovo" + (book.characters.Count + 1), name = "Nuovo", about = "" });
+                tab = 1; Dirty();
+                GUIUtility.ExitGUI();
+            }
+            if (nsi >= chars.Count) nsi = si;
             var ts = new GUIStyle(EditorStyles.textArea) { wordWrap = true, fontSize = 13 };
             float th = r.height - 34f;
             string text = EditorGUI.TextArea(new Rect(r.x + 10f, r.y + 26f, r.width - 10f, th), l.text, ts);
@@ -359,6 +392,7 @@ namespace FantaLandia.Messa.EditorTools
 
         void RowButtons(DialogueScene s, Rect r, int i)
         {
+            if (s.kind == SceneKind.Testi) return;
             if (GUI.Button(new Rect(r.xMax - 128f, r.y + 2f, 62f, 20f), "Duplica", EditorStyles.miniButton))
             {
                 Undo.RecordObject(book, "Duplica riga");
@@ -389,6 +423,7 @@ namespace FantaLandia.Messa.EditorTools
                 if (l.kind == LineKind.Risata) { EditorGUILayout.LabelField("<i>— la gente ride —</i>", rich); continue; }
                 if (l.kind == LineKind.Applauso) { EditorGUILayout.LabelField("<i>— applauso —</i>", rich); continue; }
                 if (l.kind == LineKind.Silenzio) { EditorGUILayout.LabelField("<i>— silenzio, " + l.seconds + " s —</i>", rich); continue; }
+                if (s.kind == SceneKind.Testi) { EditorGUILayout.LabelField("<color=#888>" + l.note + ":</color>  " + System.Text.RegularExpressions.Regex.Replace(l.text ?? "", @"\[([^\]]+)\]", "<b>$1</b>"), rich); continue; }
                 string hex = ColorUtility.ToHtmlStringRGB(ColorOf(l.speaker) * 0.8f);
                 string look = string.IsNullOrEmpty(l.lookAt) ? "" : "  <size=10><color=#888>(guardando " + (l.lookAt == "figliolo" ? "il figliolo" : NameOf(l.lookAt)) + ")</color></size>";
                 EditorGUILayout.LabelField("<b><color=#" + hex + ">" + NameOf(l.speaker) + "</color></b>  " + l.text + look, rich);
@@ -404,8 +439,8 @@ namespace FantaLandia.Messa.EditorTools
         void CharactersTab()
         {
             charScroll = EditorGUILayout.BeginScrollView(charScroll);
-            EditorGUILayout.HelpBox("I personaggi di questo libro: quelli nuovi, o quelli del gioco con un nome, un colore o una voce diversi (stesso id). " +
-                                    "L'id è quello che si usa nelle battute: corto, senza spazi.", MessageType.None);
+            EditorGUILayout.HelpBox("I personaggi di questo capitolo: sono quelli che compaiono per primi nel menu \"parla\" delle battute, con scritto chi sono. " +
+                                    "Il nome è quello che si vede in gioco; \"chi è\" è solo un promemoria; l'id (corto, senza spazi) non va cambiato se il personaggio è già nelle battute.", MessageType.None);
             EditorGUILayout.Space(4f);
             for (int i = 0; i < book.characters.Count; i++)
             {
@@ -415,7 +450,9 @@ namespace FantaLandia.Messa.EditorTools
                 EditorGUILayout.LabelField("id", GUILayout.Width(18f));
                 string id = EditorGUILayout.TextField(c.id, GUILayout.Width(110f));
                 EditorGUILayout.LabelField("nome", GUILayout.Width(36f));
-                string nm = EditorGUILayout.TextField(c.name, GUILayout.Width(150f));
+                string nm = EditorGUILayout.TextField(c.name, GUILayout.Width(130f));
+                EditorGUILayout.LabelField("chi è", GUILayout.Width(36f));
+                string about = EditorGUILayout.TextField(c.about, GUILayout.Width(160f));
                 EditorGUILayout.LabelField("colore", GUILayout.Width(42f));
                 Color col = EditorGUILayout.ColorField(c.color, GUILayout.Width(70f));
                 EditorGUILayout.LabelField("voce", GUILayout.Width(34f));
@@ -423,7 +460,7 @@ namespace FantaLandia.Messa.EditorTools
                 if (EditorGUI.EndChangeCheck())
                 {
                     Undo.RecordObject(book, "Modifica personaggio");
-                    c.id = id.Trim().Replace(" ", "_").ToLowerInvariant(); c.name = nm; c.color = col; c.pitch = pitch;
+                    c.id = id.Trim().Replace(" ", "_").ToLowerInvariant(); c.name = nm; c.about = about; c.color = col; c.pitch = pitch;
                     Dirty();
                 }
                 if (GUILayout.Button("Elimina", GUILayout.Width(60f)))
@@ -478,10 +515,11 @@ namespace FantaLandia.Messa.EditorTools
         public static DialogueBook Ensure()
         {
             var b = AssetDatabase.LoadAssetAtPath<DialogueBook>(Path);
-            if (b != null) return b;
+            if (b != null) { if (AddMissing(b)) { EditorUtility.SetDirty(b); AssetDatabase.SaveAssets(); } return b; }
             FantaLandia.EditorTools.EditorAssetUtil.EnsureFolder("Assets/_Project/Messa/Resources/Dialoghi");
             b = ScriptableObject.CreateInstance<DialogueBook>();
             b.title = "Capitolo 1 – La Chiesa";
+            AddMissing(b);
             void Scene(string key, string group, string title, SceneKind kind, string when, string script, string defaultSpeaker = "marilu")
             {
                 var s = new DialogueScene { key = key, group = group, title = title, kind = kind, when = when };
@@ -548,6 +586,60 @@ namespace FantaLandia.Messa.EditorTools
             AssetDatabase.CreateAsset(b, Path);
             AssetDatabase.SaveAssets();
             return b;
+        }
+
+        /// <summary>
+        /// Aggiunge al libro (anche già creato) quello che manca: i personaggi del capitolo con chi sono, e le scritte a
+        /// schermo (aiuti, obiettivi, titoli). Non tocca niente di quello che c'è già. Ritorna true se ha aggiunto qualcosa.
+        /// </summary>
+        static bool AddMissing(DialogueBook b)
+        {
+            bool changed = false;
+            void Who(string id, string about)
+            {
+                if (b.characters.Exists(c => c.id == id)) return;
+                var sp = Speakers.Find(id);
+                b.characters.Add(new DialogueCharacter { id = id, name = sp.name, about = about, color = sp.color, pitch = sp.pitch });
+                changed = true;
+            }
+            Who("figliolo", "il protagonista (il giocatore)");
+            Who("marilu", "la mamma");
+            Who("giustino", "il papà");
+            Who("jeff", "amico della mamma, della chiesa");
+            Who("earl", "amico della mamma");
+            Who("peggy", "amica della mamma");
+            Who("pastore", "il pastore della chiesa");
+            Who("hank", "fumatore davanti alla chiesa");
+            Who("walt", "fumatore davanti alla chiesa");
+            Who("doris", "fumatrice davanti alla chiesa");
+            Who("fedele", "un fedele qualunque (uomo)");
+            Who("fedela", "una fedele qualunque (donna)");
+
+            void Texts(string key, string title, string when, params (string id, string note, string text)[] rows)
+            {
+                var s = b.Find(key);
+                if (s == null) { s = new DialogueScene { key = key, title = title, group = "Testi a schermo", kind = SceneKind.Testi, when = when }; b.scenes.Add(s); changed = true; }
+                foreach (var r in rows)
+                    if (!s.lines.Exists(l => l.id == r.id)) { s.lines.Add(new DialogueLine { kind = LineKind.Battuta, speaker = "", id = r.id, note = r.note, text = r.text }); changed = true; }
+            }
+            Texts("cap1.aiuti", "Aiuti a schermo", "Il foglietto in alto a sinistra con il consiglio su cosa fare, e la scritta per calciare i sassi.",
+                  ("titolo", "Titolo del foglietto", "Messa"),
+                  ("siediti", "Dentro la chiesa, per sedersi", "Siediti accanto alla mamma  ([E])"),
+                  ("salta_messa", "Seduti: solo per le prove", "(Prova) [L]: salta la messa"),
+                  ("alzati", "Finita la messa", "Alzati ed esci con la mamma  ([WASD])"),
+                  ("macchina", "Alla fine, verso la macchina", "Vai alla macchina"),
+                  ("calcia", "Guardando un sasso (dopo il tasto)", "calcia il sasso"));
+            Texts("cap1.obiettivi", "Obiettivi del quaderno", "Il \"da fare\" scritto sul quaderno di pausa (Esc): cambia man mano che si va avanti.",
+                  ("segui", "Appena scesi dalla macchina", "Segui la mamma in chiesa"),
+                  ("siediti", "Entrati in chiesa", "Siediti accanto alla mamma"),
+                  ("messa", "Durante la messa", "Ascolta la messa"),
+                  ("esci", "Finita la messa", "Esci dalla chiesa con la mamma"),
+                  ("macchina", "Alla fine", "Vai alla macchina con la mamma"));
+            Texts("cap1.titoli", "Titoli", "Le scritte grandi: all'inizio sopra la chiesa e alla fine del capitolo.",
+                  ("capitolo", "Inizio, scritta grande", "CAPITOLO 1"),
+                  ("sottotitolo", "Inizio, sotto", "La Chiesa"),
+                  ("fine", "Fine del capitolo", "Fine del capitolo 1"));
+            return changed;
         }
     }
 }
