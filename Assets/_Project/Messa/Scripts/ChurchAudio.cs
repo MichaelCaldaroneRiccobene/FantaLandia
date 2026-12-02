@@ -396,5 +396,209 @@ namespace FantaLandia.Messa
                 }
             }, 4);
         }
+            // ------------------------------------------------------------------ segnaposto (finché non c'è il file registrato)
+
+        /// <summary>Come Build, ma in loop senza scatti: il secondo in più viene sfumato sopra l'inizio.</summary>
+        static AudioClip BuildLoop(string name, float seconds, System.Action<float[], System.Random> fill, int seed = 1)
+        {
+            if (cache.TryGetValue(name, out AudioClip c) && c != null) return c;
+            int n = Mathf.CeilToInt(seconds * Rate), x = Rate;
+            var d = new float[n + x];
+            fill(d, new System.Random(seed));
+            var o = new float[n];
+            for (int i = 0; i < n; i++) o[i] = d[i];
+            for (int i = 0; i < x; i++) { float k = i / (float)x; o[i] = d[n + i] * (1f - k) + d[i] * k; }
+            float peak = 0.0001f;
+            foreach (float v in o) peak = Mathf.Max(peak, Mathf.Abs(v));
+            for (int i = 0; i < n; i++) o[i] *= 0.9f / peak;
+            c = AudioClip.Create(name, n, 1, Rate, false);
+            c.SetData(o, 0);
+            cache[name] = c;
+            return c;
+        }
+
+        // le parziali di una campana (rispetto alla nota): l'"hum" un'ottava sotto, la terza minore, la quinta, la
+        // "nominale" un'ottava sopra e le alte che si spengono in fretta
+        static readonly float[] BellRatio = { 0.5f, 1f, 1.19f, 1.5f, 2f, 2.51f, 2.66f, 3.01f, 4.07f };
+        static readonly float[] BellAmp = { 0.5f, 0.45f, 0.35f, 0.2f, 0.6f, 0.25f, 0.18f, 0.15f, 0.1f };
+        static readonly float[] BellDecay = { 0.32f, 0.55f, 0.8f, 1.1f, 0.85f, 1.6f, 1.9f, 2.3f, 3f };
+
+        static float[] BellStrike(float f, float seconds, System.Random r)
+        {
+            var d = new float[Mathf.CeilToInt(seconds * Rate)];
+            for (int p = 0; p < BellRatio.Length; p++)
+            {
+                float fr = f * BellRatio[p], beat = fr * 1.0015f, ph = (float)r.NextDouble() * 6.28f;
+                for (int i = 0; i < d.Length; i++)
+                {
+                    float t = i / (float)Rate;
+                    float env = Mathf.Exp(-t * BellDecay[p]) * Mathf.Clamp01(t * 600f);
+                    d[i] += BellAmp[p] * env * (Mathf.Sin(2f * Mathf.PI * fr * t + ph) + 0.5f * Mathf.Sin(2f * Mathf.PI * beat * t + ph));
+                }
+            }
+            for (int i = 0; i < Rate / 50 && i < d.Length; i++) d[i] += Noise(r) * 0.5f * (1f - i / (Rate / 50f));   // il colpo del batacchio
+            return d;
+        }
+
+        /// <summary>Un rintocco della campana (lungo, si spegne in circa 7 secondi).</summary>
+        public static AudioClip BellToll() => Build("Campana rintocco", 7f, (d, r) =>
+        {
+            var s = BellStrike(294f, 7f, r);
+            for (int i = 0; i < d.Length; i++) d[i] = s[i];
+        }, 21);
+
+        /// <summary>Le campane a festa: due campane che si alternano per una ventina di secondi, poi la coda.</summary>
+        public static AudioClip BellPeal() => Build("Campane a festa", 26f, (d, r) =>
+        {
+            var hi = BellStrike(330f, 6f, r);
+            var lo = BellStrike(262f, 6f, r);
+            float t0 = 0f;
+            for (int k = 0; t0 < 19f; k++)
+            {
+                var s = k % 2 == 0 ? hi : lo;
+                int start = (int)(t0 * Rate);
+                float vel = 0.75f + (float)r.NextDouble() * 0.25f;
+                for (int i = 0; i < s.Length && start + i < d.Length; i++) d[start + i] += s[i] * vel;
+                t0 += 0.85f + (float)r.NextDouble() * 0.12f;
+            }
+        }, 22);
+
+        /// <summary>Gli insetti d'estate: il frinire delle cicale che sale e scende, e due grilli. In loop (20 secondi).</summary>
+        public static AudioClip Insects() => BuildLoop("Insetti d'estate", 20f, (d, r) =>
+        {
+            float lp = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)Rate;
+                lp += (Noise(r) - lp) * 0.5f;
+                float swell = 0.35f + 0.3f * Mathf.Sin(2f * Mathf.PI * t / 7f) + 0.2f * Mathf.Sin(2f * Mathf.PI * t / 3.3f + 1f);
+                float buzz = 0.6f + 0.4f * Mathf.Sin(2f * Mathf.PI * 95f * t);
+                d[i] = lp * Mathf.Sin(2f * Mathf.PI * 4700f * t) * buzz * swell * 0.5f;
+            }
+            foreach (var (rate, freq, gain) in new[] { (0.78f, 4300f, 0.35f), (1.13f, 3900f, 0.25f) })
+                for (float t0 = (float)r.NextDouble(); t0 < d.Length / (float)Rate - 0.2f; t0 += rate)
+                    for (int p = 0; p < 3; p++)
+                    {
+                        int s0 = (int)((t0 + p * 0.035f) * Rate);
+                        for (int i = 0; i < Rate / 45 && s0 + i < d.Length; i++)
+                        {
+                            float t = i / (float)Rate;
+                            d[s0 + i] += Mathf.Sin(2f * Mathf.PI * freq * t) * Mathf.Sin(Mathf.PI * i / (Rate / 45f)) * gain;
+                        }
+                    }
+        }, 23);
+
+        static void Clink(float[] d, int s0, float f, float gain, System.Random r)
+        {
+            for (int i = 0; i < Rate / 12 && s0 + i < d.Length; i++)
+            {
+                float t = i / (float)Rate;
+                d[s0 + i] += (Mathf.Sin(2f * Mathf.PI * f * t) + 0.6f * Mathf.Sin(2f * Mathf.PI * f * 1.73f * t) + 0.3f * Mathf.Sin(2f * Mathf.PI * f * 2.41f * t)
+                              + Noise(r) * 0.2f) * Mathf.Exp(-t * 55f) * gain;
+            }
+        }
+
+        /// <summary>L'accendino a benzina: si apre il coperchio, la rotella che gratta, la fiamma, si richiude.</summary>
+        public static AudioClip Lighter() => Build("Accendino", 1.5f, (d, r) =>
+        {
+            Clink(d, 0, 3100f, 0.8f, r);
+            int s0 = (int)(0.35f * Rate);
+            for (int i = 0; i < Rate / 12; i++) if (r.NextDouble() < 0.08) d[s0 + i] += Noise(r) * 0.9f;   // la rotella
+            float lp = 0f;
+            int f0 = (int)(0.42f * Rate);
+            for (int i = 0; i < Rate / 2; i++)
+            {
+                float t = i / (float)Rate;
+                lp += (Noise(r) - lp) * 0.08f;
+                d[f0 + i] += lp * Mathf.Clamp01(t * 30f) * Mathf.Exp(-t * 5f) * 1.6f;   // la fiamma
+            }
+            Clink(d, (int)(1.22f * Rate), 2500f, 0.55f, r);
+        }, 24);
+
+        /// <summary>Una boccata di fumo buttata fuori (variante 0..2).</summary>
+        public static AudioClip Exhale(int variant) => Build("Boccata " + variant, 1.3f + variant * 0.3f, (d, r) =>
+        {
+            float a = 0f, b = 0f, len = d.Length / (float)Rate;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)Rate;
+                float n = Noise(r);
+                a += (n - a) * 0.22f; b += (n - b) * 0.015f;
+                float env = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / len)) * Mathf.Clamp01(t * 12f);
+                d[i] = (a - b) * env * env;
+            }
+        }, 30 + variant);
+
+        /// <summary>Un mazzo di chiavi che tintinna (le chiavi della mamma).</summary>
+        public static AudioClip Keys() => Build("Chiavi", 1.2f, (d, r) =>
+        {
+            for (int k = 0; k < 16; k++)
+            {
+                float t = (float)r.NextDouble() * 0.9f * (k < 6 ? 0.4f : 1f);
+                Clink(d, (int)(t * Rate), 2600f + (float)r.NextDouble() * 4200f, 0.3f + (float)r.NextDouble() * 0.4f, r);
+            }
+        }, 25);
+
+        /// <summary>Un colpo di tosse (variante 0..3: uno o più colpi, voce più grave o più acuta).</summary>
+        public static AudioClip Cough(int variant) => Build("Tosse " + variant, 0.9f, (d, r) =>
+        {
+            int hits = 1 + variant % 3;
+            float pitch = variant % 2 == 0 ? 120f : 200f;
+            for (int h = 0; h < hits; h++)
+            {
+                int s0 = (int)((0.02f + h * 0.24f) * Rate);
+                float a = 0f, b = 0f, ph = 0f, gain = 1f - h * 0.25f;
+                for (int i = 0; i < (int)(0.22f * Rate) && s0 + i < d.Length; i++)
+                {
+                    float t = i / (float)Rate;
+                    float n = Noise(r);
+                    a += (n - a) * 0.3f; b += (n - b) * 0.03f;
+                    ph += pitch * (1f - t) / Rate;
+                    float voice = (ph % 1f) * 2f - 1f;
+                    float env = Mathf.Clamp01(t * 150f) * Mathf.Exp(-t * 16f);
+                    d[s0 + i] += ((a - b) * 1.4f + voice * 0.25f) * env * gain;
+                }
+            }
+        }, 40 + variant);
+
+        /// <summary>Uno starnuto: "ah..." che sale, poi il colpo.</summary>
+        public static AudioClip Sneeze() => Build("Starnuto", 1.3f, (d, r) =>
+        {
+            float a = 0f, b = 0f, ph = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)Rate;
+                float n = Noise(r);
+                if (t < 0.6f)
+                {
+                    a += (n - a) * 0.15f;
+                    ph += Mathf.Lerp(190f, 290f, t / 0.6f) / Rate;
+                    float env = Mathf.SmoothStep(0f, 1f, t / 0.6f) * 0.35f;
+                    d[i] = (a * 0.6f + Mathf.Sin(2f * Mathf.PI * ph) * 0.5f) * env;
+                }
+                else
+                {
+                    float u = t - 0.6f;
+                    a += (n - a) * 0.7f; b += (n - b) * 0.05f;
+                    ph += 260f * (1f - u) / Rate;
+                    d[i] = ((a - b) * 1.3f + Mathf.Sin(2f * Mathf.PI * ph) * 0.3f) * Mathf.Clamp01(u * 300f) * Mathf.Exp(-u * 9f);
+                }
+            }
+        }, 45);
+
+        /// <summary>Una tenda pesante spostata passando: un fruscio di stoffa (variante 0..2).</summary>
+        public static AudioClip Curtain(int variant) => Build("Tenda " + variant, 0.9f + variant * 0.2f, (d, r) =>
+        {
+            float a = 0f, b = 0f, rustle = 0f, len = d.Length / (float)Rate;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)Rate;
+                float n = Noise(r);
+                a += (n - a) * 0.12f; b += (n - b) * 0.01f;
+                rustle += (Mathf.Abs(Noise(r)) - rustle) * 0.002f;
+                float env = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / len));
+                d[i] = (a - b) * env * (0.4f + rustle * 2f);
+            }
+        }, 50 + variant);
     }
 }

@@ -78,7 +78,7 @@ namespace FantaLandia.Messa
             {
                 nextChirp = Time.time + Random.Range(chirpEvery * 0.4f, chirpEvery * 1.6f);
                 var b = birds[Random.Range(0, birds.Length)];
-                HorrorAudio.PlayAt(ChurchAudio.Chirp(Random.Range(0, 6)), b.body.position, 0.35f, Random.Range(0.9f, 1.15f), 45f);
+                HorrorAudio.PlayAt(ChurchSounds.Bird(), b.body.position, 0.35f, Random.Range(0.9f, 1.15f), 45f);
             }
         }
     }

@@ -32,11 +32,14 @@ namespace FantaLandia.Messa
         float[] ownX, ownZ;
         readonly List<Transform> movers = new List<Transform>();
         readonly List<Vector3> near = new List<Vector3>();
+        readonly HashSet<Transform> inCloth = new HashSet<Transform>();   // chi sta passando adesso (per il fruscio)
+        Transform player;
+        float halfWidth = 1f, nextSwish;
 
         void Start()
         {
             var fpc = FindFirstObjectByType<FirstPersonController>();
-            if (fpc != null) movers.Add(fpc.transform);
+            if (fpc != null) { movers.Add(fpc.transform); player = fpc.transform; }
             foreach (var m in FindObjectsByType<CharacterMotor>(FindObjectsSortMode.None)) movers.Add(m.transform);
 
             chains = new Strip[strips.Length];
@@ -50,6 +53,7 @@ namespace FantaLandia.Messa
                 Vector3 top = transform.InverseTransformPoint(strips[i].position);
                 for (int k = 0; k < n; k++) c.rest[k] = top + Vector3.down * (seg * (k + 0.5f));
                 chains[i] = c;
+                halfWidth = Mathf.Max(halfWidth, Mathf.Abs(top.x) + 0.2f);
             }
         }
 
@@ -70,9 +74,18 @@ namespace FantaLandia.Messa
             {
                 if (m == null) continue;
                 Vector3 l = transform.InverseTransformPoint(m.position);
+                if (Mathf.Abs(l.z) > reach || Mathf.Abs(l.x) > halfWidth) inCloth.Remove(m);
                 if (Mathf.Abs(l.z) > reach + 0.5f || Mathf.Abs(l.x) > 6f) continue;
                 near.Add(l + Vector3.up * 0.4f);
                 near.Add(l + Vector3.up * 1.1f);
+                // chi entra nel tessuto lo fa frusciare (una volta per passaggio; non tutti insieme quando esce la folla)
+                bool inside = Mathf.Abs(l.z) < reach * 0.6f && Mathf.Abs(l.x) < halfWidth;
+                if (inside && inCloth.Add(m) && Time.time > nextSwish)
+                {
+                    nextSwish = Time.time + 0.35f;
+                    FantaLandia.Horror.Audio.HorrorAudio.PlayAt(ChurchSounds.Curtain(), m.position + Vector3.up * 1.2f,
+                        m == player ? 0.55f : 0.3f, Random.Range(0.9f, 1.1f), 14f);
+                }
             }
 
             for (int si = 0; si < chains.Length; si++)

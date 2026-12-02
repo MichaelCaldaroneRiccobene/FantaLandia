@@ -88,6 +88,8 @@ namespace FantaLandia.Messa.EditorTools
             Effects(world);
 
             dir.organPoint = organPoint;
+            dir.bellPoint = Marker("La campana (da qui suonano le campane)", world, new Vector3(VestX0 + 3f, 21.65f, 0f));
+            Sounds();
             dir.crowdCenter = crowd;
             dir.carDoor = carDoor;
             dir.momCarSide = momCarSide;
@@ -252,6 +254,59 @@ namespace FantaLandia.Messa.EditorTools
             lib.gravelWalk = Clips($"{steps}/Footsteps_Gravel/Footsteps_Gravel_Walk");
             lib.gravelRun = Clips($"{steps}/Footsteps_Gravel/Footsteps_Gravel_Run");
         }
+
+        const string MessaAudio = "Assets/_Project/Messa/Audio", Recorded = "Assets/_Project/Horror/Audio/Gioco";
+
+        /// <summary>
+        /// I suoni registrati del capitolo (Assets/_Project/Messa/Audio, nomi nel LEGGIMI): agganciati a ChurchSounds.
+        /// Dove manca il file resta il segnaposto generato. Il ronzio dei pali e le panche usano già i file di Guys Night.
+        /// </summary>
+        static void Sounds()
+        {
+            var s = new GameObject("Suoni registrati (chiesa)").AddComponent<ChurchSounds>();
+            s.bellToll = Rec("campana rintocco");
+            s.bellPeal = Rec("campane a festa");
+            s.wind = Rec("vento");
+            s.insects = Rec("insetti");
+            s.poleBuzz = Rec("ronzio") ?? AssetDatabase.LoadAssetAtPath<AudioClip>(Recorded + "/ronzio.ogg");
+            s.birds = Recs("uccello");
+            s.lighter = Rec("accendino");
+            s.exhales = Recs("boccata");
+            s.pebbles = Recs("sasso");
+            s.carDoor = Rec("portiera");
+            s.keys = Rec("chiavi");
+            s.organ = Rec("organo");
+            s.murmur = Rec("brusio");
+            s.laughter = Rec("risata");
+            s.applause = Rec("applauso");
+            s.coughs = Recs("tosse");
+            s.sneeze = Rec("starnuto");
+            s.pewCreaks = Recs("panca");
+            if (s.pewCreaks.Length == 0)
+                s.pewCreaks = new[] { "legno_scricchiola_1", "legno_scricchiola_2" }
+                    .Select(n => AssetDatabase.LoadAssetAtPath<AudioClip>($"{Recorded}/{n}.ogg")).Where(c => c != null).ToArray();
+            s.curtains = Recs("tenda");
+            s.chapterIntro = Rec("apertura capitolo");
+            int found = new Object[] { s.bellToll, s.bellPeal, s.wind, s.insects, s.lighter, s.carDoor, s.keys, s.organ, s.murmur, s.laughter, s.applause, s.sneeze, s.chapterIntro }
+                .Count(o => o != null) + s.birds.Length + s.exhales.Length + s.pebbles.Length + s.coughs.Length + s.curtains.Length;
+            Debug.Log($"[La messa] Suoni registrati trovati in {MessaAudio}: {found} (gli altri sono segnaposto generati)");
+        }
+
+        /// <summary>Tutti i file della cartella dei suoni che si chiamano 'name' o 'name 1', 'name 2'... (qualsiasi formato; "(loop)" nel nome va bene).</summary>
+        static AudioClip[] Recs(string name)
+        {
+            if (!AssetDatabase.IsValidFolder(MessaAudio)) return new AudioClip[0];
+            var rx = new System.Text.RegularExpressions.Regex("^" + System.Text.RegularExpressions.Regex.Escape(name) + @"( \(loop\))?( ?\d+)?( \(loop\))?$",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            return AssetDatabase.FindAssets("t:AudioClip", new[] { MessaAudio })
+                .Select(guid => AssetDatabase.GUIDToAssetPath(guid))
+                .Where(path => rx.IsMatch(System.IO.Path.GetFileNameWithoutExtension(path)))
+                .OrderBy(path => path)
+                .Select(path => AssetDatabase.LoadAssetAtPath<AudioClip>(path))
+                .Where(c => c != null).ToArray();
+        }
+
+        static AudioClip Rec(string name) { var all = Recs(name); return all.Length > 0 ? all[0] : null; }
 
         static AudioClip[] Clips(string folder)
         {
