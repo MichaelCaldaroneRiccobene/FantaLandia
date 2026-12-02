@@ -472,7 +472,30 @@ namespace FantaLandia.Messa
         IEnumerator LeadRoute(CharacterMotor m, Vector3[] points, float waitDistance)
         {
             for (int i = 0; i < points.Length; i++)
-                yield return Lead(m, points[i], waitDistance, i == points.Length - 1 ? 0.5f : 1.3f);
+                yield return Lead(m, points[i], waitDistance, i == points.Length - 1 ? 0.5f : 1.3f, points);
+        }
+
+        /// <summary>
+        /// Quanto si è avanti lungo un percorso (metri dall'inizio, sul punto del percorso più vicino) e quanto si è
+        /// lontani di lato dal percorso.
+        /// </summary>
+        static float Progress(Vector3[] route, Vector3 p, out float off)
+        {
+            float best = float.MaxValue, done = 0f, at = 0f;
+            off = 0f;
+            for (int i = 0; i < route.Length - 1; i++)
+            {
+                Vector3 a = route[i], b = route[i + 1];
+                a.y = b.y = p.y = 0f;
+                Vector3 ab = b - a;
+                float len = ab.magnitude;
+                float t = len > 0.01f ? Mathf.Clamp(Vector3.Dot(p - a, ab) / (len * len), 0f, 1f) : 0f;
+                float d = Vector3.Distance(p, a + ab * t);
+                if (d < best) { best = d; at = done + t * len; }
+                done += len;
+            }
+            off = best;
+            return at;
         }
 
         /// <summary>Cammina lungo i punti di un percorso senza fermarsi a ognuno (chi esce dalla chiesa).</summary>
@@ -502,13 +525,26 @@ namespace FantaLandia.Messa
             }
         }
 
-        IEnumerator Lead(CharacterMotor m, Vector3 target, float waitDistance, float arrive = 0.5f)
+        /// <summary>
+        /// La mamma cammina verso 'target' e aspetta il figliolo se resta indietro. Con il percorso ('route'): se il
+        /// figliolo è più avanti di lei verso la meta (va verso la chiesa) lei non dice niente e continua a camminare;
+        /// si ferma e lo chiama solo se è indietro o se si allontana dal percorso.
+        /// </summary>
+        IEnumerator Lead(CharacterMotor m, Vector3 target, float waitDistance, float arrive = 0.5f, Vector3[] route = null)
         {
             float nextCall = 0f;
             m.SetGait(Gait.Walk);
             while (Flat(m.transform.position, target) > arrive)
             {
-                if (player != null && Flat(player.position, m.transform.position) > waitDistance)
+                bool lagging = player != null && Flat(player.position, m.transform.position) > waitDistance;
+                if (lagging && route != null && route.Length > 1)
+                {
+                    float momAt = Progress(route, m.transform.position, out _);
+                    float kidAt = Progress(route, player.position, out float kidOff);
+                    // avanti a lei sul percorso e non troppo fuori strada: sta andando verso la chiesa
+                    if (kidAt > momAt - 1f && kidOff < 10f) lagging = false;
+                }
+                if (lagging)
                 {
                     m.MoveTo(m.transform.position, false);
                     if (Time.time > nextCall)
