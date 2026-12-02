@@ -557,7 +557,8 @@ namespace FantaLandia.Messa
                 x = Key(L, "W", x, y); x = Key(L, "S", x + 4f, y); x = Word(L, " o mouse: scegli    ", x, y);
                 x = Key(L, "A", x, y); x = Key(L, "D", x + 4f, y); Word(L, " cambia", x, y);
                 x = X0; y += 56f;
-                x = Key(L, "E", x, y); x = Word(L, " o clic: conferma    ", x, y);
+                string ok = Bindings.Key(GameAction.Interact).StartsWith("Mouse") ? "Invio" : Bindings.KeyLabel(Bindings.Key(GameAction.Interact));
+                x = Key(L, ok, x, y); x = Word(L, " o clic: conferma    ", x, y);
                 x = Key(L, "Esc", x, y); Word(L, " indietro", x, y);
             }
         }

@@ -37,6 +37,32 @@ namespace FantaLandia.Core
         public static void ResetKeys() { for (int i = 0; i < DefaultKeys.Length; i++) SetKey((GameAction)i, DefaultKeys[i]); }
         public static void ResetPad() { for (int i = 0; i < DefaultPad.Length; i++) SetPad((GameAction)i, DefaultPad[i]); }
 
+        /// <summary>Il tasto scelto per un'azione, scritto per lo schermo: della tastiera, o del controller se si usa quello.</summary>
+        public static string Label(GameAction a) => InputWatcher.UsingPad ? PadLabel(Pad(a)) : KeyLabel(Key(a));
+
+        /// <summary>
+        /// Sostituisce nei testi i nomi delle azioni tra parentesi quadre col tasto scelto adesso (o il pulsante del
+        /// controller): [interagisci], [corri], [abbassati], [calcia], [menu], [muoviti]. Le parentesi restano (chi
+        /// mostra il testo le usa per il grassetto). Per i testi vecchi vale anche [E] (interagisci) e [WASD] (muoviti).
+        /// </summary>
+        public static string Expand(string text)
+        {
+            if (string.IsNullOrEmpty(text) || text.IndexOf('[') < 0) return text;
+            return System.Text.RegularExpressions.Regex.Replace(text, @"\[([^\]]+)\]", m =>
+            {
+                switch (m.Groups[1].Value.Trim().ToLowerInvariant())
+                {
+                    case "interagisci": case "e": return "[" + Label(GameAction.Interact) + "]";
+                    case "corri": return "[" + Label(GameAction.Run) + "]";
+                    case "abbassati": case "accucciati": return "[" + Label(GameAction.Crouch) + "]";
+                    case "calcia": return "[" + Label(GameAction.Kick) + "]";
+                    case "menu": case "quaderno": return "[" + Label(GameAction.Menu) + "]";
+                    case "muoviti": case "wasd": return InputWatcher.UsingPad ? "[levetta sinistra]" : "[WASD]";
+                    default: return m.Value;
+                }
+            });
+        }
+
         /// <summary>Come si scrive un tasto della tastiera sul quaderno.</summary>
         public static string KeyLabel(string k)
         {

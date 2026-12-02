@@ -102,6 +102,13 @@ namespace FantaLandia.Horror.UI
             GUI.color = old;
         }
 
+        /// <summary>Quanto è largo il tasto disegnato con quella scritta.</summary>
+        public static float KeyCapWidth(string key, float height = 26f)
+        {
+            var st = Text(Mathf.RoundToInt(height * 0.62f), TextAnchor.MiddleCenter, false);
+            return Mathf.Max(height, st.CalcSize(new GUIContent(key)).x + height * 0.5f);
+        }
+
         /// <summary>Un tasto della tastiera disegnato (es. "E"): restituisce la larghezza usata.</summary>
         public static float KeyCap(float x, float y, string key, float height = 26f, float alpha = 1f)
         {

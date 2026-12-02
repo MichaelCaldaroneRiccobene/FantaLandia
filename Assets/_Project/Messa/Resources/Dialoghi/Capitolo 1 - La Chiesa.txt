@@ -31,8 +31,14 @@
 #                                       (al posto di → va bene anche ->)
 #   Nel sermone, su una riga da sole:   (la gente ride)   (applauso)   (silenzio 3 secondi)
 #   Nei Testi:                          nome = testo
-#                                       (il nome a sinistra dell'= NON va cambiato;
-#                                        i tasti tra parentesi quadre, come [E], vengono in grassetto)
+#                                       (il nome a sinistra dell'= NON va cambiato)
+#
+# I TASTI NEI TESTI
+#   Non scrivere il tasto (E, Shift...): il giocatore può cambiarlo. Scrivi l'azione
+#   tra parentesi quadre e il gioco ci mette il tasto scelto (o il pulsante del
+#   controller, se si gioca col controller), in grassetto:
+#     [interagisci]   [corri]   [abbassati]   [calcia]   [menu]   [muoviti]
+#   Altre parole tra parentesi quadre restano come sono, in grassetto (es. [L]).
 #
 # I NOMI DA USARE
 #   il figliolo   = il protagonista (il giocatore)
@@ -192,11 +198,11 @@ TESTI:
 # il titolo del foglietto
 titolo = Messa
 # dentro la chiesa, per sedersi
-siediti = Siediti accanto alla mamma  ([E])
+siediti = Siediti accanto alla mamma  ([interagisci])
 # seduti, solo per le prove
 salta_messa = (Prova) [L]: salta la messa
 # finita la messa
-alzati = Alzati ed esci con la mamma  ([WASD])
+alzati = Alzati ed esci con la mamma  ([muoviti])
 # alla fine, verso la macchina
 macchina = Vai alla macchina
 # guardando un sasso (prima c'è il tasto, per esempio "Clic sinistro: ")

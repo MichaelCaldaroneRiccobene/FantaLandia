@@ -210,7 +210,7 @@ namespace FantaLandia.Messa
 
         /// <summary>
         /// Una scritta a schermo (scena di tipo Testi, riga col nome 'id'); 'fallback' se non c'è.
-        /// I tasti tra parentesi quadre diventano in grassetto: "Siediti [E]" → "Siediti <b>E</b>".
+        /// Le azioni tra parentesi quadre diventano il tasto scelto, in grassetto: "Siediti [interagisci]" → "Siediti <b>E</b>".
         /// </summary>
         public static string Text(string sceneKey, string id, string fallback)
         {
@@ -219,6 +219,7 @@ namespace FantaLandia.Messa
             if (s != null)
                 foreach (var l in s.lines)
                     if (l.id == id && !string.IsNullOrEmpty(l.text)) { t = l.text; break; }
+            t = FantaLandia.Core.Bindings.Expand(t);   // [interagisci] → il tasto scelto adesso
             return System.Text.RegularExpressions.Regex.Replace(t, @"\[([^\]]+)\]", "<b>$1</b>");
         }
 

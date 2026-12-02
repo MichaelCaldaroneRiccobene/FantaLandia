@@ -136,7 +136,8 @@ namespace FantaLandia.Core
         public static bool MenuDown => Pressed(Key.S) || Pressed(Key.DownArrow) || InputWatcher.NavDown;
         public static bool MenuLeft => Pressed(Key.A) || Pressed(Key.LeftArrow) || InputWatcher.NavLeft;
         public static bool MenuRight => Pressed(Key.D) || Pressed(Key.RightArrow) || InputWatcher.NavRight;
-        public static bool MenuConfirm => Pressed(Key.E) || Pressed(Key.Enter) || Pressed(Key.Space) || PadButton("buttonSouth", true);
+        public static bool MenuConfirm => Pressed(Key.Enter) || Pressed(Key.Space) || PadButton("buttonSouth", true)
+            || (!Bindings.Key(GameAction.Interact).StartsWith("Mouse") && BindHeld(Bindings.Key(GameAction.Interact), true));   // il tasto per interagire
         public static bool MenuBack => Pressed(Key.Escape) || Pressed(Key.Backspace) || PadButton("buttonEast", true);
         public static bool TabPrev => PadButton("leftShoulder", true);
         public static bool TabNext => PadButton("rightShoulder", true);

@@ -92,14 +92,16 @@ namespace FantaLandia.Horror.Interaction
             FantaLandia.Horror.UI.UiStyle.Dot(center, Target != null ? 7f : 4f, new Color(1f, 1f, 1f, Target != null ? 0.95f : 0.55f));
 
             if (Target == null || !Target.CanInteract(this)) return;
-            // scritta: tasto E disegnato + azione, a mano, con l'ombra
+            // scritta: il tasto scelto per interagire (o il pulsante del controller) disegnato + azione, a mano, con l'ombra
+            string keyName = FantaLandia.Core.Bindings.Label(FantaLandia.Core.GameAction.Interact);
+            float keyW = FantaLandia.Horror.UI.UiStyle.KeyCapWidth(keyName, 28f);
             var st = FantaLandia.Horror.UI.UiStyle.Text(22, TextAnchor.MiddleLeft, false);
             string label = FantaLandia.Horror.UI.Loc.T(Target.Prompt(this));
             float tw = st.CalcSize(new GUIContent(label)).x;
-            float total = 30f + 10f + tw;
+            float total = keyW + 10f + tw;
             float x = center.x - total * 0.5f, y = center.y + 26f;
             FantaLandia.Horror.UI.UiStyle.Panel(new Rect(x - 12f, y - 6f, total + 24f, 40f), new Color(0.03f, 0.035f, 0.06f, 0.45f), 12);
-            float kw = FantaLandia.Horror.UI.UiStyle.KeyCap(x, y, "E", 28f);
+            float kw = FantaLandia.Horror.UI.UiStyle.KeyCap(x, y, keyName, 28f);
             FantaLandia.Horror.UI.UiStyle.Shadowed(new Rect(x + kw + 10f, y - 2f, tw + 10f, 30f), label, st, new Color(0.98f, 0.96f, 0.9f));
         }
     }

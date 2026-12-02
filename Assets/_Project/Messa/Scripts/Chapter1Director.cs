@@ -221,7 +221,7 @@ namespace FantaLandia.Messa
             // --- 3–4. dentro, ultime file: la mamma si siede, il figliolo accanto a lei
             StartCoroutine(MomSits());
             StartCoroutine(ChurchNoises());
-            Hint("siediti", "Siediti accanto alla mamma  ([E])", 10f);
+            Hint("siediti", "Siediti accanto alla mamma  ([interagisci])", 10f);
             Objective(T("obiettivi", "siediti", "Siediti accanto alla mamma"));
             while (fpc != null && !fpc.IsSeated) yield return null;
             fpc.canStandUp = false;
@@ -237,7 +237,7 @@ namespace FantaLandia.Messa
             // --- 6. l'uscita (le campane suonano a festa)
             Bells(true);
             fpc.canStandUp = true;
-            Hint("alzati", "Alzati ed esci con la mamma  ([WASD])", 8f);
+            Hint("alzati", "Alzati ed esci con la mamma  ([muoviti])", 8f);
             Objective(T("obiettivi", "esci", "Esci dalla chiesa con la mamma"));
             while (fpc.IsSeated) yield return null;
             if (kidSeat != null) kidSeat.enabled = false; // la messa è finita: non ci si siede più
