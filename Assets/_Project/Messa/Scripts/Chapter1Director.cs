@@ -129,6 +129,9 @@ namespace FantaLandia.Messa
             UnityEngine.AI.NavMesh.SetAreaCost(0, 8f);
             UnityEngine.AI.NavMesh.SetAreaCost(PathArea, 1f);
             SaveGame.ChapterStarted(1);                          // il salvataggio: si riparte da qui
+            // i dialoghi scritti nell'editor (FantaLandia > Dialoghi); se mancano restano quelli qui sotto
+            sermon = Dialogues.Script("cap1.sermone", sermon);
+            parkingTalk = Dialogues.Script("cap1.posteggio", parkingTalk);
             Objective("");
             fpc = FindFirstObjectByType<FirstPersonController>();
             if (fpc != null) player = fpc.transform;
@@ -170,6 +173,9 @@ namespace FantaLandia.Messa
 
         IEnumerator Main()
         {
+            var smokers = NpcSpeaker.Find("hank");
+            var smokeTalk = Dialogues.Ambient("cap1.fumatori");
+            if (smokers != null && smokeTalk != null) { var a = smokers.GetComponent<NpcActor>(); if (a != null) a.ambientLines = smokeTalk; }
             yield return null; // gli agenti si attivano dopo la NavMesh
             yield return null;
             // ogni agente ha i suoi costi (copiati quando nasce): vanno messi anche a loro, sennò tagliano per il prato
@@ -194,7 +200,7 @@ namespace FantaLandia.Messa
             fade = 0f;
             if (fpc != null) fpc.inputLocked = false;
 
-            DialogueSystem.Bark(Speakers.Marilu, "Dai, seguimi, andiamo.", Eye(marilu));
+            Say("cap1.seguimi", Speakers.Marilu, "Dai, seguimi, andiamo.");
             Objective("Segui la mamma in chiesa");
             yield return new WaitForSeconds(1.2f);
 
@@ -234,7 +240,7 @@ namespace FantaLandia.Messa
             yield return Arrive(marilu, momWaitOutside.position);
             if (Flat(player.position, marilu.transform.position) < 8f)
             {
-                DialogueSystem.Bark(Speakers.Marilu, "Aspetta qui con me, figliolo.", Eye(marilu));
+                Say("cap1.aspetta_fuori", Speakers.Marilu, "Aspetta qui con me, figliolo.");
                 yield return mom.FaceTowards(player.position, 0.5f);
             }
 
@@ -249,7 +255,7 @@ namespace FantaLandia.Messa
 
             // --- la fine: la mamma va alla macchina (dal marciapiede); arrivata si gira verso il figliolo e lo chiama
             yield return mom.FaceTowards(player.position, 0.5f);
-            DialogueSystem.Bark(Speakers.Marilu, "Andiamo, figliolo. A casa.", Eye(marilu));
+            Say("cap1.andiamo_a_casa", Speakers.Marilu, "Andiamo, figliolo. A casa.");
             if (Flat(player.position, marilu.transform.position) > 5f) yield return Beckon();
             TutorialHint.Show("Messa", "Vai alla macchina", 8f);
             Objective("Vai alla macchina con la mamma");
@@ -290,7 +296,7 @@ namespace FantaLandia.Messa
             yield return Actor(marilu).FaceTowards(player.position, 0.5f);
             var g = marilu.GetComponentInChildren<Gestures>();
             if (g != null) g.Beckon(1.6f);
-            DialogueSystem.Bark(Speakers.Marilu, Random.value < 0.5f ? "Dai, figliolo, che si fa tardi!" : "Figliolo! Vieni, andiamo.", Eye(marilu));
+            Say("cap1.richiamo_macchina", Speakers.Marilu, Random.value < 0.5f ? "Dai, figliolo, che si fa tardi!" : "Figliolo! Vieni, andiamo.");
         }
 
         /// <summary>Lo sguardo di partenza (non bloccato: poi segue chi parla).</summary>
@@ -395,7 +401,8 @@ namespace FantaLandia.Messa
                 bool close = Flat(player.position, marilu.transform.position) < 3f || player.position.x > hallEntranceX;
                 if (close && Time.time > nextTell)
                 {
-                    DialogueSystem.Bark(Speakers.Marilu, nextTell < 0f ? "Figliolo, vieni. Siediti qui." : "Siediti, figliolo.", Eye(marilu));
+                    if (nextTell < 0f) Say("cap1.siediti_prima", Speakers.Marilu, "Figliolo, vieni. Siediti qui.");
+                    else Say("cap1.siediti_ancora", Speakers.Marilu, "Siediti, figliolo.");
                     nextTell = Time.time + 14f;
                 }
                 yield return null;
@@ -421,10 +428,7 @@ namespace FantaLandia.Messa
         IEnumerator GreetingsOnTheWay()
         {
             while (Flat(player.position, entranceOutside.position) > 9f) yield return null;
-            var hank = NpcSpeaker.Find("hank");
-            DialogueSystem.Bark(Speakers.Hank, "Buongiorno, Marilù! Ciao, giovanotto.", hank != null ? hank.EyePoint : entranceOutside.position + Vector3.up * 1.6f, true);
-            yield return new WaitForSeconds(2.2f);
-            DialogueSystem.Bark(Speakers.Marilu, "Buongiorno a voi!", Eye(marilu), true);
+            yield return Chat(Dialogues.Script("cap1.saluto_fumatori", "hank>figliolo|Buongiorno, Marilù! Ciao, giovanotto.\nmarilu>hank|Buongiorno a voi!"));
         }
 
         /// <summary>Un personaggio va verso 'target'; se il figliolo resta indietro si ferma e lo chiama.</summary>
@@ -496,7 +500,7 @@ namespace FantaLandia.Messa
                     {
                         nextCall = Time.time + 9f;
                         StartCoroutine(Actor(m).FaceTowards(player.position, 0.5f));
-                        DialogueSystem.Bark(Speakers.Marilu, "Figliolo, dai! Non restare indietro.", Eye(m));
+                        Say("cap1.non_restare_indietro", Speakers.Marilu, "Figliolo, dai! Non restare indietro.");
                     }
                 }
                 else m.MoveTo(target, false);
@@ -779,6 +783,23 @@ namespace FantaLandia.Messa
                 yield return new WaitForSeconds(0.2f);
             }
             m.MoveTo(m.transform.position, false); // fermo lì
+        }
+
+        /// <summary>
+        /// Una battuta presa dall'editor dei dialoghi (chiave 'key': chi parla, chi guarda, il testo; a caso se ci sono
+        /// più varianti). Se la scena non c'è si usa quella scritta qui. Detta coi sottotitoli, dalla testa di chi parla.
+        /// </summary>
+        void Say(string key, Speaker who, string text)
+        {
+            var l = Dialogues.Pick(key);
+            string id = l != null ? l.speaker : who.id;
+            Speaker sp = l != null ? Speakers.Find(l.speaker) : who;
+            var head = NpcSpeaker.Find(id);
+            Vector3 at = head != null ? head.EyePoint : Eye(marilu);
+            bool overhead = Dialogues.Get(key)?.kind == SceneKind.Secondario;
+            NpcSpeaker.NextLookAt = l != null && !string.IsNullOrWhiteSpace(l.lookAt) ? l.lookAt : null;
+            DialogueSystem.Bark(sp, l != null ? l.text : text, at, overhead);
+            NpcSpeaker.NextLookAt = null;
         }
 
         /// <summary>Cosa c'è da fare adesso (lo scrive il quaderno del menu di pausa).</summary>

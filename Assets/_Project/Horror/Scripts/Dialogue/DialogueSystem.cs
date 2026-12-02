@@ -61,8 +61,23 @@ namespace FantaLandia.Horror.Dialogue
         static readonly Speaker[] All = { Muark, Tom, Jef, Roy, NeighborMan, NeighborWoman, Tv, Frank, Martha, Gary, Linda, Radio, Ham, Military, PizzaBoy,
                                           Figliolo, Marilu, Giustino, Jeff, Earl, Peggy, Pastore, Fedele, Fedela, Hank, Walt, Doris };
 
+        /// <summary>Tutti i personaggi scritti nel codice (per l'editor dei dialoghi).</summary>
+        public static IReadOnlyList<Speaker> Builtin => All;
+
+        // i personaggi aggiunti dai libri dei dialoghi (o che ne cambiano nome e colore)
+        static readonly List<Speaker> extra = new List<Speaker>();
+
+        /// <summary>Aggiunge un personaggio (o ne sostituisce nome, colore e voce se l'id esiste già).</summary>
+        public static void Register(Speaker sp)
+        {
+            if (sp == null || string.IsNullOrEmpty(sp.id)) return;
+            extra.RemoveAll(e => string.Equals(e.id, sp.id, StringComparison.OrdinalIgnoreCase));
+            extra.Add(sp);
+        }
+
         public static Speaker Find(string id)
         {
+            foreach (var s in extra) if (string.Equals(s.id, id, StringComparison.OrdinalIgnoreCase)) return s;
             foreach (var s in All) if (string.Equals(s.id, id, StringComparison.OrdinalIgnoreCase)) return s;
             return new Speaker(id, id, Color.white, 1f);
         }

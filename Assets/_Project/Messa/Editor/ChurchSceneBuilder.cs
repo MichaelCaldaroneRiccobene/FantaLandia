@@ -57,6 +57,7 @@ namespace FantaLandia.Messa.EditorTools
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             HorrorVisuals.ConfigurePipeline();
             Materials();
+            Chapter1Dialogues.Ensure(); // il libro dei dialoghi (FantaLandia > Dialoghi): si crea solo se manca
             MessaProps.BuildAll(); // gli oggetti voxel (macchine, pali, arredi): rifatti ogni volta, così le modifiche si vedono
 
             var world = new GameObject("Mondo").transform;
