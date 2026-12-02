@@ -968,7 +968,7 @@ namespace FantaLandia.Messa.EditorTools
             root.transform.SetParent(g, false);
             root.transform.SetPositionAndRotation(top, Quaternion.Euler(0f, 90f, 0f)); // la tenda si stende lungo Z del mondo
             int n = Mathf.Max(2, Mathf.RoundToInt(width / 0.1f));   // strisce strettissime (10 cm)
-            const int Segments = 24;                                 // giunti per striscia: si piega in modo continuo
+            const int Segments = 48;                                 // giunti per striscia (7-10 cm l'uno): si piega in modo continuo
             float w = width / n, seg = height / Segments;
             float mid = (n - 1) * 0.5f;
             int crossTop = Mathf.RoundToInt(Segments * 0.22f), crossBottom = Mathf.RoundToInt(Segments * 0.62f), crossArm = Mathf.RoundToInt(Segments * 0.34f);
@@ -984,9 +984,9 @@ namespace FantaLandia.Messa.EditorTools
                 for (int k = 0; k < Segments; k++)
                 {
                     bool fringe = k == Segments - 1;
-                    bool band = k == 1;
+                    bool band = k >= 1 && k <= Segments / 24;
                     bool cross = (Mathf.Abs(i - mid) < 1.1f && k >= crossTop && k <= crossBottom)
-                                 || (Mathf.Abs(i - mid) < 4.6f && (k == crossArm || k == crossArm + 1));
+                                 || (Mathf.Abs(i - mid) < 4.6f && k >= crossArm && k < crossArm + Segments / 12);
                     var piece = GameObject.CreatePrimitive(PrimitiveType.Cube);
                     piece.name = "Tessuto";
                     Object.DestroyImmediate(piece.GetComponent<Collider>());

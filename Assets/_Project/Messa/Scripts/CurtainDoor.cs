@@ -123,11 +123,11 @@ namespace FantaLandia.Messa
                     // tutta la striscia si inclina dal punto in cui è appesa (anche sopra il contatto)
                     if (Mathf.Abs(baseX) > Mathf.Abs(tx)) tx = baseX;
                     if (Mathf.Abs(baseZ) > Mathf.Abs(tz)) tz = baseZ;
-                    // il pezzo sotto segue quello sopra (il tessuto pende dal punto in cui è stato spinto)
+                    // il pezzo sotto segue quello sopra (il tessuto pende dal punto in cui è stato spinto); con tanti giunti il calo per giunto è piccolo
                     if (k > 0)
                     {
-                        if (Mathf.Abs(c.ax[k - 1]) * 0.985f > Mathf.Abs(tx)) tx = c.ax[k - 1] * 0.985f;
-                        if (Mathf.Abs(c.az[k - 1]) * 0.985f > Mathf.Abs(tz)) tz = c.az[k - 1] * 0.985f;
+                        if (Mathf.Abs(c.ax[k - 1]) * 0.993f > Mathf.Abs(tx)) tx = c.ax[k - 1] * 0.993f;
+                        if (Mathf.Abs(c.az[k - 1]) * 0.993f > Mathf.Abs(tz)) tz = c.az[k - 1] * 0.993f;
                     }
                     // la stoffa è una sola: le strisce accanto si tirano dietro questa (l'onda si allarga di lato)
                     float nbX = 0f, nbZ = 0f; int nb = 0;
