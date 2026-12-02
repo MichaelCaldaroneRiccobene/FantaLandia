@@ -368,7 +368,7 @@ namespace FantaLandia.Messa.EditorTools
         /// <summary>
         /// Gli interni fissi: moquette, gobbe dei passaruota, cruscotto con la palpebra degli strumenti (due quadranti con
         /// le lancette), la radio, il cassetto, il piantone, i pedali, la leva del cambio, i sedili davanti (seduta,
-        /// schienale, poggiatesta) e il divano dietro, la cappelliera, il cielo, le alette parasole e lo specchietto.
+        /// schienale, poggiatesta) e il divano dietro, la cappelliera, il cielo e lo specchietto.
         /// Il volante va a parte ('wheelDash', 'wheelChrome', costruito attorno al suo centro) perché gira; i pannelli
         /// delle portiere stanno sulle portiere. Guida a sinistra (lato +Z).
         /// </summary>
@@ -427,9 +427,9 @@ namespace FantaLandia.Messa.EditorTools
             OBox(seat, new Vector3(-0.92f, 0.47f, 0f), new Vector3(0.5f, 0.14f, 0.84f), Quaternion.Euler(0f, 0f, 4f), 0.05f);
             OBox(seat, new Vector3(-1.12f, 0.72f, 0f), new Vector3(0.13f, 0.44f, 2f * zin - 0.08f), Quaternion.Euler(0f, 0f, 18f), 0.05f);
             OBox(trim, new Vector3(-1.3f, 0.875f, 0f), new Vector3(0.12f, 0.02f, Wc - 0.12f), id, 0.006f);
-            // il cielo, le alette parasole, lo specchietto
+            // il cielo e lo specchietto (appeso al tetto con la sua asta)
             OBox(head, new Vector3(-0.42f, 1.282f, 0f), new Vector3(1.0f, 0.02f, Wc - 0.08f), id, 0.008f);
-            foreach (float z in new[] { 0.36f, -0.36f }) OBox(head, new Vector3(0.0f, 1.26f, z), new Vector3(0.16f, 0.012f, 0.36f), Quaternion.Euler(0f, 0f, -12f), 0.005f);
+            Beam(dash, new Vector3(0.04f, 1.274f, 0f), new Vector3(0.032f, 1.235f, 0f), 0.018f, 0.018f);   // l'asta dello specchietto, attaccata al cielo
             OBox(dash, new Vector3(0.03f, 1.22f, 0f), new Vector3(0.02f, 0.06f, 0.2f), id, 0.008f);
             OBox(chrome, new Vector3(0.018f, 1.22f, 0f), new Vector3(0.004f, 0.045f, 0.18f), id, 0.002f);
         }
@@ -643,7 +643,10 @@ namespace FantaLandia.Messa.EditorTools
                 if (mb.v.Count == 0) return;
                 var go = new GameObject(pn);
                 go.transform.SetParent(parent, false);
-                go.AddComponent<MeshFilter>().sharedMesh = mb.Build(name + " " + (parent == root.transform ? "" : parent.name + " ") + pn);
+                // il nome della mesh porta tutto il percorso (le quattro ruote hanno tutte un "gira": senza, si sovrascrivevano)
+                string path = pn;
+                for (var t = parent; t != null && t != root.transform; t = t.parent) path = t.name + " " + path;
+                go.AddComponent<MeshFilter>().sharedMesh = mb.Build(name + " " + path);
                 go.AddComponent<MeshRenderer>().sharedMaterial = mat;
             }
             Transform Pivot(Transform parent, string pn, Vector3 pos, Quaternion rot)
