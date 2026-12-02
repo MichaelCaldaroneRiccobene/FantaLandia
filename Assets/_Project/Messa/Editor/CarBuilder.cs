@@ -90,6 +90,24 @@ namespace FantaLandia.Messa.EditorTools
             return m;
         }
 
+        /// <summary>
+        /// Il vetro: trasparente, poco tinto, visibile dai due lati, e coi riflessi che seguono la trasparenza (con
+        /// "preserve specular" di URP i riflessi del cielo restano pieni e il vetro di sbieco sembra bianco e opaco).
+        /// </summary>
+        static Material CarGlass()
+        {
+            var m = EditorAssetUtil.Glass("Auto vetro trasparente", new Color(0.42f, 0.52f, 0.55f), 0.16f);
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.72f);
+            if (m.HasProperty("_BlendModePreserveSpecular")) m.SetFloat("_BlendModePreserveSpecular", 0f);
+            m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            if (m.HasProperty("_SrcBlendAlpha")) m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            if (m.HasProperty("_DstBlendAlpha")) m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            if (m.HasProperty("_Cull")) m.SetFloat("_Cull", 0f);
+            m.doubleSidedGI = true;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
         static Material Mat(string name, Color c, float smooth, float metal = 0f)
         {
             var m = EditorAssetUtil.Mat("Auto " + name, c, smooth);
@@ -390,10 +408,12 @@ namespace FantaLandia.Messa.EditorTools
                 Beam(chrome, new Vector3(-0.41f, 1.03f, z - 0.08f), new Vector3(-0.42f, 1.07f, z - 0.08f), 0.01f, 0.01f);
                 Beam(chrome, new Vector3(-0.41f, 1.03f, z + 0.08f), new Vector3(-0.42f, 1.07f, z + 0.08f), 0.01f, 0.01f);
             }
+            // le gobbe dei passaruota dietro, ai lati del divano (da fuori fanno da fondo scuro del passaruota)
+            foreach (int side in new[] { -1, 1 }) OBox(carpet, new Vector3(-1.25f, 0.44f, side * 0.515f), new Vector3(0.78f, 0.36f, 0.17f), id, 0.03f);
             // il divano dietro e la cappelliera
-            OBox(seat, new Vector3(-0.92f, 0.47f, 0f), new Vector3(0.5f, 0.14f, 2f * zin - 0.06f), Quaternion.Euler(0f, 0f, 4f), 0.05f);
+            OBox(seat, new Vector3(-0.92f, 0.47f, 0f), new Vector3(0.5f, 0.14f, 0.84f), Quaternion.Euler(0f, 0f, 4f), 0.05f);   // (tra i passaruota)
             OBox(seat, new Vector3(-1.2f, 0.74f, 0f), new Vector3(0.14f, 0.5f, 2f * zin - 0.06f), Quaternion.Euler(0f, 0f, 18f), 0.05f);
-            OBox(trim, new Vector3(-1.32f, 0.93f, 0f), new Vector3(0.18f, 0.03f, Wc - 0.06f), id, 0.01f);
+            OBox(trim, new Vector3(-1.2f, 0.9f, 0f), new Vector3(0.14f, 0.025f, Wc - 0.1f), id, 0.008f);   // (dentro il lunotto)
             // il cielo, le alette parasole, lo specchietto
             OBox(head, new Vector3(-0.42f, 1.282f, 0f), new Vector3(1.0f, 0.02f, Wc - 0.08f), id, 0.008f);
             foreach (float z in new[] { 0.36f, -0.36f }) OBox(head, new Vector3(0.0f, 1.26f, z), new Vector3(0.16f, 0.012f, 0.36f), Quaternion.Euler(0f, 0f, -12f), 0.005f);
@@ -480,7 +500,10 @@ namespace FantaLandia.Messa.EditorTools
                 RoundBox(chromeMB, new Vector3(2.185f, 0.6f, side * 0.6f), new Vector3(0.03f, 0.17f, 0.34f), 0.012f);     // cornice del faro
                 RoundBox(chromeMB, new Vector3(0.05f, 0.76f, side * (W * 0.5f + 0.01f)), new Vector3(0.17f, 0.03f, 0.035f), 0.01f); // maniglie
                 RoundBox(chromeMB, new Vector3(-0.82f, 0.76f, side * (W * 0.5f + 0.01f)), new Vector3(0.17f, 0.03f, 0.035f), 0.01f);
-                RoundBox(chromeMB, new Vector3(-0.05f, 0.62f, side * (W * 0.5f + 0.008f)), new Vector3(3.6f, 0.028f, 0.03f), 0.01f);  // modanatura
+                // la modanatura: interrotta dove passano i passaruota (non resta sospesa sopra le ruote)
+                RoundBox(chromeMB, new Vector3(-0.02f, 0.62f, side * (W * 0.5f + 0.008f)), new Vector3(1.96f, 0.028f, 0.03f), 0.01f);
+                RoundBox(chromeMB, new Vector3(1.69f, 0.62f, side * (W * 0.5f + 0.008f)), new Vector3(0.46f, 0.028f, 0.03f), 0.01f);
+                RoundBox(chromeMB, new Vector3(-1.75f, 0.62f, side * (W * 0.5f + 0.008f)), new Vector3(0.5f, 0.028f, 0.03f), 0.01f);
                 RoundBox(chromeMB, new Vector3(0.56f, 0.9f, side * (W * 0.5f + 0.02f)), new Vector3(0.05f, 0.03f, 0.06f), 0.01f);    // braccio dello specchietto
                 RoundBox(chromeMB, new Vector3(0.56f, 0.93f, side * (W * 0.5f + 0.07f)), new Vector3(0.07f, 0.08f, 0.11f), 0.02f);   // specchietto
             }
@@ -494,9 +517,14 @@ namespace FantaLandia.Messa.EditorTools
             {
                 float z = side * (W * 0.5f + 0.0015f);
                 foreach (float x in new[] { 0.64f, -0.4f, -1.32f })
-                    Flat(darkMB, new List<Vector2> { new Vector2(x - 0.004f, 0.36f), new Vector2(x + 0.004f, 0.36f), new Vector2(x + 0.004f, 0.85f), new Vector2(x - 0.004f, 0.85f) }, z, side);
+                {
+                    float y0 = x < -1f ? 0.68f : 0.36f;   // la linea dietro si ferma sul passaruota
+                    Flat(darkMB, new List<Vector2> { new Vector2(x - 0.004f, y0), new Vector2(x + 0.004f, y0), new Vector2(x + 0.004f, 0.85f), new Vector2(x - 0.004f, 0.85f) }, z, side);
+                }
             }
-            foreach (float x in new[] { rearX, frontX }) RoundBox(darkMB, new Vector3(x, 0.47f, 0f), new Vector3(0.78f, 0.42f, 1.2f), 0.02f);   // il fondo scuro del passaruota (dentro la gomma)
+            // il fondo scuro del passaruota (dentro la gomma): davanti tutto largo (è nel vano motore); dietro sono le gobbe
+            // ai lati del divano, rivestite di moquette (negli interni)
+            RoundBox(darkMB, new Vector3(frontX, 0.47f, 0f), new Vector3(0.78f, 0.42f, 1.2f), 0.02f);
 
             var tyreMB = new MB();
             var rimMB = new MB();
@@ -551,7 +579,7 @@ namespace FantaLandia.Messa.EditorTools
                 go.AddComponent<MeshRenderer>().sharedMaterial = m;
             }
             Part("carrozzeria", bodyMB, Paint(paintColor));
-            Part("vetri", glassMB, EditorAssetUtil.Glass("Auto vetro trasparente", new Color(0.55f, 0.68f, 0.7f), 0.3f));
+            Part("vetri", glassMB, CarGlass());
             Part("interni (sedili)", seatMB, Mat("sedili", new Color(0.42f, 0.27f, 0.17f), 0.45f));
             Part("interni (pannelli)", trimMB, Mat("pannelli interni", new Color(0.62f, 0.52f, 0.4f), 0.3f));
             Part("interni (cruscotto)", dashMB, Mat("cruscotto", new Color(0.1f, 0.09f, 0.085f), 0.35f));

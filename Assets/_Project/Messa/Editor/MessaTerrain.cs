@@ -23,7 +23,23 @@ namespace FantaLandia.Messa.EditorTools
             var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (existing != null)
             {
-                EditorUtility.CopySerialized(mesh, existing);
+                // (copio i dati a mano: con CopySerialized Unity a volte continua a mostrare la mesh vecchia)
+                existing.Clear();
+                existing.indexFormat = mesh.indexFormat;
+                existing.vertices = mesh.vertices;
+                if (mesh.normals.Length > 0) existing.normals = mesh.normals;
+                if (mesh.tangents.Length > 0) existing.tangents = mesh.tangents;
+                if (mesh.colors32.Length > 0) existing.colors32 = mesh.colors32;
+                var uvs = new List<Vector4>();
+                for (int ch = 0; ch < 4; ch++)
+                {
+                    uvs.Clear();
+                    mesh.GetUVs(ch, uvs);
+                    if (uvs.Count > 0) existing.SetUVs(ch, uvs);
+                }
+                existing.subMeshCount = mesh.subMeshCount;
+                for (int s = 0; s < mesh.subMeshCount; s++) existing.SetIndices(mesh.GetIndices(s), mesh.GetTopology(s), s);
+                existing.RecalculateBounds();
                 existing.name = name;
                 EditorUtility.SetDirty(existing);
                 Object.DestroyImmediate(mesh);
