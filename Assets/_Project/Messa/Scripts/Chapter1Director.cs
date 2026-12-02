@@ -128,12 +128,6 @@ namespace FantaLandia.Messa
             // camminare sull'erba "costa" otto volte il marciapiede: si fa il giro sui percorsi invece di tagliare
             UnityEngine.AI.NavMesh.SetAreaCost(0, 8f);
             UnityEngine.AI.NavMesh.SetAreaCost(PathArea, 1f);
-            // ogni agente ha i suoi costi (copiati quando nasce): vanno messi anche a loro, sennò tagliano per il prato
-            foreach (var ag in FindObjectsByType<UnityEngine.AI.NavMeshAgent>(FindObjectsSortMode.None))
-            {
-                ag.SetAreaCost(0, 8f);
-                ag.SetAreaCost(PathArea, 1f);
-            }
             SaveGame.ChapterStarted(1);                          // il salvataggio: si riparte da qui
             Objective("");
             fpc = FindFirstObjectByType<FirstPersonController>();
@@ -178,6 +172,14 @@ namespace FantaLandia.Messa
         {
             yield return null; // gli agenti si attivano dopo la NavMesh
             yield return null;
+            // ogni agente ha i suoi costi (copiati quando nasce): vanno messi anche a loro, sennò tagliano per il prato
+            // (solo a quelli già sulla NavMesh: prima Unity non lo permette)
+            foreach (var ag in FindObjectsByType<UnityEngine.AI.NavMeshAgent>(FindObjectsSortMode.None))
+                if (ag.isActiveAndEnabled && ag.isOnNavMesh)
+                {
+                    ag.SetAreaCost(0, 8f);
+                    ag.SetAreaCost(PathArea, 1f);
+                }
             SeatCongregation();
             SmokersLookAtEachOther();
             if (fpc != null) fpc.inputLocked = true;

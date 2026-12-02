@@ -58,7 +58,7 @@ namespace FantaLandia.Messa.EditorTools
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.12f, 0.1f, 0.08f);
             HorrorVisuals.SetupCamera(cam);
-            foreach (var c in pages) c.GetComponentInParent<Canvas>().worldCamera = cam;
+            pages[0].GetComponentInParent<Canvas>().worldCamera = cam;
 
             var menu = new GameObject("Menu principale").AddComponent<MainMenu>();
             menu.cam = cam;
@@ -67,7 +67,6 @@ namespace FantaLandia.Messa.EditorTools
             menu.handFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/Horror/Resources/Fonts/PatrickHand-Regular.ttf");
             menu.titleFont = AssetDatabase.LoadAssetAtPath<Font>(Folder + "/Resources/Fonts/PressStart2P-Regular.ttf");
             new GameObject("Impostazioni").AddComponent<SettingsApplier>();
-            HorrorVisuals.Dust(world, "luce sul banco", new Bounds(new Vector3(-0.1f, 1f, 0.15f), new Vector3(1.6f, 0.6f, 1f)), 260);
 
             System.IO.Directory.CreateDirectory(Folder + "/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -326,24 +325,31 @@ namespace FantaLandia.Messa.EditorTools
             const float PW = 0.205f, PD = 0.29f;
             Box("Copertina", nb, new Vector3(0f, 0.002f, 0f), new Vector3(2f * PW + 0.022f, 0.004f, PD + 0.014f), cover);
             Box("Costola", nb, new Vector3(0f, 0.003f, 0f), new Vector3(0.006f, 0.006f, PD + 0.014f), M("Costola", "#0e1424", 0.2f));
-            var canvases = new RectTransform[2];
+            // le due pagine (piatte) e sopra una sola tela per tutte e due, con dentro la pagina sinistra e la destra
             for (int s = 0; s < 2; s++)
             {
                 float side = s == 0 ? -1f : 1f;
-                var pivot = new GameObject(s == 0 ? "Pagina sinistra" : "Pagina destra").transform;
-                pivot.SetParent(nb, false);
-                pivot.localPosition = new Vector3(side * (PW * 0.5f + 0.002f), 0.0065f, 0f);
-                pivot.localRotation = Quaternion.Euler(0f, 0f, s == 0 ? -2.2f : 2.2f);   // le pagine scendono verso la costola
-                Box("Fogli", pivot, Vector3.zero, new Vector3(PW, 0.006f, PD), paperMat);
-                var cgo = new GameObject("Scritte (" + (s == 0 ? "sinistra" : "destra") + ")", typeof(RectTransform));
-                cgo.transform.SetParent(pivot, false);
-                var canvas = cgo.AddComponent<Canvas>();
-                canvas.renderMode = RenderMode.WorldSpace;
-                var rt = cgo.GetComponent<RectTransform>();
+                Box(s == 0 ? "Pagina sinistra" : "Pagina destra", nb, new Vector3(side * (PW * 0.5f + 0.002f), 0.0065f, 0f), new Vector3(PW, 0.006f, PD), paperMat);
+            }
+            var cgo = new GameObject("Scritte del quaderno", typeof(RectTransform));
+            cgo.transform.SetParent(nb, false);
+            var canvas = cgo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            var crt = cgo.GetComponent<RectTransform>();
+            const float Units = 900f / PW;                       // unità della tela per metro
+            crt.sizeDelta = new Vector2((2f * PW + 0.004f) * Units, 1273f);
+            crt.localPosition = new Vector3(0f, 0.0106f, 0f);   // 1 mm sopra la carta
+            crt.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            crt.localScale = Vector3.one / Units;
+            var canvases = new RectTransform[2];
+            for (int s = 0; s < 2; s++)
+            {
+                var rt = new GameObject(s == 0 ? "Pagina sinistra (scritte)" : "Pagina destra (scritte)", typeof(RectTransform)).GetComponent<RectTransform>();
+                rt.SetParent(crt, false);
+                rt.anchorMin = rt.anchorMax = new Vector2(s == 0 ? 0f : 1f, 0.5f);
+                rt.pivot = new Vector2(s == 0 ? 0f : 1f, 0.5f);
+                rt.anchoredPosition = Vector2.zero;
                 rt.sizeDelta = new Vector2(900f, 1273f);
-                rt.localPosition = new Vector3(0f, 0.0032f, 0f);
-                rt.localRotation = Quaternion.Euler(90f, 0f, 0f);
-                rt.localScale = Vector3.one * (PW / 900f);
                 canvases[s] = rt;
             }
             return canvases;
@@ -354,7 +360,7 @@ namespace FantaLandia.Messa.EditorTools
         /// <summary>Carta a quadretti da 5 mm (A4, 4 pixel per mm), il margine rosso, un po' di grana della carta.</summary>
         static Texture2D GridPaper()
         {
-            string path = Gen + "/Carta a quadretti.asset";
+            string path = Gen + "/Carta a quadretti v2.asset";
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
             if (tex != null) return tex;
             const int W = 840, H = 1188;
@@ -367,7 +373,7 @@ namespace FantaLandia.Messa.EditorTools
                     float n = (float)rng.NextDouble() * 0.025f;
                     Color c = new Color(0.965f - n, 0.948f - n, 0.905f - n);
                     if (x % 20 == 0 || y % 20 == 0) c = Color.Lerp(c, new Color(0.62f, 0.76f, 0.88f), 0.7f);
-                    if (x >= 98 && x <= 100) c = new Color(0.82f, 0.3f, 0.28f);
+                    if (x >= W - 101 && x <= W - 99) c = new Color(0.82f, 0.3f, 0.28f);   // (sulla pagina appare a sinistra)
                     px[y * W + x] = c;
                 }
             tex.SetPixels32(px);

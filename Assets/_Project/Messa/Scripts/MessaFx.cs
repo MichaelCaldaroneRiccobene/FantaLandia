@@ -253,6 +253,7 @@ namespace FantaLandia.Messa
             vel.space = ParticleSystemSimulationSpace.World;
             vel.y = new ParticleSystem.MinMaxCurve(0.1f, 0.2f);   // sale piano
             vel.x = new ParticleSystem.MinMaxCurve(0.02f, 0.06f);
+            vel.z = new ParticleSystem.MinMaxCurve(0f, 0f);   // le tre curve devono essere dello stesso tipo
             var size = ps.sizeOverLifetime;
             size.enabled = true;
             size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 6f));
