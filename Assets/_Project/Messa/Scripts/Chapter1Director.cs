@@ -209,7 +209,6 @@ namespace FantaLandia.Messa
             if (fpc != null) fpc.inputLocked = false;
 
             Bells(true);                       // le campane chiamano alla messa
-            StartCoroutine(SmokersSounds());
             Say("cap1.seguimi", Speakers.Marilu, "Dai, seguimi, andiamo.");
             Objective(T("obiettivi", "segui", "Segui la mamma in chiesa"));
             yield return new WaitForSeconds(1.2f);
@@ -704,24 +703,6 @@ namespace FantaLandia.Messa
                 if (roll < 0.62f) Creak(m.transform.position, Random.Range(0.25f, 0.4f));
                 else if (roll < 0.93f || sneezes >= 2) HorrorAudio.PlayAt(ChurchSounds.Cough(), Eye(m), Random.Range(0.3f, 0.45f), Random.Range(0.92f, 1.08f), 30f);
                 else { sneezes++; HorrorAudio.PlayAt(ChurchSounds.Sneeze(), Eye(m), 0.45f, Random.Range(0.95f, 1.1f), 30f); }
-            }
-        }
-
-        /// <summary>I fumatori davanti alla chiesa: ogni tanto una boccata, ogni tanto uno riaccende (se il figliolo è vicino).</summary>
-        IEnumerator SmokersSounds()
-        {
-            var smokers = new List<NpcSpeaker>();
-            foreach (string id in new[] { "hank", "walt", "doris" }) { var sp = NpcSpeaker.Find(id); if (sp != null) smokers.Add(sp); }
-            if (smokers.Count == 0) yield break;
-            while (true)
-            {
-                yield return new WaitForSeconds(Random.Range(5f, 11f));
-                var sp = smokers[Random.Range(0, smokers.Count)];
-                if (sp == null) continue;
-                Vector3 mouth = sp.LookPoint != null ? sp.LookPoint.position : sp.transform.position + Vector3.up * 1.6f;
-                if (churchInside.Contains(mouth) || Vector3.Distance(mouth, player.position) > 18f) continue;
-                if (Random.value < 0.25f) HorrorAudio.PlayAt(ChurchSounds.Lighter(), mouth + Vector3.down * 0.3f, 0.45f, Random.Range(0.95f, 1.05f), 12f);
-                else HorrorAudio.PlayAt(ChurchSounds.Exhale(), mouth, 0.35f, Random.Range(0.9f, 1.1f), 9f);
             }
         }
 

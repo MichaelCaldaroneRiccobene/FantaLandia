@@ -20,8 +20,6 @@ namespace FantaLandia.Messa
         public AudioClip insects;            // loop: cicale e grilli
         public AudioClip poleBuzz;           // loop: il ronzio dei pali della luce
         public AudioClip[] birds;            // cinguettii singoli
-        public AudioClip lighter;            // l'accendino dei fumatori
-        public AudioClip[] exhales;          // boccate di fumo
         public AudioClip[] pebbles;          // il sasso calciato
 
         [Header("La macchina")]
@@ -54,8 +52,6 @@ namespace FantaLandia.Messa
         public static AudioClip Insects() => Or(I?.insects, ChurchAudio.Insects);
         public static AudioClip PoleBuzz() => Or(I?.poleBuzz, ChurchAudio.PoleBuzz);
         public static AudioClip Bird() => Or(Pick(I?.birds), () => ChurchAudio.Chirp(Random.Range(0, 6)));
-        public static AudioClip Lighter() => Or(I?.lighter, ChurchAudio.Lighter);
-        public static AudioClip Exhale() => Or(Pick(I?.exhales), () => ChurchAudio.Exhale(Random.Range(0, 3)));
         public static AudioClip Pebble() => Or(Pick(I?.pebbles), ChurchAudio.Pebble);
         public static AudioClip CarDoor() => Or(I?.carDoor, ChurchAudio.CarDoor);
         public static AudioClip Keys() => Or(I?.keys, ChurchAudio.Keys);

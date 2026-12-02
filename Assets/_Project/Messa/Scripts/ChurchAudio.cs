@@ -498,37 +498,6 @@ namespace FantaLandia.Messa
             }
         }
 
-        /// <summary>L'accendino a benzina: si apre il coperchio, la rotella che gratta, la fiamma, si richiude.</summary>
-        public static AudioClip Lighter() => Build("Accendino", 1.5f, (d, r) =>
-        {
-            Clink(d, 0, 3100f, 0.8f, r);
-            int s0 = (int)(0.35f * Rate);
-            for (int i = 0; i < Rate / 12; i++) if (r.NextDouble() < 0.08) d[s0 + i] += Noise(r) * 0.9f;   // la rotella
-            float lp = 0f;
-            int f0 = (int)(0.42f * Rate);
-            for (int i = 0; i < Rate / 2; i++)
-            {
-                float t = i / (float)Rate;
-                lp += (Noise(r) - lp) * 0.08f;
-                d[f0 + i] += lp * Mathf.Clamp01(t * 30f) * Mathf.Exp(-t * 5f) * 1.6f;   // la fiamma
-            }
-            Clink(d, (int)(1.22f * Rate), 2500f, 0.55f, r);
-        }, 24);
-
-        /// <summary>Una boccata di fumo buttata fuori (variante 0..2).</summary>
-        public static AudioClip Exhale(int variant) => Build("Boccata " + variant, 1.3f + variant * 0.3f, (d, r) =>
-        {
-            float a = 0f, b = 0f, len = d.Length / (float)Rate;
-            for (int i = 0; i < d.Length; i++)
-            {
-                float t = i / (float)Rate;
-                float n = Noise(r);
-                a += (n - a) * 0.22f; b += (n - b) * 0.015f;
-                float env = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / len)) * Mathf.Clamp01(t * 12f);
-                d[i] = (a - b) * env * env;
-            }
-        }, 30 + variant);
-
         /// <summary>Un mazzo di chiavi che tintinna (le chiavi della mamma).</summary>
         public static AudioClip Keys() => Build("Chiavi", 1.2f, (d, r) =>
         {

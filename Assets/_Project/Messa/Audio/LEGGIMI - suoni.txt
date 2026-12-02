@@ -33,9 +33,6 @@ insetti              GENERATO     Loop, fuori: cicale e grilli d'estate.
                                   In chiesa non si sentono.
 ronzio               REGISTRATO   Loop, i pali della luce vicino al posteggio.
                                   Ora usa "ronzio" di Guys Night (Horror/Audio).
-accendino            GENERATO     I fumatori davanti alla chiesa: ogni tanto
-                                  uno riaccende (se sei vicino).
-boccata 1, 2, 3...   GENERATO     I fumatori: una boccata di fumo buttata fuori.
 chiavi               GENERATO     La mamma arriva alla macchina e tira fuori
                                   le chiavi.
 tosse 1, 2, 3...     GENERATO     In chiesa durante la messa, ogni tanto; e nei

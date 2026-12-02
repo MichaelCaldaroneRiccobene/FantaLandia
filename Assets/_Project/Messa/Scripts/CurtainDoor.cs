@@ -19,7 +19,9 @@ namespace FantaLandia.Messa
         public float height = 3.4f;
         [Tooltip("Distanza a cui chi passa sposta un pezzo di tessuto")]
         public float reach = 0.75f;
-        public float maxAngle = 70f;
+        public float maxAngle = 30f;
+        [Tooltip("Quanto pesa la stoffa: più è alto, più è lenta, si apre meno e torna giù senza ondeggiare")]
+        [Range(0f, 1f)] public float heaviness = 0.85f;
 
         class Strip
         {
@@ -118,7 +120,7 @@ namespace FantaLandia.Messa
                             float f = 1f - flat / reach;
                             f = f * f * (3f - 2f * f);
                             float a = (d.z >= 0f ? 1f : -1f) * maxAngle * f;
-                            float side = (d.x >= 0f ? 1f : -1f) * maxAngle * 0.4f * f;
+                            float side = (d.x >= 0f ? 1f : -1f) * maxAngle * Mathf.Lerp(0.4f, 0.12f, heaviness) * f;
                             if (Mathf.Abs(a) > Mathf.Abs(tx)) tx = a;
                             if (Mathf.Abs(side) > Mathf.Abs(tz)) tz = side;
                         }
@@ -137,10 +139,12 @@ namespace FantaLandia.Messa
                     if (Mathf.Abs(baseX) > Mathf.Abs(tx)) tx = baseX;
                     if (Mathf.Abs(baseZ) > Mathf.Abs(tz)) tz = baseZ;
                     // il pezzo sotto segue quello sopra (il tessuto pende dal punto in cui è stato spinto); con tanti giunti il calo per giunto è piccolo
+                    // (la stoffa pesante pende: il pezzo sotto segue meno quello sopra e il fondo torna verso il basso)
                     if (k > 0)
                     {
-                        if (Mathf.Abs(c.ax[k - 1]) * 0.993f > Mathf.Abs(tx)) tx = c.ax[k - 1] * 0.993f;
-                        if (Mathf.Abs(c.az[k - 1]) * 0.993f > Mathf.Abs(tz)) tz = c.az[k - 1] * 0.993f;
+                        float follow = Mathf.Lerp(0.993f, 0.965f, heaviness);
+                        if (Mathf.Abs(c.ax[k - 1]) * follow > Mathf.Abs(tx)) tx = c.ax[k - 1] * follow;
+                        if (Mathf.Abs(c.az[k - 1]) * follow > Mathf.Abs(tz)) tz = c.az[k - 1] * follow;
                     }
                     // la stoffa è una sola: le strisce accanto si tirano dietro questa (l'onda si allarga di lato)
                     float nbX = 0f, nbZ = 0f; int nb = 0;
@@ -149,12 +153,15 @@ namespace FantaLandia.Messa
                     if (nb > 0)
                     {
                         nbX /= nb; nbZ /= nb;
-                        if (Mathf.Abs(nbX) * 0.9f > Mathf.Abs(tx)) tx = Mathf.Lerp(tx, nbX * 0.9f, 0.6f);
-                        if (Mathf.Abs(nbZ) * 0.9f > Mathf.Abs(tz)) tz = Mathf.Lerp(tz, nbZ * 0.9f, 0.6f);
+                        float pull = Mathf.Lerp(0.9f, 0.7f, heaviness);
+                        if (Mathf.Abs(nbX) * pull > Mathf.Abs(tx)) tx = Mathf.Lerp(tx, nbX * pull, 0.6f);
+                        if (Mathf.Abs(nbZ) * pull > Mathf.Abs(tz)) tz = Mathf.Lerp(tz, nbZ * pull, 0.6f);
                     }
-                    // molla smorzata: i pezzi in basso sono più morbidi (ondeggiano di più)
+                    // molla smorzata: i pezzi in basso sono più morbidi. Pesante = molla più lenta e smorzata quasi del tutto
+                    // (si sposta piano e torna giù senza rimbalzare)
                     float u = k / (float)Mathf.Max(1, n - 1);
-                    float stiff = Mathf.Lerp(48f, 20f, u), damp = Mathf.Lerp(7.5f, 3.2f, u);
+                    float stiff = Mathf.Lerp(Mathf.Lerp(48f, 20f, u), Mathf.Lerp(18f, 11f, u), heaviness);
+                    float damp = Mathf.Lerp(Mathf.Lerp(7.5f, 3.2f, u), 2.1f * Mathf.Sqrt(stiff), heaviness);
                     c.vx[k] += ((tx - c.ax[k]) * stiff - c.vx[k] * damp) * dt;
                     c.ax[k] += c.vx[k] * dt;
                     c.vz[k] += ((tz - c.az[k]) * stiff - c.vz[k] * damp) * dt;
