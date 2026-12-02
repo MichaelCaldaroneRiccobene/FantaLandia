@@ -54,7 +54,9 @@ namespace FantaLandia.Messa.EditorTools
         void OnEnable()
         {
             Undo.undoRedoPerformed += Repaint;
-            if (book == null) book = Books().FirstOrDefault();
+            // il libro del capitolo 1 c'è sempre (se manca si crea coi dialoghi scritti finora) e si apre per primo
+            var ch1 = Chapter1Dialogues.Ensure();
+            if (book == null) book = ch1;
         }
 
         void OnDisable() => Undo.undoRedoPerformed -= Repaint;
