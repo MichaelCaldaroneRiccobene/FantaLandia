@@ -14,6 +14,11 @@ namespace FantaLandia.Messa
         public static float ClapUntil;
         public static void ApplaudFor(float seconds) => ClapUntil = Time.time + seconds;
 
+        [Tooltip("Fuma: tiene la sigaretta nella mano destra e ogni tanto se la porta alla bocca (poi butta fuori il fumo)")]
+        public bool smoker;
+        float smokeW, puffW, nextPuff, puffUntil;
+        bool puffing;
+
         ProceduralBodyAnimator anim;
         BodyRig rig;
         float beckonUntil, phase, clapRate, clapStartDelay, clapStopEarly;
@@ -59,6 +64,28 @@ namespace FantaLandia.Messa
                     Quaternion palm = Quaternion.AngleAxis(-side * 90f, fingers) * ProceduralBodyAnimator.PalmDown(side, fingers);
                     anim.SetExternalHandIK(side, wrist, pole, cw, palm);
                 }
+                return;
+            }
+
+            if (smoker)
+            {
+                // la mano con la sigaretta davanti alla pancia; ogni 7-11 s alla bocca per un tiro, poi il fumo
+                if (nextPuff == 0f) nextPuff = t + Random.Range(1f, 6f);
+                if (t > nextPuff) { nextPuff = t + Random.Range(7f, 11f); puffUntil = t + 2.2f; puffing = true; }
+                Transform head = rig.Joint(BodyPart.Head);
+                Vector3 mouth = (head != null ? head.position : chest.position + up * 0.35f) + fwd * 0.13f - up * 0.07f + right * 0.02f;
+                if (puffing && t > puffUntil)
+                {
+                    puffing = false;
+                    MessaFx.Dust(mouth + fwd * 0.05f, new Color(0.85f, 0.86f, 0.88f, 0.3f), 5, 0.22f, 0.07f, 1.8f); // butta fuori il fumo
+                }
+                smokeW = Mathf.MoveTowards(smokeW, 1f, Time.deltaTime);
+                puffW = Mathf.MoveTowards(puffW, t < puffUntil - 0.5f ? 1f : 0f, Time.deltaTime * 1.8f);
+                float pw = puffW * puffW * (3f - 2f * puffW);
+                Vector3 rest = chest.position + fwd * 0.24f + right * 0.16f - up * 0.3f;
+                Vector3 wrist = Vector3.Lerp(rest, mouth, pw);
+                Vector3 pole = right * 1f + Vector3.down * 0.7f - fwd * 0.2f;
+                anim.SetExternalHandIK(1, wrist, pole, smokeW);
                 return;
             }
 

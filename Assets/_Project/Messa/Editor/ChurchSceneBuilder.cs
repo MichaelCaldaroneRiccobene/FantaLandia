@@ -143,6 +143,8 @@ namespace FantaLandia.Messa.EditorTools
             fx.transform.SetParent(world, false);
             fx.softMaterial = ParticleMat("Messa Particella morbida", SoftDot());
             fx.bitMaterial = ParticleMat("Messa Particella quadrata", Texture2D.whiteTexture);
+            fx.cigaretteMaterial = EditorAssetUtil.Mat("Messa Sigaretta", new Color(0.95f, 0.94f, 0.9f), 0.2f);
+            fx.emberMaterial = EditorAssetUtil.Emissive("Messa Brace", new Color(1f, 0.4f, 0.1f), 2.5f);
             var smokers = new List<Transform>();
             foreach (string n in new[] { "Hank", "Walt", "Doris" }) { var s = GameObject.Find(n); if (s != null) smokers.Add(s.transform); }
             fx.smokers = smokers.ToArray();

@@ -11,7 +11,7 @@ namespace FantaLandia.Messa
     /// </summary>
     public class MessaFx : MonoBehaviour
     {
-        public Material softMaterial, bitMaterial;
+        public Material softMaterial, bitMaterial, cigaretteMaterial, emberMaterial;
         [Tooltip("Dentro la chiesa niente polline")]
         public Bounds churchInside = new Bounds(new Vector3(66.5f, 0f, 0f), new Vector3(61f, 30f, 63f));
         public Transform[] smokers;
@@ -203,37 +203,66 @@ namespace FantaLandia.Messa
             ps.Play();
         }
 
+        /// <summary>
+        /// La sigaretta in mano al fumatore (bianca con la brace accesa) e il filo di fumo che sale dalla punta;
+        /// il fumatore ogni tanto se la porta alla bocca (Gestures.smoker).
+        /// </summary>
         void MakeSmoke(Transform smoker)
         {
-            var ps = NewSystem("Fumo della sigaretta", softMaterial, smoker);
-            ps.transform.localPosition = new Vector3(0.2f, 1.42f, 0.22f);
+            var rig = smoker.GetComponentInChildren<FantaLandia.Characters.Body.BodyRig>();
+            Transform hand = rig != null ? rig.Joint(FantaLandia.Characters.Body.BodyPart.HandR) : null;
+            if (hand == null) return;
+            var g = smoker.GetComponentInChildren<Gestures>();
+            if (g != null) g.smoker = true;
+
+            var cig = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            cig.name = "Sigaretta";
+            Destroy(cig.GetComponent<Collider>());
+            cig.transform.position = hand.position + smoker.forward * 0.05f - Vector3.up * 0.06f;
+            cig.transform.rotation = Quaternion.LookRotation(smoker.forward);
+            cig.transform.localScale = new Vector3(0.011f, 0.011f, 0.075f);
+            cig.transform.SetParent(hand, true);
+            var mr = cig.GetComponent<MeshRenderer>();
+            mr.sharedMaterial = cigaretteMaterial != null ? cigaretteMaterial : mr.sharedMaterial;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var ember = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            ember.name = "Brace";
+            Destroy(ember.GetComponent<Collider>());
+            ember.transform.SetParent(cig.transform, false);
+            ember.transform.localPosition = new Vector3(0f, 0f, 0.55f);
+            ember.transform.localScale = new Vector3(1.1f, 1.1f, 0.12f);
+            if (emberMaterial != null) ember.GetComponent<MeshRenderer>().sharedMaterial = emberMaterial;
+
+            var ps = NewSystem("Fumo della sigaretta", softMaterial, ember.transform);
+            ps.transform.localPosition = Vector3.zero;
+            ps.transform.rotation = Quaternion.identity;
             var main = ps.main;
             main.loop = true;
             main.prewarm = true;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(2.2f, 3.4f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(0.12f, 0.3f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.03f, 0.06f);
-            main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.85f, 0.86f, 0.88f, 0.35f), new Color(0.75f, 0.76f, 0.8f, 0.25f));
-            main.maxParticles = 50;
+            main.scalingMode = ParticleSystemScalingMode.Shape;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(2f, 3.2f);
+            main.startSpeed = 0f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.012f, 0.022f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.86f, 0.87f, 0.9f, 0.28f), new Color(0.78f, 0.79f, 0.83f, 0.18f));
+            main.maxParticles = 60;
             var em = ps.emission;
-            em.rateOverTime = 6f;
-            var shape = ps.shape;
-            shape.enabled = true;
-            shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = 6f;
-            shape.radius = 0.01f;
-            shape.rotation = new Vector3(-90f, 0f, 0f); // verso l'alto
+            em.rateOverTime = 10f;
+            var vel = ps.velocityOverLifetime;
+            vel.enabled = true;
+            vel.space = ParticleSystemSimulationSpace.World;
+            vel.y = new ParticleSystem.MinMaxCurve(0.1f, 0.2f);   // sale piano
+            vel.x = new ParticleSystem.MinMaxCurve(0.02f, 0.06f);
             var size = ps.sizeOverLifetime;
             size.enabled = true;
-            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 5f));
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 6f));
             var noise = ps.noise;
             noise.enabled = true;
-            noise.strength = 0.18f;
-            noise.frequency = 0.8f;
+            noise.strength = 0.06f;
+            noise.frequency = 1.5f;
             var col = ps.colorOverLifetime;
             col.enabled = true;
-            col.color = new ParticleSystem.MinMaxGradient(Fade(0.3f));
+            col.color = new ParticleSystem.MinMaxGradient(Fade(0.2f));
             ps.Play();
         }
 
