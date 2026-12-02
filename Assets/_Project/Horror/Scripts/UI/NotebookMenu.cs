@@ -324,6 +324,53 @@ namespace FantaLandia.Horror.UI
                     list.Add(new Item { label = "Ricomincia da capo", kind = Kind.Action, ask = true, confirm = () => { GameSettings.Checkpoint = 0; Restart(0); } });
                     list.Add(new Item { label = "Esci dal gioco", kind = Kind.Action, ask = true, confirm = Quit });
                     return list;
+                case Page.Gioco when pauseMenu:
+                    list.Add(Title());
+                    list.Add(Toggle("Sottotitoli", () => GameSettings.Subtitles, v => GameSettings.Subtitles = v));
+                    list.Add(new Item { label = "Grandezza testo", kind = Kind.Choice, options = new[] { "piccolo", "medio", "grande" }, get = () => GameSettings.TextSize, set = i => GameSettings.TextSize = i });
+                    list.Add(Toggle("Voci parlate", () => GameSettings.SpokenVoices, v => GameSettings.SpokenVoices = v));
+                    list.Add(Toggle("Camera che ondeggia", () => GameSettings.HeadBob, v => GameSettings.HeadBob = v));
+                    break;
+                case Page.Audio when pauseMenu:
+                    list.Add(Title());
+                    list.Add(Volume("Volume generale", () => GameSettings.Master, v => GameSettings.Master = v));
+                    list.Add(Volume("Musica", () => GameSettings.Music, v => GameSettings.Music = v));
+                    list.Add(Volume("Effetti", () => GameSettings.Effects, v => GameSettings.Effects = v));
+                    list.Add(Volume("Voci", () => GameSettings.Voices, v => GameSettings.Voices = v));
+                    list.Add(Volume("Ambiente", () => GameSettings.Ambient, v => GameSettings.Ambient = v));
+                    list.Add(Toggle("Suono in sottofondo", () => GameSettings.BackgroundAudio, v => GameSettings.BackgroundAudio = v));
+                    break;
+                case Page.Video when pauseMenu:
+                    list.Add(Title());
+                    list.Add(new Item { label = "Risoluzione", kind = Kind.Stepper, show = ResLabel, step = ResStep });
+                    list.Add(new Item { label = "Schermo", kind = Kind.Choice, options = new[] { "finestra", "senza bordi", "intero" }, get = () => GameSettings.ScreenMode, set = i => GameSettings.ScreenMode = i });
+                    list.Add(Toggle("Sincronia verticale", () => GameSettings.VSync, v => GameSettings.VSync = v));
+                    list.Add(new Item { label = "Limite fotogrammi", kind = Kind.Stepper, show = () => new[] { "30", "60", "120", "nessuno" }[GameSettings.FpsLimit],
+                                        step = d => GameSettings.FpsLimit = Mathf.Clamp(GameSettings.FpsLimit + d, 0, 3) });
+                    list.Add(new Item { label = "Qualità", kind = Kind.Choice, options = new[] { "bassa", "media", "alta", "ultra" }, get = () => GameSettings.Quality, set = i => GameSettings.Quality = i });
+                    list.Add(new Item { label = "Ombre", kind = Kind.Choice, options = new[] { "basse", "medie", "alte" }, get = () => GameSettings.Shadows, set = i => GameSettings.Shadows = i });
+                    list.Add(new Item { label = "Erba e fiori", kind = Kind.Choice, options = new[] { "poca", "media", "tanta" }, get = () => GameSettings.Grass, set = i => GameSettings.Grass = i });
+                    list.Add(new Item { label = "Nuvole", kind = Kind.Choice, options = new[] { "spente", "leggere", "piene" }, get = () => GameSettings.Clouds, set = i => GameSettings.Clouds = i });
+                    list.Add(new Item { label = "Luminosità", kind = Kind.Scale, get = () => GameSettings.Brightness + 5, set = i => GameSettings.Brightness = Mathf.Clamp(i, 0, 10) - 5 });
+                    list.Add(new Item { label = "Campo visivo", kind = Kind.Stepper, show = () => GameSettings.Fov + "°", step = d => GameSettings.Fov = Mathf.Clamp(GameSettings.Fov + d * 5, 60, 100) });
+                    list.Add(Toggle("Effetto retrò", () => GameSettings.Retro, v => GameSettings.Retro = v));
+                    list.Add(Toggle("Sfocatura", () => GameSettings.MotionBlur, v => GameSettings.MotionBlur = v));
+                    break;
+                case Page.Comandi when pauseMenu:
+                    list.Add(Title());
+                    foreach (string c in MessaControls()) list.Add(new Item { label = c, kind = Kind.Info });
+                    if (GameInput.UsingPad)
+                    {
+                        list.Add(new Item { label = "Sensibilità levette", kind = Kind.Scale, get = () => Mathf.RoundToInt((GameSettings.StickSensitivity - 0.2f) / 0.18f), set = i => GameSettings.StickSensitivity = 0.2f + Mathf.Clamp(i, 0, 10) * 0.18f });
+                        list.Add(Toggle("Inverti asse verticale", () => GameSettings.InvertStick, v => GameSettings.InvertStick = v));
+                        list.Add(Toggle("Vibrazione", () => GameSettings.Vibration, v => GameSettings.Vibration = v));
+                    }
+                    else
+                    {
+                        list.Add(new Item { label = "Sensibilità mouse", kind = Kind.Scale, get = () => Mathf.RoundToInt((GameSettings.Sensitivity - 0.2f) / 0.18f), set = i => GameSettings.Sensitivity = 0.2f + Mathf.Clamp(i, 0, 10) * 0.18f });
+                        list.Add(Toggle("Inverti asse verticale", () => GameSettings.InvertMouse, v => GameSettings.InvertMouse = v));
+                    }
+                    break;
                 case Page.Gioco:
                     list.Add(Title());
                     list.Add(new Item { label = "Lingua", kind = Kind.Choice, options = new[] { "Italiano", "English" },
@@ -365,6 +412,25 @@ namespace FantaLandia.Horror.UI
             "WASD|muoviti", "Shift|corri", "C|abbassati", "E|interagisci", "F|torcia", "Spazio|salta una battuta", "Esc|il taccuino",
         };
 
+        static System.Collections.Generic.List<(int w, int h)> resolutions;
+        static System.Collections.Generic.List<(int w, int h)> Resolutions()
+        {
+            if (resolutions != null) return resolutions;
+            resolutions = new System.Collections.Generic.List<(int, int)>();
+            foreach (var r in Screen.resolutions) if (!resolutions.Contains((r.width, r.height))) resolutions.Add((r.width, r.height));
+            if (resolutions.Count == 0) resolutions.Add((Screen.currentResolution.width, Screen.currentResolution.height));
+            return resolutions;
+        }
+        static int ResIndex()
+        {
+            var list = Resolutions();
+            int w = GameSettings.ResW > 0 ? GameSettings.ResW : Screen.currentResolution.width, h = GameSettings.ResH > 0 ? GameSettings.ResH : Screen.currentResolution.height;
+            int i = list.IndexOf((w, h));
+            return i >= 0 ? i : list.Count - 1;
+        }
+        static string ResLabel() { var r = Resolutions()[ResIndex()]; return r.w + "×" + r.h; }
+        static void ResStep(int d) { var list = Resolutions(); int i = Mathf.Clamp(ResIndex() + d, 0, list.Count - 1); GameSettings.ResW = list[i].w; GameSettings.ResH = list[i].h; }
+
         /// <summary>I comandi del gioco nuovo, con i tasti (o i pulsanti del controller) scelti nel menu principale.</summary>
         static string[] MessaControls()
         {
@@ -375,7 +441,7 @@ namespace FantaLandia.Horror.UI
                 (pad ? "Levetta sin." : "WASD") + "|muoviti", (pad ? "Levetta des." : "Mouse") + "|guardati intorno",
                 B(GameAction.Run) + "|corri", B(GameAction.Crouch) + "|abbassati", B(GameAction.Interact) + "|interagisci, siediti",
                 B(GameAction.Kick) + "|calcia il sasso", (pad ? "Y" : "Spazio") + "|salta una battuta", B(GameAction.Menu) + "|il quaderno",
-                "|(si cambiano dal menu principale)",
+                "|i tasti si cambiano dal menu principale",
             };
         }
 
@@ -547,9 +613,195 @@ namespace FantaLandia.Horror.UI
             Clear(leftContent);
             Clear(rightContent);
             zones.Clear();
+            if (pauseMenu)
+            {
+                DrawDiaryGrid();
+                if (page == Page.Main) DrawMainGrid();
+                else DrawSettingsGrid();
+                return;
+            }
             DrawDiary();
             if (page == Page.Main) DrawMain();
             else DrawSettings();
+        }
+
+        // ------------------------------------------------------------------ il quaderno a quadretti (menu di pausa)
+        // tutto appoggiato sulle righe dei quadretti (ogni 23 unità dall'alto della pagina): la riga n è a PageY + 23 n
+
+        const float Sq = 23f;
+        static float LineY(int n) => PageY + Sq * n;
+        /// <summary>La y (in alto) di una scritta grande 'size' perché la sua base stia sulla riga n.</summary>
+        static float OnLine(int n, float size) => LineY(n) - size * 0.86f;
+        /// <summary>La x della colonna di quadretti più vicina (le colonne partono dal bordo della pagina).</summary>
+        static float Col(float x, bool right) { float x0 = right ? RightX : LeftX; return x0 + Mathf.Round((x - x0) / Sq) * Sq; }
+
+        TextMeshProUGUI Fit(TextMeshProUGUI t, float min)
+        {
+            t.enableAutoSizing = true; t.fontSizeMin = min; t.fontSizeMax = t.fontSize;
+            return t;
+        }
+
+        void DrawDiaryGrid()
+        {
+            var L = leftContent;
+            float x = Col(TextLeft, false);
+            Fit(Text(L, string.IsNullOrEmpty(diaryTitle) ? "I miei appunti" : diaryTitle, 50f, Ink, x, OnLine(3, 50f), PageW - (x - LeftX) - 30f, 64f), 30f);
+            if (!string.IsNullOrEmpty(diarySubtitle)) Text(L, diarySubtitle, 25f, Pencil, x, OnLine(5, 25f), 400f, 34f);
+            Text(L, Loc.T("da fare:"), 25f, Pencil, x, OnLine(8, 25f), 300f, 34f);
+            int line = 10;
+            if (!string.IsNullOrEmpty(lastObjective))
+            {
+                Split(Loc.T(lastObjective), out string main, out string note);
+                // la casella è un quadretto, il testo parte due quadretti dopo
+                Place(Img(L, box, Ink).rectTransform, x, LineY(line) - Sq, Sq, Sq);
+                Fit(Text(L, main, 31f, Ink, x + 2f * Sq, OnLine(line, 31f), 380f, 44f), 18f);
+                if (!string.IsNullOrEmpty(note)) Fit(Text(L, note, 24f, Pencil, x + 2f * Sq, OnLine(line + 2, 24f), 380f, 34f), 14f);
+                line += string.IsNullOrEmpty(note) ? 3 : 5;
+            }
+            else line += 2;
+            for (int i = 0; i < Mathf.Min(3, done.Count); i++)
+            {
+                Split(Loc.T(done[i]), out string main, out _);
+                Place(Img(L, box, InkFaded).rectTransform, x, LineY(line) - Sq, Sq, Sq);
+                Place(Img(L, check, RedInk).rectTransform, x - 4f, LineY(line) - Sq - 8f, 32f, 32f);
+                var t = Fit(Text(L, main, 26f, InkFaded, x + 2f * Sq, OnLine(line, 26f), 380f, 38f), 14f);
+                float w = Mathf.Min(380f, t.GetPreferredValues(main).x);
+                Place(Img(L, this.line, RedInk).rectTransform, x + 2f * Sq - 4f, LineY(line) - 16f, w + 10f, 10f);
+                line += 2;
+            }
+            if (doodle == null) { var tex = FantaLandia.Messa.MainMenu.ChurchSketch(); doodle = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f); }
+            Place(Img(L, doodle, Pencil).rectTransform, x + 10f, LineY(29) - 230f, 330f, 230f);
+            bool pad = GameInput.UsingPad;
+            Text(L, pad ? "croce o levetta: scegli  ·  LB/RB: schede" : "W/S o mouse: scegli  ·  A/D: cambia", 20f, Pencil, x, OnLine(31, 20f), 430f, 28f);
+            Text(L, pad ? "A: conferma  ·  B: indietro" : "E o clic: conferma  ·  Esc: chiudi", 20f, Pencil, x, OnLine(32, 20f), 430f, 28f);
+        }
+
+        void DrawMainGrid()
+        {
+            var R = rightContent;
+            float x = Col(TextRight, true);
+            Text(R, Loc.T("Menu"), 52f, Ink, x, OnLine(3, 52f), 400f, 66f);
+            var items = Items();
+            for (int i = 0; i < items.Count; i++)
+            {
+                int line = 7 + i * 4;
+                bool sel = i == cursor;
+                string lab = Loc.T(items[i].label);
+                float size = sel ? 40f : 36f;
+                if (sel) Text(R, "»", 40f, RedInk, x - 40f, OnLine(line, 40f), 40f, 52f);
+                var t = Fit(Text(R, lab, size, sel ? Ink : (Color)new Color32(60, 66, 120, 255), x, OnLine(line, size), 410f, 52f), 20f);
+                float w = Mathf.Min(410f, t.GetPreferredValues(lab).x);
+                Row(i, x - 40f, LineY(line) - 50f, 460f, 60f);
+                if (sel) Place(Img(R, this.line, RedInk).rectTransform, x, LineY(line) + 2f, w + 8f, 10f);
+                if (sel && confirmIndex == i) Text(R, Loc.T("sicuro? conferma di nuovo"), 22f, RedInk, x + 20f, OnLine(line + 2, 22f), 400f, 30f);
+            }
+        }
+
+        void DrawSettingsGrid()
+        {
+            var R = rightContent;
+            float x = Col(TextRight, true), vx = x + 8f * Sq;
+            var items = Items();
+            int line = 6;
+            for (int i = 0; i < items.Count; i++)
+            {
+                Item it = items[i];
+                bool sel = i == cursor;
+                if (it.kind == Kind.TabTitle)
+                {
+                    if (sel) Text(R, "»", 44f, RedInk, x - 42f, OnLine(3, 44f), 40f, 60f);
+                    Text(R, Loc.T(it.label), 52f, Ink, x, OnLine(3, 52f), 260f, 66f);
+                    Text(R, GameInput.UsingPad ? "LB/RB: cambia scheda" : "A/D: cambia scheda", 20f, Pencil, x + 10f * Sq, OnLine(3, 20f), 200f, 28f);
+                    Row(i, x - 40f, LineY(3) - 52f, 440f, 64f);
+                    continue;
+                }
+                if (it.label == "Indietro")
+                {
+                    int by = Mathf.Max(line + 1, 31);
+                    string back = Loc.T("Indietro");
+                    if (sel) Text(R, "»", 32f, RedInk, x - 36f, OnLine(by, 32f), 40f, 42f);
+                    var b = Text(R, back, sel ? 32f : 28f, sel ? Ink : InkFaded, x, OnLine(by, sel ? 32f : 28f), 300f, 42f);
+                    if (sel) Place(Img(R, this.line, RedInk).rectTransform, x, LineY(by) + 2f, b.GetPreferredValues(back).x + 6f, 9f);
+                    Row(i, x - 40f, LineY(by) - 40f, 300f, 46f);
+                    continue;
+                }
+                if (it.kind == Kind.Info)
+                {
+                    // i comandi: il tasto in grassetto, poi cosa fa (tutto dentro la pagina)
+                    string[] kv = it.label.Split('|');
+                    if (!string.IsNullOrEmpty(kv[0]))
+                    {
+                        var key = Fit(Text(R, Loc.T(kv[0]), 24f, Ink, x, OnLine(line, 24f), 7f * Sq - 6f, 34f), 14f);
+                        key.fontStyle = FontStyles.Bold;
+                    }
+                    Fit(Text(R, Loc.T(kv[1]), 24f, string.IsNullOrEmpty(kv[0]) ? Pencil : Ink, string.IsNullOrEmpty(kv[0]) ? x : vx, OnLine(line, 24f),
+                             string.IsNullOrEmpty(kv[0]) ? 420f : RightX + PageW - 24f - vx, 34f), 14f);
+                    line += 2;
+                    continue;
+                }
+                if (sel) Text(R, "»", 28f, RedInk, x - 32f, OnLine(line, 28f), 30f, 36f);
+                Fit(Text(R, Loc.T(it.label), 24f, Ink, x, OnLine(line, 24f), 7f * Sq + 4f, 34f), 15f);
+                Row(i, x - 36f, LineY(line) - 36f, RightX + PageW - (x - 36f) - 10f, 44f);
+                DrawValueGrid(R, it, i, vx, line);
+                line += 2;
+            }
+        }
+
+        /// <summary>Il valore sulla stessa riga della voce, piccolo e appoggiato sulla riga dei quadretti.</summary>
+        void DrawValueGrid(RectTransform R, Item it, int index, float x, int line)
+        {
+            float base_ = LineY(line), right = RightX + PageW - 22f;
+            switch (it.kind)
+            {
+                case Kind.Choice:
+                case Kind.Toggle:
+                {
+                    string[] opts = it.kind == Kind.Toggle ? new[] { "sì", "no" } : it.options;
+                    int sel = it.kind == Kind.Toggle ? (it.getBool() ? 0 : 1) : it.get();
+                    // misure, poi un passo che faccia stare tutto fino al bordo della pagina
+                    var ws = new float[opts.Length];
+                    float total = 0f;
+                    for (int o = 0; o < opts.Length; o++)
+                    {
+                        var probe = Text(R, Loc.T(opts[o]), 22f, Color.clear, 0f, 0f, 300f, 30f);
+                        ws[o] = probe.GetPreferredValues(Loc.T(opts[o])).x;
+                        Destroy(probe.gameObject);
+                        total += ws[o];
+                    }
+                    float gap = opts.Length > 1 ? Mathf.Clamp((right - x - total) / (opts.Length - 1), 10f, 26f) : 0f;
+                    float cx = x;
+                    for (int o = 0; o < opts.Length; o++)
+                    {
+                        string t = Loc.T(opts[o]);
+                        Text(R, t, 22f, o == sel ? Ink : InkFaded, cx, OnLine(line, 22f), ws[o] + 4f, 30f);
+                        if (o == sel) Place(Img(R, circle, RedInk).rectTransform, cx - 9f, base_ - 27f, ws[o] + 18f, 34f);
+                        Option(index, o, cx - 4f, base_ - 30f, ws[o] + 8f, 36f);
+                        cx += ws[o] + gap;
+                    }
+                    break;
+                }
+                case Kind.Scale:
+                {
+                    int v = it.get();
+                    for (int k = 0; k < 10; k++)
+                    {
+                        float bx = x + k * 21f;
+                        Place(Img(R, box, Ink).rectTransform, bx, base_ - 18f, 17f, 17f);
+                        if (k < v) Place(Img(R, fill, Ink).rectTransform, bx + 2f, base_ - 16f, 13f, 13f);
+                        Option(index, k, bx - 2f, base_ - 24f, 21f, 28f);
+                    }
+                    break;
+                }
+                case Kind.Stepper:
+                {
+                    Text(R, "«", 28f, RedInk, x, OnLine(line, 28f), 24f, 36f);
+                    Fit(Text(R, it.show(), 22f, Ink, x + 24f, OnLine(line, 22f), 140f, 30f, TextAlignmentOptions.Top), 14f);
+                    Text(R, "»", 28f, RedInk, x + 168f, OnLine(line, 28f), 24f, 36f);
+                    Option(index, -2, x - 4f, base_ - 30f, 30f, 36f);
+                    Option(index, -3, x + 162f, base_ - 30f, 30f, 36f);
+                    break;
+                }
+            }
         }
 
         static void Clear(RectTransform rt)
