@@ -177,7 +177,7 @@ namespace FantaLandia.Horror.Player
             // --- camera
             float hs = horizontal.magnitude;
             bobPhase += hs * dt * 2.2f;
-            float bob = Mathf.Sin(bobPhase * Mathf.PI) * headBob * Mathf.Clamp01(hs / walkSpeed);
+            float bob = FantaLandia.Horror.UI.GameSettings.HeadBob ? Mathf.Sin(bobPhase * Mathf.PI) * headBob * Mathf.Clamp01(hs / walkSpeed) : 0f;
             float eye = Mathf.Lerp(eyeHeight, crouchEyeHeight, crouchT);
             seatT = Mathf.MoveTowards(seatT, IsSeated ? 1f : 0f, dt * 1.4f);
             if (seat != null || seatT > 0f) eye = Mathf.Lerp(eye, seatEyeHeight, seatT * seatT * (3f - 2f * seatT));

@@ -134,6 +134,7 @@ namespace FantaLandia.Messa
                 ag.SetAreaCost(0, 8f);
                 ag.SetAreaCost(PathArea, 1f);
             }
+            SaveGame.ChapterStarted(1);                          // il salvataggio: si riparte da qui
             fpc = FindFirstObjectByType<FirstPersonController>();
             if (fpc != null) player = fpc.transform;
             if (organPoint != null)
@@ -263,7 +264,10 @@ namespace FantaLandia.Messa
             HorrorAudio.Play2D(ChurchAudio.CarDoor(), 0.7f);
             for (float t = 0f; t < 1f; t += Time.deltaTime / 1.5f) { fade = t; yield return null; }
             fade = 1f;
+            SaveGame.ChapterFinished(1);                         // "Continua" porterà al capitolo 2
             endTitle = "Fine del capitolo 1";
+            yield return new WaitForSeconds(4.5f);
+            SaveGame.BackToMenu();
         }
 
         IEnumerator Beckon()

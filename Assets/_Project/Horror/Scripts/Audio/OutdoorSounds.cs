@@ -56,7 +56,7 @@ namespace FantaLandia.Horror.Audio
             {
                 if (e.source == null) continue;
                 e.filter.cutoffFrequency = cutoff;
-                e.source.volume = e.baseVolume * volume * FantaLandia.Horror.UI.GameSettings.Effects;
+                e.source.volume = e.baseVolume * volume * FantaLandia.Horror.UI.GameSettings.Effects * FantaLandia.Horror.UI.GameSettings.Ambient;
             }
         }
 

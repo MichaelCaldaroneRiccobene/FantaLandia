@@ -63,7 +63,7 @@ namespace FantaLandia.Messa
                 target = p.GetComponent<Rigidbody>();
             }
             // il calcio: la gamba carica, colpisce a metà, torna giù; il sasso parte nel momento del colpo
-            if (kickU < 0f && target != null && GameInput.LeftDown) { kickU = 0f; kicked = target; hit = false; }
+            if (kickU < 0f && target != null && GameInput.Kick) { kickU = 0f; kicked = target; hit = false; }
             if (kickU >= 0f)
             {
                 kickU += Time.deltaTime / kickTime;
@@ -72,6 +72,7 @@ namespace FantaLandia.Messa
                     hit = true;
                     Vector3 dir = (look + Vector3.up * Random.Range(0.15f, 0.35f) + Random.insideUnitSphere * 0.1f).normalized;
                     kicked.WakeUp();
+                    InputWatcher.Rumble(0.25f, 0.5f, 0.12f);
                     kicked.AddForce(dir * kick * Random.Range(0.85f, 1.2f), ForceMode.Impulse);
                     kicked.AddTorque(Random.insideUnitSphere * 0.15f, ForceMode.Impulse);
                     HorrorAudio.PlayAt(ChurchAudio.Pebble(), kicked.position, 0.4f, Random.Range(0.85f, 1.2f), 10f);
@@ -95,9 +96,11 @@ namespace FantaLandia.Messa
             GUI.depth = -5;
             var r = new Rect(0f, Screen.height * 0.62f, Screen.width, 40f);
             GUI.color = new Color(0f, 0f, 0f, 0.7f);
-            GUI.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), "Clic sinistro: calcia il sasso", style);
+            string key = GameInput.UsingPad ? Bindings.PadLabel(Bindings.Pad(GameAction.Kick)) : Bindings.KeyLabel(Bindings.Key(GameAction.Kick));
+            string text = key + ": calcia il sasso";
+            GUI.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), text, style);
             GUI.color = Color.white;
-            GUI.Label(r, "Clic sinistro: calcia il sasso", style);
+            GUI.Label(r, text, style);
         }
     }
 }

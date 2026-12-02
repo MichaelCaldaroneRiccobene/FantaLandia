@@ -126,7 +126,8 @@ namespace FantaLandia.Messa.EditorTools
             EditorSceneManager.SaveScene(scene, ScenePath);
             var list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             list.RemoveAll(s => s.path == ScenePath);
-            list.Insert(0, new EditorBuildSettingsScene(ScenePath, true)); // su questo ramo il gioco parte dalla messa
+            // dopo il menu principale (se c'è), altrimenti per prima
+            list.Insert(list.FindIndex(x => x.path.EndsWith("/Menu.unity")) + 1, new EditorBuildSettingsScene(ScenePath, true));
             EditorBuildSettings.scenes = list.ToArray();
             Debug.Log("[FantaLandia Messa] Capitolo 1 creato: " + ScenePath);
         }

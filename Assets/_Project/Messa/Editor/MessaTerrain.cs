@@ -16,7 +16,7 @@ namespace FantaLandia.Messa.EditorTools
     {
         const string Folder = "Assets/_Project/Messa/Generated";
 
-        static Mesh SaveMesh(Mesh mesh, string name)
+        public static Mesh SaveMesh(Mesh mesh, string name)
         {
             EditorAssetUtil.EnsureFolder(Folder);
             string path = $"{Folder}/{name}.asset";

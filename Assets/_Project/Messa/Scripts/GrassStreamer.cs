@@ -57,12 +57,27 @@ namespace FantaLandia.Messa
         readonly List<Vector2Int> toRemove = new List<Vector2Int>();
         readonly List<(Vector2Int key, int lod, float dist)> wanted = new List<(Vector2Int, int, float)>();
 
+        void OnEnable() => FantaLandia.Horror.UI.GameSettings.Changed += Rebuild;
+        void OnDisable() => FantaLandia.Horror.UI.GameSettings.Changed -= Rebuild;
+
+        /// <summary>Cambiata l'impostazione "Erba e fiori": si rifà tutto con la nuova densità.</summary>
+        void Rebuild()
+        {
+            var keys = new List<Vector2Int>(chunks.Keys);
+            foreach (var k in keys) Drop(k);
+        }
+
+        // l'impostazione "Erba e fiori": poca, media, tanta
+        static float DensityScale => FantaLandia.Horror.UI.GameSettings.Grass == 0 ? 0.35f : FantaLandia.Horror.UI.GameSettings.Grass == 2 ? 1.5f : 1f;
+        static float DistanceScale => FantaLandia.Horror.UI.GameSettings.Grass == 0 ? 0.6f : FantaLandia.Horror.UI.GameSettings.Grass == 2 ? 1.35f : 1f;
+
         void Update()
         {
             Camera cam = Camera.main;
             if (cam == null || material == null) return;
             Vector3 c = cam.transform.position;
-            int r = Mathf.CeilToInt(lod1Distance / chunkSize) + 1;
+            float lod0D = lod0Distance * DistanceScale, lod1D = lod1Distance * DistanceScale;
+            int r = Mathf.CeilToInt(lod1D / chunkSize) + 1;
             int ccx = Mathf.FloorToInt(c.x / chunkSize), ccz = Mathf.FloorToInt(c.z / chunkSize);
 
             // quale livello serve a ogni blocco (con un po' di margine per non cambiare avanti e indietro sul bordo)
@@ -75,7 +90,7 @@ namespace FantaLandia.Messa
                     chunks.TryGetValue(key, out Chunk have);
                     int cur = have != null ? have.lod : -1;
                     float hyst = 6f;
-                    int lod = d < lod0Distance + (cur == 0 ? hyst : 0f) ? 0 : d < lod1Distance + (cur == 1 ? hyst : 0f) ? 1 : -1;
+                    int lod = d < lod0D + (cur == 0 ? hyst : 0f) ? 0 : d < lod1D + (cur == 1 ? hyst : 0f) ? 1 : -1;
                     if (lod != cur) wanted.Add((key, lod, d));
                 }
             // via quelli troppo lontani
@@ -83,7 +98,7 @@ namespace FantaLandia.Messa
             foreach (var kv in chunks)
             {
                 float d = Vector2.Distance(new Vector2(c.x, c.z), new Vector2((kv.Key.x + 0.5f) * chunkSize, (kv.Key.y + 0.5f) * chunkSize));
-                if (d > lod1Distance + chunkSize * 2f) toRemove.Add(kv.Key);
+                if (d > lod1D + chunkSize * 2f) toRemove.Add(kv.Key);
             }
             foreach (var key in toRemove) Drop(key);
 
@@ -121,7 +136,7 @@ namespace FantaLandia.Messa
             chunks[key] = ch;
             float x0 = key.x * chunkSize, z0 = key.y * chunkSize;
             var rng = new System.Random(key.x * 73856093 ^ key.y * 19349663 ^ lod * 83492791);
-            int count = Mathf.RoundToInt(chunkSize * chunkSize * (lod == 0 ? lod0Density : lod1Density));
+            int count = Mathf.RoundToInt(chunkSize * chunkSize * (lod == 0 ? lod0Density : lod1Density) * DensityScale);
             float hMin = lod == 0 ? 0.18f : 0.3f, hMax = lod == 0 ? 0.42f : 0.55f, width = lod == 0 ? 0.14f : 0.32f;
             Vector3 origin = new Vector3(x0 + chunkSize * 0.5f, 0f, z0 + chunkSize * 0.5f);
             var verts = new List<Vector3>(count * 8);

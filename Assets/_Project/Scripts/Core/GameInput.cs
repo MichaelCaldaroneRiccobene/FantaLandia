@@ -1,6 +1,7 @@
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 #endif
 
 namespace FantaLandia.Core
@@ -17,6 +18,38 @@ namespace FantaLandia.Core
 
         static bool Held(Key k) => Kb != null && Kb[k].isPressed;
         static bool Pressed(Key k) => Kb != null && Kb[k].wasPressedThisFrame;
+        static Gamepad Pad => Gamepad.current;
+
+        // i tasti scelti dal giocatore (Bindings): un tasto, oppure "Mouse0/1/2"
+        static bool BindHeld(string b, bool pressedOnly)
+        {
+            if (string.IsNullOrEmpty(b)) return false;
+            if (b.StartsWith("Mouse"))
+            {
+                if (Ms == null) return false;
+                var mb = b == "Mouse1" ? Ms.rightButton : b == "Mouse2" ? Ms.middleButton : Ms.leftButton;
+                return pressedOnly ? mb.wasPressedThisFrame : mb.isPressed;
+            }
+            if (Kb == null || !System.Enum.TryParse(b, out Key k) || k == Key.None) return false;
+            return pressedOnly ? Kb[k].wasPressedThisFrame : Kb[k].isPressed;
+        }
+        static bool PadButton(string b, bool pressedOnly)
+        {
+            if (Pad == null || string.IsNullOrEmpty(b)) return false;
+            var c = Pad.TryGetChildControl<ButtonControl>(b);
+            return c != null && (pressedOnly ? c.wasPressedThisFrame : c.isPressed);
+        }
+        static bool ActHeld(GameAction a) => BindHeld(Bindings.Key(a), false) || PadButton(Bindings.Pad(a), false);
+        static bool ActPressed(GameAction a) => BindHeld(Bindings.Key(a), true) || PadButton(Bindings.Pad(a), true);
+        static Vector2 Stick(Vector2 v)
+        {
+            float dz = FantaLandia.Horror.UI.GameSettings.DeadZone, m = v.magnitude;
+            if (m <= dz) return Vector2.zero;
+            return v / m * Mathf.Clamp01((m - dz) / (1f - dz));
+        }
+
+        /// <summary>Si sta usando il controller (per i suggerimenti a schermo).</summary>
+        public static bool UsingPad => InputWatcher.UsingPad;
 
         public static Vector2 MousePosition => Ms != null ? Ms.position.ReadValue() : Vector2.zero;
 
@@ -44,9 +77,17 @@ namespace FantaLandia.Core
         public static bool Ctrl => Kb != null && Kb.ctrlKey.isPressed;
         public static bool Deselect => Pressed(Key.Escape);
 
-        public static Vector2 PanAxis => new Vector2(
-            (Held(Key.D) || Held(Key.RightArrow) ? 1f : 0f) - (Held(Key.A) || Held(Key.LeftArrow) ? 1f : 0f),
-            (Held(Key.W) || Held(Key.UpArrow) ? 1f : 0f) - (Held(Key.S) || Held(Key.DownArrow) ? 1f : 0f));
+        public static Vector2 PanAxis
+        {
+            get
+            {
+                var v = new Vector2(
+                    (Held(Key.D) || Held(Key.RightArrow) ? 1f : 0f) - (Held(Key.A) || Held(Key.LeftArrow) ? 1f : 0f),
+                    (Held(Key.W) || Held(Key.UpArrow) ? 1f : 0f) - (Held(Key.S) || Held(Key.DownArrow) ? 1f : 0f));
+                if (Pad != null) v += Stick(Pad.leftStick.ReadValue());
+                return Vector2.ClampMagnitude(v, 1f);
+            }
+        }
 
         public static float RotateAxis => (Held(Key.E) ? 1f : 0f) - (Held(Key.Q) ? 1f : 0f);
 
@@ -63,22 +104,44 @@ namespace FantaLandia.Core
         public static bool DebugProsthetic => Pressed(Key.P);
 
         // --- prima persona (horror)
-        public static Vector2 MouseDelta => Ms != null ? Ms.delta.ReadValue() : Vector2.zero;
-        public static bool Interact => Pressed(Key.E);
+        /// <summary>Quanto girare lo sguardo in questo frame (in "pixel di mouse"): il mouse, più la levetta destra del controller.</summary>
+        public static Vector2 MouseDelta
+        {
+            get
+            {
+                Vector2 d = Ms != null ? Ms.delta.ReadValue() : Vector2.zero;
+                if (FantaLandia.Horror.UI.GameSettings.InvertMouse) d.y = -d.y;
+                if (Pad != null)
+                {
+                    Vector2 s = Stick(Pad.rightStick.ReadValue());
+                    if (FantaLandia.Horror.UI.GameSettings.InvertStick) s.y = -s.y;
+                    // la levetta: velocità che cresce verso il bordo, in pixel al secondo come un mouse
+                    d += s * s.magnitude * 650f * FantaLandia.Horror.UI.GameSettings.StickSensitivity * Time.deltaTime;
+                }
+                return d;
+            }
+        }
+        public static bool Interact => ActPressed(GameAction.Interact);
+        /// <summary>Calciare (il sasso): di serie il clic sinistro e X sul controller.</summary>
+        public static bool Kick => ActPressed(GameAction.Kick);
         public static bool FlashlightToggle => Pressed(Key.F);
-        public static bool CrouchHeld => Held(Key.C) || Held(Key.LeftCtrl);
-        public static bool RunHeld => Shift;
-        public static bool AdvanceDialogue => Pressed(Key.E) || Pressed(Key.Space) || LeftDown;
+        public static bool CrouchHeld => ActHeld(GameAction.Crouch) || Held(Key.LeftCtrl);
+        public static bool RunHeld => ActHeld(GameAction.Run);
+        public static bool AdvanceDialogue => Pressed(Key.E) || Pressed(Key.Space) || LeftDown || PadButton("buttonSouth", true);
         /// <summary>Salta la battuta in corso nei dialoghi "camminando" (E resta per interagire).</summary>
-        public static bool SkipLine => Pressed(Key.Space);
-        // menu (taccuino)
-        public static bool MenuToggle => Pressed(Key.Escape) || Pressed(Key.Tab);
-        public static bool MenuUp => Pressed(Key.W) || Pressed(Key.UpArrow);
-        public static bool MenuDown => Pressed(Key.S) || Pressed(Key.DownArrow);
-        public static bool MenuLeft => Pressed(Key.A) || Pressed(Key.LeftArrow);
-        public static bool MenuRight => Pressed(Key.D) || Pressed(Key.RightArrow);
-        public static bool MenuConfirm => Pressed(Key.E) || Pressed(Key.Enter) || Pressed(Key.Space);
-        public static bool StandUp => Pressed(Key.W) || Pressed(Key.S) || Pressed(Key.A) || Pressed(Key.D);
+        public static bool SkipLine => Pressed(Key.Space) || PadButton("buttonNorth", true);
+        // menu (taccuino, menu principale)
+        public static bool MenuToggle => Pressed(Key.Escape) || Pressed(Key.Tab) || ActPressed(GameAction.Menu);
+        public static bool MenuUp => Pressed(Key.W) || Pressed(Key.UpArrow) || InputWatcher.NavUp;
+        public static bool MenuDown => Pressed(Key.S) || Pressed(Key.DownArrow) || InputWatcher.NavDown;
+        public static bool MenuLeft => Pressed(Key.A) || Pressed(Key.LeftArrow) || InputWatcher.NavLeft;
+        public static bool MenuRight => Pressed(Key.D) || Pressed(Key.RightArrow) || InputWatcher.NavRight;
+        public static bool MenuConfirm => Pressed(Key.E) || Pressed(Key.Enter) || Pressed(Key.Space) || PadButton("buttonSouth", true);
+        public static bool MenuBack => Pressed(Key.Escape) || Pressed(Key.Backspace) || PadButton("buttonEast", true);
+        public static bool TabPrev => PadButton("leftShoulder", true);
+        public static bool TabNext => PadButton("rightShoulder", true);
+        public static bool StandUp => Pressed(Key.W) || Pressed(Key.S) || Pressed(Key.A) || Pressed(Key.D)
+                                      || (Pad != null && Stick(Pad.leftStick.ReadValue()).sqrMagnitude > 0.4f);
         public static bool RetroToggle => Pressed(Key.F2);
         public static bool DropDown => Pressed(Key.Q);
         public static bool DropHeld => Held(Key.Q);
@@ -143,6 +206,11 @@ namespace FantaLandia.Core
         public static bool MenuLeft => Pressed(KeyCode.A) || Pressed(KeyCode.LeftArrow);
         public static bool MenuRight => Pressed(KeyCode.D) || Pressed(KeyCode.RightArrow);
         public static bool MenuConfirm => Pressed(KeyCode.E) || Pressed(KeyCode.Return) || Pressed(KeyCode.Space);
+        public static bool MenuBack => Pressed(KeyCode.Escape) || Pressed(KeyCode.Backspace);
+        public static bool TabPrev => false;
+        public static bool TabNext => false;
+        public static bool Kick => LeftDown;
+        public static bool UsingPad => false;
         public static bool StandUp => Pressed(KeyCode.W) || Pressed(KeyCode.S) || Pressed(KeyCode.A) || Pressed(KeyCode.D);
         public static bool RetroToggle => Pressed(KeyCode.F2);
         public static bool DropDown => Pressed(KeyCode.Q);
