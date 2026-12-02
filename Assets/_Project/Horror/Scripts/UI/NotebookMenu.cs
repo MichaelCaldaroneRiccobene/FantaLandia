@@ -42,7 +42,7 @@ namespace FantaLandia.Horror.UI
 
         [Tooltip("Carta a quadretti invece che a righe (il quaderno del figliolo)")]
         public bool squaredPaper;
-        [Tooltip("Il gioco nuovo (dal capitolo 1 della chiesa): menu di pausa con il gioco fermo, 'Menu principale', comandi presi dai tasti scelti")]
+        [Tooltip("Il gioco nuovo (dal capitolo 1 della chiesa): il quaderno a quadretti con 'Menu principale', le impostazioni del menu principale, i comandi presi dai tasti scelti (il mondo va avanti)")]
         public bool pauseMenu;
         [Tooltip("Il titolo e il sottotitolo della pagina del diario (vuoti = quelli di Muark)")]
         public string diaryTitle = "", diarySubtitle = "";
@@ -209,7 +209,6 @@ namespace FantaLandia.Horror.UI
             Cursor.visible = true;
             lastMouse = GameInput.MousePosition;
             canvas.gameObject.SetActive(true);
-            if (pauseMenu) { Time.timeScale = 0f; AudioListener.pause = true; }
             HorrorAudio.Play2D(ProceduralAudio.PickUp(), 0.5f, 1.2f);
             Redraw();
         }
@@ -219,7 +218,6 @@ namespace FantaLandia.Horror.UI
             firstOpen = false;
             wantOpen = false;
             confirmIndex = -1;
-            if (pauseMenu) { Time.timeScale = 1f; AudioListener.pause = false; }
             HorrorAudio.Play2D(ProceduralAudio.PickUp(), 0.4f, 0.9f);
         }
 
@@ -566,7 +564,7 @@ namespace FantaLandia.Horror.UI
             if (cursor != before)
             {
                 confirmIndex = -1;
-                if (pauseMenu) HorrorAudio.Play2D(ProceduralAudio.PaperRustle(UnityEngine.Random.Range(0, 4)), 0.3f, UnityEngine.Random.Range(0.85f, 1.2f)); // carta stropicciata
+                if (pauseMenu) HorrorAudio.Play2D(ProceduralAudio.PaperRustle(UnityEngine.Random.Range(0, 4)), 0.15f, UnityEngine.Random.Range(0.85f, 1.2f)); // carta stropicciata
                 else Scribble();
                 dirty = true;
             }
@@ -1268,7 +1266,6 @@ namespace FantaLandia.Horror.UI
         void OnDestroy()
         {
             IsOpen = false;
-            if (pauseMenu) { Time.timeScale = 1f; AudioListener.pause = false; }
             if (canvas != null) Destroy(canvas.gameObject);
         }
     }

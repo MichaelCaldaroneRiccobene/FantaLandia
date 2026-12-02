@@ -42,6 +42,8 @@ namespace FantaLandia.Messa
         Sprite ring, square, squareFill, keycap, dot, blob, sketch;
         Image fadeImg;
         Vector3 camBase;
+        AudioSource music;
+        float musicFade = 1f;   // 1 = normale, scende a 0 quando parte la partita
         Quaternion camRot;
 
         enum View { Main, Chapters, Settings }
@@ -82,6 +84,12 @@ namespace FantaLandia.Messa
             fadeImg.raycastTarget = false;
             StartCoroutine(Fade(1f, 0f, 1.2f));
             cur = 0;
+            music = gameObject.AddComponent<AudioSource>();
+            music.clip = ChurchAudio.MenuMusic();
+            music.loop = true;
+            music.spatialBlend = 0f;
+            music.volume = 0f;
+            music.Play();
         }
 
         IEnumerator Fade(float from, float to, float seconds)
@@ -237,7 +245,7 @@ namespace FantaLandia.Messa
         {
             if (Time.unscaledTime - lastRustle < 0.05f) return;   // passando veloce col mouse non si accavallano
             lastRustle = Time.unscaledTime;
-            HorrorAudio.Play2D(ProceduralAudio.PaperRustle(UnityEngine.Random.Range(0, 4)), 0.3f, UnityEngine.Random.Range(0.85f, 1.2f));
+            HorrorAudio.Play2D(ProceduralAudio.PaperRustle(UnityEngine.Random.Range(0, 4)), 0.15f, UnityEngine.Random.Range(0.85f, 1.2f));
         }
 
         void ActivateLeft(int i)
@@ -328,7 +336,14 @@ namespace FantaLandia.Messa
         {
             busy = true;
             HorrorAudio.Play2D(ProceduralAudio.PickUp(), 0.4f, 0.8f);   // il quaderno si chiude
-            yield return Fade(0f, 1f, 1.1f);
+            // la musica se ne va piano (più lenta del nero, poi si carica il capitolo)
+            for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 2f)
+            {
+                musicFade = 1f - t;
+                fadeImg.color = new Color(0f, 0f, 0f, Mathf.Clamp01(t * 1.6f));
+                yield return null;
+            }
+            musicFade = 0f;
             SaveGame.Load(n);
         }
 
@@ -372,6 +387,13 @@ namespace FantaLandia.Messa
 
         void Update()
         {
+            // la musica: bassa, segue il volume della musica scelto; all'avvio entra in 3 secondi
+            if (music != null)
+            {
+                float want = 0.22f * GameSettings.Music * musicFade;
+                music.volume = Mathf.MoveTowards(music.volume, want, Time.unscaledDeltaTime * (musicFade < 1f ? 1f : 0.08f));
+                if (musicFade < 1f) music.volume = Mathf.Min(music.volume, want);
+            }
             if (cam != null)
             {
                 // la camera "respira" piano (si è seduti al banco)

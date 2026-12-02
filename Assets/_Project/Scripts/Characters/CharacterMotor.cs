@@ -224,9 +224,26 @@ namespace FantaLandia.Characters
             SetDangerousJumps(false);
         }
 
+        int basePriority = -1, setPriority = -1;
+
+        /// <summary>
+        /// Chi sta fermo prende la precedenza più alta (numero basso): chi cammina gli gira attorno invece di
+        /// trascinarlo via. Quando riparte torna alla sua (quella data da chi l'ha creato, anche se cambia dopo).
+        /// </summary>
+        void UpdateAvoidancePriority()
+        {
+            if (agent.avoidancePriority != setPriority) basePriority = agent.avoidancePriority;   // cambiata da fuori
+            bool still = agent.isStopped || !agent.hasPath ||
+                         (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.1f);
+            int want = still ? Mathf.Min(basePriority, 5) : basePriority;
+            if (agent.avoidancePriority != want) agent.avoidancePriority = want;
+            setPriority = want;
+        }
+
         void Update()
         {
             if (!agent.enabled || IsTraversing) return;
+            if (agent.isOnNavMesh) UpdateAvoidancePriority();
             if (agent.isOnOffMeshLink)
             {
                 StartCoroutine(TraverseLink());

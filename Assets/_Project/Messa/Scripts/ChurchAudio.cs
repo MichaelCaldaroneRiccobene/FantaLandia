@@ -306,6 +306,64 @@ namespace FantaLandia.Messa
             }, 41);
         }
 
+        /// <summary>
+        /// La musica del menu: rilassante, in loop senza giunture (32 s). Quattro accordi lenti (Do maj7, La m7, Fa maj7,
+        /// Sol6) tenuti da un tappeto morbido che sfuma da uno all'altro, un basso caldo, e sopra un carillon che gioca
+        /// piano con le note dell'accordo (qualche nota salta, a caso).
+        /// </summary>
+        public static AudioClip MenuMusic()
+        {
+            return Build("Musica del menu", 32f, (d, r) =>
+            {
+                int n = d.Length;
+                const float ChordLen = 8f;
+                int[][] chords = { new[] { 60, 64, 67, 71 }, new[] { 57, 60, 64, 67 }, new[] { 53, 57, 60, 64 }, new[] { 55, 59, 62, 64 } };
+                void Add(int i, float v) { d[((i % n) + n) % n] += v; }   // in loop: quello che sborda torna all'inizio
+                for (int c = 0; c < 4; c++)
+                {
+                    int s0 = (int)((c * ChordLen - 1.5f) * Rate), len = (int)((ChordLen + 3f) * Rate);
+                    // il tappeto: le quattro note, entrano e escono in 1,5 s (si sovrappongono all'accordo vicino)
+                    foreach (int m in chords[c])
+                    {
+                        float f = Freq(m), ph = (float)r.NextDouble() * 6.28f;
+                        for (int k = 0; k < len; k++)
+                        {
+                            float t = k / (float)Rate;
+                            float env = Mathf.Clamp01(t / 1.5f) * Mathf.Clamp01((len / (float)Rate - t) / 1.5f);
+                            env = env * env * (3f - 2f * env);
+                            float w = 2f * Mathf.PI * f * t + ph;
+                            float vib = 1f + 0.002f * Mathf.Sin(t * 4.5f + m);
+                            Add(s0 + k, (Mathf.Sin(w * vib) + 0.25f * Mathf.Sin(2f * w) + 0.08f * Mathf.Sin(3f * w)) * env * 0.11f);
+                        }
+                    }
+                    // il basso: la nota dell'accordo un'ottava sotto
+                    float fb = Freq(chords[c][0] - 12);
+                    for (int k = 0; k < len; k++)
+                    {
+                        float t = k / (float)Rate;
+                        float env = Mathf.Clamp01(t / 1f) * Mathf.Clamp01((len / (float)Rate - t) / 1.5f);
+                        Add(s0 + k, Mathf.Sin(2f * Mathf.PI * fb * t) * env * 0.16f);
+                    }
+                    // il carillon: crome sulle note dell'accordo un'ottava sopra, con qualche pausa
+                    for (int step = 0; step < 16; step++)
+                    {
+                        if (r.NextDouble() < 0.35) continue;
+                        int note = chords[c][(step * 3 + c) % 4] + 12 + (step % 8 == 6 ? 12 : 0);
+                        float f = Freq(note), start = c * ChordLen + step * 0.5f + (float)(r.NextDouble() - 0.5) * 0.02f;
+                        int b0 = (int)(start * Rate);
+                        float vel = 0.6f + (float)r.NextDouble() * 0.4f;
+                        for (int k = 0; k < (int)(2.2f * Rate); k++)
+                        {
+                            float t = k / (float)Rate;
+                            float w = 2f * Mathf.PI * f * t;
+                            float tone = Mathf.Sin(w) + 0.35f * Mathf.Sin(2.01f * w) * Mathf.Exp(-t * 6f) + 0.12f * Mathf.Sin(4.2f * w) * Mathf.Exp(-t * 12f);
+                            Add(b0 + k, tone * Mathf.Exp(-t * 2.2f) * Mathf.Clamp01(t * 400f) * vel * 0.12f);
+                        }
+                    }
+                }
+            }, 77);
+        }
+
         /// <summary>Un sasso calciato sulla ghiaia.</summary>
         public static AudioClip Pebble()
         {
