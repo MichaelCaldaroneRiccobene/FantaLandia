@@ -771,8 +771,8 @@ namespace FantaLandia.Horror.UI
                     for (int o = 0; o < opts.Length; o++)
                     {
                         string t = Loc.T(opts[o]);
-                        Text(R, t, 22f, o == sel ? Ink : InkFaded, cx, OnLine(line, 22f), ws[o] + 4f, 30f);
-                        if (o == sel) Place(Img(R, circle, RedInk).rectTransform, cx - 9f, base_ - 27f, ws[o] + 18f, 34f);
+                        var tx = Text(R, t, 22f, o == sel ? Ink : InkFaded, cx, OnLine(line, 22f), ws[o] + 4f, 30f);
+                        if (o == sel) CircleAround(R, tx, 9f, 32f);
                         Option(index, o, cx - 4f, base_ - 30f, ws[o] + 8f, 36f);
                         cx += ws[o] + gap;
                     }
@@ -936,6 +936,21 @@ namespace FantaLandia.Horror.UI
             }
         }
 
+        /// <summary>
+        /// Il cerchio rosso attorno a una scelta, centrato su dove la scritta è disegnata davvero (le lettere del
+        /// corsivo non partono dal bordo del riquadro e la larghezza misurata prima non è quella disegnata).
+        /// </summary>
+        void CircleAround(RectTransform R, TextMeshProUGUI t, float padX, float minH)
+        {
+            t.ForceMeshUpdate();
+            Bounds b = t.textBounds;   // nello spazio della scritta: origine in alto a sinistra, y verso l'alto
+            if (b.size.x <= 0.01f) return;
+            Vector2 p = t.rectTransform.anchoredPosition;
+            float w = b.size.x + padX * 2f, h = Mathf.Max(minH, b.size.y + 16f);
+            float cx = p.x + b.center.x, cy = -p.y - b.center.y;
+            Place(Img(R, circle, RedInk).rectTransform, cx - w * 0.5f, cy - h * 0.5f, w, h);
+        }
+
         /// <summary>Il valore scritto a mano sotto la voce: scelta cerchiata, caselle sì/no, file di caselle, frecce.</summary>
         void DrawValue(RectTransform R, Item it, int index, float x, float y)
         {
@@ -951,7 +966,7 @@ namespace FantaLandia.Horror.UI
                         var t = Text(R, s, 30f, o == sel ? Ink : InkFaded, cx, y, 200f, 44f);
                         float w = t.GetPreferredValues(s).x;
                         t.rectTransform.sizeDelta = new Vector2(w + 4f, 44f);
-                        if (o == sel) Place(Img(R, circle, RedInk).rectTransform, cx - 16f, y - 4f, w + 32f, 52f);
+                        if (o == sel) CircleAround(R, t, 14f, 48f);
                         Option(index, o, cx - 8f, y, w + 16f, 46f);
                         cx += w + 46f;
                     }
