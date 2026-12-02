@@ -918,7 +918,7 @@ namespace FantaLandia.Messa
         }
 
         /// <summary>Lo schizzo a matita della chiesa (facciata, campanile, aula tonda con le vetrate, un albero), ripassato due volte.</summary>
-        static Texture2D ChurchSketch()
+        public static Texture2D ChurchSketch()
         {
             const int W = 690, H = 480;
             var t = NewTex(W, H);

@@ -40,6 +40,13 @@ namespace FantaLandia.Horror.UI
         /// <summary>Ricominciando da un salvataggio non si riapre da solo.</summary>
         public static bool SuppressAutoOpen;
 
+        [Tooltip("Carta a quadretti invece che a righe (il quaderno del figliolo)")]
+        public bool squaredPaper;
+        [Tooltip("Il gioco nuovo (dal capitolo 1 della chiesa): menu di pausa con il gioco fermo, 'Menu principale', comandi presi dai tasti scelti")]
+        public bool pauseMenu;
+        [Tooltip("Il titolo e il sottotitolo della pagina del diario (vuoti = quelli di Muark)")]
+        public string diaryTitle = "", diarySubtitle = "";
+
         FirstPersonController fpc;
         Interactor interactor;
         float openT;            // 0 chiuso .. 1 aperto
@@ -141,7 +148,7 @@ namespace FantaLandia.Horror.UI
             for (int p = 0; p < 2; p++)
             {
                 var pageImg = new GameObject(p == 0 ? "Pagina sinistra" : "Pagina destra", typeof(RectTransform)).AddComponent<RawImage>();
-                pageImg.texture = PaperTexture((int)PageW, (int)PageH, 7 + p);
+                pageImg.texture = PaperTexture((int)PageW, (int)PageH, 7 + p, squaredPaper);
                 pageImg.raycastTarget = false;
                 pageImg.rectTransform.SetParent(book, false);
                 Place(pageImg.rectTransform, p == 0 ? LeftX : RightX, PageY, PageW, PageH);
@@ -202,6 +209,7 @@ namespace FantaLandia.Horror.UI
             Cursor.visible = true;
             lastMouse = GameInput.MousePosition;
             canvas.gameObject.SetActive(true);
+            if (pauseMenu) { Time.timeScale = 0f; AudioListener.pause = true; }
             HorrorAudio.Play2D(ProceduralAudio.PickUp(), 0.5f, 1.2f);
             Redraw();
         }
@@ -211,6 +219,7 @@ namespace FantaLandia.Horror.UI
             firstOpen = false;
             wantOpen = false;
             confirmIndex = -1;
+            if (pauseMenu) { Time.timeScale = 1f; AudioListener.pause = false; }
             HorrorAudio.Play2D(ProceduralAudio.PickUp(), 0.4f, 0.9f);
         }
 
@@ -299,6 +308,15 @@ namespace FantaLandia.Horror.UI
             switch (page)
             {
                 case Page.Main:
+                    if (pauseMenu)
+                    {
+                        list.Add(new Item { label = "Riprendi", kind = Kind.Action, confirm = Close });
+                        list.Add(new Item { label = "Impostazioni", kind = Kind.Action, confirm = () => GoTo(Page.Gioco) });
+                        list.Add(new Item { label = "Ricomincia il capitolo", kind = Kind.Action, ask = true, confirm = () => Leave(SceneManager.GetActiveScene().name) });
+                        list.Add(new Item { label = "Menu principale", kind = Kind.Action, ask = true, confirm = () => Leave(FantaLandia.Messa.SaveGame.MenuScene) });
+                        list.Add(new Item { label = "Esci dal gioco", kind = Kind.Action, ask = true, confirm = Quit });
+                        return list;
+                    }
                     list.Add(new Item { label = firstOpen ? "Gioca" : "Riprendi", kind = Kind.Action, confirm = Close });
                     list.Add(new Item { label = "Impostazioni", kind = Kind.Action, confirm = () => GoTo(Page.Gioco) });
                     if (GameSettings.Checkpoint > 0)
@@ -335,7 +353,7 @@ namespace FantaLandia.Horror.UI
                     break;
                 case Page.Comandi:
                     list.Add(Title());
-                    foreach (string c in Controls) list.Add(new Item { label = c, kind = Kind.Info });
+                    foreach (string c in pauseMenu ? MessaControls() : Controls) list.Add(new Item { label = c, kind = Kind.Info });
                     break;
             }
             list.Add(new Item { label = "Indietro", kind = Kind.Action, confirm = () => GoTo(Page.Main) });
@@ -346,6 +364,29 @@ namespace FantaLandia.Horror.UI
         {
             "WASD|muoviti", "Shift|corri", "C|abbassati", "E|interagisci", "F|torcia", "Spazio|salta una battuta", "Esc|il taccuino",
         };
+
+        /// <summary>I comandi del gioco nuovo, con i tasti (o i pulsanti del controller) scelti nel menu principale.</summary>
+        static string[] MessaControls()
+        {
+            bool pad = GameInput.UsingPad;
+            string B(GameAction a) => pad ? Bindings.PadLabel(Bindings.Pad(a)) : Bindings.KeyLabel(Bindings.Key(a));
+            return new[]
+            {
+                (pad ? "Levetta sin." : "WASD") + "|muoviti", (pad ? "Levetta des." : "Mouse") + "|guardati intorno",
+                B(GameAction.Run) + "|corri", B(GameAction.Crouch) + "|abbassati", B(GameAction.Interact) + "|interagisci, siediti",
+                B(GameAction.Kick) + "|calcia il sasso", (pad ? "Y" : "Spazio") + "|salta una battuta", B(GameAction.Menu) + "|il quaderno",
+                "|(si cambiano dal menu principale)",
+            };
+        }
+
+        /// <summary>Esce dal capitolo (ricomincia o torna al menu): il gioco riparte, poi si carica la scena.</summary>
+        void Leave(string scene)
+        {
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+            IsOpen = false;
+            if (Application.CanStreamedLevelBeLoaded(scene)) SceneManager.LoadScene(scene);
+        }
 
         Item Title() => new Item { label = TabNames[(int)page - 1], kind = Kind.TabTitle };
 
@@ -432,7 +473,7 @@ namespace FantaLandia.Horror.UI
         void HandleInput()
         {
             var items = Items();
-            if (GameInput.MenuToggle)
+            if (GameInput.MenuToggle || (pauseMenu && GameInput.MenuBack))
             {
                 if (page != Page.Main) GoTo(Page.Main);
                 else Close();
@@ -521,8 +562,8 @@ namespace FantaLandia.Horror.UI
         {
             var L = leftContent;
             bool ch2 = Chapter2;
-            Text(L, Loc.T("Taccuino di Muark"), 50f, Ink, TextLeft, 30f, 420f, 70f);
-            Text(L, Loc.T(ch2 ? "Venerdì notte · Capitolo 2" : "Venerdì sera · Capitolo 1"), 25f, Pencil, TextLeft, 104f, 420f, 40f);
+            Text(L, string.IsNullOrEmpty(diaryTitle) ? Loc.T("Taccuino di Muark") : diaryTitle, 50f, Ink, TextLeft, 30f, 420f, 70f);
+            Text(L, string.IsNullOrEmpty(diarySubtitle) ? Loc.T(ch2 ? "Venerdì notte · Capitolo 2" : "Venerdì sera · Capitolo 1") : diarySubtitle, 25f, Pencil, TextLeft, 104f, 420f, 40f);
             Text(L, Loc.T("da fare:"), 25f, Pencil, TextLeft, 186f, 300f, 40f);
             float y = 230f;
             if (!string.IsNullOrEmpty(lastObjective))
@@ -552,11 +593,20 @@ namespace FantaLandia.Horror.UI
                 y += 46f;
             }
             // lo scarabocchio del capitolo
-            if (doodle == null || doodleIsRadio != ch2) { doodleIsRadio = ch2; doodle = Doodle(ch2); }
-            Place(Img(L, doodle, Ink).rectTransform, TextLeft + 90f, 520f, 220f, 170f);
+            if (pauseMenu)
+            {
+                // lo schizzo della chiesa (lo stesso del menu principale)
+                if (doodle == null) { var tex = FantaLandia.Messa.MainMenu.ChurchSketch(); doodle = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f); }
+                Place(Img(L, doodle, Pencil).rectTransform, TextLeft + 30f, 470f, 330f, 230f);
+            }
+            else
+            {
+                if (doodle == null || doodleIsRadio != ch2) { doodleIsRadio = ch2; doodle = Doodle(ch2); }
+                Place(Img(L, doodle, Ink).rectTransform, TextLeft + 90f, 520f, 220f, 170f);
+            }
             // i comandi del taccuino, in piccolo in fondo alla pagina
             Text(L, Loc.T("W/S o mouse: scegli  ·  A/D: cambia"), 20f, Pencil, TextLeft, PageY + PageH - 96f, 430f, 30f);
-            Text(L, Loc.T("E o clic: conferma  ·  Esc: chiudi"), 20f, Pencil, TextLeft, PageY + PageH - 66f, 430f, 30f);
+            Text(L, Loc.T(pauseMenu && GameInput.UsingPad ? "A: conferma  ·  B: indietro" : "E o clic: conferma  ·  Esc: chiudi"), 20f, Pencil, TextLeft, PageY + PageH - 66f, 430f, 30f);
         }
 
         static void Split(string objective, out string main, out string note)
@@ -851,7 +901,7 @@ namespace FantaLandia.Horror.UI
         /// <summary>
         /// La carta: crema con un po' di grana, qualche macchia, bordi appena ingialliti, righe azzurrine e il margine rosso.
         /// </summary>
-        static Texture2D PaperTexture(int w, int h, int seed)
+        static Texture2D PaperTexture(int w, int h, int seed, bool squared = false)
         {
             var t = NewTex(w, h);
             var px = new Color32[w * h];
@@ -861,7 +911,7 @@ namespace FantaLandia.Horror.UI
             for (int y = 0; y < h; y++)
             {
                 int top = h - 1 - y; // righe contate dall'alto
-                bool ruled = top >= 86 && (top - 86) % 46 < 2;
+                bool ruled = squared ? (top % 23 == 0) : top >= 86 && (top - 86) % 46 < 2;
                 for (int x = 0; x < w; x++)
                 {
                     Color c = PaperColor;
@@ -875,7 +925,7 @@ namespace FantaLandia.Horror.UI
                     }
                     float edge = Mathf.Min(Mathf.Min(x, w - 1 - x), Mathf.Min(y, h - 1 - y));
                     if (edge < 18f) c = Color.Lerp(c, new Color(0.75f, 0.65f, 0.45f), 0.12f * (1f - edge / 18f));
-                    if (ruled) c = Color.Lerp(c, new Color(0.47f, 0.63f, 0.78f), 0.4f);
+                    if (ruled || (squared && x % 23 == 0)) c = Color.Lerp(c, new Color(0.47f, 0.63f, 0.78f), squared ? 0.32f : 0.4f);
                     if (x >= 69 && x <= 71) c = Color.Lerp(c, new Color(0.8f, 0.35f, 0.35f), 0.6f);
                     px[y * w + x] = c;
                 }
@@ -960,6 +1010,7 @@ namespace FantaLandia.Horror.UI
         void OnDestroy()
         {
             IsOpen = false;
+            if (pauseMenu) { Time.timeScale = 1f; AudioListener.pause = false; }
             if (canvas != null) Destroy(canvas.gameObject);
         }
     }

@@ -135,6 +135,7 @@ namespace FantaLandia.Messa
                 ag.SetAreaCost(PathArea, 1f);
             }
             SaveGame.ChapterStarted(1);                          // il salvataggio: si riparte da qui
+            Objective("");
             fpc = FindFirstObjectByType<FirstPersonController>();
             if (fpc != null) player = fpc.transform;
             if (organPoint != null)
@@ -192,6 +193,7 @@ namespace FantaLandia.Messa
             if (fpc != null) fpc.inputLocked = false;
 
             DialogueSystem.Bark(Speakers.Marilu, "Dai, seguimi, andiamo.", Eye(marilu));
+            Objective("Segui la mamma in chiesa");
             yield return new WaitForSeconds(1.2f);
 
             // --- 2. davanti alla chiesa (i fumatori salutano quando passi)
@@ -202,6 +204,7 @@ namespace FantaLandia.Messa
             // --- 3–4. dentro, ultime file: la mamma si siede, il figliolo accanto a lei
             StartCoroutine(MomSits());
             TutorialHint.Show("Messa", "Siediti accanto alla mamma  (<b>E</b>)", 10f);
+            Objective("Siediti accanto alla mamma");
             while (fpc != null && !fpc.IsSeated) yield return null;
             fpc.canStandUp = false;
             TutorialHint.Show("Messa", "(Prova) <b>L</b>: salta la messa", 5f);
@@ -209,12 +212,14 @@ namespace FantaLandia.Messa
 
             // --- 5. il sermone
             yield return FadeOrgan(0f, 3f);
+            Objective("Ascolta la messa");
             yield return Sermon();
             yield return FadeOrgan(0.55f, 4f);
 
             // --- 6. l'uscita
             fpc.canStandUp = true;
             TutorialHint.Show("Messa", "Alzati ed esci con la mamma  (<b>WASD</b>)", 8f);
+            Objective("Esci dalla chiesa con la mamma");
             while (fpc.IsSeated) yield return null;
             if (kidSeat != null) kidSeat.enabled = false; // la messa è finita: non ci si siede più
             StartCoroutine(CongregationLeaves(5f));
@@ -245,6 +250,7 @@ namespace FantaLandia.Messa
             DialogueSystem.Bark(Speakers.Marilu, "Andiamo, figliolo. A casa.", Eye(marilu));
             if (Flat(player.position, marilu.transform.position) > 5f) yield return Beckon();
             TutorialHint.Show("Messa", "Vai alla macchina", 8f);
+            Objective("Vai alla macchina con la mamma");
             Vector3 carSide = momCarSide != null ? momCarSide.position : carDoor.position;
             yield return FollowRoute(marilu, Route(false, -0.6f, carSide));
             yield return Arrive(marilu, carSide);
@@ -772,6 +778,9 @@ namespace FantaLandia.Messa
             }
             m.MoveTo(m.transform.position, false); // fermo lì
         }
+
+        /// <summary>Cosa c'è da fare adesso (lo scrive il quaderno del menu di pausa).</summary>
+        static void Objective(string s) => FantaLandia.Horror.Story.StoryDirector.Objective = s;
 
         /// <summary>Il figliolo guarda la chiesa, a metà altezza (quando gli si dà la visuale).</summary>
         void LookAtChurch()

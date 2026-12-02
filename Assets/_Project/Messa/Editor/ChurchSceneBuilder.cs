@@ -8,6 +8,7 @@ using FantaLandia.Horror.EditorTools;
 using FantaLandia.Horror.Interaction;
 using FantaLandia.Horror.Player;
 using FantaLandia.Horror.Story;
+using FantaLandia.Horror.UI;
 using FantaLandia.Horror.World;
 using FantaLandia.World;
 using Unity.AI.Navigation;
@@ -179,7 +180,18 @@ namespace FantaLandia.Messa.EditorTools
 
             // i frammenti d'erba (e la polvere sulla ghiaia) sotto i piedi del figliolo
             var fpc = Object.FindFirstObjectByType<FirstPersonController>();
-            if (fpc != null) fpc.gameObject.AddComponent<FootFx>();
+            if (fpc != null)
+            {
+                fpc.gameObject.AddComponent<FootFx>();
+                // il menu di pausa: il taccuino di Guys Night, ma a quadretti (Esc, Tab o Start)
+                var pause = fpc.gameObject.AddComponent<NotebookMenu>();
+                pause.handFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/Horror/UI/Fonts/Kalam-Regular.ttf");
+                pause.openOnStart = false;
+                pause.squaredPaper = true;
+                pause.pauseMenu = true;
+                pause.diaryTitle = "Il quaderno del figliolo";
+                pause.diarySubtitle = "Domenica mattina · Capitolo 1";
+            }
         }
 
         /// <summary>Un puntino morbido (bianco, trasparente ai bordi) per la polvere e il polline.</summary>
