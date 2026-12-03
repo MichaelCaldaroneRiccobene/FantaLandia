@@ -68,3 +68,24 @@ campagna lontana     Un trattore, una mucca (il cane c'è già in Guys Night).
 bambino              Un bambino che piagnucola in chiesa (facoltativo).
 libro dei canti      Pagine sfogliate durante la messa.
 sala vuota           Loop quasi muto: il rumore di fondo di una chiesa grande.
+
+
+=====================================================================
+  SUONI DEL CAPITOLO 2 (CASA)
+=====================================================================
+Per ora sono tutti GENERATI dal codice (HomeAudio). Quando hai i file
+dimmelo e li collego come quelli della chiesa.
+
+frenata              La macchina che arriva e frena sulla ghiaia (inizio,
+                     e quando arriva Jeff al cancello).
+freno a mano         Il cricchetto del freno a mano, all'inizio.
+macchina che parte   Il motore e la macchina che se ne va (la fine).
+tuono 1, 2, 3        I tuoni: il primo vicino (arriva Jeff), gli altri lontani.
+pioggia              Loop, la pioggia leggera dopo l'arrivo di Jeff.
+revolver             Lo sparo (tre colpi).
+borbottii 1..6       Le voci dei genitori che litigano di sopra (non si
+                     capiscono le parole): da sotto la finestra di sopra.
+abbaio 1..4          Leone che abbaia.
+palla                La palla che rimbalza.
+bussare forte        REGISTRATO: "bussare_forte" di Guys Night (Jeff alla porta).
+cartone              REGISTRATO/GENERATO come in Guys Night: "Lucia e il buio".

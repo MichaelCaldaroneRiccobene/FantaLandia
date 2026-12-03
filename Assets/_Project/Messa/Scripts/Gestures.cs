@@ -37,6 +37,20 @@ namespace FantaLandia.Messa
         /// <summary>Il gesto "vieni qui": la mano destra si alza davanti e si richiude verso il petto, più volte.</summary>
         public void Beckon(float seconds = 1.6f) => beckonUntil = Time.time + seconds;
 
+        /// <summary>Allunga la mano destra verso un punto per qualche secondo, strofinando piano (scompigliare i capelli, accarezzare il cane).</summary>
+        public void Reach(Vector3 point, float seconds = 1.8f) { reachPoint = point; reachUntil = Time.time + seconds; }
+
+        /// <summary>Punta il braccio destro (il revolver) verso un punto; null lo abbassa.</summary>
+        public void AimAt(Vector3? point) => aimAt = point;
+
+        /// <summary>La mano destra (per metterci in mano qualcosa, come il revolver).</summary>
+        public Transform RightHand => rig != null ? rig.Joint(BodyPart.HandR) : null;
+
+        Vector3 reachPoint;
+        float reachUntil, reachW, aimW;
+        Vector3? aimAt;
+        Vector3 lastAim;
+
         void Update()
         {
             if (anim == null || rig == null) return;
@@ -45,6 +59,28 @@ namespace FantaLandia.Messa
             Vector3 fwd = transform.forward, right = transform.right, up = Vector3.up;
             Vector3 c = chest.position + fwd * 0.28f + up * 0.02f;
             float t = Time.time;
+
+            // il braccio teso col revolver: vince su tutto
+            aimW = Mathf.MoveTowards(aimW, aimAt.HasValue ? 1f : 0f, Time.deltaTime * 4f);
+            if (aimAt.HasValue) lastAim = aimAt.Value;
+            if (aimW > 0.001f)
+            {
+                float aw = aimW * aimW * (3f - 2f * aimW);
+                Vector3 shoulder = chest.position + right * 0.17f + up * 0.12f;
+                Vector3 dir = (lastAim - shoulder).normalized;
+                Vector3 wrist = shoulder + dir * 0.55f;
+                Quaternion palm = Quaternion.LookRotation(dir, up) * Quaternion.Euler(0f, 0f, -90f);
+                anim.SetExternalHandIK(1, wrist, right + Vector3.down * 0.6f, aw, palm);
+                return;
+            }
+            reachW = Mathf.MoveTowards(reachW, t < reachUntil ? 1f : 0f, Time.deltaTime * 3f);
+            if (reachW > 0.001f)
+            {
+                float rw = reachW * reachW * (3f - 2f * reachW);
+                Vector3 rub = right * (Mathf.Sin(t * 9f) * 0.05f) + fwd * (Mathf.Cos(t * 9f) * 0.03f);
+                anim.SetExternalHandIK(1, reachPoint + up * 0.06f + rub, right + Vector3.down * 0.5f, rw);
+                return;
+            }
 
             bool clapping = t < ClapUntil - clapStopEarly && t > ClapUntil - 4.5f + clapStartDelay;
             clapW = Mathf.MoveTowards(clapW, clapping ? 1f : 0f, Time.deltaTime * 3.5f);

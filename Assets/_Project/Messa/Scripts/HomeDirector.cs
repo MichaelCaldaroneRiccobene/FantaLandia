@@ -1,59 +1,832 @@
+using System.Collections;
+using FantaLandia.Characters;
+using FantaLandia.Characters.Body;
+using FantaLandia.Horror.Audio;
+using FantaLandia.Horror.Dialogue;
+using FantaLandia.Horror.Interaction;
+using FantaLandia.Horror.Player;
+using FantaLandia.Horror.Story;
+using FantaLandia.Horror.UI;
+using FantaLandia.Horror.World;
 using UnityEngine;
 
 namespace FantaLandia.Messa
 {
     /// <summary>
-    /// Regia del capitolo 2 (la casa). Per ora: salva che il capitolo è iniziato, scrive l'obiettivo nel quaderno di
-    /// pausa e fa i suoni d'ambiente (vento e insetti d'estate fuori, attutiti quando si entra in casa).
-    /// I segnaposti della storia sono nella scena (gruppo "Segnaposti della storia").
+    /// Capitolo 2 – Casa. La regia, passo per passo (la trama è nel documento "Trama – nuovo horror"):
+    ///  1. schermo nero col titolo, frenata, freno a mano, portiere; la mamma chiude il cancello;
+    ///  2. Giustino saluta il figliolo ("Ehi campione") e accarezza Leone, poi guarda la mamma a braccia conserte;
+    ///     la mamma: "Gioca pure con il cane…"; salgono litigando, da sopra arrivano borbottii;
+    ///  3. il gioco della palla con Leone: se la palla finisce oltre il recinto, il cane abbaia e va in cuccia
+    ///     ("Vado a guardare i cartoni"); se si continua a giocare arrivano i nuvoloni neri e si rientra;
+    ///  4. in casa (la porta si chiude, non si esce più): un minuto e mezzo; il divano coi cartoni (seduti non ci si
+    ///     alza finché non bussano) o in giro per il piano terra a guardare gli indizi;
+    ///  5. arriva Jeff: frenata, cancello, tuoni, poi pioggia leggera; bussa forte;
+    ///  6. apre il figliolo (se va alla porta) o Giustino; la mamma scende: "Sta succedendo…", "il bunker";
+    ///  7. Giustino prova a ragionare, Jeff risponde sereno; 8. il revolver dal mobile della cucina; la mamma scende,
+    ///     tre colpi (uno a Jeff, due alla mamma); 9. il figliolo paralizzato, "Adesso ce ne andiamo via", nero.
+    /// Le battute sono nel file Dialoghi/Capitolo 2 - Casa.txt (chiavi cap2.*); qui ci sono quelle di riserva.
     /// </summary>
     public class HomeDirector : MonoBehaviour
     {
         public const int Chapter = 2;
-        [TextArea] public string objective = "Esplora la casa";
+
+        [Header("Personaggi")]
+        public CharacterMotor marilu;
+        public CharacterMotor giustino;
+        public CharacterMotor jeff;
+        public Dog leone;
+        public Ball ball;
+
+        [Header("Porte")]
+        public HorrorDoor gateLeft, gateRight, frontDoor, backDoor, stairGate;
+
+        [Header("Casa")]
+        public CrtTv tv;
+        public Seat sofa;
+        public Transform revolver;            // nel cassetto del mobile della cucina
+        public GameObject jeffCar;            // fuori dal cancello, compare quando arriva
+        public Material bloodMaterial, rainMaterial;
+        [Tooltip("Il dentro della casa (x0, z0, x1, z1)")]
+        public Vector4 house = new Vector4(0f, 0f, 13f, 8f);
+
+        [Header("Punti")]
+        public Transform momGate;             // dove la mamma chiude il cancello
+        public Transform porch;               // davanti al portone, fuori
+        public Transform hallInside;          // appena dentro il portone
+        public Transform doorOutside;         // fuori dal portone (dove bussa Jeff)
+        public Transform jeffInside;          // dove si ferma Jeff dentro casa
+        public Transform dadTalk;             // dove sta Giustino quando parla con Jeff
+        public Transform stairsBottom;        // davanti al cancelletto delle scale
+        public Transform upstairs;            // in cima alle scale
+        public Transform bedroom;             // la camera dei genitori (di sopra, non si vede)
+        public Transform drawer;              // davanti al mobile del revolver
+        public Transform jeffStart;           // dove scende dalla macchina
+        public Transform upstairsWindow;      // da dove arrivano i borbottii
+        public Transform kidStart;
+
+        [Header("Tempi")]
+        public float insideSeconds = 90f;      // quanto si sta in casa prima che arrivi Jeff
+        public int throwsBeforeStorm = 5;
+        public float playSecondsBeforeStorm = 75f;
 
         [Header("Ambiente")]
-        [Tooltip("Il dentro della casa (x0, z0, x1, z1): lì vento e insetti si sentono piano")]
-        public Vector4 house = new Vector4(0f, 0f, 13f, 8f);
-        public float windVolume = 0.32f, insectsVolume = 0.16f;
+        public float windVolume = 0.3f, insectsVolume = 0.14f;
         [Range(0f, 1f)] public float indoors = 0.25f;
+        public AudioClip[] knockClips;          // registrati: i colpi forti alla porta
 
-        AudioSource wind, insects;
+        FirstPersonController fpc;
         Transform player;
-        float inside;
+        AudioSource wind, insects, rain;
+        ParticleSystem rainFx;
+        float inside, fade = 1f, titleAlpha, storm, rainLevel;
+        bool mumbling, paralyzed, kidOpened, knocking;
+        string chapterTitle = "CAPITOLO 2", chapterSubtitle = "Casa", endTitle;
+        Font pixelFont;
+        Light sun;
+        Material sky;
+        float sunBase, skyExposureBase, ambientBase, fogBase;
+        Color sunColorBase, fogColorBase;
+        Transform gunHand;
+        Vector3? gunAim;
+
+        static float Flat(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
+        static NpcActor Actor(CharacterMotor m) => m.GetComponent<NpcActor>();
+        static Gestures Gest(CharacterMotor m) => m.GetComponentInChildren<Gestures>();
+        bool IsInside(Vector3 p) => p.x > house.x && p.x < house.z && p.z > house.y && p.z < house.w;
 
         void Start()
         {
             SaveGame.ChapterStarted(Chapter);
-            FantaLandia.Horror.Story.StoryDirector.Objective = objective;
-            wind = Loop("Vento", ChurchSounds.Wind(), windVolume);
-            insects = Loop("Insetti", ChurchSounds.Insects(), insectsVolume);
-            var cam = Camera.main;
-            if (cam != null) player = cam.transform;
+            chapterTitle = T("titoli", "capitolo", chapterTitle);
+            chapterSubtitle = T("titoli", "sottotitolo", chapterSubtitle);
+            Objective("");
+            fpc = FindFirstObjectByType<FirstPersonController>();
+            if (fpc != null) { player = fpc.transform; fpc.inputLocked = true; }
+            pixelFont = Resources.Load<Font>("Fonts/PressStart2P-Regular");
+
+            wind = HorrorAudio.CreateLoop(transform, ChurchSounds.Wind(), windVolume * GameSettings.Effects, false);
+            wind.Play();
+            insects = HorrorAudio.CreateLoop(transform, ChurchSounds.Insects(), insectsVolume * GameSettings.Effects, false);
+            insects.timeSamples = Random.Range(0, insects.clip.samples);
+            insects.Play();
+            rain = HorrorAudio.CreateLoop(transform, HomeAudio.Rain(false), 0f, false);
+
+            // il cielo si può scurire senza toccare il materiale salvato (se ne usa una copia)
+            sun = RenderSettings.sun;
+            if (sun != null) { sunBase = sun.intensity; sunColorBase = sun.color; }
+            if (RenderSettings.skybox != null)
+            {
+                sky = new Material(RenderSettings.skybox);
+                RenderSettings.skybox = sky;
+                skyExposureBase = sky.HasProperty("_Exposure") ? sky.GetFloat("_Exposure") : 1f;
+            }
+            ambientBase = RenderSettings.ambientIntensity;
+            fogBase = RenderSettings.fogDensity;
+            fogColorBase = RenderSettings.fogColor;
+
+            if (leone != null) { leone.player = player; leone.ball = ball; leone.playing = false; }
+            if (ball != null) { ball.dog = leone; ball.canTake = false; }
+            if (tv != null) tv.SetChannel(TvChannel.Off);
+            if (sofa != null) sofa.enabled = false;
+            if (jeffCar != null) jeffCar.SetActive(false);
+            if (jeff != null) jeff.gameObject.SetActive(false);
+            Lock(frontDoor, T("testi", "gioca_fuori", "La mamma ha detto di giocare fuori"));
+            Lock(backDoor, T("testi", "gioca_fuori", "La mamma ha detto di giocare fuori"));
+            Lock(stairGate, T("testi", "cancelletto", "Il cancelletto è chiuso"));
+            StartCoroutine(Main());
         }
 
-        AudioSource Loop(string name, AudioClip clip, float volume)
+        static void Lock(HorrorDoor d, string text)
         {
-            var src = new GameObject(name).AddComponent<AudioSource>();
-            src.transform.SetParent(transform, false);
-            src.clip = clip;
-            src.loop = true;
-            src.spatialBlend = 0f;
-            src.volume = volume;
-            src.time = clip != null ? Random.Range(0f, clip.length) : 0f;
-            src.Play();
-            return src;
+            if (d == null) return;
+            d.Close();
+            d.locked = true;
+            d.lockedText = text;
         }
+
+        // ------------------------------------------------------------------ la storia
+
+        IEnumerator Main()
+        {
+            yield return null; // gli agenti si attivano dopo la NavMesh
+            yield return null;
+            if (gateLeft != null) { gateLeft.locked = false; gateLeft.Open(1); }
+            if (gateRight != null) { gateRight.locked = false; gateRight.Open(1); }
+
+            // --- 1. l'arrivo: titolo sul nero, frenata, freno a mano, portiere
+            Vector3 car = kidStart != null ? kidStart.position : player.position;
+            HorrorAudio.Play2D(HomeAudio.Brake(), 0.55f);
+            for (float t = 0f; t < 1.6f; t += Time.deltaTime) { titleAlpha = Mathf.Clamp01(t / 1.2f); yield return null; }
+            HorrorAudio.Play2D(HomeAudio.HandBrake(), 0.6f);
+            yield return new WaitForSeconds(2.4f);
+            HorrorAudio.Play2D(ChurchSounds.CarDoor(), 0.7f);
+            yield return new WaitForSeconds(0.5f);
+            HorrorAudio.Play2D(ChurchSounds.CarDoor(), 0.6f, 1.1f);
+            for (float t = 1f; t > 0f; t -= Time.deltaTime / 1.2f) { titleAlpha = t; yield return null; }
+            titleAlpha = 0f;
+            LookAt(momGate != null ? momGate.position + Vector3.up : car + Vector3.forward);
+            for (float t = 1f; t > 0f; t -= Time.deltaTime / 2.2f) { fade = t; yield return null; }
+            fade = 0f;
+            if (fpc != null) fpc.inputLocked = false;
+            Objective("");
+
+            // la mamma va a chiudere il cancello (alto quanto il figliolo: oltre non si vede), intanto il papà arriva
+            var mom = Actor(marilu);
+            var dad = Actor(giustino);
+            StartCoroutine(MomClosesGate());
+
+            // --- 2. il papà: prima un momento suo col figliolo e col cane
+            HoldLook(giustino, null);
+            yield return dad.WalkTo(player.position + (giustino.transform.position - player.position).normalized * 0.9f, Gait.Walk, 25f);
+            yield return dad.FaceTowards(player.position, 0.4f);
+            HoldLook(giustino, null);
+            Say("cap2.papa_saluta", Speakers.Giustino, "Ehi, campione!");
+            var g = Gest(giustino);
+            if (g != null) g.Reach(player.position + Vector3.up * 1.18f, 1.6f);   // gli scompiglia i capelli
+            yield return new WaitForSeconds(2f);
+            if (leone != null)
+            {
+                leone.GoTo(giustino.transform.position + giustino.transform.forward * 0.7f + giustino.transform.right * 0.4f);
+                yield return new WaitForSeconds(1.2f);
+                if (g != null && leone.head != null) g.Reach(leone.head.position + Vector3.up * 0.05f, 1.8f);
+                Say("cap2.papa_cane", Speakers.Giustino, "E tu, Leone? Hai fatto la guardia?");
+                yield return new WaitForSeconds(2.2f);
+                leone.Stay();
+            }
+            // torna davanti al portone e guarda la mamma: braccia conserte, severo
+            yield return dad.WalkTo(porch.position + Vector3.right * 0.9f, Gait.Walk, 20f);
+            SetArms(giustino, 1);
+            yield return dad.FaceTowards(marilu.transform.position, 0.6f);
+            HoldLook(giustino, marilu);
+            while (Flat(marilu.transform.position, porch.position) > 2f) yield return null;
+            yield return mom.FaceTowards(player.position, 0.5f);
+            Say("cap2.mamma_gioca", Speakers.Marilu, "Gioca pure con il cane, io devo andare a parlare con papà di sopra.");
+            yield return new WaitForSeconds(3.6f);
+
+            // salgono litigando: dentro casa, la porta si chiude
+            StartCoroutine(Bicker());
+            SetArms(giustino, 0);
+            HoldLook(giustino, null);
+            yield return GoInside(marilu, giustino);
+
+            // --- 3. il gioco della palla con Leone (il cane gliela porta in bocca)
+            mumbling = true;
+            StartCoroutine(Mumbles());
+            Objective(T("obiettivi", "gioca", "Gioca con Leone"));
+            if (leone != null && ball != null)
+            {
+                ball.canTake = true;
+                leone.playing = true;
+                ball.Carry(leone.mouth);
+                leone.Bring();
+                Hint("palla", "Prendi la palla dalla bocca di Leone  ([interagisci])", 8f);
+                while (Ball.Held == null) yield return null;
+                Hint("lancia", "Lanciala dove guardi  ([interagisci])", 8f);
+            }
+
+            bool lost = false;
+            if (leone != null) leone.BallLost += () => lost = true;
+            float playStart = Time.time;
+            // i nuvoloni arrivano se si continua a giocare (abbastanza lanci e un po' di tempo); se non si gioca, dopo un po' comunque
+            while (!lost && (ball == null || ball.Throws < throwsBeforeStorm || Time.time - playStart < playSecondsBeforeStorm)
+                   && Time.time - playStart < playSecondsBeforeStorm * 2f)
+                yield return null;
+
+            if (lost)
+            {
+                // la palla oltre il recinto: Leone abbaia e se ne torna in cuccia
+                yield return new WaitForSeconds(5f);
+                Say("cap2.palla_persa", Speakers.Figliolo, "Uffa... Vado a guardare i cartoni.");
+            }
+            else
+            {
+                // i nuvoloni neri: il cielo si chiude, un tuono lontano
+                StartCoroutine(Storm(0.75f, 14f));
+                yield return new WaitForSeconds(6f);
+                HorrorAudio.Play2D(HomeAudio.Thunder(1), 0.35f);
+                yield return new WaitForSeconds(2.5f);
+                Say("cap2.nuvoloni", Speakers.Figliolo, "Che nuvoloni... Meglio tornare dentro prima che piova.");
+                if (leone != null) leone.GoToKennel();
+            }
+            if (ball != null) ball.canTake = false;
+            if (leone != null) leone.playing = false;
+            if (frontDoor != null) frontDoor.locked = false;
+            Objective(T("obiettivi", "entra", "Entra in casa"));
+            Hint("entra", "Entra in casa", 6f);
+
+            // --- 4. in casa: la porta si chiude e non si esce più
+            while (!IsInside(player.position) || Flat(player.position, frontDoor.transform.position) < 1.2f) yield return null;
+            Lock(frontDoor, T("testi", "resta_dentro", "Meglio restare in casa"));
+            Lock(backDoor, T("testi", "resta_dentro", "Meglio restare in casa"));
+            if (tv != null) tv.SetChannel(TvChannel.Cartoon);
+            if (sofa != null) sofa.enabled = true;
+            Objective(T("obiettivi", "cartoni", "Guarda i cartoni sul divano, o gira per casa"));
+            Hint("divano", "Siediti sul divano a guardare i cartoni  ([interagisci])", 8f);
+            for (float t = 0f; t < insideSeconds; t += Time.deltaTime)
+            {
+                if (fpc != null && fpc.IsSeated) fpc.canStandUp = false;   // seduto: non ci si alza finché non bussano
+                yield return null;
+            }
+
+            // --- 5. arriva Jeff: frenata al cancello, tuoni, poi pioggia leggera
+            if (jeffCar != null) jeffCar.SetActive(true);
+            Vector3 gate = momGate != null ? momGate.position : porch.position;
+            HorrorAudio.PlayAt(HomeAudio.Brake(), gate + Vector3.back * 5f, 0.9f, 1f, 60f);
+            StartCoroutine(Storm(1f, 4f));
+            yield return new WaitForSeconds(1.4f);
+            HorrorAudio.Play2D(HomeAudio.Thunder(0), 0.8f);
+            yield return new WaitForSeconds(1f);
+            HorrorAudio.PlayAt(ChurchSounds.CarDoor(), gate + Vector3.back * 5f, 0.8f, 1f, 60f);
+            jeff.gameObject.SetActive(true);
+            yield return null;
+            if (jeff.Agent != null && jeffStart != null) { jeff.Agent.enabled = true; jeff.Agent.Warp(jeffStart.position); }
+            var jf = Actor(jeff);
+            if (gateLeft != null) gateLeft.Open(1);
+            if (gateRight != null) gateRight.Open(1);
+            StartCoroutine(RainIn(3f, 6f));
+            yield return jf.WalkTo(doorOutside.position, Gait.Sprint, 30f);
+            yield return jf.FaceTowards(frontDoor.transform.position, 0.3f);
+
+            // bussa forte; seduto ci si può alzare adesso
+            if (fpc != null) fpc.canStandUp = true;
+            frontDoor.locked = false;
+            Objective(T("obiettivi", "porta", "Qualcuno bussa alla porta"));
+            knocking = true;
+            StartCoroutine(Knock());
+            Say("cap2.jeff_bussa", Speakers.Jeff, "Marilù! Marilù, apri!");
+            float knockStart = Time.time;
+            while (!frontDoor.IsOpen && Time.time - knockStart < 9f) yield return null;
+            kidOpened = frontDoor.IsOpen;
+            knocking = false;
+            frontDoor.locked = true; // non si chiude più (né si esce)
+            frontDoor.lockedText = "";
+            frontDoor.noInteract = true;
+
+            // --- 6. alla porta
+            if (kidOpened)
+            {
+                yield return jf.FaceTowards(player.position, 0.3f);
+                HoldLookPlayer(jeff);
+                yield return Line("cap2.jeff_figliolo", Speakers.Jeff, "Figliolo! Dov'è tua mamma?");
+                yield return ComeDown(giustino, dadTalk.position);
+                yield return Script("cap2.papa_scende_figliolo", "giustino>jeff|Jeff? Che ci fai qui?\njeff>giustino|Dov'è Marilù? Devo parlarle, subito.");
+            }
+            else
+            {
+                yield return ComeDown(giustino, hallInside.position);
+                frontDoor.locked = false;
+                frontDoor.Open(1);
+                yield return new WaitForSeconds(0.6f);
+                yield return Actor(giustino).WalkTo(dadTalk.position, Gait.Walk, 10f);
+                yield return Script("cap2.papa_apre", "giustino>jeff|Che diavolo succede, Jeff?\njeff>giustino|Dov'è Marilù? Devo parlarle, subito.");
+            }
+            yield return jf.WalkTo(jeffInside.position, Gait.Walk, 10f);
+            HoldLook(jeff, giustino);
+            HoldLook(giustino, jeff);
+            Objective("");
+
+            // la mamma scende
+            yield return ComeDown(marilu, dadTalk.position + (jeffInside.position - dadTalk.position) * 0.5f + Vector3.right * 1.1f);
+            HoldLook(marilu, jeff);
+            yield return Script("cap2.mamma_scende",
+                "marilu>jeff|Che succede?\n" +
+                "jeff>marilu|Sta succedendo. A Chicago è successo. Dobbiamo andare, abbiamo poche ore di vantaggio.\n" +
+                "giustino>jeff|Che cosa?\n" +
+                "marilu>giustino|Dobbiamo andare nel bunker. È il momento. Il pastore l'aveva detto.\n" +
+                "marilu>giustino|Vado a preparare la roba per me e per il figliolo. Se vuoi venire anche tu, puoi farlo.");
+            HoldLook(marilu, null);
+            StartCoroutine(GoUpstairs(marilu));
+
+            // --- 7. il papà prova a ragionare; Jeff guarda l'orologio, risponde sereno
+            yield return Script("cap2.ragionare",
+                "giustino>jeff|Senti, Jeff. È una domenica qualunque.\n" +
+                "jeff>giustino|Lo capirai.\n" +
+                "giustino>jeff|A Chicago non è successo niente. Il vostro pastore vi sta prendendo in giro.\n" +
+                "jeff>giustino|Non c'è tempo.\n" +
+                "giustino>jeff|Lascia in pace la mia famiglia. Vattene da casa mia.\n" +
+                "jeff>giustino|Lei ha scelto.");
+            HoldLook(giustino, null); // non lo guarda più negli occhi
+
+            // --- 8. il revolver dal mobile della cucina
+            yield return Actor(giustino).WalkTo(drawer.position, Gait.Jog, 12f);
+            yield return Actor(giustino).FaceTowards(revolver.position, 0.3f);
+            var dg = Gest(giustino);
+            if (dg != null) dg.Reach(revolver.position, 0.8f);
+            yield return new WaitForSeconds(0.7f);
+            HorrorAudio.PlayAt(ProceduralAudio.PickUp(), revolver.position, 0.7f, 0.8f);
+            gunHand = dg != null ? dg.RightHand : null;
+            yield return Actor(giustino).WalkTo(dadTalk.position, Gait.Jog, 12f);
+            yield return Actor(giustino).FaceTowards(jeff.transform.position, 0.3f);
+            Aim(jeff);
+            HoldLook(giustino, jeff);
+            yield return Script("cap2.pistola",
+                "giustino>jeff|Ho detto vattene! Mio figlio non lo porti da nessuna parte!\n" +
+                "jeff>giustino|Giustino. Metti giù quella pistola.");
+
+            // la mamma sente le urla e scende
+            yield return ComeDown(marilu, dadTalk.position + (jeffInside.position - dadTalk.position) * 0.5f + Vector3.right * 1.1f, Gait.Jog);
+            HoldLook(marilu, giustino);
+            yield return Script("cap2.mamma_urla",
+                "marilu>giustino|Giustino! Cosa fai?!\n" +
+                "marilu>giustino|Metti giù quella pistola! Dobbiamo andare, adesso!\n" +
+                "giustino>marilu|Tu non vai da nessuna parte!\n" +
+                "marilu>figliolo|Figliolo, vieni qui!");
+
+            // tre colpi: uno a Jeff, due alla mamma
+            Paralyze();
+            Aim(jeff);
+            yield return new WaitForSeconds(0.5f);
+            Shoot(jeff, 1);
+            yield return new WaitForSeconds(0.55f);
+            Aim(marilu);
+            yield return Actor(giustino).FaceTowards(marilu.transform.position, 0.25f);
+            Shoot(marilu, 1);
+            yield return new WaitForSeconds(0.45f);
+            Shoot(marilu, 2);
+            yield return new WaitForSeconds(2.5f);
+
+            // --- 9. il papà viene dal figliolo
+            gunAim = null;
+            if (dg != null) dg.AimAt(null);
+            HoldLook(giustino, null);
+            yield return Actor(giustino).WalkTo(player.position + (giustino.transform.position - player.position).normalized * 0.8f, Gait.Walk, 15f);
+            yield return Actor(giustino).FaceTowards(player.position, 0.4f);
+            HoldLookPlayer(giustino);
+            yield return Line("cap2.fine", Speakers.Giustino, "Adesso ce ne andiamo via.");
+            if (dg != null) dg.Reach(player.position + Vector3.up * 0.9f, 3f);   // lo prende
+            yield return new WaitForSeconds(0.8f);
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 1.8f) { fade = t; yield return null; }
+            fade = 1f;
+            yield return new WaitForSeconds(1.2f);
+            HorrorAudio.Play2D(ChurchSounds.CarDoor(), 0.7f);
+            yield return new WaitForSeconds(0.9f);
+            HorrorAudio.Play2D(ChurchSounds.CarDoor(), 0.65f, 1.08f);
+            yield return new WaitForSeconds(0.8f);
+            HorrorAudio.Play2D(HomeAudio.DriveAway(), 0.7f);
+            yield return new WaitForSeconds(6f);
+            SaveGame.ChapterFinished(Chapter);
+            endTitle = T("titoli", "fine", "Fine del capitolo 2");
+            yield return new WaitForSeconds(4.5f);
+            SaveGame.BackToMenu();
+        }
+
+        // ------------------------------------------------------------------ pezzi della storia
+
+        IEnumerator MomClosesGate()
+        {
+            var mom = Actor(marilu);
+            if (momGate != null)
+            {
+                yield return mom.WalkTo(momGate.position, Gait.Walk, 25f);
+                yield return mom.FaceTowards(momGate.position + Vector3.back * 2f, 0.5f);
+                yield return new WaitForSeconds(0.4f);
+                if (gateLeft != null) gateLeft.Close();
+                yield return new WaitForSeconds(0.35f);
+                if (gateRight != null) gateRight.Close();
+                HorrorAudio.PlayAt(ProceduralAudio.DoorShut(), momGate.position + Vector3.up, 0.5f, 1.2f, 30f);
+                yield return new WaitForSeconds(0.6f);
+            }
+            yield return mom.WalkTo(porch.position + Vector3.left * 1.1f, Gait.Walk, 40f);
+        }
+
+        /// <summary>I due genitori entrano dal portone e salgono (spariscono di sopra, nella loro camera).</summary>
+        IEnumerator GoInside(CharacterMotor first, CharacterMotor second)
+        {
+            frontDoor.locked = false;
+            frontDoor.Open(1);
+            StartCoroutine(Actor(second).WalkTo(hallInside.position + Vector3.right * 0.6f, Gait.Walk, 20f));
+            yield return Actor(first).WalkTo(hallInside.position, Gait.Walk, 20f);
+            for (float t = 0f; t < 6f && Flat(second.transform.position, hallInside.position) > 1.2f; t += Time.deltaTime) yield return null;
+            yield return new WaitForSeconds(0.4f);
+            frontDoor.Close();
+            HorrorAudio.PlayAt(ProceduralAudio.DoorShut(), frontDoor.transform.position, 0.6f, 1f, 25f);
+            frontDoor.locked = true;
+            yield return new WaitForSeconds(0.3f);
+            Warp(first, bedroom.position);
+            Warp(second, bedroom.position + Vector3.right * 1f);
+        }
+
+        /// <summary>Scende dalle scale (dal cancelletto, che si apre e si richiude) e va in un punto.</summary>
+        IEnumerator ComeDown(CharacterMotor m, Vector3 to, Gait gait = Gait.Walk)
+        {
+            Warp(m, upstairs.position);
+            stairGate.locked = false;
+            stairGate.Open(1);
+            yield return Actor(m).WalkTo(stairsBottom.position, gait, 15f);
+            yield return Actor(m).WalkTo(to, gait, 15f);
+            stairGate.Close();
+            stairGate.locked = true;
+        }
+
+        IEnumerator GoUpstairs(CharacterMotor m)
+        {
+            stairGate.locked = false;
+            stairGate.Open(1);
+            yield return Actor(m).WalkTo(stairsBottom.position, Gait.Jog, 10f);
+            yield return Actor(m).WalkTo(upstairs.position, Gait.Jog, 10f);
+            Warp(m, bedroom.position);
+            stairGate.Close();
+            stairGate.locked = true;
+        }
+
+        static void Warp(CharacterMotor m, Vector3 p)
+        {
+            if (m.Agent != null && m.Agent.enabled) m.Agent.Warp(p);
+            else m.transform.position = p;
+            m.MoveTo(p, false);
+        }
+
+        /// <summary>Litigano mentre salgono: battute sopra la testa, che si sentono appena.</summary>
+        IEnumerator Bicker()
+        {
+            string script = Dialogues.Script("cap2.litigio",
+                "giustino>marilu|Ancora quella chiesa, Marilù?\n" +
+                "marilu>giustino|Non qui. Di sopra.\n" +
+                "giustino>marilu|Ogni domenica la stessa storia.");
+            foreach (string raw in script.Split('\n'))
+            {
+                string line = raw.Trim();
+                int bar = line.IndexOf('|');
+                if (bar <= 0) continue;
+                string id = line.Substring(0, bar), text = line.Substring(bar + 1);
+                int gt = id.IndexOf('>');
+                string look = null;
+                if (gt > 0) { look = id.Substring(gt + 1).Trim(); id = id.Substring(0, gt).Trim(); }
+                var sp = NpcSpeaker.Find(id);
+                NpcSpeaker.NextLookAt = look;
+                DialogueSystem.Bark(Speakers.Find(id), text, sp != null ? sp.EyePoint : (Vector3?)null, true);
+                NpcSpeaker.NextLookAt = null;
+                yield return new WaitForSeconds(1f + text.Length * 0.05f);
+            }
+        }
+
+        /// <summary>Ogni tanto, dalla finestra di sopra, le voci dei genitori che litigano (non si capisce cosa dicono).</summary>
+        IEnumerator Mumbles()
+        {
+            int v = 0;
+            while (mumbling)
+            {
+                yield return new WaitForSeconds(Random.Range(5f, 11f));
+                if (!mumbling) yield break;
+                Vector3 at = upstairsWindow != null ? upstairsWindow.position : transform.position;
+                HorrorAudio.PlayAt(HomeAudio.Mumble(v % 6), at, 0.75f, 1f, 30f);
+                v++;
+                if (Random.value < 0.4f)
+                {
+                    yield return new WaitForSeconds(Random.Range(0.4f, 1.2f));
+                    HorrorAudio.PlayAt(HomeAudio.Mumble(v % 6), at, 0.75f, 1f, 30f);
+                    v++;
+                }
+            }
+        }
+
+        IEnumerator Knock()
+        {
+            while (knocking)
+            {
+                AudioClip c = knockClips != null && knockClips.Length > 0 ? knockClips[Random.Range(0, knockClips.Length)] : ProceduralAudio.Knock();
+                HorrorAudio.PlayAt(c, frontDoor.transform.position + Vector3.up * 1.4f, 1f, Random.Range(0.92f, 1.05f), 30f);
+                yield return new WaitForSeconds(Random.Range(1.4f, 2.1f));
+            }
+        }
+
+        /// <summary>Il cielo si chiude: sole, cielo, luce e nebbia verso il temporale ('to' 0 sereno, 1 temporale).</summary>
+        IEnumerator Storm(float to, float seconds)
+        {
+            float from = storm;
+            for (float t = 0f; t < 1f; t += Time.deltaTime / seconds) { storm = Mathf.Lerp(from, to, t); ApplySky(); yield return null; }
+            storm = to;
+            ApplySky();
+        }
+
+        void ApplySky()
+        {
+            float s = storm;
+            if (sun != null)
+            {
+                sun.intensity = Mathf.Lerp(sunBase, sunBase * 0.22f, s);
+                sun.color = Color.Lerp(sunColorBase, new Color(0.62f, 0.66f, 0.72f), s);
+            }
+            if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", Mathf.Lerp(skyExposureBase, skyExposureBase * 0.32f, s));
+            if (sky != null && sky.HasProperty("_AtmosphereThickness")) sky.SetFloat("_AtmosphereThickness", Mathf.Lerp(0.85f, 2.4f, s));
+            RenderSettings.ambientIntensity = Mathf.Lerp(ambientBase, ambientBase * 0.45f, s);
+            RenderSettings.fogColor = Color.Lerp(fogColorBase, new Color(0.38f, 0.4f, 0.44f), s);
+            RenderSettings.fogDensity = Mathf.Lerp(fogBase, Mathf.Max(fogBase, 0.004f), s * s);
+        }
+
+        /// <summary>Comincia la pioggia leggera (gocce attorno al figliolo e il suo fruscio).</summary>
+        IEnumerator RainIn(float delay, float seconds)
+        {
+            yield return new WaitForSeconds(delay);
+            MakeRain();
+            rain.Play();
+            for (float t = 0f; t < 1f; t += Time.deltaTime / seconds) { rainLevel = t; yield return null; }
+            rainLevel = 1f;
+            float nextThunder = Time.time + Random.Range(12f, 20f);
+            while (true)
+            {
+                if (Time.time > nextThunder && !paralyzed)
+                {
+                    nextThunder = Time.time + Random.Range(14f, 24f);
+                    HorrorAudio.Play2D(HomeAudio.Thunder(Random.Range(1, 3)), 0.4f);
+                }
+                yield return null;
+            }
+        }
+
+        void MakeRain()
+        {
+            if (rainFx != null || rainMaterial == null) return;
+            var go = new GameObject("Pioggia");
+            go.transform.SetParent(transform, false);
+            rainFx = go.AddComponent<ParticleSystem>();
+            rainFx.Stop();
+            var main = rainFx.main;
+            main.loop = true;
+            main.startLifetime = 1.1f;
+            main.startSpeed = 0f;
+            main.startSize3D = true;
+            main.startSizeX = 0.012f; main.startSizeY = 0.35f; main.startSizeZ = 0.012f;
+            main.startColor = new Color(0.75f, 0.8f, 0.88f, 0.35f);
+            main.maxParticles = 2500;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var vel = rainFx.velocityOverLifetime;
+            vel.enabled = true;
+            vel.space = ParticleSystemSimulationSpace.World;
+            vel.x = new ParticleSystem.MinMaxCurve(-1f);
+            vel.y = new ParticleSystem.MinMaxCurve(-11f);
+            vel.z = new ParticleSystem.MinMaxCurve(0.5f);
+            var em = rainFx.emission;
+            em.rateOverTime = 1200f;
+            var shape = rainFx.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(26f, 0.1f, 26f);
+            var col = rainFx.collision;
+            col.enabled = true;
+            col.type = ParticleSystemCollisionType.World;
+            col.lifetimeLoss = 1f;
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.renderMode = ParticleSystemRenderMode.Stretch;
+            r.velocityScale = 0.03f;
+            r.lengthScale = 1.5f;
+            r.sharedMaterial = rainMaterial;
+            rainFx.Play();
+        }
+
+        // ------------------------------------------------------------------ la pistola
+
+        void Aim(CharacterMotor target)
+        {
+            var sp = target.GetComponent<NpcSpeaker>();
+            gunAim = sp != null ? sp.EyePoint + Vector3.down * 0.25f : target.transform.position + Vector3.up * 1.3f;
+            var g = Gest(giustino);
+            if (g != null) g.AimAt(gunAim);
+        }
+
+        void Shoot(CharacterMotor target, int shot)
+        {
+            Vector3 tip = revolver != null ? revolver.position + revolver.forward * 0.18f : giustino.transform.position + Vector3.up * 1.4f;
+            HorrorAudio.PlayAt(HomeAudio.Gunshot(), tip, 1f, Random.Range(0.96f, 1.03f), 60f);
+            var flash = new GameObject("Lampo dello sparo").AddComponent<Light>();
+            flash.transform.position = tip;
+            flash.type = LightType.Point;
+            flash.color = new Color(1f, 0.8f, 0.5f);
+            flash.range = 7f;
+            flash.intensity = 6f;
+            Destroy(flash.gameObject, 0.06f);
+            MessaFx.Dust(tip, new Color(0.8f, 0.8f, 0.8f, 0.4f), 6, 0.4f, 0.12f, 1.2f);
+            Vector3 chest = target.transform.position + Vector3.up * 1.25f;
+            Vector3 away = (target.transform.position - giustino.transform.position); away.y = 0f; away.Normalize();
+            if (bloodMaterial != null)
+            {
+                BloodFx.Spray(bloodMaterial, chest, away + Vector3.up * 0.2f, 35, 2.5f, 50f);
+                BloodFx.Spray(bloodMaterial, chest, Vector3.down, 12, 1.2f, 60f, 1.2f);
+            }
+            if (shot == 1) StartCoroutine(Fall(target, away));
+        }
+
+        /// <summary>Cade all'indietro (lontano da chi spara) e resta a terra, con la pozza di sangue.</summary>
+        IEnumerator Fall(CharacterMotor m, Vector3 away)
+        {
+            var sp = m.GetComponent<NpcSpeaker>();
+            if (sp != null) sp.holdLook = null;
+            var actor = Actor(m);
+            if (actor != null) actor.enabled = false;
+            if (m.Agent != null) m.Agent.enabled = false;
+            m.enabled = false;
+            var anim = m.GetComponentInChildren<ProceduralBodyAnimator>();
+            yield return new WaitForSeconds(0.15f);
+            if (anim != null) anim.enabled = false;
+            Transform t = m.transform;
+            Vector3 axis = Vector3.Cross(Vector3.up, away);
+            Quaternion from = t.rotation;
+            Vector3 pivot = t.position;
+            for (float k = 0f; k < 1f; k += Time.deltaTime / 0.45f)
+            {
+                float e = k * k;
+                t.rotation = Quaternion.AngleAxis(e * 86f, axis) * from;
+                t.position = pivot + Vector3.up * (e * 0.12f);
+                yield return null;
+            }
+            t.rotation = Quaternion.AngleAxis(86f, axis) * from;
+            HorrorAudio.PlayAt(ProceduralAudio.Thud(), pivot, 0.8f);
+            if (bloodMaterial != null) BloodFx.Pool(bloodMaterial, pivot + away * 0.6f + Vector3.up * 0.5f, 1.1f);
+        }
+
+        /// <summary>Il figliolo non si può più muovere (né alzare): resta a guardare il papà.</summary>
+        void Paralyze()
+        {
+            paralyzed = true;
+            if (fpc != null) { fpc.inputLocked = true; fpc.canStandUp = false; }
+            HorrorAudio.Play2D(ProceduralAudio.Heartbeat(), 0.5f);
+        }
+
+        void LateUpdate()
+        {
+            // il revolver nella mano del papà (puntato, se sta mirando)
+            if (gunHand != null && revolver != null)
+            {
+                Vector3 hand = gunHand.position;
+                if (gunAim.HasValue)
+                {
+                    Vector3 d = (gunAim.Value - hand).normalized;
+                    revolver.SetPositionAndRotation(hand + d * 0.06f, Quaternion.LookRotation(d, Vector3.up));
+                }
+                else revolver.SetPositionAndRotation(hand + Vector3.down * 0.05f, Quaternion.LookRotation(Vector3.down, giustino.transform.forward));
+            }
+            // paralizzato: lo sguardo va da solo sul papà
+            if (paralyzed && fpc != null && giustino != null)
+            {
+                Vector3 eye = fpc.cam.transform.position;
+                Vector3 d = giustino.transform.position + Vector3.up * 1.5f - eye;
+                float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+                float pitch = -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg;
+                fpc.SetLook(Mathf.LerpAngle(fpc.Yaw, yaw, Time.deltaTime * 2.5f), Mathf.LerpAngle(fpc.Pitch, pitch, Time.deltaTime * 2.5f));
+            }
+        }
+
+        // ------------------------------------------------------------------ ambiente
 
         void Update()
         {
             if (player == null) return;
-            Vector3 p = player.position;
-            bool isIn = p.x > house.x && p.x < house.z && p.z > house.y && p.z < house.w;
+            bool isIn = IsInside(player.position);
             inside = Mathf.MoveTowards(inside, isIn ? 1f : 0f, Time.deltaTime * 1.5f);
             float k = Mathf.Lerp(1f, indoors, inside);
-            if (wind != null) wind.volume = windVolume * k;
-            if (insects != null) insects.volume = insectsVolume * k;
+            float calm = 1f - storm * 0.8f;                                     // col temporale gli insetti tacciono
+            if (wind != null) wind.volume = windVolume * (1f + storm * 0.8f) * k * GameSettings.Effects;
+            if (insects != null) insects.volume = insectsVolume * calm * k * GameSettings.Effects;
+            if (rain != null) rain.volume = 0.35f * rainLevel * Mathf.Lerp(1f, 0.4f, inside) * GameSettings.Effects;
+            if (rainFx != null) rainFx.transform.position = player.position + Vector3.up * 9f;
+        }
+
+        // ------------------------------------------------------------------ battute
+
+        /// <summary>Una battuta coi sottotitoli (dall'editor dei dialoghi, chiave 'key'), senza aspettare.</summary>
+        void Say(string key, Speaker who, string text)
+        {
+            var l = Dialogues.Pick(key);
+            string id = l != null ? l.speaker : who.id;
+            Speaker sp = l != null ? Speakers.Find(l.speaker) : who;
+            var head = NpcSpeaker.Find(id);
+            Vector3? at = head != null ? head.EyePoint : (Vector3?)null;
+            bool overhead = Dialogues.Get(key)?.kind == SceneKind.Secondario;
+            NpcSpeaker.NextLookAt = l != null && !string.IsNullOrWhiteSpace(l.lookAt) ? l.lookAt : null;
+            DialogueSystem.Bark(sp, l != null ? l.text : text, at, overhead);
+            NpcSpeaker.NextLookAt = null;
+        }
+
+        /// <summary>Una battuta coi sottotitoli, aspettando che finisca (il tempo di leggerla).</summary>
+        IEnumerator Line(string key, Speaker who, string text)
+        {
+            var l = Dialogues.Pick(key);
+            Say(key, who, text);
+            string said = l != null ? l.text : text;
+            yield return new WaitForSeconds(1.2f + said.Length * 0.055f);
+        }
+
+        /// <summary>Un dialogo di più battute ("id&gt;chi|testo" per riga), coi sottotitoli, una dopo l'altra.</summary>
+        IEnumerator Script(string key, string fallback)
+        {
+            string script = Dialogues.Script(key, fallback);
+            foreach (string raw in script.Split('\n'))
+            {
+                string line = raw.Trim();
+                int bar = line.IndexOf('|');
+                if (bar <= 0) continue;
+                string id = line.Substring(0, bar), text = line.Substring(bar + 1), look = null;
+                int gt = id.IndexOf('>');
+                if (gt > 0) { look = id.Substring(gt + 1).Trim(); id = id.Substring(0, gt).Trim(); }
+                var sp = NpcSpeaker.Find(id);
+                NpcSpeaker.NextLookAt = look;
+                DialogueSystem.Bark(Speakers.Find(id), text, sp != null ? sp.EyePoint : (Vector3?)null, false);
+                NpcSpeaker.NextLookAt = null;
+                yield return new WaitForSeconds(1.2f + text.Length * 0.055f);
+            }
+        }
+
+        static void HoldLook(CharacterMotor m, CharacterMotor other)
+        {
+            var sp = m != null ? m.GetComponent<NpcSpeaker>() : null;
+            if (sp == null) return;
+            var o = other != null ? other.GetComponent<NpcSpeaker>() : null;
+            sp.holdLook = o != null ? o.LookPoint : null;
+            sp.holdBrow = 0f;
+        }
+
+        void HoldLookPlayer(CharacterMotor m)
+        {
+            var sp = m != null ? m.GetComponent<NpcSpeaker>() : null;
+            if (sp != null && fpc != null) sp.holdLook = fpc.cam.transform;
+        }
+
+        static void SetArms(CharacterMotor m, int style)
+        {
+            var anim = m.GetComponentInChildren<ProceduralBodyAnimator>();
+            if (anim != null) anim.idleStyle = style;
+        }
+
+        void LookAt(Vector3 p)
+        {
+            if (fpc == null) return;
+            Vector3 d = p - fpc.cam.transform.position;
+            fpc.SetLook(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg);
+        }
+
+        static string T(string group, string id, string fallback) => Dialogues.Text("cap2." + group, id, fallback);
+        static void Hint(string id, string fallback, float seconds) => TutorialHint.Show(T("aiuti", "titolo", "Casa"), T("aiuti", id, fallback), seconds);
+        static void Objective(string s) => StoryDirector.Objective = s;
+
+        // ------------------------------------------------------------------ schermo
+
+        void OnGUI()
+        {
+            // prima il nero, poi il titolo sopra (nello stesso OnGUI conta l'ordine in cui si disegna)
+            GUI.depth = -60;
+            if (fade > 0.001f)
+            {
+                GUI.color = new Color(0f, 0f, 0f, fade);
+                GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+            }
+            float h = Screen.height;
+            if (titleAlpha > 0.001f)
+            {
+                var big = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(h * 0.065f), alignment = TextAnchor.MiddleCenter, font = pixelFont };
+                var small = new GUIStyle(big) { fontSize = Mathf.RoundToInt(h * 0.03f) };
+                GUI.color = new Color(1f, 0.97f, 0.9f, titleAlpha);
+                GUI.Label(new Rect(0f, h * 0.36f, Screen.width, h * 0.12f), chapterTitle, big);
+                GUI.color = new Color(0.85f, 0.82f, 0.75f, titleAlpha);
+                GUI.Label(new Rect(0f, h * 0.48f, Screen.width, h * 0.07f), chapterSubtitle, small);
+                GUI.color = Color.white;
+            }
+            if (!string.IsNullOrEmpty(endTitle))
+            {
+                var st = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(h * 0.05f), alignment = TextAnchor.MiddleCenter };
+                if (UiStyle.Hand != null) st.font = UiStyle.Hand;
+                GUI.Label(new Rect(0f, 0f, Screen.width, h), endTitle, st);
+            }
         }
     }
 }

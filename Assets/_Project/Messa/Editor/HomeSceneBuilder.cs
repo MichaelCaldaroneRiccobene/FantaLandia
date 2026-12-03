@@ -63,6 +63,11 @@ namespace FantaLandia.Messa.EditorTools
         static Material wallOut, wallIn, floorWood, floorTile, ceiling, wood, woodDark, appliance, trim, glassMat, roofMat,
                         grassMat, gravelMat, dirtMat, fieldMat, fenceMat, kennelMat, concrete, dark;
         static readonly List<HorrorDoor> doors = new List<HorrorDoor>();
+        static HorrorDoor gateL, gateR, frontDoor, backDoor, stairGate;
+        static CrtTv tv;
+        static Seat sofaSeat;
+        static Transform revolver;
+        static GameObject jeffCar;
 
         [MenuItem("FantaLandia Messa/Crea capitolo 2 (la casa)")]
         public static void Build()
@@ -87,10 +92,14 @@ namespace FantaLandia.Messa.EditorTools
             // --- personaggi
             Dictionary<string, GameObject> cast = MessaCast.BuildAll();
             var people = Group("Personaggi", world);
-            var mom = HorrorTestSceneBuilder.BuildNpc(people, cast["marilu"], "Marilù", "marilu", carSide, 0f);
-            mom.GetComponent<NpcActor>().keepPersonalSpace = false;
-            ChurchSceneBuilder.Player(cast["figliolo"], new Vector3(5.6f, 0.06f, -4.6f), 0f);
-            Markers(Group("Segnaposti della storia", world));
+            var mom = Npc(people, cast["marilu"], "Marilù", "marilu", carSide, 0f);
+            var dad = Npc(people, cast["giustino"], "Giustino", "giustino", new Vector3(4.95f, 0.035f, -1.6f), 180f);
+            var jeff = Npc(people, cast["jeff"], "Jeff", "jeff", new Vector3(6.8f, 0.035f, -28f), 0f);
+            Vector3 kidStart = new Vector3(1.4f, 0.06f, -5.2f);                 // il lato del passeggero
+            ChurchSceneBuilder.Player(cast["figliolo"], kidStart, 180f);
+            Dog dog = BuildDog(people, new Vector3(6.2f, 0.035f, -2.6f));
+            Ball ball = BuildBall(world, new Vector3(6.4f, 0.3f, -3.2f));
+            Transform points = Group("Punti della regia", world);
 
             MessaSky.Clouds(world);
             HorrorVisuals.Dust(world, "casa", new Bounds(new Vector3(6.5f, F0 + 1.4f, 4f), new Vector3(12.4f, 2.7f, 7.4f)), 260);
@@ -107,7 +116,30 @@ namespace FantaLandia.Messa.EditorTools
                 pause.diarySubtitle = "A casa · Capitolo 2";
             }
 
-            new GameObject("Regia capitolo 2").AddComponent<HomeDirector>();
+            var dir = new GameObject("Regia capitolo 2").AddComponent<HomeDirector>();
+            dir.marilu = mom; dir.giustino = dad; dir.jeff = jeff; dir.leone = dog; dir.ball = ball;
+            dir.gateLeft = gateL; dir.gateRight = gateR; dir.frontDoor = frontDoor; dir.backDoor = backDoor; dir.stairGate = stairGate;
+            dir.tv = tv; dir.sofa = sofaSeat; dir.revolver = revolver; dir.jeffCar = jeffCar;
+            dir.bloodMaterial = EditorAssetUtil.Mat("Cap2 Sangue", new Color(0.42f, 0.03f, 0.03f), 0.6f);
+            dir.rainMaterial = ChurchSceneBuilder.ParticleMat("Cap2 Goccia di pioggia", Texture2D.whiteTexture);
+            dir.house = new Vector4(X0, Z0, X1, Z1);
+            var knock = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Horror/Audio/Gioco/bussare_forte.ogg");
+            dir.knockClips = knock != null ? new[] { knock } : new AudioClip[0];
+            Transform P(string name, Vector3 at) { var t = new GameObject(name).transform; t.SetParent(points, false); t.position = at; return t; }
+            dir.kidStart = P("Il figliolo scende (passeggero)", kidStart);
+            dir.momGate = P("La mamma chiude il cancello", new Vector3((GateX0 + GateX1) * 0.5f, 0f, YardZ0 + 1.2f));
+            dir.porch = P("Davanti al portone", new Vector3(4.95f, 0f, -1.6f));
+            dir.doorOutside = P("Fuori dal portone (bussa Jeff)", new Vector3(4.95f, 0f, -0.95f));
+            dir.hallInside = P("Appena dentro il portone", new Vector3(4.95f, F0, 1.3f));
+            dir.jeffInside = P("Jeff dentro casa", new Vector3(5.0f, F0, 0.95f));
+            dir.dadTalk = P("Giustino parla con Jeff", new Vector3(5.7f, F0, 2.9f));
+            dir.stairsBottom = P("Davanti al cancelletto delle scale", new Vector3((StairX0 + StairX1) * 0.5f, F0, StairZ0 - 0.7f));
+            dir.upstairs = P("In cima alle scale", new Vector3((StairX0 + StairX1) * 0.5f, F1, StairZ1 + 0.6f));
+            dir.bedroom = P("La camera dei genitori (di sopra)", new Vector3(11f, F1, 6f));
+            dir.drawer = P("Davanti al mobile del revolver", new Vector3(8f, F0, 2.75f));
+            dir.jeffStart = P("Jeff scende dalla macchina", new Vector3(6.8f, 0f, -28f));
+            dir.upstairsWindow = P("La finestra di sopra (borbottii)", new Vector3(10.6f, F1 + 1.4f, 0.3f));
+            P("Cuccia di Leone", KennelPos + new Vector3(0.9f, -0.02f, 0f));
             new GameObject("Impostazioni").AddComponent<SettingsApplier>();
             ChurchSceneBuilder.Footsteps();
             ChurchSceneBuilder.PostProcessing(world);
@@ -255,8 +287,8 @@ namespace FantaLandia.Messa.EditorTools
             Box("Pilastro del cancello", g, new Vector3(GateX1 - 0.05f, 0f, YardZ0 - 0.2f), new Vector3(GateX1 + 0.2f, 1.65f, YardZ0 + 0.2f), wallOut);
             Box("Cappello del pilastro", g, new Vector3(GateX0 - 0.24f, 1.65f, YardZ0 - 0.24f), new Vector3(GateX0 + 0.09f, 1.72f, YardZ0 + 0.24f), concrete);
             Box("Cappello del pilastro", g, new Vector3(GateX1 - 0.09f, 1.65f, YardZ0 - 0.24f), new Vector3(GateX1 + 0.24f, 1.72f, YardZ0 + 0.24f), concrete);
-            SlatLeaf(g, "Cancello (anta sinistra)", new Vector3(GateX0 + 0.07f, 0.06f, YardZ0), 0f, leaf - 0.06f, 1.4f, fenceMat);
-            SlatLeaf(g, "Cancello (anta destra)", new Vector3(GateX1 - 0.07f, 0.06f, YardZ0), 180f, leaf - 0.06f, 1.4f, fenceMat);
+            gateL = SlatLeaf(g, "Cancello (anta sinistra)", new Vector3(GateX0 + 0.07f, 0.06f, YardZ0), 0f, leaf - 0.06f, 1.4f, fenceMat);
+            gateR = SlatLeaf(g, "Cancello (anta destra)", new Vector3(GateX1 - 0.07f, 0.06f, YardZ0), 180f, leaf - 0.06f, 1.4f, fenceMat);
             HouseKit.Place(VoxelFurniture.Get("Cassetta posta"), g, new Vector3(GateX1 + 0.7f, 0f, YardZ0 - 0.45f), 180f);
         }
 
@@ -317,14 +349,14 @@ namespace FantaLandia.Messa.EditorTools
             Box("Parapetto (lato bagno)", s, new Vector3(StairX0 - IT, F1, stairHole.yMin), new Vector3(StairX0, F1 + 1f, StairZ1), wallIn);
 
             // il cancelletto in fondo alle scale (chiuso)
-            var gate = SlatLeaf(s, "Cancelletto delle scale", new Vector3(StairX0 + 0.02f, F0 + 0.02f, StairZ0 - 0.06f), 0f, StairX1 - StairX0 - 0.04f, 0.95f, trim);
+            var gate = stairGate = SlatLeaf(s, "Cancelletto delle scale", new Vector3(StairX0 + 0.02f, F0 + 0.02f, StairZ0 - 0.06f), 0f, StairX1 - StairX0 - 0.04f, 0.95f, trim);
             gate.locked = true;
             gate.lockedText = "Il cancelletto è chiuso";
 
             // le porte
             GameObject outer = VoxelAssetLibrary.Load("Porta"), inner = VoxelFurniture.Get("Porta interna");
-            DoorAt(s, "Porta d'entrata", outer, new Vector3(4.95f - 0.45f, F0, Z0 + ET * 0.5f), 0f);
-            DoorAt(s, "Porta secondaria (sul retro)", outer, new Vector3(5.1f - 0.45f, F0, Z1 - ET * 0.5f), 0f);
+            frontDoor = DoorAt(s, "Porta d'entrata", outer, new Vector3(4.95f - 0.45f, F0, Z0 + ET * 0.5f), 0f);
+            backDoor = DoorAt(s, "Porta secondaria (sul retro)", outer, new Vector3(5.1f - 0.45f, F0, Z1 - ET * 0.5f), 0f);
             // nei muri lungo Z: con yaw -90 l'anta va verso +Z dal cardine
             DoorAt(s, "Porta bagno", inner, new Vector3(BathX, F0, 0.62f), -90f);
             DoorAt(s, "Porta scabuzzino", inner, new Vector3(BathX, F0, 5.95f), -90f);
@@ -404,7 +436,8 @@ namespace FantaLandia.Messa.EditorTools
             Put(liv, "Divano", 9.75f, 5.9f, 90f);
             Put(liv, "Tavolino", 10.95f, 5.85f, 88f);
             Put(liv, "Mobile TV", xi1 - 0.25f, 5.6f, -90f, 0f, true);
-            Put(liv, "TV", xi1 - 0.27f, 5.6f, -90f, 0.5f, true);
+            tv = BuildTv(liv, new Vector3(xi1 - 0.27f, F0 + 0.5f, 5.6f), -90f);
+            sofaSeat = SofaSeat(liv, new Vector3(9.85f, F0, 5.9f), 90f);
             Put(liv, "Poltrona", 11.2f, 4.15f, 40f, 0f, true);
             Put(liv, "Lampada stelo", 9.45f, 7.4f, 0f, 0f, true);
             GameObject shade = Put(liv, "Lampada paralume", 9.45f, 7.4f, 0f, 1.44f, true);
@@ -450,7 +483,9 @@ namespace FantaLandia.Messa.EditorTools
             // ingresso e corridoio
             var hall = Group("Ingresso", f);
             Put(hall, "Tavolino ingresso", StairX1 + IT + 0.2f, 3.2f, 90f);
-            Put(hall, "Telefono", StairX1 + IT + 0.2f, 3.2f, 90f, 0.8f);
+            Put(hall, "Telefono", StairX1 + IT + 0.2f, 3.05f, 90f, 0.8f);
+            Clues(f);
+            revolver = RevolverCabinet(f);
             Put(hall, "Scarpe", 5.85f, zi0 + 0.35f, 10f);
             CoatRack(hall, new Vector3(7.25f, F0, zi0 + 0.35f));
             Vol(hall, "Scarpiera", DividerX - 0.45f, 4.2f, DividerX - IT * 0.5f, 5.3f, 0f, 0.9f, wood);
@@ -536,6 +571,10 @@ namespace FantaLandia.Messa.EditorTools
             var car = HouseKit.Place(CarBuilder.MomCar(), g, new Vector3(1.2f, 0.035f, -3.8f), 0f);
             car.name = "Macchina della mamma";
             carSide = new Vector3(0.6f, 0.035f, -2.35f);        // lato guida (nord)
+            // la macchina di Jeff: fuori dal cancello, sulla strada (compare quando arriva)
+            var cars = CarBuilder.ParkingCars();
+            jeffCar = HouseKit.Place(cars[3 % cars.Count], g, new Vector3(5.0f, 0.03f, -29.5f), -90f);
+            jeffCar.name = "Macchina di Jeff";
 
             // la cuccia del cane sull'erbetta (l'apertura guarda la casa)
             var k = Group("Cuccia del cane", g);
@@ -591,30 +630,259 @@ namespace FantaLandia.Messa.EditorTools
             go.AddComponent<RuntimeNavMeshBaker>();
         }
 
-        static void Markers(Transform g)
+        // ------------------------------------------------------------------ personaggi, cane, palla
+
+        static CharacterMotor Npc(Transform parent, GameObject prefab, string name, string id, Vector3 pos, float yaw)
         {
-            void M(string name, Vector3 p)
+            var m = HorrorTestSceneBuilder.BuildNpc(parent, prefab, name, id, pos, yaw);
+            m.GetComponent<NpcActor>().keepPersonalSpace = false;
+            var rig = m.GetComponentInChildren<FantaLandia.Characters.Body.BodyRig>();
+            if (rig != null) rig.gameObject.AddComponent<Gestures>(); // scompigliare i capelli, il revolver
+            var spk = m.GetComponent<FantaLandia.Horror.Dialogue.NpcSpeaker>();
+            if (spk != null) spk.audienceRadius = 8f;
+            return m;
+        }
+
+        /// <summary>
+        /// Leone: cane di media taglia color miele, a blocchi (corpo, testa col muso, orecchie, quattro zampe, coda,
+        /// collare rosso). Il muso guarda +Z. I pezzi che si muovono hanno il perno dove si attaccano al corpo.
+        /// </summary>
+        static Dog BuildDog(Transform parent, Vector3 at)
+        {
+            Material fur = Flat("Pelo di Leone", "#c8954a"), furDark = Flat("Pelo scuro di Leone", "#9a6e34"), furLight = Flat("Pelo chiaro di Leone", "#e2c08a"),
+                     nose = Flat("Naso", "#1a1412", 0.5f), eye = Flat("Occhio del cane", "#140e0a", 0.7f), collar = Flat("Collare", "#b3332e", 0.3f);
+            var root = new GameObject("Leone (il cane)");
+            root.transform.SetParent(parent, false);
+            root.transform.position = at;
+            var agent = root.AddComponent<UnityEngine.AI.NavMeshAgent>();
+            agent.radius = 0.25f; agent.height = 0.7f; agent.speed = 4.6f; agent.acceleration = 14f; agent.angularSpeed = 540f;
+            agent.stoppingDistance = 0.1f; agent.autoTraverseOffMeshLink = true;
+            var dog = root.AddComponent<Dog>();
+            var body = new GameObject("Corpo").transform;
+            body.SetParent(root.transform, false);
+            dog.body = body;
+            Part(body, "Busto", new Vector3(0f, 0.45f, 0f), new Vector3(0.3f, 0.28f, 0.66f), fur, false);
+            Part(body, "Pancia", new Vector3(0f, 0.33f, 0.02f), new Vector3(0.24f, 0.06f, 0.5f), furLight, false);
+            Part(body, "Petto", new Vector3(0f, 0.5f, 0.31f), new Vector3(0.26f, 0.26f, 0.08f), furLight, false);
+            Part(body, "Collare", new Vector3(0f, 0.58f, 0.3f), new Vector3(0.2f, 0.05f, 0.12f), collar, false);
+            Transform Pivot(string name, Transform p, Vector3 local) { var t = new GameObject(name).transform; t.SetParent(p, false); t.localPosition = local; return t; }
+            var legs = new List<Transform>();
+            foreach (var (name, x, z) in new[] { ("Zampa anteriore sinistra", -0.1f, 0.23f), ("Zampa anteriore destra", 0.1f, 0.23f),
+                                                 ("Zampa posteriore sinistra", -0.1f, -0.24f), ("Zampa posteriore destra", 0.1f, -0.24f) })
             {
-                var t = new GameObject(name).transform;
-                t.SetParent(g, false);
-                t.position = p;
+                var leg = Pivot(name, body, new Vector3(x, 0.36f, z));
+                Part(leg, "Zampa", new Vector3(0f, -0.17f, 0f), new Vector3(0.085f, 0.34f, 0.085f), fur, false);
+                Part(leg, "Piede", new Vector3(0f, -0.335f, 0.02f), new Vector3(0.095f, 0.04f, 0.12f), furDark, false);
+                legs.Add(leg);
             }
-            M("Inizio: davanti alla macchina", new Vector3(5.6f, 0f, -4.6f));
-            M("Mamma: lato guida", new Vector3(0.6f, 0f, -2.35f));
-            M("Cancello", new Vector3((GateX0 + GateX1) * 0.5f, 0f, YardZ0));
-            M("Strada (lontano, verso sud)", new Vector3((GateX0 + GateX1) * 0.5f, 0f, -60f));
-            M("Portone (fuori)", new Vector3(4.95f, 0f, -1.4f));
-            M("Portone (dentro)", new Vector3(4.95f, F0, 1.0f));
-            M("Porta secondaria (fuori)", new Vector3(5.1f, 0f, Z1 + 1.4f));
-            M("Cuccia del cane", KennelPos + new Vector3(0.9f, -0.02f, 0f));
-            M("Divano", new Vector3(9.8f, F0, 5.9f));
-            M("TV", new Vector3(12.5f, F0, 5.6f));
-            M("Cucina: isola", new Vector3(10.6f, F0, 3.3f));
-            M("Cucina: fornelli", new Vector3(10.95f, F0, 1.2f));
-            M("Bagno", new Vector3(1.6f, F0, 2.5f));
-            M("Scabuzzino", new Vector3(1.8f, F0, 6.8f));
-            M("Cancelletto delle scale", new Vector3((StairX0 + StairX1) * 0.5f, F0, StairZ0 - 0.6f));
-            M("Primo piano (in cima alle scale)", new Vector3((StairX0 + StairX1) * 0.5f, F1, StairZ1 + 0.6f));
+            dog.legs = legs.ToArray();
+            var head = Pivot("Testa", body, new Vector3(0f, 0.6f, 0.34f));
+            Part(head, "Cranio", new Vector3(0f, 0.06f, 0.06f), new Vector3(0.22f, 0.2f, 0.22f), fur, false);
+            Part(head, "Muso", new Vector3(0f, 0.0f, 0.22f), new Vector3(0.13f, 0.1f, 0.14f), furLight, false);
+            Part(head, "Naso", new Vector3(0f, 0.035f, 0.295f), new Vector3(0.05f, 0.04f, 0.02f), nose, false);
+            Part(head, "Occhio sinistro", new Vector3(-0.06f, 0.1f, 0.165f), new Vector3(0.035f, 0.035f, 0.01f), eye, false);
+            Part(head, "Occhio destro", new Vector3(0.06f, 0.1f, 0.165f), new Vector3(0.035f, 0.035f, 0.01f), eye, false);
+            Part(head, "Orecchio sinistro", new Vector3(-0.12f, 0.08f, 0.03f), new Vector3(0.04f, 0.14f, 0.1f), furDark, false);
+            Part(head, "Orecchio destro", new Vector3(0.12f, 0.08f, 0.03f), new Vector3(0.04f, 0.14f, 0.1f), furDark, false);
+            dog.head = head;
+            dog.mouth = Pivot("Bocca (la palla)", head, new Vector3(0f, -0.06f, 0.3f));
+            var tail = Pivot("Coda", body, new Vector3(0f, 0.55f, -0.33f));
+            tail.localRotation = Quaternion.Euler(-35f, 0f, 0f);
+            Part(tail, "Coda", new Vector3(0f, 0f, -0.14f), new Vector3(0.05f, 0.05f, 0.28f), fur, false);
+            Part(tail, "Punta della coda", new Vector3(0f, 0f, -0.29f), new Vector3(0.045f, 0.045f, 0.04f), furLight, false);
+            dog.tail = tail;
+            dog.kennelPoint = KennelPos + new Vector3(0.95f, -0.02f, 0f);
+            dog.kennelYaw = 90f;
+            HorrorTestSceneBuilder.SetLayer(root, HorrorTestSceneBuilder.CharacterLayer);
+            return dog;
+        }
+
+        /// <summary>La palla di Leone: gialla e rossa, rimbalza (si prende e si lancia).</summary>
+        static Ball BuildBall(Transform parent, Vector3 at)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            go.name = "Palla di Leone";
+            go.transform.SetParent(parent, false);
+            go.transform.position = at;
+            go.transform.localScale = Vector3.one * 0.13f;
+            go.GetComponent<MeshRenderer>().sharedMaterial = Flat("Palla", "#e0b020", 0.35f);
+            var stripe = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            stripe.name = "Striscia";
+            Object.DestroyImmediate(stripe.GetComponent<Collider>());
+            stripe.transform.SetParent(go.transform, false);
+            stripe.transform.localScale = new Vector3(1.02f, 0.25f, 1.02f);
+            stripe.GetComponent<MeshRenderer>().sharedMaterial = Flat("Palla (striscia)", "#c03028", 0.35f);
+            var bounce = new PhysicsMaterial("Palla che rimbalza") { bounciness = 0.55f, dynamicFriction = 0.6f, staticFriction = 0.6f, bounceCombine = PhysicsMaterialCombine.Maximum };
+            go.GetComponent<Collider>().sharedMaterial = bounce;
+            var rb = go.AddComponent<Rigidbody>();
+            rb.mass = 0.15f; rb.linearDamping = 0.15f; rb.angularDamping = 0.6f;
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
+            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            var ball = go.AddComponent<Ball>();
+            ball.yard = new Vector4(YardX0, YardZ0, YardX1, YardZ1);
+            return ball;
+        }
+
+        // ------------------------------------------------------------------ TV, divano, indizi, revolver
+
+        /// <summary>La TV di Guys Night che trasmette "Lucia e il buio" (la accende la regia quando si entra in casa).</summary>
+        static CrtTv BuildTv(Transform parent, Vector3 pos, float yaw)
+        {
+            GameObject tvGo = HouseKit.Place(VoxelAssetLibrary.Load("TV"), parent, pos, yaw);
+            var crt = tvGo.AddComponent<CrtTv>();
+            VoxelAssetLibrary.ScreenRect(out Vector3 sc, out Vector2 ss);
+            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            quad.name = "Schermo";
+            Object.DestroyImmediate(quad.GetComponent<Collider>());
+            quad.transform.SetParent(tvGo.transform, false);
+            quad.transform.localPosition = sc;
+            quad.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            quad.transform.localScale = new Vector3(ss.x, ss.y, 1f);
+            crt.screen = quad.GetComponent<Renderer>();
+            crt.screen.sharedMaterial = EditorAssetUtil.Unlit("Cap2 Schermo TV", Color.white);
+            crt.screenLight = PointLight(tvGo.transform, "Luce schermo", new Vector3(0f, 0.3f, 0.6f), 5f, 1.4f, Color.white, true);
+            crt.channel = TvChannel.Off;
+            var voice = new GameObject("Voce TV");
+            voice.transform.SetParent(tvGo.transform, false);
+            voice.transform.position = quad.transform.position + Vector3.down * 1.6f;
+            voice.AddComponent<FantaLandia.Horror.Dialogue.NpcSpeaker>().speakerId = "tv";
+            return crt;
+        }
+
+        /// <summary>Il posto del figliolo sul divano, davanti alla TV.</summary>
+        static Seat SofaSeat(Transform parent, Vector3 pos, float yaw)
+        {
+            var go = new GameObject("Posto sul divano (il figliolo)");
+            go.transform.SetParent(parent, false);
+            go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+            var front = new GameObject("Davanti").transform;
+            front.SetParent(go.transform, false);
+            front.localPosition = new Vector3(0f, 0f, 0.75f);
+            var col = go.AddComponent<BoxCollider>();
+            col.isTrigger = true;
+            col.center = new Vector3(0f, 0.55f, 0.1f);
+            col.size = new Vector3(1.6f, 0.5f, 0.7f);
+            go.layer = HorrorTestSceneBuilder.DoorLayer;
+            var seat = go.AddComponent<Seat>();
+            seat.front = front;
+            seat.height = 0.45f;
+            seat.label = "Siediti sul divano";
+            seat.group = "divano";
+            return seat;
+        }
+
+        /// <summary>Una scritta su un foglio (TextMesh, piccola): per gli indizi.</summary>
+        static void Writing(Transform parent, string text, Vector3 local, Quaternion rot, float size, Color color)
+        {
+            var go = new GameObject("Scritta");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = local;
+            go.transform.localRotation = rot;
+            var tm = go.AddComponent<TextMesh>();
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            tm.font = font;
+            tm.text = text;
+            tm.fontSize = 64;
+            tm.characterSize = size;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.color = color;
+            go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+        }
+
+        /// <summary>
+        /// Gli indizi al piano terra (si guardano, non si prendono): il volantino della chiesa sul frigo e il calendario
+        /// con le domeniche segnate (cucina), la lettera della banca e il giornale su Chicago (tavolino del salotto),
+        /// la foto di famiglia con una persona ritagliata (ingresso, accanto al telefono), le pillole della mamma (bagno).
+        /// </summary>
+        static void Clues(Transform f)
+        {
+            var g = Group("Indizi", f);
+            Material paper = Flat("Carta", "#efe9da"), news = Flat("Carta di giornale", "#d9d3c2"), red = Flat("Segno rosso", "#b3262a"),
+                     frame = Flat("Cornice della foto", "#6a4527"), photo = Flat("Foto", "#9ab0a8"), orange = Flat("Flacone delle pillole", "#d07a20", 0.5f);
+            Color ink = new Color(0.1f, 0.1f, 0.12f);
+            float zi0 = Z0 + ET, xi1 = X1 - ET;
+
+            // il volantino della chiesa sul frigo (calamita rossa)
+            var flyer = Group("Volantino della chiesa (sul frigo)", g);
+            flyer.position = new Vector3(9.05f, F0 + 1.35f, zi0 + 0.705f);
+            NoCol(Box("Foglio", flyer, new Vector3(-0.11f, -0.15f, 0f), new Vector3(0.11f, 0.15f, 0.004f), paper));
+            NoCol(Box("Calamita", flyer, new Vector3(-0.02f, 0.12f, 0.004f), new Vector3(0.02f, 0.15f, 0.015f), red));
+            Writing(flyer, "MESSA DELLA\nDOMENICA\n\nPREPARATEVI.\nIL TEMPO\nE' VICINO", new Vector3(0f, 0f, 0.006f), Quaternion.Euler(0f, 180f, 0f), 0.0045f, ink);
+
+            // il calendario sul muro est della cucina: luglio, tutte le domeniche cerchiate di rosso
+            var cal = Group("Calendario (le domeniche segnate)", g);
+            cal.position = new Vector3(xi1 - 0.005f, F0 + 1.55f, 3.25f);
+            cal.rotation = Quaternion.Euler(0f, 90f, 0f);
+            NoCol(Box("Foglio", cal, new Vector3(-0.18f, -0.25f, -0.004f), new Vector3(0.18f, 0.25f, 0f), paper));
+            Writing(cal, "LUGLIO", new Vector3(0f, 0.2f, -0.006f), Quaternion.identity, 0.006f, ink);
+            for (int w = 0; w < 5; w++)
+                for (int d = 0; d < 7; d++)
+                {
+                    Vector3 c = new Vector3(-0.15f + d * 0.05f, 0.1f - w * 0.07f, -0.006f);
+                    NoCol(Box("Giorno", cal, c - new Vector3(0.016f, 0.02f, 0f), c + new Vector3(0.016f, 0.02f, 0.001f), d == 6 ? red : news));
+                }
+
+            // la lettera della banca e il giornale sul tavolino del salotto
+            var letter = Group("Lettera della banca", g);
+            letter.position = new Vector3(10.78f, F0 + 0.452f, 5.55f);
+            letter.rotation = Quaternion.Euler(0f, 100f, 0f);
+            NoCol(Box("Foglio", letter, new Vector3(-0.1f, 0f, -0.14f), new Vector3(0.1f, 0.003f, 0.14f), paper));
+            Writing(letter, "BANCA AGRICOLA\nCONTEA\n\nULTIMO AVVISO\nipoteca fattoria", new Vector3(0f, 0.005f, 0f), Quaternion.Euler(90f, 0f, 0f), 0.004f, ink);
+            var paperG = Group("Giornale (Chicago)", g);
+            paperG.position = new Vector3(11.05f, F0 + 0.455f, 6.12f);
+            paperG.rotation = Quaternion.Euler(0f, 75f, 0f);
+            NoCol(Box("Giornale", paperG, new Vector3(-0.17f, 0f, -0.23f), new Vector3(0.17f, 0.006f, 0.23f), news));
+            Writing(paperG, "CHICAGO:\nINTERROTTE LE\nCOMUNICAZIONI", new Vector3(0f, 0.008f, 0.08f), Quaternion.Euler(90f, 0f, 0f), 0.006f, ink);
+
+            // la foto di famiglia accanto al telefono: il papà è stato ritagliato via (resta il buco bianco)
+            var ph = Group("Foto di famiglia (ritagliata)", g);
+            ph.position = new Vector3(StairX1 + IT + 0.2f, F0 + 0.8f, 3.45f);
+            ph.rotation = Quaternion.Euler(-10f, -90f, 0f);
+            NoCol(Box("Cornice", ph, new Vector3(-0.1f, 0f, -0.01f), new Vector3(0.1f, 0.15f, 0.01f), frame));
+            NoCol(Box("Foto", ph, new Vector3(-0.085f, 0.015f, -0.012f), new Vector3(0.085f, 0.135f, -0.01f), photo));
+            NoCol(Box("La mamma", ph, new Vector3(-0.06f, 0.025f, -0.014f), new Vector3(-0.025f, 0.11f, -0.012f), Flat("Foto (la mamma)", "#c89a8a")));
+            NoCol(Box("Il figliolo", ph, new Vector3(-0.015f, 0.025f, -0.014f), new Vector3(0.01f, 0.08f, -0.012f), Flat("Foto (il figliolo)", "#5a7aa8")));
+            NoCol(Box("Ritagliato via", ph, new Vector3(0.02f, 0.02f, -0.015f), new Vector3(0.07f, 0.125f, -0.013f), paper));
+
+            // le pillole della mamma sul mobiletto del bagno
+            var pills = Group("Pillole della mamma", g);
+            pills.position = new Vector3(BathX - IT * 0.5f - 0.2f, F0 + 0.8f, 2.5f);
+            NoCol(Box("Flacone", pills, new Vector3(-0.025f, 0f, -0.025f), new Vector3(0.025f, 0.09f, 0.025f), orange));
+            NoCol(Box("Tappo", pills, new Vector3(-0.027f, 0.09f, -0.027f), new Vector3(0.027f, 0.11f, 0.027f), paper));
+            NoCol(Box("Pillola", pills, new Vector3(0.05f, 0f, 0.02f), new Vector3(0.062f, 0.008f, 0.032f), paper));
+        }
+
+        /// <summary>
+        /// Il mobile della cucina (una credenza contro il piede del muro divisore) col cassetto aperto: dentro si vede il
+        /// revolver di Giustino. Non si può prendere; lo prende il papà nella storia. Torna il revolver (il perno è
+        /// sull'impugnatura, la canna verso +Z).
+        /// </summary>
+        static Transform RevolverCabinet(Transform f)
+        {
+            var g = Group("Mobile della cucina (il revolver)", f);
+            float zf = DividerZ - 0.02f;                   // il fronte del piede del muro divisore (lato cucina)
+            Box("Credenza", g, new Vector3(7.45f, F0, zf - 0.45f), new Vector3(8.55f, F0 + 0.85f, zf), wood);
+            Box("Piano", g, new Vector3(7.42f, F0 + 0.85f, zf - 0.48f), new Vector3(8.58f, F0 + 0.89f, zf), woodDark);
+            Box("Anta", g, new Vector3(7.5f, F0 + 0.08f, zf - 0.47f), new Vector3(7.98f, F0 + 0.58f, zf - 0.45f), woodDark);
+            Box("Anta", g, new Vector3(8.02f, F0 + 0.08f, zf - 0.47f), new Vector3(8.5f, F0 + 0.58f, zf - 0.45f), woodDark);
+            // il cassetto aperto (sporge di 20 cm)
+            Box("Cassetto (fondo)", g, new Vector3(7.6f, F0 + 0.62f, zf - 0.62f), new Vector3(8.4f, F0 + 0.635f, zf - 0.47f), wood);
+            Box("Cassetto (fronte)", g, new Vector3(7.58f, F0 + 0.62f, zf - 0.66f), new Vector3(8.42f, F0 + 0.79f, zf - 0.62f), woodDark);
+            Box("Cassetto (lato)", g, new Vector3(7.6f, F0 + 0.62f, zf - 0.62f), new Vector3(7.62f, F0 + 0.76f, zf - 0.47f), wood);
+            Box("Cassetto (lato)", g, new Vector3(8.38f, F0 + 0.62f, zf - 0.62f), new Vector3(8.4f, F0 + 0.76f, zf - 0.47f), wood);
+            NoCol(Box("Pomello", g, new Vector3(7.97f, F0 + 0.69f, zf - 0.69f), new Vector3(8.03f, F0 + 0.72f, zf - 0.66f), Flat("Ottone", "#c9a24a", 0.6f)));
+
+            var gun = Group("Revolver", g);
+            gun.position = new Vector3(7.95f, F0 + 0.66f, zf - 0.56f);
+            gun.rotation = Quaternion.Euler(0f, 80f, 90f);  // sdraiato nel cassetto
+            Material steel = Flat("Acciaio brunito", "#2a2c30", 0.6f), grip = Flat("Calcio di legno", "#5a3a22", 0.3f);
+            NoCol(Box("Calcio", gun, new Vector3(-0.016f, -0.1f, -0.04f), new Vector3(0.016f, 0f, 0f), grip));
+            NoCol(Box("Telaio", gun, new Vector3(-0.015f, -0.01f, -0.03f), new Vector3(0.015f, 0.035f, 0.07f), steel));
+            NoCol(Box("Tamburo", gun, new Vector3(-0.022f, 0f, 0.015f), new Vector3(0.022f, 0.04f, 0.06f), steel));
+            NoCol(Box("Canna", gun, new Vector3(-0.008f, 0.018f, 0.07f), new Vector3(0.008f, 0.034f, 0.2f), steel));
+            NoCol(Box("Grilletto", gun, new Vector3(-0.004f, -0.04f, 0.005f), new Vector3(0.004f, -0.01f, 0.012f), steel));
+            return gun;
         }
     }
 }

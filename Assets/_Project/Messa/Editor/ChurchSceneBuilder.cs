@@ -218,7 +218,7 @@ namespace FantaLandia.Messa.EditorTools
         }
 
         /// <summary>Materiale per le particelle (URP Particles/Unlit, trasparente, col colore delle particelle).</summary>
-        static Material ParticleMat(string name, Texture tex)
+        internal static Material ParticleMat(string name, Texture tex)
         {
             Shader sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
             EditorAssetUtil.EnsureFolder(EditorAssetUtil.MaterialFolder);

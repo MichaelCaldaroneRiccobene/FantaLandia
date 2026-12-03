@@ -1,0 +1,225 @@
+#####################################################################
+#   DIALOGHI — CAPITOLO 2: CASA
+#####################################################################
+#
+# Si scrive come il file del capitolo 1 (lì in cima c'è la spiegazione
+# completa). In breve:
+#   CHIAVE:    il nome che usa il gioco. NON CAMBIARLA.
+#   TIPO:      Principale (sottotitoli in basso), Secondario (sopra la
+#              testa di chi parla), Varianti (una a caso), Testi (scritte).
+#   DIALOGO:   una battuta per riga:   Nome → Chi guarda: testo
+#   TESTI:     una scritta per riga:   nome = testo
+#
+# I NOMI DA USARE
+#   il figliolo   = il protagonista (il giocatore)
+#   Marilù        = la mamma
+#   Giustino      = il papà
+#   Jeff          = l'amico della mamma, della chiesa
+#
+# LA MAMMA NON NOMINA MAI IL MOSTRO: solo allusioni.
+#
+#####################################################################
+
+
+=====================================================================
+L'ARRIVO E I GENITORI
+=====================================================================
+
+--- Il papà saluta il figliolo ---
+CHIAVE: cap2.papa_saluta
+TIPO: Principale
+SONO: Giustino, il figliolo
+CONTESTO: Appena scesi dalla macchina. Il papà gli viene incontro, sorride e gli scompiglia i capelli.
+DIALOGO:
+Giustino → il figliolo: Ehi, campione!
+
+--- Il papà accarezza Leone ---
+CHIAVE: cap2.papa_cane
+TIPO: Secondario
+SONO: Giustino
+CONTESTO: Subito dopo, il cane gli corre incontro e lui lo accarezza.
+DIALOGO:
+Giustino: E tu, Leone? Hai fatto la guardia?
+
+--- La mamma manda il figliolo a giocare ---
+CHIAVE: cap2.mamma_gioca
+TIPO: Principale
+SONO: Marilù, il figliolo
+CONTESTO: Davanti al portone. Il papà la guarda a braccia conserte, severo.
+DIALOGO:
+Marilù → il figliolo: Gioca pure con il cane, io devo andare a parlare con papà di sopra.
+
+--- Litigano mentre entrano ---
+CHIAVE: cap2.litigio
+TIPO: Secondario
+SONO: Giustino, Marilù
+CONTESTO: Entrano in casa e salgono; si sente appena, poi la porta si chiude. Da lì in poi da sopra arrivano solo borbottii (suoni, non parole).
+DIALOGO:
+Giustino → Marilù: Ancora quella chiesa, Marilù?
+Marilù → Giustino: Non qui. Di sopra.
+Giustino → Marilù: Ogni domenica la stessa storia.
+
+
+=====================================================================
+IL GIOCO CON LEONE
+=====================================================================
+
+--- La palla oltre il recinto ---
+CHIAVE: cap2.palla_persa
+TIPO: Principale
+SONO: il figliolo
+CONTESTO: La palla è finita oltre la recinzione; Leone abbaia e se ne torna in cuccia.
+DIALOGO:
+il figliolo: Uffa... Vado a guardare i cartoni.
+
+--- Arrivano i nuvoloni ---
+CHIAVE: cap2.nuvoloni
+TIPO: Principale
+SONO: il figliolo
+CONTESTO: Si continua a giocare; il cielo si chiude, un tuono lontano.
+DIALOGO:
+il figliolo: Che nuvoloni... Meglio tornare dentro prima che piova.
+
+
+=====================================================================
+JEFF ALLA PORTA
+=====================================================================
+
+--- Jeff bussa ---
+CHIAVE: cap2.jeff_bussa
+TIPO: Principale
+SONO: Jeff
+CONTESTO: Dopo un minuto e mezzo in casa: frenata, cancello, tuoni, pioggia leggera. Jeff bussa violentemente al portone.
+DIALOGO:
+Jeff: Marilù! Marilù, apri!
+
+--- Se apre il figliolo ---
+CHIAVE: cap2.jeff_figliolo
+TIPO: Principale
+SONO: Jeff, il figliolo
+CONTESTO: Il figliolo ha aperto il portone.
+DIALOGO:
+Jeff → il figliolo: Figliolo! Dov'è tua mamma?
+
+--- Il papà scende (ha aperto il figliolo) ---
+CHIAVE: cap2.papa_scende_figliolo
+TIPO: Principale
+SONO: Giustino, Jeff
+CONTESTO: Il papà esce dalla camera e scende le scale.
+DIALOGO:
+Giustino → Jeff: Jeff? Che ci fai qui?
+Jeff → Giustino: Dov'è Marilù? Devo parlarle, subito.
+
+--- Il papà apre (il figliolo è rimasto sul divano) ---
+CHIAVE: cap2.papa_apre
+TIPO: Principale
+SONO: Giustino, Jeff
+CONTESTO: Nessuno apre: scende il papà e apre lui.
+DIALOGO:
+Giustino → Jeff: Che diavolo succede, Jeff?
+Jeff → Giustino: Dov'è Marilù? Devo parlarle, subito.
+
+--- La mamma scende ---
+CHIAVE: cap2.mamma_scende
+TIPO: Principale
+SONO: Marilù, Jeff, Giustino
+CONTESTO: La mamma scende le scale. Poi torna di sopra a preparare la roba.
+DIALOGO:
+Marilù → Jeff: Che succede?
+Jeff → Marilù: Sta succedendo. A Chicago è successo. Dobbiamo andare, abbiamo poche ore di vantaggio.
+Giustino → Jeff: Che cosa?
+Marilù → Giustino: Dobbiamo andare nel bunker. È il momento. Il pastore l'aveva detto.
+Marilù → Giustino: Vado a preparare la roba per me e per il figliolo. Se vuoi venire anche tu, puoi farlo.
+
+
+=====================================================================
+IL PAPÀ E JEFF
+=====================================================================
+
+--- Il papà prova a ragionare ---
+CHIAVE: cap2.ragionare
+TIPO: Principale
+SONO: Giustino, Jeff
+CONTESTO: Jeff aspetta sulla porta e guarda l'orologio. Il papà parla con calma, poi capisce che non si può ragionare: la voce gli si alza, smette di guardarlo negli occhi.
+DIALOGO:
+Giustino → Jeff: Senti, Jeff. È una domenica qualunque.
+Jeff → Giustino: Lo capirai.
+Giustino → Jeff: A Chicago non è successo niente. Il vostro pastore vi sta prendendo in giro.
+Jeff → Giustino: Non c'è tempo.
+Giustino → Jeff: Lascia in pace la mia famiglia. Vattene da casa mia.
+Jeff → Giustino: Lei ha scelto.
+
+--- La pistola ---
+CHIAVE: cap2.pistola
+TIPO: Principale
+SONO: Giustino, Jeff
+CONTESTO: Il papà ha preso il revolver dal mobile della cucina e lo punta contro Jeff.
+DIALOGO:
+Giustino → Jeff: Ho detto vattene! Mio figlio non lo porti da nessuna parte!
+Jeff → Giustino: Giustino. Metti giù quella pistola.
+
+--- La mamma sente le urla ---
+CHIAVE: cap2.mamma_urla
+TIPO: Principale
+SONO: Marilù, Giustino, il figliolo
+CONTESTO: La mamma scende di corsa. Subito dopo l'ultima battuta, i tre colpi (uno a Jeff, due alla mamma).
+DIALOGO:
+Marilù → Giustino: Giustino! Cosa fai?!
+Marilù → Giustino: Metti giù quella pistola! Dobbiamo andare, adesso!
+Giustino → Marilù: Tu non vai da nessuna parte!
+Marilù → il figliolo: Figliolo, vieni qui!
+
+--- La fine ---
+CHIAVE: cap2.fine
+TIPO: Principale
+SONO: Giustino, il figliolo
+CONTESTO: Il figliolo è paralizzato. Il papà va da lui e lo prende. Poi nero, portiere, la macchina parte.
+DIALOGO:
+Giustino → il figliolo: Adesso ce ne andiamo via.
+
+
+=====================================================================
+SCRITTE A SCHERMO
+=====================================================================
+
+--- Aiuti a schermo ---
+CHIAVE: cap2.aiuti
+TIPO: Testi
+CONTESTO: Il foglietto in alto a sinistra con il consiglio su cosa fare.
+TESTI:
+titolo = Casa
+palla = Prendi la palla dalla bocca di Leone  ([interagisci])
+lancia = Lanciala dove guardi  ([interagisci])
+entra = Entra in casa
+divano = Siediti sul divano a guardare i cartoni  ([interagisci])
+
+--- Obiettivi del quaderno ---
+CHIAVE: cap2.obiettivi
+TIPO: Testi
+CONTESTO: Il "da fare" scritto sul quaderno di pausa (Esc).
+TESTI:
+gioca = Gioca con Leone
+entra = Entra in casa
+cartoni = Guarda i cartoni sul divano, o gira per casa
+porta = Qualcuno bussa alla porta
+
+--- Scritte sulle porte ---
+CHIAVE: cap2.testi
+TIPO: Testi
+CONTESTO: Quello che compare se provi ad aprire una porta chiusa.
+TESTI:
+# mentre giochi col cane
+gioca_fuori = La mamma ha detto di giocare fuori
+# una volta entrato in casa
+resta_dentro = Meglio restare in casa
+# il cancelletto delle scale
+cancelletto = Il cancelletto è chiuso
+
+--- Titoli ---
+CHIAVE: cap2.titoli
+TIPO: Testi
+CONTESTO: Le scritte grandi: all'inizio sul nero e alla fine del capitolo.
+TESTI:
+capitolo = CAPITOLO 2
+sottotitolo = Casa
+fine = Fine del capitolo 2

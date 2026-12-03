@@ -23,6 +23,7 @@ namespace FantaLandia.Messa.EditorTools
                 ["figliolo"] = Build(Figliolo()),
                 ["marilu"] = Build(Marilu()),
                 ["jeff"] = Build(Jeff()),
+                ["giustino"] = Build(Giustino()),
                 ["earl"] = Build(Earl()),
                 ["peggy"] = Build(Peggy()),
                 ["pastore"] = Build(Pastore()),
@@ -92,6 +93,26 @@ namespace FantaLandia.Messa.EditorTools
                 top = Top.Flannel, topColor = C("#c89a8a"), topColor2 = C("#f0e6d6"),
                 bottom = Bottom.Jeans, bottomColor = C("#4a5a76"),
                 shoes = Shoes.HighTops, shoeColor = C("#6a4428"), shoeColor2 = C("#4a2c18"),
+            };
+            return s;
+        }
+
+        /// <summary>
+        /// Giustino, il papà: contadino robusto, barba corta, camicia di flanella rossa e nera, jeans da lavoro, scarponi,
+        /// cappellino da trattore. Alto e un po' di pancia.
+        /// </summary>
+        public static Shape Giustino()
+        {
+            Shape s = Tall(Male(), 1.07f);
+            s.id = "Messa_Giustino"; s.displayName = "Giustino";
+            s.skin = C("#c8916c"); s.hair = C("#4a3220"); s.pupil = C("#4a5a3a");
+            s.hairStyle = HairStyle.Short; s.beard = BeardStyle.Stubble; s.belly = 0.4f;
+            s.outfit = new Outfit
+            {
+                top = Top.Flannel, topColor = C("#8a2a22"), topColor2 = C("#1e1a18"),
+                bottom = Bottom.Jeans, bottomColor = C("#34465e"),
+                shoes = Shoes.HighTops, shoeColor = C("#5a3a1e"), shoeColor2 = C("#3a2412"),
+                hat = Hat.Cap, hatColor = C("#3a5a2a"),
             };
             return s;
         }
