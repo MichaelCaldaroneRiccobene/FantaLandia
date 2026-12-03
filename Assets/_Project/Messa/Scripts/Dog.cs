@@ -1,4 +1,5 @@
 using FantaLandia.Horror.Audio;
+using FantaLandia.Horror.World;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -12,7 +13,7 @@ namespace FantaLandia.Messa
     /// </summary>
     public class Dog : MonoBehaviour
     {
-        public enum Mode { Idle, Fetch, Return, Offer, FenceBark, Kennel, Lying, GoTo }
+        public enum Mode { Idle, Fetch, Return, Offer, FenceBark, Kennel, Lying, GoTo, BarkAt }
 
         [Header("Pezzi (li collega il generatore)")]
         public Transform body;          // tutto il corpo (si abbassa, si inclina, si siede)
@@ -92,6 +93,11 @@ namespace FantaLandia.Messa
         /// <summary>Va a prendere la palla dov'è (anche se nessuno l'ha lanciata) e la porta al bambino.</summary>
         public void FetchBall() { State = Mode.Fetch; }
 
+        /// <summary>Corre in un punto e abbaia senza smettere verso 'target' (la porta, dopo gli spari).</summary>
+        public void BarkAt(Vector3 standPoint, Vector3 target) { goTo = standPoint; barkTarget = target; playing = false; State = Mode.BarkAt; }
+        Vector3 barkTarget;
+        float stepDist;
+
         public void BallTaken()
         {
             State = Mode.Idle;
@@ -117,6 +123,7 @@ namespace FantaLandia.Messa
             }
             Think();
             Animate(agent.velocity.magnitude);
+            Kick(agent.velocity.magnitude);
         }
 
         void Think()
@@ -217,6 +224,17 @@ namespace FantaLandia.Messa
                     wag = 0.15f;
                     break;
 
+                case Mode.BarkAt:
+                    Move(goTo, runSpeed);
+                    if (Flat(me, goTo) < 0.6f)
+                    {
+                        Stop();
+                        Face(barkTarget);
+                        if (Time.time > nextBark) { Bark(1f); nextBark = Time.time + Random.Range(0.55f, 1.2f); }
+                    }
+                    wag = 0.2f;
+                    break;
+
                 case Mode.GoTo:
                     Move(goTo, walkSpeed * 1.5f);
                     if (Flat(me, goTo) < 0.4f) { Stop(); Face(kid); }
@@ -250,6 +268,25 @@ namespace FantaLandia.Messa
             Vector3 d = p - transform.position; d.y = 0f;
             if (d.sqrMagnitude < 0.01f) return;
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 240f * Time.deltaTime);
+        }
+
+        /// <summary>Le zampe sollevano fili d'erba (sul prato) o polvere (sulla ghiaia) mentre cammina e corre.</summary>
+        void Kick(float speed)
+        {
+            if (speed < 0.5f) return;
+            stepDist += speed * Time.deltaTime;
+            float every = Mathf.Lerp(0.45f, 0.3f, Mathf.Clamp01(speed / runSpeed));
+            if (stepDist < every) return;
+            stepDist = 0f;
+            Vector3 foot = transform.position + transform.forward * Random.Range(-0.25f, 0.25f) + transform.right * Random.Range(-0.1f, 0.1f);
+            var surf = Physics.Raycast(foot + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, 1.5f, ~(1 << 2), QueryTriggerInteraction.Ignore)
+                ? hit.collider.GetComponent<FootstepSurface>() : null;
+            float k = Mathf.Clamp01(speed / runSpeed);
+            Vector3 push = -transform.forward * (0.6f * k);
+            if (surf != null && surf.surface == Surface.Gravel)
+                MessaFx.Dust(foot + Vector3.up * 0.03f, new Color(0.6f, 0.56f, 0.5f, 0.3f), 2, 0.3f, 0.14f, 0.8f);
+            else
+                MessaFx.Bits(foot, new Color(0.35f, 0.5f, 0.2f), new Color(0.5f, 0.62f, 0.28f), 1 + Mathf.RoundToInt(2 * k), 0.9f + k, 0.35f, 0.025f, 0.8f, push);
         }
 
         // ------------------------------------------------------------------ animazione procedurale

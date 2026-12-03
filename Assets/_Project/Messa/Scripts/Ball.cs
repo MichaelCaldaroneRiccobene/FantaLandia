@@ -182,6 +182,10 @@ namespace FantaLandia.Messa
             {
                 lastBounce = Time.time;
                 HorrorAudio.PlayAt(HomeAudio.BallBounce(), transform.position, Mathf.Clamp01(c.relativeVelocity.magnitude / 8f) * 0.6f, Random.Range(0.9f, 1.15f), 15f);
+                // una nuvoletta di polvere dove tocca terra (più grande se rimbalza forte)
+                Vector3 at = c.contactCount > 0 ? c.GetContact(0).point : transform.position;
+                float k = Mathf.Clamp01(c.relativeVelocity.magnitude / 9f);
+                MessaFx.Dust(at + Vector3.up * 0.02f, new Color(0.62f, 0.58f, 0.5f, 0.35f + 0.25f * k), 3 + Mathf.RoundToInt(5 * k), 0.25f + 0.4f * k, 0.12f + 0.12f * k, 0.9f);
             }
         }
     }

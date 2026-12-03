@@ -197,7 +197,7 @@ namespace FantaLandia.Messa.EditorTools
         }
 
         /// <summary>Un puntino morbido (bianco, trasparente ai bordi) per la polvere e il polline.</summary>
-        static Texture2D SoftDot()
+        internal static Texture2D SoftDot()
         {
             string path = Folder + "/Generated/Puntino morbido.asset";
             EditorAssetUtil.EnsureFolder(Folder + "/Generated");

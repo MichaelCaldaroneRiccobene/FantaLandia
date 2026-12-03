@@ -9,6 +9,8 @@ using FantaLandia.Horror.Story;
 using FantaLandia.Horror.UI;
 using FantaLandia.Horror.World;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace FantaLandia.Messa
 {
@@ -46,7 +48,8 @@ namespace FantaLandia.Messa
         public Seat sofa;
         public Transform revolver;            // nel cassetto del mobile della cucina
         public GameObject jeffCar;            // fuori dal cancello, compare quando arriva
-        public Material bloodMaterial, rainMaterial;
+        public Material bloodMaterial, rainMaterial, splashMaterial;
+        public AudioClip heartbeatClip;       // registrato (Guys Night), altrimenti generato
         [Tooltip("Il dentro della casa (x0, z0, x1, z1)")]
         public Vector4 house = new Vector4(0f, 0f, 13f, 8f);
 
@@ -97,6 +100,13 @@ namespace FantaLandia.Messa
         AudioLowPassFilter rainFilter;
         float doorOpenSmooth;
         Light lightning;
+        // la paura del figliolo: vista offuscata, battito, visuale che trema agli spari
+        Volume fearVolume;
+        DepthOfField fearBlur;
+        Vignette fearVignette;
+        AudioSource heart, tension;
+        float fear, shotBlur, shake;
+        bool gunSeen;
         ParticleSystem rainFx;
         float inside, fade = 1f, titleAlpha, storm, rainLevel;
         bool mumbling, paralyzed, kidOpened, knocking;
@@ -148,6 +158,7 @@ namespace FantaLandia.Messa
             storm = 0.12f;      // già qualche nuvola in più: il temporale si prepara
             ApplySky();
 
+            MakeFearEffects();
             if (leone != null) { leone.player = player; leone.ball = ball; leone.playing = false; }
             if (ball != null) { ball.dog = leone; ball.canTake = false; }
             if (tv != null) tv.SetChannel(TvChannel.Off);
@@ -402,6 +413,7 @@ namespace FantaLandia.Messa
             HorrorAudio.PlayAt(ProceduralAudio.PickUp(), revolver.position, 0.7f, 0.8f);
             revolver.SetParent(null, true);
             gunHand = dg != null ? dg.RightHand : null;
+            StartCoroutine(TensionMusic());
             if (gunDrawer != null) gunDrawer.SetOpen(false);
             yield return Actor(giustino).WalkTo(dadAim.position, Gait.Jog, 12f);
             yield return Actor(giustino).FaceTowards(jeff.transform.position, 0.3f);
@@ -434,6 +446,9 @@ namespace FantaLandia.Messa
             Shoot(marilu, 2);
             yield return new WaitForSeconds(0.8f);
             HoldLookPlayer(giustino);                        // ora guarda il figliolo
+            // Leone, fuori, si mette ad abbaiare contro la porta
+            if (leone != null && doorOutside != null)
+                leone.BarkAt(doorOutside.position + Vector3.back * 0.9f + Vector3.right * 0.4f, frontDoor.transform.position + Vector3.up * 0.6f);
             gunAim = null;
             var dg2 = Gest(giustino);
             if (dg2 != null) dg2.AimAt(null);
@@ -806,43 +821,177 @@ namespace FantaLandia.Messa
             }
         }
 
+        /// <summary>
+        /// La pioggia attorno al figliolo: uno strato vicino fitto (gocce sottili e allungate, un po' inclinate dal vento)
+        /// che a terra fa gli spruzzi, e uno strato lontano più rado che riempie la vista fino al grano.
+        /// </summary>
         void MakeRain()
         {
             if (rainFx != null || rainMaterial == null) return;
             var go = new GameObject("Pioggia");
             go.transform.SetParent(transform, false);
-            rainFx = go.AddComponent<ParticleSystem>();
-            rainFx.Stop();
-            var main = rainFx.main;
+            rainFx = RainLayer(go.transform, "Pioggia vicina", 26f, 1600f, true);
+            RainLayer(go.transform, "Pioggia lontana", 80f, 2200f, false);
+            rainFx.Play(true);
+        }
+
+        ParticleSystem RainLayer(Transform parent, string name, float size, float rate, bool splashes)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop();
+            var main = ps.main;
             main.loop = true;
-            main.startLifetime = 1.1f;
+            main.startLifetime = 1.3f;
             main.startSpeed = 0f;
             main.startSize3D = true;
-            main.startSizeX = 0.012f; main.startSizeY = 0.35f; main.startSizeZ = 0.012f;
-            main.startColor = new Color(0.75f, 0.8f, 0.88f, 0.35f);
-            main.maxParticles = 2500;
+            main.startSizeX = new ParticleSystem.MinMaxCurve(0.008f, 0.016f);
+            main.startSizeY = new ParticleSystem.MinMaxCurve(0.3f, 0.6f);
+            main.startSizeZ = 0.01f;
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.72f, 0.77f, 0.85f, 0.18f), new Color(0.8f, 0.84f, 0.9f, 0.34f));
+            main.maxParticles = 4000;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
-            var vel = rainFx.velocityOverLifetime;
+            var vel = ps.velocityOverLifetime;
             vel.enabled = true;
             vel.space = ParticleSystemSimulationSpace.World;
-            vel.x = new ParticleSystem.MinMaxCurve(-1f);
-            vel.y = new ParticleSystem.MinMaxCurve(-11f);
-            vel.z = new ParticleSystem.MinMaxCurve(0.5f);
-            var em = rainFx.emission;
-            em.rateOverTime = 1200f;
-            var shape = rainFx.shape;
+            vel.x = new ParticleSystem.MinMaxCurve(-1.6f, -1.1f);       // il vento le piega un po'
+            vel.y = new ParticleSystem.MinMaxCurve(-13f, -11f);
+            vel.z = new ParticleSystem.MinMaxCurve(0.4f, 0.8f);
+            var em = ps.emission;
+            em.rateOverTime = rate;
+            var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(26f, 0.1f, 26f);
-            var col = rainFx.collision;
-            col.enabled = true;
-            col.type = ParticleSystemCollisionType.World;
-            col.lifetimeLoss = 1f;
+            shape.scale = new Vector3(size, 0.1f, size);
             var r = go.GetComponent<ParticleSystemRenderer>();
             r.renderMode = ParticleSystemRenderMode.Stretch;
-            r.velocityScale = 0.03f;
-            r.lengthScale = 1.5f;
+            r.velocityScale = 0.035f;
+            r.lengthScale = 1.2f;
             r.sharedMaterial = rainMaterial;
-            rainFx.Play();
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            if (splashes)
+            {
+                var col = ps.collision;
+                col.enabled = true;
+                col.type = ParticleSystemCollisionType.World;
+                col.quality = ParticleSystemCollisionQuality.Medium;
+                col.lifetimeLoss = 1f;
+                col.bounce = 0f;
+                // lo spruzzo: tre goccioline che saltano su e ricadono
+                var sgo = new GameObject("Spruzzi");
+                sgo.transform.SetParent(go.transform, false);
+                var sp = sgo.AddComponent<ParticleSystem>();
+                sp.Stop();
+                var sm = sp.main;
+                sm.loop = false;
+                sm.playOnAwake = false;
+                sm.startLifetime = new ParticleSystem.MinMaxCurve(0.18f, 0.32f);
+                sm.startSpeed = new ParticleSystem.MinMaxCurve(0.6f, 1.3f);
+                sm.startSize = new ParticleSystem.MinMaxCurve(0.02f, 0.045f);
+                sm.startColor = new Color(0.82f, 0.86f, 0.92f, 0.45f);
+                sm.gravityModifier = 1.2f;
+                sm.simulationSpace = ParticleSystemSimulationSpace.World;
+                sm.maxParticles = 3000;
+                var sem = sp.emission;
+                sem.rateOverTime = 0f;
+                sem.SetBursts(new[] { new ParticleSystem.Burst(0f, 2, 4) });
+                var ssh = sp.shape;
+                ssh.shapeType = ParticleSystemShapeType.Hemisphere;
+                ssh.radius = 0.03f;
+                ssh.rotation = new Vector3(-90f, 0f, 0f);
+                var sr = sgo.GetComponent<ParticleSystemRenderer>();
+                sr.sharedMaterial = splashMaterial != null ? splashMaterial : rainMaterial;
+                sr.shadowCastingMode = ShadowCastingMode.Off;
+                var sub = ps.subEmitters;
+                sub.enabled = true;
+                sub.AddSubEmitter(sp, ParticleSystemSubEmitterType.Collision, ParticleSystemSubEmitterProperties.InheritNothing);
+            }
+            return ps;
+        }
+
+        // ------------------------------------------------------------------ la paura
+
+        void MakeFearEffects()
+        {
+            var go = new GameObject("La paura del figliolo (post-processing)");
+            go.transform.SetParent(transform, false);
+            fearVolume = go.AddComponent<Volume>();
+            fearVolume.isGlobal = true;
+            fearVolume.priority = 40f;
+            fearVolume.weight = 0f;
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            fearVolume.sharedProfile = profile;
+            fearBlur = profile.Add<DepthOfField>(true);
+            fearBlur.mode.Override(DepthOfFieldMode.Gaussian);
+            fearBlur.gaussianStart.Override(0.4f);
+            fearBlur.gaussianEnd.Override(4f);
+            fearBlur.gaussianMaxRadius.Override(1.2f);
+            fearVignette = profile.Add<Vignette>(true);
+            fearVignette.color.Override(Color.black);
+            fearVignette.intensity.Override(0.4f);
+            fearVignette.smoothness.Override(0.9f);
+            heart = HorrorAudio.CreateLoop(transform, heartbeatClip != null ? heartbeatClip : ProceduralAudio.Heartbeat(), 0f, false);
+        }
+
+        /// <summary>
+        /// La musica quando il papà prende il revolver: parte bassissima e cresce (volume e tensione) fino allo sparo,
+        /// dove si interrompe di colpo (lo fa Shoot).
+        /// </summary>
+        IEnumerator TensionMusic()
+        {
+            tension = HorrorAudio.CreateLoop(transform, HomeAudio.Tension(), 0f, false);
+            tension.loop = false;
+            tension.Play();
+            float t = 0f;
+            while (tension != null && tension.isPlaying)
+            {
+                t += Time.deltaTime;
+                tension.volume = Mathf.Lerp(0.04f, 0.85f, Mathf.Clamp01(t / 35f)) * GameSettings.Music;
+                yield return null;
+            }
+        }
+
+        /// <summary>
+        /// Ogni fotogramma: se il figliolo vede la pistola in mano al papà la paura sale (il cuore batte più forte e più
+        /// veloce, la vista si offusca un po'); agli spari la vista si offusca a metà e la visuale trema.
+        /// </summary>
+        void UpdateFear()
+        {
+            if (fpc == null || fpc.cam == null) return;
+            Transform cam = fpc.cam.transform;
+            if (gunHand != null && revolver != null)
+            {
+                Vector3 to = revolver.position - cam.position;
+                bool seen = to.magnitude < 14f && Vector3.Dot(cam.forward, to.normalized) > 0.75f &&
+                            !Physics.Linecast(cam.position, revolver.position, ~((1 << 2) | (1 << 6) | (1 << 7)), QueryTriggerInteraction.Ignore);
+                if (seen) gunSeen = true;
+                if (gunSeen) fear = Mathf.MoveTowards(fear, 1f, Time.deltaTime / 14f);
+            }
+            shotBlur = Mathf.MoveTowards(shotBlur, 0.5f, Time.deltaTime * 0.25f) * (shotBlur > 0f ? 1f : 0f);
+            shake = Mathf.MoveTowards(shake, 0f, Time.deltaTime * 2.5f);
+            float blur = Mathf.Max(0.35f * fear, shotBlur > 0f ? Mathf.Max(0.5f, shotBlur) : 0f);
+            if (fearVolume != null)
+            {
+                fearVolume.weight = blur;
+                fearBlur.gaussianMaxRadius.value = 0.6f + 1.2f * blur;
+                float beat = heart != null && heart.isPlaying && heart.clip != null ? Mathf.Exp(-(heart.time % heart.clip.length) * 7f) : 0f;
+                fearVignette.intensity.value = 0.3f + 0.15f * fear + 0.06f * beat * fear;
+            }
+            if (heart != null)
+            {
+                float f = Mathf.Max(fear, paralyzed ? 1f : 0f);
+                heart.volume = (f > 0.01f ? 0.15f + 0.65f * f : 0f) * GameSettings.Effects;
+                heart.pitch = 1f + 0.55f * f;
+                if (f > 0.01f && !heart.isPlaying) heart.Play();
+            }
+        }
+
+        void Shake()
+        {
+            if (shake <= 0.001f || fpc == null || fpc.cam == null) return;
+            float k = shake * shake;
+            float t = Time.time * 38f;
+            fpc.cam.transform.localRotation *= Quaternion.Euler((Mathf.PerlinNoise(t, 0.3f) - 0.5f) * 9f * k, (Mathf.PerlinNoise(0.7f, t) - 0.5f) * 9f * k, (Mathf.PerlinNoise(t, t) - 0.5f) * 5f * k);
         }
 
         // ------------------------------------------------------------------ la pistola
@@ -866,14 +1015,23 @@ namespace FantaLandia.Messa
             flash.range = 7f;
             flash.intensity = 6f;
             Destroy(flash.gameObject, 0.06f);
-            MessaFx.Dust(tip, new Color(0.8f, 0.8f, 0.8f, 0.4f), 6, 0.4f, 0.12f, 1.2f);
+            MessaFx.Dust(tip, new Color(0.8f, 0.8f, 0.8f, 0.4f), 8, 0.5f, 0.14f, 1.4f);
+            // le scintille dalla canna
+            Vector3 fwd = revolver != null ? revolver.forward : giustino.transform.forward;
+            MessaFx.Bits(tip, new Color(1f, 0.85f, 0.4f), new Color(1f, 0.45f, 0.1f), 14, 0.6f, 0.9f, 0.018f, 0.35f, fwd * 5f);
             Vector3 chest = target.transform.position + Vector3.up * 1.25f;
             Vector3 away = (target.transform.position - giustino.transform.position); away.y = 0f; away.Normalize();
             if (bloodMaterial != null)
             {
-                BloodFx.Spray(bloodMaterial, chest, away + Vector3.up * 0.2f, 35, 2.5f, 50f);
-                BloodFx.Spray(bloodMaterial, chest, Vector3.down, 12, 1.2f, 60f, 1.2f);
+                // schizzi potenti: dietro la vittima (sul muro e sulla porta), in avanti, in alto, e giù a terra
+                BloodFx.Spray(bloodMaterial, chest, away + Vector3.up * 0.15f, 70, 4.5f, 40f, 1.2f);
+                BloodFx.Spray(bloodMaterial, chest, away + Vector3.up * 0.6f, 35, 3f, 70f);
+                BloodFx.Spray(bloodMaterial, chest, -away + Vector3.up * 0.3f, 15, 1.5f, 60f);
+                BloodFx.Spray(bloodMaterial, chest, Vector3.down, 25, 1.4f, 70f, 1.4f);
             }
+            if (tension != null && tension.isPlaying) tension.Stop();     // la musica si interrompe di colpo
+            shotBlur = 1f;
+            shake = 1f;
             if (shot == 1) StartCoroutine(Fall(target, away));
         }
 
@@ -914,6 +1072,7 @@ namespace FantaLandia.Messa
 
         void LateUpdate()
         {
+            Shake();
             // il revolver nella mano del papà (puntato, se sta mirando)
             if (gunHand != null && revolver != null)
             {
@@ -956,7 +1115,8 @@ namespace FantaLandia.Messa
                 if (rainFilter == null) rainFilter = rain.gameObject.AddComponent<AudioLowPassFilter>();
                 rainFilter.cutoffFrequency = Mathf.Lerp(900f, 22000f, through * through);
             }
-            if (rainFx != null) rainFx.transform.position = player.position + Vector3.up * 9f;
+            if (rainFx != null) rainFx.transform.parent.position = player.position + Vector3.up * 11f;
+            UpdateFear();
         }
 
         // ------------------------------------------------------------------ battute

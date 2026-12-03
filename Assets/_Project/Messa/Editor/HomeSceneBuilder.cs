@@ -112,6 +112,12 @@ namespace FantaLandia.Messa.EditorTools
             Transform points = Group("Punti della regia", world);
 
             MessaSky.Clouds(world);
+            // le particelle (polvere, fili d'erba, scintille): le stesse del capitolo 1
+            var fx = new GameObject("Effetti a particelle").AddComponent<MessaFx>();
+            fx.transform.SetParent(world, false);
+            fx.softMaterial = ChurchSceneBuilder.ParticleMat("Messa Particella morbida", ChurchSceneBuilder.SoftDot());
+            fx.bitMaterial = ChurchSceneBuilder.ParticleMat("Messa Particella quadrata", Texture2D.whiteTexture);
+            fx.churchInside = new Bounds(new Vector3(0f, -500f, 0f), Vector3.one);   // qui non c'è la chiesa
             HorrorVisuals.Dust(world, "casa", new Bounds(new Vector3(6.5f, F0 + 1.4f, 4f), new Vector3(12.4f, 2.7f, 7.4f)), 260);
             var fpc = Object.FindFirstObjectByType<FirstPersonController>();
             if (fpc != null)
@@ -138,6 +144,8 @@ namespace FantaLandia.Messa.EditorTools
             };
             dir.bloodMaterial = EditorAssetUtil.Mat("Cap2 Sangue", new Color(0.42f, 0.03f, 0.03f), 0.6f);
             dir.rainMaterial = ChurchSceneBuilder.ParticleMat("Cap2 Goccia di pioggia", Texture2D.whiteTexture);
+            dir.splashMaterial = fx.softMaterial;
+            dir.heartbeatClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Horror/Audio/Gioco/battito.ogg");
             dir.house = new Vector4(X0, Z0, X1, Z1);
             var knock = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Horror/Audio/Gioco/bussare_forte.ogg");
             dir.knockClips = knock != null ? new[] { knock } : new AudioClip[0];

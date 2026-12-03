@@ -209,6 +209,44 @@ namespace FantaLandia.Messa
             LowPass(d, 3000f);
         }, 29 + variant);
 
+        /// <summary>
+        /// La musica quando Giustino prende il revolver (circa 40 s): parte bassissima e cresce fino allo sparo. Un bordone
+        /// grave e dissonante col tremolo che accelera, un battito sordo che va sempre più veloce (da 60 a 150 al
+        /// minuto), archi acuti che entrano piano e salgono di tono. La regia la ferma di colpo al primo sparo.
+        /// </summary>
+        public static AudioClip Tension() => Build("Tensione (il revolver)", 40f, (d, r) =>
+        {
+            float total = d.Length / (float)Rate;
+            float p1 = 0f, p2 = 0f, p3 = 0f, beatPh = 0f, lp = 0f;
+            float[] strings = { 659.3f, 698.5f, 784f, 830.6f };          // mi, fa, sol, sol#: un grappolo che stride
+            float[] sp = new float[strings.Length];
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)Rate, u = t / total;
+                float grow = u * u;                                         // cresce sempre più in fretta verso la fine
+                // il bordone: due seghe gravi stonate di poco, col tremolo
+                p1 += 2f * Mathf.PI * 55f / Rate; p2 += 2f * Mathf.PI * 58.3f / Rate; p3 += 2f * Mathf.PI * 41.2f / Rate;
+                float saw = (Mathf.Repeat(p1 / Mathf.PI, 2f) - 1f) + (Mathf.Repeat(p2 / Mathf.PI, 2f) - 1f) * 0.8f + Mathf.Sin(p3) * 0.9f;
+                lp += 0.02f * (saw - lp);
+                float trem = 0.75f + 0.25f * Mathf.Sin(t * 2f * Mathf.PI * Mathf.Lerp(2f, 9f, u));
+                float drone = lp * trem * (0.25f + 0.75f * u);
+                // il battito: un colpo sordo, sempre più veloce
+                float bpm = Mathf.Lerp(60f, 150f, u);
+                beatPh += bpm / 60f / Rate;
+                float bt = Mathf.Repeat(beatPh, 1f) / (bpm / 60f);           // secondi dall'ultimo colpo
+                float kick = Mathf.Sin(2f * Mathf.PI * 52f * bt * (1f - bt * 2f)) * Mathf.Exp(-bt * 14f) * (0.3f + 0.7f * u);
+                // gli archi: entrano a metà e salgono di un tono
+                float str = 0f;
+                for (int k = 0; k < strings.Length; k++)
+                {
+                    sp[k] += 2f * Mathf.PI * strings[k] * (1f + 0.12f * u) * (1f + 0.004f * Mathf.Sin(t * 5.5f + k)) / Rate;
+                    str += Mathf.Sin(sp[k]) + 0.3f * Mathf.Sin(sp[k] * 2f);
+                }
+                str *= 0.12f * Mathf.Clamp01((u - 0.35f) / 0.5f);
+                d[i] = (drone * 0.8f + kick * 0.9f + str) * (0.15f + 0.85f * grow) + Noise(r) * 0.01f * u;
+            }
+        }, 37);
+
         /// <summary>La palla che rimbalza sull'erba o sulla ghiaia (un tonfo sordo).</summary>
         public static AudioClip BallBounce() => Build("Palla che rimbalza", 0.25f, (d, r) =>
         {
