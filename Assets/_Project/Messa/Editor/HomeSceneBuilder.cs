@@ -19,8 +19,8 @@ using static FantaLandia.Horror.EditorTools.HouseKit;
 namespace FantaLandia.Messa.EditorTools
 {
     /// <summary>
-    /// Capitolo 2 – la casa in mezzo al grano. BLOCK OUT: misure vere, volumi semplici a tinta unita (muri grigi, mobili
-    /// arancioni, vetri azzurri come negli schizzi), porte che si aprono, NavMesh, segnaposti della storia.
+    /// Capitolo 2 – la casa in mezzo al grano, dagli schizzi. Muri intonacati, parquet, tetto di coppi, i mobili voxel di
+    /// Guys Night, porte vere che si aprono, cancello e cancelletto a stecche, alberi, NavMesh, segnaposti della storia.
     ///
     /// Nord (+Z) è l'alto degli schizzi. La casa va da x 0 a 13 e da z 0 (facciata col portone) a 8 (porta sul retro),
     /// due piani. Il cortile recintato va da x -20 a 33 e da z -24 a 22; il cancello è davanti al portone (24 m), da lì una
@@ -30,7 +30,7 @@ namespace FantaLandia.Messa.EditorTools
     /// corridoio dall'ingresso alla porta secondaria; il muro divisore, il salotto (divano verso la TV, due finestre a
     /// est) e la cucina con l'isola nell'angolo davanti. Il primo piano c'è ma è vuoto: per ora non ci si sale.
     ///
-    /// Menu: FantaLandia Messa > Crea capitolo 2 (la casa, block out).
+    /// Menu: FantaLandia Messa > Crea capitolo 2 (la casa).
     /// </summary>
     public static class HomeSceneBuilder
     {
@@ -54,16 +54,17 @@ namespace FantaLandia.Messa.EditorTools
 
         // cortile
         const float YardX0 = -20f, YardX1 = 33f, YardZ0 = -24f, YardZ1 = 22f;
-        const float GateX0 = 3.4f, GateX1 = 6.2f;
+        const float GateX0 = 2.9f, GateX1 = 7.0f;          // il cancello (4.1 m), in asse col portone
+        const float DriveX0 = GateX0 - 1f, DriveX1 = GateX1 + 1f; // il vialetto di ghiaia dal cancello (6.1 m)
         // lo spiazzo di ghiaia davanti a casa (circa tre macchine di lunghezza) e la cuccia (vicino al recinto ovest)
         const float ParkX0 = -6.5f, ParkX1 = 7.5f, ParkZ0 = -9.5f, ParkZ1 = -2.2f;
         static readonly Vector3 KennelPos = new Vector3(YardX0 + 1.6f, 0.02f, 3.9f);
 
-        static Material wallOut, wallIn, floorWood, floorTile, ceiling, furniture, furnitureDark, appliance, doorMat, glassMat, roofMat,
-                        grassMat, gravelMat, dirtMat, fieldMat, fenceMat, kennelMat;
+        static Material wallOut, wallIn, floorWood, floorTile, ceiling, wood, woodDark, appliance, trim, glassMat, roofMat,
+                        grassMat, gravelMat, dirtMat, fieldMat, fenceMat, kennelMat, concrete, dark;
         static readonly List<HorrorDoor> doors = new List<HorrorDoor>();
 
-        [MenuItem("FantaLandia Messa/Crea capitolo 2 (la casa, block out)")]
+        [MenuItem("FantaLandia Messa/Crea capitolo 2 (la casa)")]
         public static void Build()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -78,7 +79,7 @@ namespace FantaLandia.Messa.EditorTools
             Fence(Group("Recinto e cancello", world));
             var house = Group("Casa", world);
             Structure(Group("Struttura", house));
-            Furniture(Group("Mobili (volumi)", house));
+            Furniture(Group("Mobili", house));
             Lights(Group("Luci", house));
             Yard(Group("Cortile", world), out Vector3 carSide);
             BuildNavMesh();
@@ -92,6 +93,7 @@ namespace FantaLandia.Messa.EditorTools
             Markers(Group("Segnaposti della storia", world));
 
             MessaSky.Clouds(world);
+            HorrorVisuals.Dust(world, "casa", new Bounds(new Vector3(6.5f, F0 + 1.4f, 4f), new Vector3(12.4f, 2.7f, 7.4f)), 260);
             var fpc = Object.FindFirstObjectByType<FirstPersonController>();
             if (fpc != null)
             {
@@ -118,10 +120,10 @@ namespace FantaLandia.Messa.EditorTools
             int at = list.FindIndex(x => x.path.EndsWith("/Messa_Capitolo1.unity"));
             list.Insert(at >= 0 ? at + 1 : list.Count, new EditorBuildSettingsScene(ScenePath, true));
             EditorBuildSettings.scenes = list.ToArray();
-            Debug.Log("[FantaLandia Messa] Capitolo 2 (block out) creato: " + ScenePath);
+            Debug.Log("[FantaLandia Messa] Capitolo 2 creato: " + ScenePath);
         }
 
-        // ------------------------------------------------------------------ materiali (tinte unite da block out)
+        // ------------------------------------------------------------------ materiali (texture "nel mondo")
 
         static Material Flat(string name, string hex, float smooth = 0.1f)
         {
@@ -129,25 +131,30 @@ namespace FantaLandia.Messa.EditorTools
             return EditorAssetUtil.Mat("Cap2 " + name, c, smooth);
         }
 
+        static Material Tex(string name, string hex, ProceduralTextures.Kind kind, float tile, float smooth = 0.1f, float bigNoise = 0.12f) =>
+            HouseKit.MT("Cap2 " + name, hex, kind, tile, smooth, bigNoise);
+
         static void Materials()
         {
-            wallOut = Flat("Muro esterno", "#b9b4ab");
-            wallIn = Flat("Muro interno", "#dcd8cf");
-            floorWood = Flat("Pavimento", "#8c7a66");
-            floorTile = Flat("Pavimento bagno", "#9fb3b8");
-            ceiling = Flat("Soffitto", "#ece9e2");
-            furniture = Flat("Mobili", "#e0963c");           // arancione come i post-it degli schizzi
-            furnitureDark = Flat("Mobili scuri", "#a86424");
-            appliance = Flat("Elettrodomestici", "#e8e8e8", 0.4f);
-            doorMat = Flat("Porte", "#5c4030");
-            glassMat = EditorAssetUtil.Glass("Cap2 Vetro", new Color(0.36f, 0.88f, 0.9f), 0.35f);
-            roofMat = Flat("Tetto", "#6b5249");
-            grassMat = Flat("Erbetta", "#6f9443");
-            gravelMat = Flat("Ghiaia", "#9d968b");
-            dirtMat = Flat("Sterrato", "#8a7356");
-            fieldMat = Flat("Terra del campo", "#a88f55");
-            fenceMat = Flat("Recinto", "#8a6f50");
-            kennelMat = Flat("Cuccia", "#e0963c");
+            wallOut = Tex("Intonaco esterno", "#d9cdb4", ProceduralTextures.Kind.Plaster, 2f, 0.05f, 0.18f);
+            wallIn = Tex("Intonaco interno", "#e8e1d2", ProceduralTextures.Kind.Plaster, 1.5f, 0.05f, 0.06f);
+            floorWood = Tex("Parquet", "#8a6544", ProceduralTextures.Kind.Boards, 1.2f, 0.3f, 0.06f);
+            floorTile = Tex("Piastrelle bagno", "#c9d6d6", ProceduralTextures.Kind.Slabs, 0.6f, 0.45f, 0.04f);
+            ceiling = Tex("Soffitto", "#f0ece3", ProceduralTextures.Kind.Plaster, 2f, 0.02f, 0.04f);
+            wood = Tex("Legno mobili", "#7a5232", ProceduralTextures.Kind.WoodGrain, 1f, 0.3f, 0.05f);
+            woodDark = Tex("Legno scuro", "#4a3220", ProceduralTextures.Kind.WoodGrain, 1f, 0.3f, 0.05f);
+            appliance = Flat("Smalto bianco", "#e8e6e0", 0.5f);
+            trim = Flat("Cornici bianche", "#efebe2", 0.25f);
+            glassMat = EditorAssetUtil.Glass("Cap2 Vetro", new Color(0.62f, 0.78f, 0.82f), 0.22f);
+            roofMat = Tex("Coppi", "#9a4f36", ProceduralTextures.Kind.Shingles, 1.2f, 0.1f, 0.15f);
+            grassMat = Tex("Prato", "#6b8c40", ProceduralTextures.Kind.Grass, 3f, 0.05f, 0.2f);
+            gravelMat = Tex("Ghiaia", "#a39b8f", ProceduralTextures.Kind.Gravel, 1.2f, 0.05f, 0.15f);
+            dirtMat = Tex("Sterrato", "#8a7356", ProceduralTextures.Kind.Gravel, 2f, 0.03f, 0.2f);
+            fieldMat = Tex("Terra del campo", "#9c8450", ProceduralTextures.Kind.Grass, 5f, 0.03f, 0.2f);
+            fenceMat = Tex("Recinto", "#8a6f50", ProceduralTextures.Kind.VerticalBoards, 1f, 0.08f, 0.1f);
+            kennelMat = Tex("Cuccia", "#a0683a", ProceduralTextures.Kind.Boards, 0.8f, 0.1f, 0.1f);
+            concrete = Tex("Cemento", "#a8a49a", ProceduralTextures.Kind.Concrete, 1.5f, 0.1f, 0.15f);
+            dark = Flat("Buio", "#1a1512");
             AssetDatabase.SaveAssets();
         }
 
@@ -158,7 +165,7 @@ namespace FantaLandia.Messa.EditorTools
             // la terra sotto il grano, il prato del cortile, la strada sterrata verso sud
             Floor("Terra del campo", g, new Vector3(-160f, -0.3f, -230f), new Vector3(170f, 0f, 160f), fieldMat, Surface.Grass);
             Floor("Prato del cortile", g, new Vector3(YardX0, 0f, YardZ0), new Vector3(YardX1, 0.02f, YardZ1), grassMat, Surface.Grass);
-            Floor("Strada sterrata", g, new Vector3(GateX0 + 0.1f, 0f, -220f), new Vector3(GateX1 - 0.1f, 0.03f, YardZ0), dirtMat, Surface.Gravel);
+            Floor("Strada sterrata", g, new Vector3(GateX0 - 0.2f, 0f, -220f), new Vector3(GateX1 + 0.2f, 0.03f, YardZ0), dirtMat, Surface.Gravel);
 
             // il grano tutto intorno (non sulla strada né nel cortile)
             const float E = 110f, gap = 0.6f;
@@ -167,8 +174,8 @@ namespace FantaLandia.Messa.EditorTools
                 new Vector4(-E, -E - 60f, YardX0 - gap, E),                       // ovest
                 new Vector4(YardX1 + gap, -E - 60f, E, E),                        // est
                 new Vector4(YardX0 - gap, YardZ1 + gap, YardX1 + gap, E),         // nord, dietro casa
-                new Vector4(YardX0 - gap, -E - 60f, GateX0 - gap, YardZ0 - gap),  // sud, a sinistra della strada
-                new Vector4(GateX1 + gap, -E - 60f, YardX1 + gap, YardZ0 - gap),  // sud, a destra della strada
+                new Vector4(YardX0 - gap, -E - 60f, GateX0 - 0.2f - gap, YardZ0 - gap),  // sud, a sinistra della strada
+                new Vector4(GateX1 + 0.2f + gap, -E - 60f, YardX1 + gap, YardZ0 - gap),  // sud, a destra della strada
             };
             var wheat = new GameObject("Grano (spighe)").AddComponent<CropField>();
             wheat.transform.SetParent(g, false);
@@ -187,7 +194,7 @@ namespace FantaLandia.Messa.EditorTools
             lawn.rects = Subtract(new Vector4(YardX0 + 0.3f, YardZ0 + 0.3f, YardX1 - 0.3f, YardZ1 - 0.3f),
                 new Vector4(X0 - 0.4f, Z0 - 1.1f, X1 + 0.4f, Z1 + 1.0f),                     // la casa con i gradini
                 new Vector4(ParkX0 - 0.2f, ParkZ0 - 0.2f, ParkX1 + 0.2f, Z0 - 1.1f),         // lo spiazzo e la ghiaia verso il portone
-                new Vector4(GateX0 - 0.2f, YardZ0, GateX1 + 0.2f, ParkZ0 - 0.2f),             // il vialetto dal cancello
+                new Vector4(DriveX0 - 0.2f, YardZ0, DriveX1 + 0.2f, ParkZ0 - 0.2f),             // il vialetto dal cancello
                 new Vector4(KennelPos.x - 0.75f, KennelPos.z - 0.85f, KennelPos.x + 1.2f, KennelPos.z + 0.85f)); // la cuccia e la ciotola
             lawn.groundY = 0.02f;
             lawn.density = 2.2f;
@@ -244,10 +251,13 @@ namespace FantaLandia.Messa.EditorTools
 
             // il cancello a due ante (si aprono come porte)
             float leaf = (GateX1 - GateX0) * 0.5f - 0.03f;
-            Box("Pilastro del cancello", g, new Vector3(GateX0 - 0.15f, 0f, YardZ0 - 0.15f), new Vector3(GateX0 + 0.05f, 1.65f, YardZ0 + 0.15f), wallOut);
-            Box("Pilastro del cancello", g, new Vector3(GateX1 - 0.05f, 0f, YardZ0 - 0.15f), new Vector3(GateX1 + 0.15f, 1.65f, YardZ0 + 0.15f), wallOut);
-            DoorLeaf(g, "Cancello (anta sinistra)", new Vector3(GateX0 + 0.07f, 0.05f, YardZ0), 0f, leaf - 0.06f, 1.4f, 0.05f, fenceMat);
-            DoorLeaf(g, "Cancello (anta destra)", new Vector3(GateX1 - 0.07f, 0.05f, YardZ0), 180f, leaf - 0.06f, 1.4f, 0.05f, fenceMat);
+            Box("Pilastro del cancello", g, new Vector3(GateX0 - 0.2f, 0f, YardZ0 - 0.2f), new Vector3(GateX0 + 0.05f, 1.65f, YardZ0 + 0.2f), wallOut);
+            Box("Pilastro del cancello", g, new Vector3(GateX1 - 0.05f, 0f, YardZ0 - 0.2f), new Vector3(GateX1 + 0.2f, 1.65f, YardZ0 + 0.2f), wallOut);
+            Box("Cappello del pilastro", g, new Vector3(GateX0 - 0.24f, 1.65f, YardZ0 - 0.24f), new Vector3(GateX0 + 0.09f, 1.72f, YardZ0 + 0.24f), concrete);
+            Box("Cappello del pilastro", g, new Vector3(GateX1 - 0.09f, 1.65f, YardZ0 - 0.24f), new Vector3(GateX1 + 0.24f, 1.72f, YardZ0 + 0.24f), concrete);
+            SlatLeaf(g, "Cancello (anta sinistra)", new Vector3(GateX0 + 0.07f, 0.06f, YardZ0), 0f, leaf - 0.06f, 1.4f, fenceMat);
+            SlatLeaf(g, "Cancello (anta destra)", new Vector3(GateX1 - 0.07f, 0.06f, YardZ0), 180f, leaf - 0.06f, 1.4f, fenceMat);
+            HouseKit.Place(VoxelFurniture.Get("Cassetta posta"), g, new Vector3(GateX1 + 0.7f, 0f, YardZ0 - 0.45f), 180f);
         }
 
         // ------------------------------------------------------------------ la casa: muri, solai, scale, tetto, porte
@@ -262,25 +272,26 @@ namespace FantaLandia.Messa.EditorTools
             float zi0 = Z0 + ET, zi1 = Z1 - ET, xi0 = X0 + ET, xi1 = X1 - ET;
 
             // fondamenta e pavimenti
-            Box("Fondamenta", s, new Vector3(X0, -0.3f, Z0), new Vector3(X1, F0 - 0.02f, Z1), wallOut);
+            Box("Fondamenta", s, new Vector3(X0, -0.3f, Z0), new Vector3(X1, F0 - 0.02f, Z1), concrete);
+            Box("Zoccolo", s, new Vector3(X0 - 0.03f, -0.05f, Z0 - 0.03f), new Vector3(X1 + 0.03f, 0.45f, Z1 + 0.03f), concrete);
             Floor("Pavimento bagno", s, new Vector3(xi0, F0 - 0.02f, zi0), new Vector3(BathX, F0, ClosetZ), floorTile, Surface.Concrete);
             Floor("Pavimento scabuzzino", s, new Vector3(xi0, F0 - 0.02f, ClosetZ), new Vector3(BathX, F0, zi1), floorWood, Surface.Wood);
             Floor("Pavimento (ingresso, salotto, cucina)", s, new Vector3(BathX, F0 - 0.02f, zi0), new Vector3(xi1, F0, zi1), floorWood, Surface.Wood);
 
             // muri esterni (piano terra + primo piano in un pezzo solo)
             Wall(s, "Facciata (portone)", true, Z0 + ET * 0.5f, X0, X1, 0f, h, ET, wallOut,
-                 new[] { D(4.95f, 1.0f), W(6.4f, 1.1f), W1(1.6f, 1.0f), W1(6.4f, 1.0f), W1(10.6f, 1.2f) }, glassMat);
+                 new[] { D(4.95f, 0.9f), W(6.4f, 1.1f), W1(1.6f, 1.0f), W1(6.4f, 1.0f), W1(10.6f, 1.2f) }, glassMat, trim);
             Wall(s, "Retro (porta secondaria)", true, Z1 - ET * 0.5f, X0, X1, 0f, h, ET, wallOut,
-                 new[] { D(5.1f, 0.9f), W(6.45f, 1.0f), W1(1.6f, 1.0f), W1(9.5f, 1.2f) }, glassMat);
+                 new[] { D(5.1f, 0.9f), W(6.45f, 1.0f), W1(1.6f, 1.0f), W1(9.5f, 1.2f) }, glassMat, trim);
             Wall(s, "Lato ovest (bagno)", false, X0 + ET * 0.5f, Z0 + ET, Z1 - ET, 0f, h, ET, wallOut,
-                 new[] { W(1.5f, 0.7f, 1.25f, 2.05f), W1(4f, 1.0f) }, glassMat);
+                 new[] { W(1.5f, 0.7f, 1.25f, 2.05f), W1(4f, 1.0f) }, glassMat, trim);
             Wall(s, "Lato est (salotto)", false, X1 - ET * 0.5f, Z0 + ET, Z1 - ET, 0f, h, ET, wallOut,
-                 new[] { W(4.2f, 1.1f), W(6.85f, 1.1f), W1(2f, 1.0f), W1(6f, 1.0f) }, glassMat);
+                 new[] { W(4.2f, 1.1f), W(6.85f, 1.1f), W1(2f, 1.0f), W1(6f, 1.0f) }, glassMat, trim);
 
             // muri interni del piano terra
             float ih = F1 - SlabT - F0;
             Wall(s, "Muro bagno/scabuzzino - scale", false, BathX, zi0, zi1, F0, ih, IT, wallIn,
-                 new[] { new Opening(0.62f, 1.38f, 0f, 2.1f, OpeningKind.Door), new Opening(5.95f, 6.7f, 0f, 2.1f, OpeningKind.Door) });
+                 new[] { new Opening(0.62f, 1.42f, 0f, 2.12f, OpeningKind.Door), new Opening(5.95f, 6.75f, 0f, 2.12f, OpeningKind.Door) }, null, trim);
             Wall(s, "Muro bagno - scabuzzino", true, ClosetZ, xi0, BathX - IT * 0.5f, F0, ih, IT, wallIn, null);
             Wall(s, "Muro delle scale (lato corridoio)", false, StairX1 + IT * 0.5f, StairZ0, StairZ1, F0, ih, IT, wallIn, null);
             Wall(s, "Muro divisore", false, DividerX, DividerZ, zi1, F0, ih, IT, wallIn, null);
@@ -292,33 +303,38 @@ namespace FantaLandia.Messa.EditorTools
             Box("Soffitto del primo piano", s, new Vector3(xi0, F2 - 0.15f, zi0), new Vector3(xi1, F2, zi1), ceiling);
 
             // le scale (piene, salgono verso il retro) e il parapetto attorno al buco di sopra
-            Stairs(s, "Scale per il primo piano", false, StairZ0, 1, StairX0, StairX1, F0, Steps, StepRise, StepRun, F0 - 0.02f, floorWood, Surface.Wood);
+            Stairs(s, "Scale per il primo piano", false, StairZ0, 1, StairX0, StairX1, F0, Steps, StepRise, StepRun, F0 - 0.02f, woodDark, Surface.Wood);
+            SlopedBox("Corrimano", s, new Vector3(StairX1 - 0.06f, F0 + 0.95f, StairZ0), new Vector3(StairX1 - 0.06f, F1 + 0.95f, StairZ1), 0.06f, 0.05f, woodDark);
             Box("Parapetto (lato corridoio)", s, new Vector3(StairX1, F1, stairHole.yMin), new Vector3(StairX1 + IT, F1 + 1f, StairZ1), wallIn);
+            Box("Pavimento del primo piano", s, new Vector3(X0 + ET, F1, Z0 + ET), new Vector3(X1 - ET, F1 + 0.005f, stairHole.yMin - IT), floorWood);
             Box("Parapetto (davanti)", s, new Vector3(StairX0, F1, stairHole.yMin - IT), new Vector3(StairX1 + IT, F1 + 1f, stairHole.yMin), wallIn);
             Box("Parapetto (lato bagno)", s, new Vector3(StairX0 - IT, F1, stairHole.yMin), new Vector3(StairX0, F1 + 1f, StairZ1), wallIn);
 
             // il cancelletto in fondo alle scale (chiuso)
-            var gate = DoorLeaf(s, "Cancelletto delle scale", new Vector3(StairX0 + 0.02f, F0 + 0.02f, StairZ0 - 0.06f), 0f, StairX1 - StairX0 - 0.04f, 0.95f, 0.04f, furnitureDark);
+            var gate = SlatLeaf(s, "Cancelletto delle scale", new Vector3(StairX0 + 0.02f, F0 + 0.02f, StairZ0 - 0.06f), 0f, StairX1 - StairX0 - 0.04f, 0.95f, trim);
             gate.locked = true;
             gate.lockedText = "Il cancelletto è chiuso";
 
             // le porte
-            DoorLeaf(s, "Porta d'entrata", new Vector3(4.95f - 0.5f, F0 + 0.01f, Z0 + ET * 0.5f), 0f, 1.0f, 2.14f, 0.06f, doorMat);
-            DoorLeaf(s, "Porta secondaria (sul retro)", new Vector3(5.1f - 0.45f, F0 + 0.01f, Z1 - ET * 0.5f), 0f, 0.9f, 2.14f, 0.06f, doorMat);
+            GameObject outer = VoxelAssetLibrary.Load("Porta"), inner = VoxelFurniture.Get("Porta interna");
+            DoorAt(s, "Porta d'entrata", outer, new Vector3(4.95f - 0.45f, F0, Z0 + ET * 0.5f), 0f);
+            DoorAt(s, "Porta secondaria (sul retro)", outer, new Vector3(5.1f - 0.45f, F0, Z1 - ET * 0.5f), 0f);
             // nei muri lungo Z: con yaw -90 l'anta va verso +Z dal cardine
-            DoorLeaf(s, "Porta bagno", new Vector3(BathX, F0 + 0.01f, 0.62f), -90f, 0.76f, 2.09f, 0.05f, doorMat);
-            DoorLeaf(s, "Porta scabuzzino", new Vector3(BathX, F0 + 0.01f, 5.95f), -90f, 0.75f, 2.09f, 0.05f, doorMat);
+            DoorAt(s, "Porta bagno", inner, new Vector3(BathX, F0, 0.62f), -90f);
+            DoorAt(s, "Porta scabuzzino", inner, new Vector3(BathX, F0, 5.95f), -90f);
 
             // gradini fuori dalle porte e tetto
-            Floor("Gradino del portone", s, new Vector3(4.2f, 0f, Z0 - 0.9f), new Vector3(5.7f, F0 - 0.07f, Z0), wallOut, Surface.Concrete);
-            Floor("Gradino della porta sul retro", s, new Vector3(4.45f, 0f, Z1), new Vector3(5.75f, F0 - 0.07f, Z1 + 0.8f), wallOut, Surface.Concrete);
+            Floor("Gradino del portone", s, new Vector3(4.2f, 0f, Z0 - 0.9f), new Vector3(5.7f, F0 - 0.07f, Z0), concrete, Surface.Concrete);
+            Floor("Gradino della porta sul retro", s, new Vector3(4.45f, 0f, Z1), new Vector3(5.75f, F0 - 0.07f, Z1 + 0.8f), concrete, Surface.Concrete);
+            // la pensilina sopra il portone
+            Box("Pensilina del portone", s, new Vector3(4.1f, F0 + 2.45f, Z0 - 1.0f), new Vector3(5.8f, F0 + 2.55f, Z0), roofMat);
+            Box("Mensola della pensilina", s, new Vector3(4.15f, F0 + 2.2f, Z0 - 0.5f), new Vector3(4.25f, F0 + 2.45f, Z0), woodDark);
+            Box("Mensola della pensilina", s, new Vector3(5.65f, F0 + 2.2f, Z0 - 0.5f), new Vector3(5.75f, F0 + 2.45f, Z0), woodDark);
             SteppedRoof(s, "Tetto", X0 - 0.4f, X1 + 0.4f, Z0 - 0.4f, Z1 + 0.4f, F2, 9, 0.3f, true, roofMat, wallOut);
         }
 
-        /// <summary>
-        /// Un'anta che si apre (HorrorDoor): il cardine in 'hinge', l'anta va lungo la X locale (ruotata di 'yaw').
-        /// </summary>
-        static HorrorDoor DoorLeaf(Transform parent, string name, Vector3 hingePos, float yaw, float width, float height, float thick, Material m)
+        /// <summary>Una porta vera (prefab voxel, cardine sul bordo sinistro) che si apre: come in Guys Night.</summary>
+        static HorrorDoor DoorAt(Transform parent, string name, GameObject prefab, Vector3 hingePos, float yaw)
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
@@ -326,8 +342,36 @@ namespace FantaLandia.Messa.EditorTools
             root.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
             var hinge = new GameObject("Cardine").transform;
             hinge.SetParent(root.transform, false);
-            Box("Anta", hinge, new Vector3(0f, 0f, -thick * 0.5f), new Vector3(width, height, thick * 0.5f), m);
-            Box("Maniglia", hinge, new Vector3(width - 0.14f, height * 0.47f, -thick * 0.5f - 0.05f), new Vector3(width - 0.06f, height * 0.47f + 0.04f, thick * 0.5f + 0.05f), appliance);
+            hinge.localPosition = new Vector3(0f, 0.015f, 0f); // un filo sopra il pavimento
+            HouseKit.Place(prefab, hinge, Vector3.zero, 0f);
+            return Hinged(root, hinge);
+        }
+
+        /// <summary>Un'anta a stecche (cancello del cortile, cancelletto delle scale): telaio, stecche verticali, cardine a sinistra.</summary>
+        static HorrorDoor SlatLeaf(Transform parent, string name, Vector3 hingePos, float yaw, float width, float height, Material m)
+        {
+            var root = new GameObject(name);
+            root.transform.SetParent(parent, false);
+            root.transform.localPosition = hingePos;
+            root.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            var hinge = new GameObject("Cardine").transform;
+            hinge.SetParent(root.transform, false);
+            const float t = 0.045f, bar = 0.07f;
+            Box("Montante", hinge, new Vector3(0f, 0f, -t), new Vector3(bar, height, t), m);
+            Box("Montante", hinge, new Vector3(width - bar, 0f, -t), new Vector3(width, height, t), m);
+            Box("Traverso", hinge, new Vector3(0f, 0.08f, -t), new Vector3(width, 0.08f + bar, t), m);
+            Box("Traverso", hinge, new Vector3(0f, height - bar, -t), new Vector3(width, height, t), m);
+            int n = Mathf.Max(2, Mathf.RoundToInt((width - 2f * bar) / 0.13f));
+            for (int i = 1; i < n; i++)
+            {
+                float x = bar + (width - 2f * bar) * i / n;
+                Box("Stecca", hinge, new Vector3(x - 0.022f, 0.08f, -t * 0.6f), new Vector3(x + 0.022f, height - 0.02f, t * 0.6f), m);
+            }
+            return Hinged(root, hinge);
+        }
+
+        static HorrorDoor Hinged(GameObject root, Transform hinge)
+        {
             var door = root.AddComponent<HorrorDoor>();
             door.hinge = hinge;
             door.hingeSign = 1f;
@@ -336,68 +380,90 @@ namespace FantaLandia.Messa.EditorTools
             return door;
         }
 
-        // ------------------------------------------------------------------ mobili (volumi)
+        // ------------------------------------------------------------------ mobili (voxel di Guys Night: fronte verso +Z, perno al centro della base)
 
-        static GameObject Vol(Transform g, string name, float x0, float z0, float x1, float z1, float y0, float y1, Material m = null) =>
-            Box(name, g, new Vector3(x0, F0 + y0, z0), new Vector3(x1, F0 + y1, z1), m != null ? m : furniture);
+        static GameObject Vol(Transform g, string name, float x0, float z0, float x1, float z1, float y0, float y1, Material m) =>
+            Box(name, g, new Vector3(x0, F0 + y0, z0), new Vector3(x1, F0 + y1, z1), m);
+
+        static GameObject Put(Transform g, string prefab, float x, float z, float yaw, float y = 0f, bool library = false) =>
+            HouseKit.Place(library ? VoxelAssetLibrary.Load(prefab) : VoxelFurniture.Get(prefab), g, new Vector3(x, F0 + y, z), yaw);
 
         static void Furniture(Transform f)
         {
             float xi0 = X0 + ET, xi1 = X1 - ET, zi0 = Z0 + ET, zi1 = Z1 - ET;
 
-            // salotto: il divano guarda la TV (est), tavolino in mezzo
+            // salotto: il divano guarda la TV (est), tavolino in mezzo, poltrona di lato
             var liv = Group("Salotto", f);
-            Vol(liv, "Divano (seduta)", 9.25f, 4.9f, 10.15f, 6.9f, 0f, 0.45f);
-            Vol(liv, "Divano (schienale)", 9.25f, 4.9f, 9.5f, 6.9f, 0.45f, 0.9f);
-            Vol(liv, "Divano (bracciolo)", 9.5f, 4.9f, 10.15f, 5.1f, 0.45f, 0.62f);
-            Vol(liv, "Divano (bracciolo)", 9.5f, 6.7f, 10.15f, 6.9f, 0.45f, 0.62f);
-            Vol(liv, "Tavolino", 10.6f, 5.4f, 11.3f, 6.4f, 0f, 0.42f, furnitureDark);
-            Vol(liv, "Mobile TV", 12.25f, 5.05f, xi1, 6.15f, 0f, 0.5f, furnitureDark);
-            Vol(liv, "TV", 12.35f, 5.25f, 12.7f, 5.95f, 0.5f, 1.05f, appliance);
-            Vol(liv, "Tappeto", 9.0f, 4.6f, 11.9f, 7.2f, 0f, 0.012f, furnitureDark);
+            Put(liv, "Tappeto", 10.55f, 5.9f, 92f);
+            Put(liv, "Divano", 9.75f, 5.9f, 90f);
+            Put(liv, "Tavolino", 10.95f, 5.85f, 88f);
+            Put(liv, "Mobile TV", xi1 - 0.25f, 5.6f, -90f, 0f, true);
+            Put(liv, "TV", xi1 - 0.27f, 5.6f, -90f, 0.5f, true);
+            Put(liv, "Poltrona", 11.2f, 4.15f, 40f, 0f, true);
+            Put(liv, "Lampada stelo", 9.45f, 7.4f, 0f, 0f, true);
+            GameObject shade = Put(liv, "Lampada paralume", 9.45f, 7.4f, 0f, 1.44f, true);
+            PointLight(shade.transform, "Luce della lampada", new Vector3(0f, 0.1f, 0f), 3.5f, 0.6f, Warm, false);
+            Put(liv, "Libreria", DividerX + IT * 0.5f + 0.15f, 6.4f, 90f);
+            Put(liv, "Pianta", xi1 - 0.35f, zi1 - 0.35f, 30f);
+            Put(liv, "Orologio", DividerX + IT * 0.5f + 0.01f, 5.0f, 90f, 1.9f);
 
-            // cucina con l'isola
+            // cucina con l'isola: frigo, lavello e fornello lungo la facciata, bancone lungo il lato est
             var kit = Group("Cucina", f);
-            Vol(kit, "Bancone lungo la facciata", 8.95f, zi0, xi1, zi0 + 0.62f, 0f, 0.9f);
-            Vol(kit, "Bancone lungo il lato est", xi1 - 0.62f, zi0 + 0.62f, xi1, 2.9f, 0f, 0.9f);
-            Vol(kit, "Pensili", 8.95f, zi0, xi1, zi0 + 0.35f, 1.45f, 2.15f);
-            Vol(kit, "Frigorifero", 8.3f, zi0, 8.92f, zi0 + 0.68f, 0f, 1.85f, appliance);
-            Vol(kit, "Fornelli", 10.6f, zi0 + 0.05f, 11.3f, zi0 + 0.57f, 0.9f, 0.93f, appliance);
-            Vol(kit, "Isola", 9.7f, 1.95f, 11.5f, 2.85f, 0f, 0.92f);
-            Vol(kit, "Sgabello", 10.1f, 3.05f, 10.45f, 3.4f, 0f, 0.65f, furnitureDark);
-            Vol(kit, "Sgabello", 10.85f, 3.05f, 11.2f, 3.4f, 0f, 0.65f, furnitureDark);
+            Put(kit, "Frigo", 9.05f, zi0 + 0.35f, 0f);
+            Put(kit, "Bancone lavello", 10.45f, zi0 + 0.3f, 0f);
+            Put(kit, "Fornello", 11.8f, zi0 + 0.3f, 0f);
+            Put(kit, "Bancone", xi1 - 0.3f, zi0 + 1.0f, -90f, 0f, true);
+            Put(kit, "Isola cucina", 10.3f, 2.5f, 180f);
+            Put(kit, "Bidone", 8.45f, zi0 + 0.95f, 0f);
+            Vol(kit, "Pensili", 9.45f, zi0, xi1, zi0 + 0.34f, 1.45f, 2.15f, wood);
+            Vol(kit, "Cappa", 11.5f, zi0, 12.1f, zi0 + 0.45f, 1.55f, 1.75f, appliance);
+            Vol(kit, "Sgabello", 9.85f, 3.15f, 10.2f, 3.5f, 0f, 0.65f, woodDark);
+            Vol(kit, "Sgabello", 10.55f, 3.15f, 10.9f, 3.5f, 0f, 0.65f, woodDark);
 
             // bagno
             var bath = Group("Bagno", f);
-            Vol(bath, "Water", xi0, 2.55f, xi0 + 0.65f, 2.95f, 0f, 0.42f, appliance);
-            Vol(bath, "Lavandino", xi0, 3.4f, xi0 + 0.5f, 4.0f, 0f, 0.85f, appliance);
-            Vol(bath, "Specchio", xi0, 3.45f, xi0 + 0.03f, 3.95f, 1.1f, 1.8f, glassMat);
-            Vol(bath, "Vasca", xi0, ClosetZ - IT * 0.5f - 0.75f, xi0 + 1.7f, ClosetZ - IT * 0.5f, 0f, 0.55f, appliance);
-            Vol(bath, "Mobiletto", BathX - IT * 0.5f - 0.4f, 2.0f, BathX - IT * 0.5f, 2.8f, 0f, 0.8f);
+            Put(bath, "WC", xi0 + 0.27f, 2.75f, 90f);
+            Put(bath, "Lavandino", xi0, 3.7f, 90f);
+            Vol(bath, "Specchio", xi0, 3.45f, xi0 + 0.02f, 3.95f, 1.15f, 1.8f, glassMat);
+            Put(bath, "Vasca", xi0 + 0.85f, ClosetZ - IT * 0.5f - 0.4f, 180f);
+            Put(bath, "Cesto bucato", 2.5f, 4.6f, -20f);
+            Vol(bath, "Mobiletto", BathX - IT * 0.5f - 0.4f, 2.0f, BathX - IT * 0.5f, 2.8f, 0f, 0.8f, appliance);
+            Vol(bath, "Tappetino del bagno", 0.9f, 4.25f, 1.9f, 4.85f, 0f, 0.012f, Flat("Tappetino azzurro", "#6f9fb8"));
 
-            // scabuzzino: scaffali e scatoloni
+            // scabuzzino: scaffali, scatoloni, scopa
             var cl = Group("Scabuzzino", f);
-            Vol(cl, "Scaffale", xi0, ClosetZ + 0.1f, xi0 + 0.45f, zi1, 0f, 2.0f);
-            Vol(cl, "Scaffale (dietro)", xi0 + 0.45f, zi1 - 0.4f, BathX - IT * 0.5f - 0.6f, zi1, 0f, 1.6f);
-            Vol(cl, "Scatolone", 1.6f, 6.4f, 2.1f, 6.85f, 0f, 0.45f, furnitureDark);
-            Vol(cl, "Scopa e secchio", 2.35f, 7.3f, 2.75f, zi1, 0f, 1.3f, furnitureDark);
+            Put(cl, "Scaffale", xi0 + 0.2f, 6.75f, 90f);
+            Put(cl, "Scaffale", 1.35f, zi1 - 0.2f, 180f);
+            Put(cl, "Tanica", 1.3f, 6.95f, 20f);
+            Put(cl, "Lavatrice", 2.45f, zi1 - 0.4f, 180f);
+            Vol(cl, "Scatolone", 1.2f, 6.2f, 1.7f, 6.65f, 0f, 0.45f, Flat("Cartone", "#b08a5a"));
+            Vol(cl, "Scopa", 0.75f, 5.95f, 0.8f, 6.0f, 0f, 1.3f, woodDark);
 
             // ingresso e corridoio
             var hall = Group("Ingresso", f);
-            Vol(hall, "Attaccapanni", StairX1 + IT, 0.35f, StairX1 + IT + 0.3f, 0.95f, 0f, 1.8f, furnitureDark);
-            Vol(hall, "Scarpiera", DividerX - 0.45f, 4.2f, DividerX - IT * 0.5f, 5.3f, 0f, 0.9f);
-            Vol(hall, "Tappetino d'ingresso", 4.45f, zi0 + 0.05f, 5.45f, zi0 + 0.7f, 0f, 0.012f, furnitureDark);
+            Put(hall, "Tavolino ingresso", StairX1 + IT + 0.2f, 3.2f, 90f);
+            Put(hall, "Telefono", StairX1 + IT + 0.2f, 3.2f, 90f, 0.8f);
+            Put(hall, "Scarpe", 5.85f, zi0 + 0.35f, 10f);
+            Vol(hall, "Attaccapanni", StairX1 + IT, 0.4f, StairX1 + IT + 0.06f, 1.2f, 1.55f, 1.65f, woodDark);
+            Vol(hall, "Scarpiera", DividerX - 0.45f, 4.2f, DividerX - IT * 0.5f, 5.3f, 0f, 0.9f, wood);
+            Vol(hall, "Zerbino", 4.5f, zi0 + 0.05f, 5.4f, zi0 + 0.65f, 0f, 0.012f, Flat("Zerbino", "#6b5235"));
+            Put(hall, "Pianta", DividerX - 0.35f, zi1 - 0.35f, -15f);
         }
 
         static void Lights(Transform g)
         {
-            float y = F1 - SlabT - 0.35f;
-            PointLight(g, "Luce salotto", new Vector3(10.2f, y, 5.8f), 7f, 1.1f, Warm, true);
-            PointLight(g, "Luce cucina", new Vector3(10.6f, y, 2.0f), 6f, 1.0f, Warm, false);
-            PointLight(g, "Luce ingresso", new Vector3(5.8f, y, 2.5f), 6f, 0.8f, Warm, false);
-            PointLight(g, "Luce corridoio sul retro", new Vector3(5.6f, y, 6.6f), 5f, 0.6f, Warm, false);
-            PointLight(g, "Luce bagno", new Vector3(1.6f, y, 3f), 5f, 0.8f, Color.white, false);
-            PointLight(g, "Luce scabuzzino", new Vector3(1.6f, y, 6.8f), 3f, 0.4f, Warm, false);
+            float top = F1 - SlabT;
+            void Room(string name, Vector3 p, float range, float intensity, Color c, bool shadows)
+            {
+                HouseKit.Place(VoxelFurniture.Get("Plafoniera"), g, new Vector3(p.x, top, p.z), 0f);
+                PointLight(g, name, new Vector3(p.x, top - 0.35f, p.z), range, intensity, c, shadows);
+            }
+            Room("Luce salotto", new Vector3(10.2f, 0f, 5.8f), 7f, 1.0f, Warm, true);
+            Room("Luce cucina", new Vector3(10.6f, 0f, 2.0f), 6f, 0.9f, Warm, false);
+            Room("Luce ingresso", new Vector3(5.8f, 0f, 2.5f), 6f, 0.7f, Warm, false);
+            Room("Luce corridoio sul retro", new Vector3(5.6f, 0f, 6.6f), 5f, 0.5f, Warm, false);
+            Room("Luce bagno", new Vector3(1.6f, 0f, 3f), 5f, 0.7f, new Color(0.95f, 0.97f, 1f), false);
+            Room("Luce scabuzzino", new Vector3(1.6f, 0f, 6.8f), 3f, 0.35f, Warm, false);
         }
 
         // ------------------------------------------------------------------ cortile: macchina, cuccia, vialetto
@@ -405,7 +471,7 @@ namespace FantaLandia.Messa.EditorTools
         static void Yard(Transform g, out Vector3 carSide)
         {
             // vialetto di ghiaia: dal cancello alla macchina e al portone
-            Floor("Ghiaia del vialetto (dal cancello)", g, new Vector3(GateX0, 0.02f, YardZ0), new Vector3(GateX1, 0.035f, ParkZ0), gravelMat, Surface.Gravel);
+            Floor("Ghiaia del vialetto (dal cancello)", g, new Vector3(DriveX0, 0.02f, YardZ0), new Vector3(DriveX1, 0.035f, ParkZ0), gravelMat, Surface.Gravel);
             Floor("Ghiaia davanti a casa (posto macchina)", g, new Vector3(ParkX0, 0.02f, ParkZ0), new Vector3(ParkX1, 0.035f, ParkZ1), gravelMat, Surface.Gravel);
             Floor("Ghiaia verso il portone", g, new Vector3(4.2f, 0.02f, ParkZ1), new Vector3(5.7f, 0.035f, Z0 - 0.9f), gravelMat, Surface.Gravel);
 
@@ -414,13 +480,33 @@ namespace FantaLandia.Messa.EditorTools
             car.name = "Macchina della mamma";
             carSide = new Vector3(0.6f, 0.035f, -2.35f);        // lato guida (nord)
 
-            // la cuccia del cane sull'erbetta
+            // la cuccia del cane sull'erbetta (l'apertura guarda la casa)
             var k = Group("Cuccia del cane", g);
             k.localPosition = KennelPos;
             Part(k, "Corpo", new Vector3(0f, 0.4f, 0f), new Vector3(0.9f, 0.8f, 1.1f), kennelMat, true);
             Part(k, "Tetto", new Vector3(0f, 0.86f, 0f), new Vector3(1.1f, 0.12f, 1.3f), roofMat, true);
-            Part(k, "Ingresso (buio)", new Vector3(0.452f, 0.3f, 0f), new Vector3(0.01f, 0.5f, 0.42f), Flat("Buio", "#1a1512"), false);
-            Part(k, "Ciotola", new Vector3(0.85f, 0.04f, 0.45f), new Vector3(0.24f, 0.08f, 0.24f), appliance, false);
+            Part(k, "Ingresso (buio)", new Vector3(0.452f, 0.3f, 0f), new Vector3(0.01f, 0.5f, 0.42f), dark, false);
+            Part(k, "Ciotola", new Vector3(0.85f, 0.04f, 0.45f), new Vector3(0.24f, 0.08f, 0.24f), Flat("Ciotola rossa", "#b3332e"), false);
+            Part(k, "Paletto della catena", new Vector3(0.6f, 0.25f, -0.7f), new Vector3(0.05f, 0.5f, 0.05f), woodDark, false);
+
+            // alberi lungo il recinto e qualche cespuglio sotto le finestre (lontano da dove si cammina)
+            var trees = Group("Alberi e cespugli", g);
+            GameObject tree = VoxelFurniture.Get("Albero"), bush = VoxelFurniture.Get("Cespuglio");
+            var rng = new System.Random(2024);
+            foreach (var p in new[] { new Vector2(-16f, -19f), new Vector2(-17f, 15f), new Vector2(-9f, 19f), new Vector2(18f, 19f),
+                                      new Vector2(29f, 16f), new Vector2(29f, 2f), new Vector2(28f, -14f), new Vector2(20f, -20f),
+                                      new Vector2(-15f, -6f), new Vector2(-4f, 12.5f) })
+                HouseKit.Place(tree, trees, new Vector3(p.x, 0.02f, p.y), (float)rng.NextDouble() * 360f);
+            foreach (var p in new[] { new Vector2(1.6f, -0.75f), new Vector2(7.6f, -0.75f), new Vector2(10.4f, -0.75f), new Vector2(13.75f, 2.2f),
+                                      new Vector2(13.75f, 5.5f), new Vector2(-0.75f, 5.2f), new Vector2(9.5f, 8.75f) })
+                HouseKit.Place(bush, trees, new Vector3(p.x, 0.02f, p.y), (float)rng.NextDouble() * 360f);
+
+            // dietro casa: barbecue e sedie da giardino; il bidone accanto alla porta sul retro
+            var back = Group("Dietro casa", g);
+            HouseKit.Place(VoxelFurniture.Get("Barbecue"), back, new Vector3(9f, 0.02f, 11.5f), 180f);
+            HouseKit.Place(VoxelFurniture.Get("Sedia da giardino"), back, new Vector3(7.2f, 0.02f, 12.3f), 150f);
+            HouseKit.Place(VoxelFurniture.Get("Sedia da giardino"), back, new Vector3(8.2f, 0.02f, 13.0f), 200f);
+            HouseKit.Place(VoxelFurniture.Get("Bidone"), back, new Vector3(6.3f, 0.02f, Z1 + 0.55f), 10f);
         }
 
         static void Part(Transform parent, string name, Vector3 local, Vector3 size, Material m, bool collider)
