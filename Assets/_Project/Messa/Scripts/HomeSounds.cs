@@ -34,6 +34,8 @@ namespace FantaLandia.Messa
         public AudioClip gunshot;
         public AudioClip bodyFall;           // un corpo che cade a terra
         public AudioClip heartbeat;          // loop: il battito del figliolo
+        public AudioClip breathing;          // loop: il respiro affannato del figliolo dopo gli spari
+        public AudioClip ringing;            // il fischio nelle orecchie dopo gli spari
 
         [Header("Musica")]
         public AudioClip chapterIntro;       // l'apertura col titolo
@@ -64,6 +66,8 @@ namespace FantaLandia.Messa
         public static AudioClip Gunshot() => Or(I?.gunshot, HomeAudio.Gunshot);
         public static AudioClip BodyFall() => Or(I?.bodyFall, ProceduralAudio.Thud);
         public static AudioClip Heartbeat() => Or(I?.heartbeat, ProceduralAudio.Heartbeat);
+        public static AudioClip Breathing() => I?.breathing;                       // senza file: niente respiro
+        public static AudioClip Ringing() => Or(I?.ringing, ProceduralAudio.Tinnitus);
         public static AudioClip ChapterIntro() => Or(I?.chapterIntro, ChurchSounds.ChapterIntro);
         public static AudioClip Tension() => Or(I?.tension, HomeAudio.Tension);
     }

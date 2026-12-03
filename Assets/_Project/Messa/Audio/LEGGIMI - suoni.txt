@@ -140,6 +140,10 @@ cassetto aperto        GENERATO     Il cassetto del revolver che si apre (lo apr
 cassetto chiuso        GENERATO     Il cassetto che si chiude.
 revolver               GENERATO     Lo sparo (tre colpi: uno a Jeff, due alla mamma).
 caduta                 GENERATO     Un corpo che cade a terra (Jeff, la mamma).
+respiro (loop)         REGISTRATO   Il respiro affannato del figliolo, dopo gli spari fino
+                                    alla fine. Ora usa "respiro" di Guys Night.
+fischio                GENERATO     Il fischio nelle orecchie dopo il primo sparo: forte,
+                                    poi sfuma in una decina di secondi.
 battito (loop)         REGISTRATO   Il cuore del figliolo: sale quando vede la pistola,
                                     fortissimo dopo gli spari. Ora usa "battito" di
                                     Guys Night.
@@ -171,9 +175,6 @@ cartone in TV          "Lucia e il buio" di Guys Night (musica e voci).
   DA FARE CAPITOLO 2 (non ancora collegati: dimmelo quando li hai)
 ---------------------------------------------------------------------
 
-respiro affannato      Il respiro del figliolo paralizzato dopo gli spari
-                       (in Guys Night c'è "respiro": si può usare quello).
 grida                  Un urlo della mamma al primo sparo (prima di insultarlo).
-fischio nelle orecchie Dopo gli spari, per qualche secondo.
 pioggia sul tetto      Un loop diverso da sentire solo dentro casa (ora è la
                        stessa pioggia con un filtro).

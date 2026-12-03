@@ -805,6 +805,8 @@ namespace FantaLandia.Messa.EditorTools
             s.gunshot = Rec("revolver");
             s.bodyFall = Rec("caduta");
             s.heartbeat = Rec("battito") ?? Gn("battito");
+            s.breathing = Rec("respiro") ?? Gn("respiro");
+            s.ringing = Rec("fischio");
             s.chapterIntro = Rec("apertura casa") ?? Rec("apertura capitolo");
             s.tension = Rec("tensione");
             int found = new Object[] { s.brake, s.handBrake, s.carDoor, s.engine, s.driveAway, s.wind, s.insects, s.rain, s.drawerOpen, s.drawerClose, s.gunshot, s.bodyFall, s.chapterIntro, s.tension }

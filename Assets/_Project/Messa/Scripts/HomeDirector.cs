@@ -106,7 +106,7 @@ namespace FantaLandia.Messa
         Vignette fearVignette;
         AudioSource heart, tension;
         float fear, shotBlur, shake;
-        bool gunSeen;
+        bool gunSeen, shotsFired;
         ParticleSystem rainFx;
         float inside, fade = 1f, titleAlpha, storm, rainLevel;
         bool mumbling, paralyzed, kidOpened, knocking;
@@ -1028,6 +1028,31 @@ namespace FantaLandia.Messa
             }
         }
 
+        /// <summary>
+        /// Dopo il primo sparo: il fischio nelle orecchie (forte, poi sfuma in una decina di secondi) e il respiro
+        /// affannato del figliolo, che resta fino alla fine.
+        /// </summary>
+        IEnumerator AfterShots()
+        {
+            var ring = HorrorAudio.CreateLoop(transform, HomeSounds.Ringing(), 0f, false);
+            ring.bypassListenerEffects = true;
+            ring.Play();
+            AudioSource breath = null;
+            AudioClip b = HomeSounds.Breathing();
+            if (b != null) { breath = HorrorAudio.CreateLoop(transform, b, 0f, false); breath.bypassListenerEffects = true; }
+            for (float t = 0f; t < 11f; t += Time.deltaTime)
+            {
+                ring.volume = Mathf.Clamp01(1f - t / 11f) * 0.22f * GameSettings.Effects;
+                if (breath != null)
+                {
+                    if (t > 1.2f && !breath.isPlaying) breath.Play();
+                    breath.volume = Mathf.Clamp01((t - 1.2f) / 2f) * 0.7f * GameSettings.Effects;
+                }
+                yield return null;
+            }
+            ring.Stop();
+        }
+
         void Shake()
         {
             if (shake <= 0.001f || fpc == null || fpc.cam == null) return;
@@ -1074,6 +1099,7 @@ namespace FantaLandia.Messa
             if (tension != null && tension.isPlaying) tension.Stop();     // la musica si interrompe di colpo
             shotBlur = 1f;
             shake = 1f;
+            if (!shotsFired) { shotsFired = true; StartCoroutine(AfterShots()); }
             if (shot == 1) StartCoroutine(Fall(target, away));
         }
 
