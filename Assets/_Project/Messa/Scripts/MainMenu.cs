@@ -32,7 +32,7 @@ namespace FantaLandia.Messa
         public RectTransform leftPage, rightPage;
         public Font handFont, titleFont;
         [Tooltip("Il titolo del gioco sull'etichetta (da decidere)")]
-        public string gameTitle = "TITOLO DEL GIOCO";
+        public string gameTitle = "FAMILY TIME";
 
         const float PW = 900f, PH = 1273f, X0 = 150f, XR = 860f;
         static readonly Color Ink = new Color(0.11f, 0.25f, 0.56f), Pencil = new Color(0.29f, 0.29f, 0.31f), Red = new Color(0.8f, 0.24f, 0.22f),

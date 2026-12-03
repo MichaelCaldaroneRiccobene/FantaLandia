@@ -61,6 +61,7 @@ namespace FantaLandia.Messa.EditorTools
             pages[0].GetComponentInParent<Canvas>().worldCamera = cam;
 
             var menu = new GameObject("Menu principale").AddComponent<MainMenu>();
+            menu.gameTitle = "FAMILY TIME";
             menu.cam = cam;
             menu.leftPage = pages[0];
             menu.rightPage = pages[1];
