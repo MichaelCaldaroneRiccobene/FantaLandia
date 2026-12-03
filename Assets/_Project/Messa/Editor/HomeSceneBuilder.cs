@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using FantaLandia.Characters;
 using FantaLandia.EditorTools;
 using FantaLandia.Horror.Audio;
@@ -132,6 +133,7 @@ namespace FantaLandia.Messa.EditorTools
                 pause.diarySubtitle = "A casa · Capitolo 2";
             }
 
+            Sounds();
             var dir = new GameObject("Regia capitolo 2").AddComponent<HomeDirector>();
             dir.marilu = mom; dir.giustino = dad; dir.jeff = jeff; dir.leone = dog; dir.ball = ball;
             dir.gateLeft = gateL; dir.gateRight = gateR; dir.frontDoor = frontDoor; dir.backDoor = backDoor; dir.stairGate = stairGate;
@@ -771,6 +773,43 @@ namespace FantaLandia.Messa.EditorTools
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             surface.layerMask = ~((1 << 2) | (1 << HorrorTestSceneBuilder.DoorLayer) | (1 << HorrorTestSceneBuilder.CharacterLayer));
             go.AddComponent<RuntimeNavMeshBaker>();
+        }
+
+        /// <summary>
+        /// I suoni registrati del capitolo 2 (Assets/_Project/Messa/Audio, nomi nel LEGGIMI, sezione "CAPITOLO 2"):
+        /// agganciati a HomeSounds. Dove manca il file resta il segnaposto generato. Vento, insetti e portiera sono gli
+        /// stessi file del capitolo 1; il bussare forte e il battito vengono da Guys Night se non ce ne sono di nuovi.
+        /// </summary>
+        static void Sounds()
+        {
+            AudioClip Rec(string n) => ChurchSceneBuilder.Rec(n);
+            AudioClip[] Recs(string n) => ChurchSceneBuilder.Recs(n);
+            AudioClip Gn(string n) => AssetDatabase.LoadAssetAtPath<AudioClip>($"{ChurchSceneBuilder.Recorded}/{n}.ogg");
+            var s = new GameObject("Suoni registrati (casa)").AddComponent<HomeSounds>();
+            s.brake = Rec("frenata");
+            s.handBrake = Rec("freno a mano");
+            s.carDoor = Rec("portiera");
+            s.engine = Rec("motore");
+            s.driveAway = Rec("macchina che parte");
+            s.wind = Rec("vento");
+            s.insects = Rec("insetti");
+            s.rain = Rec("pioggia");
+            s.thunders = Recs("tuono");
+            s.barks = Recs("abbaio");
+            s.ballBounces = Recs("palla");
+            s.mumbles = Recs("borbottii");
+            s.knocks = Recs("bussare forte");
+            if (s.knocks.Length == 0 && Gn("bussare_forte") != null) s.knocks = new[] { Gn("bussare_forte") };
+            s.drawerOpen = Rec("cassetto aperto");
+            s.drawerClose = Rec("cassetto chiuso");
+            s.gunshot = Rec("revolver");
+            s.bodyFall = Rec("caduta");
+            s.heartbeat = Rec("battito") ?? Gn("battito");
+            s.chapterIntro = Rec("apertura casa") ?? Rec("apertura capitolo");
+            s.tension = Rec("tensione");
+            int found = new Object[] { s.brake, s.handBrake, s.carDoor, s.engine, s.driveAway, s.wind, s.insects, s.rain, s.drawerOpen, s.drawerClose, s.gunshot, s.bodyFall, s.chapterIntro, s.tension }
+                .Count(o => o != null) + s.thunders.Length + s.barks.Length + s.ballBounces.Length + s.mumbles.Length;
+            Debug.Log($"[Capitolo 2] Suoni registrati trovati in {ChurchSceneBuilder.MessaAudio}: {found} (gli altri sono segnaposto generati)");
         }
 
         // ------------------------------------------------------------------ personaggi, cane, palla

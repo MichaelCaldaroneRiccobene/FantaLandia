@@ -29,7 +29,8 @@ namespace FantaLandia.Messa
         {
             if (open == value) return;
             open = value;
-            HorrorAudio.PlayAt(ProceduralAudio.WoodCreak(Random.Range(0, 4)), transform.position, 0.35f, open ? 1.6f : 1.8f, 6f);
+            bool rec = HomeSounds.Instance != null && HomeSounds.Instance.drawerOpen != null;
+            HorrorAudio.PlayAt(HomeSounds.DrawerOpen(), transform.position, rec ? 0.6f : 0.35f, rec ? 1f : (open ? 1.6f : 1.8f), 6f);
         }
 
         void Update()
@@ -39,7 +40,7 @@ namespace FantaLandia.Messa
             t = Mathf.MoveTowards(t, target, Time.deltaTime * speed);
             float e = t * t * (3f - 2f * t);
             transform.localPosition = closedPos + transform.localRotation * Vector3.forward * (travel * e); // avanti nel verso del cassetto
-            if (!open && t <= 0f) HorrorAudio.PlayAt(ProceduralAudio.Thud(), transform.position, 0.25f, 1.6f, 6f);
+            if (!open && t <= 0f) HorrorAudio.PlayAt(HomeSounds.DrawerClose(), transform.position, 0.3f, HomeSounds.Instance != null && HomeSounds.Instance.drawerClose != null ? 1f : 1.6f, 6f);
         }
     }
 }

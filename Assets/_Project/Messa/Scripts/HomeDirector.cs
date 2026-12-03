@@ -135,12 +135,12 @@ namespace FantaLandia.Messa
             if (fpc != null) { player = fpc.transform; fpc.inputLocked = true; }
             pixelFont = Resources.Load<Font>("Fonts/PressStart2P-Regular");
 
-            wind = HorrorAudio.CreateLoop(transform, ChurchSounds.Wind(), windVolume * GameSettings.Effects, false);
+            wind = HorrorAudio.CreateLoop(transform, HomeSounds.Wind(), windVolume * GameSettings.Effects, false);
             wind.Play();
-            insects = HorrorAudio.CreateLoop(transform, ChurchSounds.Insects(), insectsVolume * GameSettings.Effects, false);
+            insects = HorrorAudio.CreateLoop(transform, HomeSounds.Insects(), insectsVolume * GameSettings.Effects, false);
             insects.timeSamples = Random.Range(0, insects.clip.samples);
             insects.Play();
-            rain = HorrorAudio.CreateLoop(transform, HomeAudio.Rain(false), 0f, false);
+            rain = HorrorAudio.CreateLoop(transform, HomeSounds.Rain(), 0f, false);
 
             // il cielo si può scurire senza toccare il materiale salvato (se ne usa una copia)
             sun = RenderSettings.sun;
@@ -191,13 +191,13 @@ namespace FantaLandia.Messa
             Vector3 car = kidStart != null ? kidStart.position : player.position;
             if (showIntro) yield return Intro();
             fade = 1f;
-            HorrorAudio.Play2D(HomeAudio.Brake(), 0.55f);
+            HorrorAudio.Play2D(HomeSounds.Brake(), 0.55f);
             yield return new WaitForSeconds(1.6f);
-            HorrorAudio.Play2D(HomeAudio.HandBrake(), 0.6f);
+            HorrorAudio.Play2D(HomeSounds.HandBrake(), 0.6f);
             yield return new WaitForSeconds(1.6f);
-            HorrorAudio.Play2D(ChurchSounds.CarDoor(), 0.7f);
+            HorrorAudio.Play2D(HomeSounds.CarDoor(), 0.7f);
             yield return new WaitForSeconds(0.5f);
-            HorrorAudio.Play2D(ChurchSounds.CarDoor(), 0.6f, 1.1f);
+            HorrorAudio.Play2D(HomeSounds.CarDoor(), 0.6f, 1.1f);
             yield return new WaitForSeconds(0.6f);
             LookAt(momGate != null ? momGate.position + Vector3.up : car + Vector3.forward);
             for (float t = 1f; t > 0f; t -= Time.deltaTime / 2.2f) { fade = t; yield return null; }
@@ -276,7 +276,7 @@ namespace FantaLandia.Messa
             else
             {
                 // i nuvoloni ormai coprono il cielo: un tuono lontano
-                HorrorAudio.Play2D(HomeAudio.Thunder(1), 0.35f);
+                HorrorAudio.Play2D(HomeSounds.Thunder(1), 0.35f);
                 yield return new WaitForSeconds(2.5f);
                 Say("cap2.nuvoloni", Speakers.Figliolo, "Che nuvoloni... Meglio tornare dentro prima che piova.");
                 if (leone != null) leone.GoToKennel();
@@ -307,12 +307,12 @@ namespace FantaLandia.Messa
             // --- 5. arriva Jeff: frenata al cancello, tuoni, poi pioggia leggera; di sopra smettono di litigare
             mumbling = false;
             Vector3 gate = momGate != null ? momGate.position : porch.position;
-            HorrorAudio.PlayAt(HomeAudio.Brake(), gate + Vector3.back * 5f, 0.9f, 1f, 60f);
+            HorrorAudio.PlayAt(HomeSounds.Brake(), gate + Vector3.back * 5f, 0.9f, 1f, 60f);
             StartCoroutine(Storm(1f, 4f));
             yield return new WaitForSeconds(1.4f);
-            HorrorAudio.Play2D(HomeAudio.Thunder(0), 0.8f);
+            HorrorAudio.Play2D(HomeSounds.Thunder(0), 0.8f);
             yield return new WaitForSeconds(1f);
-            HorrorAudio.PlayAt(ChurchSounds.CarDoor(), gate + Vector3.back * 5f, 0.8f, 1f, 60f);
+            HorrorAudio.PlayAt(HomeSounds.CarDoor(), gate + Vector3.back * 5f, 0.8f, 1f, 60f);
             jeff.gameObject.SetActive(true);
             yield return null;
             if (jeff.Agent != null && jeffStart != null) { jeff.Agent.enabled = true; jeff.Agent.Warp(jeffStart.position); }
@@ -485,11 +485,11 @@ namespace FantaLandia.Messa
             for (float t = 0f; t < 1f; t += Time.deltaTime / 1.8f) { fade = t; yield return null; }
             fade = 1f;
             yield return new WaitForSeconds(1.2f);
-            HorrorAudio.Play2D(ChurchSounds.CarDoor(), 0.7f);
+            HorrorAudio.Play2D(HomeSounds.CarDoor(), 0.7f);
             yield return new WaitForSeconds(0.9f);
-            HorrorAudio.Play2D(ChurchSounds.CarDoor(), 0.65f, 1.08f);
+            HorrorAudio.Play2D(HomeSounds.CarDoor(), 0.65f, 1.08f);
             yield return new WaitForSeconds(0.8f);
-            HorrorAudio.Play2D(HomeAudio.DriveAway(), 0.7f);
+            HorrorAudio.Play2D(HomeSounds.DriveAway(), 0.7f);
             yield return new WaitForSeconds(6f);
             SaveGame.ChapterFinished(Chapter);
             endTitle = T("titoli", "fine", "Fine del capitolo 2");
@@ -510,7 +510,7 @@ namespace FantaLandia.Messa
             Vector3 end = car.position, start = end + Vector3.back * carStartDistance;
             Vector3 fullScale = car.localScale;
             jeffCar.SetActive(true);
-            var engine = HorrorAudio.CreateLoop(car, ProceduralAudio.EngineLoop(), 0f, true, 120f);
+            var engine = HorrorAudio.CreateLoop(car, HomeSounds.Engine(), 0f, true, 120f);
             engine.Play();
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
@@ -580,7 +580,7 @@ namespace FantaLandia.Messa
             if (fpc == null || fpc.cam == null) yield break;
             Transform cam = fpc.cam.transform;
             fpc.enabled = false; // la camera la muove l'apertura
-            var music = HorrorAudio.CreateLoop(transform, ChurchSounds.ChapterIntro(), 0.8f * GameSettings.Music, false);
+            var music = HorrorAudio.CreateLoop(transform, HomeSounds.ChapterIntro(), 0.8f * GameSettings.Music, false);
             music.loop = false;
             music.Play();
             fade = 1f;
@@ -739,12 +739,12 @@ namespace FantaLandia.Messa
                 yield return new WaitForSeconds(Random.Range(5f, 11f));
                 if (!mumbling) yield break;
                 Vector3 at = upstairsWindow != null ? upstairsWindow.position : transform.position;
-                HorrorAudio.PlayAt(HomeAudio.Mumble(v % 6), at, 0.75f, 1f, 30f);
+                HorrorAudio.PlayAt(HomeSounds.Mumble(v), at, 0.75f, 1f, 30f);
                 v++;
                 if (Random.value < 0.4f)
                 {
                     yield return new WaitForSeconds(Random.Range(0.4f, 1.2f));
-                    HorrorAudio.PlayAt(HomeAudio.Mumble(v % 6), at, 0.75f, 1f, 30f);
+                    HorrorAudio.PlayAt(HomeSounds.Mumble(v), at, 0.75f, 1f, 30f);
                     v++;
                 }
             }
@@ -757,7 +757,7 @@ namespace FantaLandia.Messa
             {
                 if (g != null && doorCenter != null) g.Knock(doorCenter.position + (jeff.transform.position - doorCenter.position).normalized * 0.05f, 0.9f);
                 yield return new WaitForSeconds(0.12f);
-                AudioClip c = knockClips != null && knockClips.Length > 0 ? knockClips[Random.Range(0, knockClips.Length)] : ProceduralAudio.Knock();
+                AudioClip c = knockClips != null && knockClips.Length > 0 && (HomeSounds.Instance == null || HomeSounds.Instance.knocks == null || HomeSounds.Instance.knocks.Length == 0) ? knockClips[Random.Range(0, knockClips.Length)] : HomeSounds.Knock();
                 HorrorAudio.PlayAt(c, frontDoor.transform.position + Vector3.up * 1.4f, 1f, Random.Range(0.92f, 1.05f), 30f);
                 yield return new WaitForSeconds(Random.Range(1.4f, 2.1f));
             }
@@ -821,7 +821,7 @@ namespace FantaLandia.Messa
                     yield return new WaitForSeconds(Random.Range(0.05f, 0.14f));
                 }
                 yield return new WaitForSeconds(Random.Range(0.8f, 2f));
-                HorrorAudio.Play2D(HomeAudio.Thunder(Random.Range(0, 3)), Random.Range(0.45f, 0.75f));
+                HorrorAudio.Play2D(HomeSounds.Thunder(Random.Range(0, 3)), Random.Range(0.45f, 0.75f));
             }
         }
 
@@ -839,7 +839,7 @@ namespace FantaLandia.Messa
                 if (Time.time > nextThunder && !paralyzed)
                 {
                     nextThunder = Time.time + Random.Range(14f, 24f);
-                    HorrorAudio.Play2D(HomeAudio.Thunder(Random.Range(1, 3)), 0.4f);
+                    HorrorAudio.Play2D(HomeSounds.Thunder(Random.Range(1, 3)), 0.4f);
                 }
                 yield return null;
             }
@@ -972,7 +972,7 @@ namespace FantaLandia.Messa
             fearVignette.color.Override(Color.black);
             fearVignette.intensity.Override(0.4f);
             fearVignette.smoothness.Override(0.9f);
-            heart = HorrorAudio.CreateLoop(transform, heartbeatClip != null ? heartbeatClip : ProceduralAudio.Heartbeat(), 0f, false);
+            heart = HorrorAudio.CreateLoop(transform, heartbeatClip != null ? heartbeatClip : HomeSounds.Heartbeat(), 0f, false);
         }
 
         /// <summary>
@@ -981,7 +981,7 @@ namespace FantaLandia.Messa
         /// </summary>
         IEnumerator TensionMusic()
         {
-            tension = HorrorAudio.CreateLoop(transform, HomeAudio.Tension(), 0f, false);
+            tension = HorrorAudio.CreateLoop(transform, HomeSounds.Tension(), 0f, false);
             tension.loop = false;
             tension.Play();
             float t = 0f;
@@ -1049,7 +1049,7 @@ namespace FantaLandia.Messa
         void Shoot(CharacterMotor target, int shot)
         {
             Vector3 tip = revolver != null ? revolver.position + revolver.forward * 0.18f : giustino.transform.position + Vector3.up * 1.4f;
-            HorrorAudio.PlayAt(HomeAudio.Gunshot(), tip, 1f, Random.Range(0.96f, 1.03f), 60f);
+            HorrorAudio.PlayAt(HomeSounds.Gunshot(), tip, 1f, Random.Range(0.96f, 1.03f), 60f);
             var flash = new GameObject("Lampo dello sparo").AddComponent<Light>();
             flash.transform.position = tip;
             flash.type = LightType.Point;
@@ -1100,7 +1100,7 @@ namespace FantaLandia.Messa
                 yield return null;
             }
             t.rotation = Quaternion.AngleAxis(86f, axis) * from;
-            HorrorAudio.PlayAt(ProceduralAudio.Thud(), pivot, 0.8f);
+            HorrorAudio.PlayAt(HomeSounds.BodyFall(), pivot, 0.8f);
             if (bloodMaterial != null) BloodFx.Pool(bloodMaterial, pivot + away * 0.6f + Vector3.up * 0.5f, 1.1f);
         }
 
@@ -1109,7 +1109,7 @@ namespace FantaLandia.Messa
         {
             paralyzed = true;
             if (fpc != null) { fpc.inputLocked = true; fpc.canStandUp = false; }
-            HorrorAudio.Play2D(ProceduralAudio.Heartbeat(), 0.5f);
+            HorrorAudio.Play2D(HomeSounds.Heartbeat(), 0.5f);
         }
 
         void LateUpdate()

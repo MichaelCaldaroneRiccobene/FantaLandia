@@ -255,7 +255,7 @@ namespace FantaLandia.Messa.EditorTools
             lib.gravelRun = Clips($"{steps}/Footsteps_Gravel/Footsteps_Gravel_Run");
         }
 
-        const string MessaAudio = "Assets/_Project/Messa/Audio", Recorded = "Assets/_Project/Horror/Audio/Gioco";
+        internal const string MessaAudio = "Assets/_Project/Messa/Audio", Recorded = "Assets/_Project/Horror/Audio/Gioco";
 
         /// <summary>
         /// I suoni registrati del capitolo (Assets/_Project/Messa/Audio, nomi nel LEGGIMI): agganciati a ChurchSounds.
@@ -291,7 +291,7 @@ namespace FantaLandia.Messa.EditorTools
         }
 
         /// <summary>Tutti i file della cartella dei suoni che si chiamano 'name' o 'name 1', 'name 2'... (qualsiasi formato; "(loop)" nel nome va bene).</summary>
-        static AudioClip[] Recs(string name)
+        internal static AudioClip[] Recs(string name)
         {
             if (!AssetDatabase.IsValidFolder(MessaAudio)) return new AudioClip[0];
             var rx = new System.Text.RegularExpressions.Regex("^" + System.Text.RegularExpressions.Regex.Escape(name) + @"( \(loop\))?( ?\d+)?( \(loop\))?$",
@@ -304,7 +304,7 @@ namespace FantaLandia.Messa.EditorTools
                 .Where(c => c != null).ToArray();
         }
 
-        static AudioClip Rec(string name) { var all = Recs(name); return all.Length > 0 ? all[0] : null; }
+        internal static AudioClip Rec(string name) { var all = Recs(name); return all.Length > 0 ? all[0] : null; }
 
         static AudioClip[] Clips(string folder)
         {

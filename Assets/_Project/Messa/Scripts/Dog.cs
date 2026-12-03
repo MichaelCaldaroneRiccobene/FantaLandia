@@ -106,7 +106,7 @@ namespace FantaLandia.Messa
 
         public void Bark(float volume = 0.8f)
         {
-            AudioClip c = barks != null && barks.Length > 0 ? barks[Random.Range(0, barks.Length)] : HomeAudio.Bark(Random.Range(0, 4));
+            AudioClip c = barks != null && barks.Length > 0 ? barks[Random.Range(0, barks.Length)] : HomeSounds.Bark();
             Vector3 at = head != null ? head.position : transform.position + Vector3.up * 0.5f;
             HorrorAudio.PlayAt(c, at, volume, Random.Range(0.95f, 1.08f), 30f);
             barkOpen = 1f; // la bocca si apre col "bau"
