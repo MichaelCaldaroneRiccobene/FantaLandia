@@ -854,12 +854,20 @@ namespace FantaLandia.Messa
             if (rainFx != null || rainMaterial == null) return;
             var go = new GameObject("Pioggia");
             go.transform.SetParent(transform, false);
-            rainFx = RainLayer(go.transform, "Pioggia vicina", 26f, 1600f, true);
-            RainLayer(go.transform, "Pioggia lontana", 80f, 2200f, false);
+            // la casa: le gocce che ci entrano spariscono (sotto il tetto non piove)
+            var roof = new GameObject("Sotto il tetto (niente pioggia)");
+            roof.transform.SetParent(transform, false);
+            roof.layer = 2;
+            roof.transform.position = new Vector3((house.x + house.z) * 0.5f, 3.4f, (house.y + house.w) * 0.5f);
+            var box = roof.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = new Vector3(house.z - house.x + 0.8f, 7f, house.w - house.y + 0.8f);   // tetto compreso (sporge)
+            rainFx = RainLayer(go.transform, "Pioggia vicina", 26f, 1600f, true, box);
+            RainLayer(go.transform, "Pioggia lontana", 80f, 2200f, false, box);
             rainFx.Play(true);
         }
 
-        ParticleSystem RainLayer(Transform parent, string name, float size, float rate, bool splashes)
+        ParticleSystem RainLayer(Transform parent, string name, float size, float rate, bool splashes, Collider noRain)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -887,6 +895,16 @@ namespace FantaLandia.Messa
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
             shape.scale = new Vector3(size, 0.1f, size);
+            if (noRain != null)
+            {
+                var trig = ps.trigger;
+                trig.enabled = true;
+                trig.AddCollider(noRain);
+                trig.enter = ParticleSystemOverlapAction.Kill;
+                trig.inside = ParticleSystemOverlapAction.Kill;
+                trig.outside = ParticleSystemOverlapAction.Ignore;
+                trig.exit = ParticleSystemOverlapAction.Ignore;
+            }
             var r = go.GetComponent<ParticleSystemRenderer>();
             r.renderMode = ParticleSystemRenderMode.Stretch;
             r.velocityScale = 0.035f;
@@ -1135,9 +1153,10 @@ namespace FantaLandia.Messa
             float through = Mathf.Lerp(1f - inside, 1f, doorOpenSmooth * inside + (1f - inside));
             if (rain != null)
             {
-                rain.volume = 0.4f * rainLevel * Mathf.Lerp(0.3f, 1f, through) * GameSettings.Effects;
+                // a porta chiusa si sente lo stesso, un po' più piano e attutita (il tetto e i vetri)
+                rain.volume = 0.45f * rainLevel * Mathf.Lerp(0.55f, 1f, through) * GameSettings.Effects;
                 if (rainFilter == null) rainFilter = rain.gameObject.AddComponent<AudioLowPassFilter>();
-                rainFilter.cutoffFrequency = Mathf.Lerp(900f, 22000f, through * through);
+                rainFilter.cutoffFrequency = Mathf.Lerp(2200f, 22000f, through * through);
             }
             if (rainFx != null) rainFx.transform.parent.position = player.position + Vector3.up * 11f;
             UpdateFear();
