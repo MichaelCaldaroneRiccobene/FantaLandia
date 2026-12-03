@@ -94,6 +94,9 @@ namespace FantaLandia.Messa
         FirstPersonController fpc;
         Transform player;
         AudioSource wind, insects, rain;
+        AudioLowPassFilter rainFilter;
+        float doorOpenSmooth;
+        Light lightning;
         ParticleSystem rainFx;
         float inside, fade = 1f, titleAlpha, storm, rainLevel;
         bool mumbling, paralyzed, kidOpened, knocking;
@@ -333,7 +336,8 @@ namespace FantaLandia.Messa
             frontDoor.lockedText = "";
             frontDoor.noInteract = true;
 
-            // --- 6. alla porta
+            // --- 6. alla porta (durante i dialoghi, ogni tanto un fulmine)
+            StartCoroutine(Lightning(4, 5f, 9f));
             if (kidOpened)
             {
                 yield return jf.FaceTowards(player.position, 0.3f);
@@ -592,6 +596,9 @@ namespace FantaLandia.Messa
         /// </summary>
         IEnumerator GoInside(CharacterMotor first, CharacterMotor second)
         {
+            // il figliolo non li può seguire dentro (muro invisibile sul portone, solo per lui), poi si toglie
+            GameObject block = exitBlockers != null && exitBlockers.Length > 0 ? exitBlockers[0] : null;
+            if (block != null) block.SetActive(true);
             frontDoor.locked = false;
             frontDoor.Open(1);
             StartCoroutine(Actor(second).WalkTo(hallInside.position + Vector3.right * 0.6f, Gait.Walk, 20f));
@@ -601,6 +608,7 @@ namespace FantaLandia.Messa
             frontDoor.Close();
             HorrorAudio.PlayAt(ProceduralAudio.DoorShut(), frontDoor.transform.position, 0.6f, 1f, 25f);
             frontDoor.locked = true;
+            if (block != null) block.SetActive(false);   // la porta è chiusa a chiave: il muro non serve più (torna quando sei dentro)
             StartCoroutine(GoUpstairs(second, 0.9f));
             yield return GoUpstairs(first, 0f);
         }
@@ -740,6 +748,42 @@ namespace FantaLandia.Messa
             RenderSettings.ambientIntensity = Mathf.Lerp(ambientBase, ambientBase * 0.7f, s);
             RenderSettings.fogColor = Color.Lerp(fogColorBase, new Color(0.55f, 0.57f, 0.6f), s);
             RenderSettings.fogDensity = Mathf.Lerp(fogBase, Mathf.Max(fogBase, 0.0012f), s * s);
+        }
+
+        /// <summary>
+        /// 'count' fulmini a distanza di 'minGap'-'maxGap' secondi: un lampo bianco (due o tre guizzi di luce dal cielo,
+        /// il cielo che si illumina) e il tuono che arriva dopo un secondo o due.
+        /// </summary>
+        IEnumerator Lightning(int count, float minGap, float maxGap)
+        {
+            if (lightning == null)
+            {
+                lightning = new GameObject("Lampo").AddComponent<Light>();
+                lightning.type = LightType.Directional;
+                lightning.color = new Color(0.85f, 0.9f, 1f);
+                lightning.shadows = LightShadows.None;
+                lightning.transform.rotation = Quaternion.Euler(50f, 160f, 0f);
+                lightning.enabled = false;
+            }
+            for (int i = 0; i < count && !paralyzed; i++)
+            {
+                yield return new WaitForSeconds(Random.Range(minGap, maxGap));
+                if (paralyzed) yield break;
+                float exposure = sky != null && sky.HasProperty("_Exposure") ? sky.GetFloat("_Exposure") : 1f;
+                int flickers = Random.Range(2, 4);
+                for (int f = 0; f < flickers; f++)
+                {
+                    lightning.intensity = Random.Range(2.2f, 3.5f);
+                    lightning.enabled = true;
+                    if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", exposure * 3f);
+                    yield return new WaitForSeconds(Random.Range(0.04f, 0.09f));
+                    lightning.enabled = false;
+                    if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", exposure);
+                    yield return new WaitForSeconds(Random.Range(0.05f, 0.14f));
+                }
+                yield return new WaitForSeconds(Random.Range(0.8f, 2f));
+                HorrorAudio.Play2D(HomeAudio.Thunder(Random.Range(0, 3)), Random.Range(0.45f, 0.75f));
+            }
         }
 
         /// <summary>Comincia la pioggia leggera (gocce attorno al figliolo e il suo fruscio).</summary>
@@ -903,7 +947,15 @@ namespace FantaLandia.Messa
             float calm = 1f - storm * 0.8f;                                     // col temporale gli insetti tacciono
             if (wind != null) wind.volume = windVolume * (1f + storm * 0.8f) * k * GameSettings.Effects;
             if (insects != null) insects.volume = insectsVolume * calm * k * GameSettings.Effects;
-            if (rain != null) rain.volume = 0.35f * rainLevel * Mathf.Lerp(1f, 0.4f, inside) * GameSettings.Effects;
+            // la pioggia: dentro casa ovattata (bassa e cupa); se il portone è aperto entra forte
+            doorOpenSmooth = Mathf.MoveTowards(doorOpenSmooth, frontDoor != null && frontDoor.IsOpen ? 1f : 0f, Time.deltaTime * 2f);
+            float through = Mathf.Lerp(1f - inside, 1f, doorOpenSmooth * inside + (1f - inside));
+            if (rain != null)
+            {
+                rain.volume = 0.4f * rainLevel * Mathf.Lerp(0.3f, 1f, through) * GameSettings.Effects;
+                if (rainFilter == null) rainFilter = rain.gameObject.AddComponent<AudioLowPassFilter>();
+                rainFilter.cutoffFrequency = Mathf.Lerp(900f, 22000f, through * through);
+            }
             if (rainFx != null) rainFx.transform.position = player.position + Vector3.up * 9f;
         }
 

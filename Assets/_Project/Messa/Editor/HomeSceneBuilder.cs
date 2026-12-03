@@ -496,7 +496,7 @@ namespace FantaLandia.Messa.EditorTools
             Put(kit, "Frigo", 8.9f, zi0 + 0.35f, 0f);
             Put(kit, "Bancone lavello", 10.3f, zi0 + 0.3f, 0f);
             Put(kit, "Fornello", 11.65f, zi0 + 0.3f, 0f);   // lascia 15 cm prima del bancone d'angolo: lo sportello non si taglia
-            Put(kit, "Bancone", xi1 - 0.3f, zi0 + 1.0f, -90f, 0f, true);
+            CornerCounter(kit, xi1 - 0.62f, zi0, xi1, zi0 + 2.0f);       // il bancone d'angolo: ante chiuse, niente cassetti che sporgono
             Put(kit, "Isola cucina", 10.3f, 2.5f, 180f);
             // la pattumiera della cucina (piccola, accanto al frigo)
             Vol(kit, "Pattumiera", 8.25f, zi0 + 0.05f, 8.57f, zi0 + 0.37f, 0f, 0.45f, Flat("Pattumiera", "#8a8f94", 0.4f));
@@ -533,7 +533,7 @@ namespace FantaLandia.Messa.EditorTools
             revolver = RevolverCabinet(f);
             Put(hall, "Scarpe", 5.85f, zi0 + 0.35f, 10f);
             CoatRack(hall, new Vector3(7.25f, F0, zi0 + 0.35f));
-            Vol(hall, "Scarpiera", DividerX - 0.45f, 4.2f, DividerX - IT * 0.5f, 5.3f, 0f, 0.9f, wood);
+            ShoeCabinet(hall, new Vector3(DividerX - IT * 0.5f, F0, 4.75f));
             Vol(hall, "Zerbino", 4.5f, zi0 + 0.05f, 5.4f, zi0 + 0.65f, 0f, 0.012f, Flat("Zerbino", "#6b5235"));
             Plant(hall, new Vector3(DividerX - IT * 0.5f - 0.32f, F0, zi1 - 0.32f), 23);
         }
@@ -609,6 +609,65 @@ namespace FantaLandia.Messa.EditorTools
             NoCol(Box("Rivista", g, new Vector3(-0.12f, 0.12f, -0.3f), new Vector3(0.1f, 0.13f, -0.02f), Flat("Rivista rossa", "#b83a32")));
             NoCol(Box("Rivista", g, new Vector3(-0.08f, 0.13f, -0.25f), new Vector3(0.13f, 0.138f, 0.01f), Flat("Rivista blu", "#3a5a9a")));
             NoCol(Box("Telecomando", g, new Vector3(0.12f, 0.42f, 0.3f), new Vector3(0.17f, 0.44f, 0.45f), Flat("Telecomando", "#1c1c1e", 0.3f)));
+        }
+
+        /// <summary>Il bancone lungo il lato est della cucina: zoccolo rientrato, tre ante con le maniglie, piano di lavoro che sporge.</summary>
+        static void CornerCounter(Transform parent, float x0, float z0, float x1, float z1)
+        {
+            var g = Group("Bancone d'angolo", parent);
+            Material top = Flat("Piano di lavoro", "#cfc6b4", 0.35f), door = Flat("Ante della cucina", "#b9a17c", 0.2f),
+                     line = Flat("Fessure delle ante", "#3a2e22"), handle = Flat("Maniglie", "#9a9a9e", 0.6f), plinth = Flat("Zoccolo della cucina", "#3a2e22");
+            Box("Zoccolo", g, new Vector3(x0 + 0.07f, F0, z0), new Vector3(x1, F0 + 0.1f, z1), plinth);
+            Box("Mobile", g, new Vector3(x0 + 0.02f, F0 + 0.1f, z0), new Vector3(x1, F0 + 0.86f, z1), door);
+            Box("Piano", g, new Vector3(x0 - 0.02f, F0 + 0.86f, z0), new Vector3(x1, F0 + 0.9f, z1 + 0.02f), top);
+            int n = 3;
+            float w = (z1 - z0) / n;
+            for (int i = 0; i <= n; i++)
+            {
+                float z = z0 + i * w;
+                NoCol(Box("Fessura", g, new Vector3(x0 + 0.015f, F0 + 0.12f, z - 0.004f), new Vector3(x0 + 0.025f, F0 + 0.84f, z + 0.004f), line));
+            }
+            NoCol(Box("Fessura", g, new Vector3(x0 + 0.015f, F0 + 0.7f, z0), new Vector3(x0 + 0.025f, F0 + 0.708f, z1), line));   // i cassettini in alto (chiusi)
+            for (int i = 0; i < n; i++)
+            {
+                float zc = z0 + (i + 0.5f) * w;
+                NoCol(Box("Maniglia", g, new Vector3(x0 - 0.01f, F0 + 0.6f, zc - 0.08f), new Vector3(x0 + 0.02f, F0 + 0.62f, zc + 0.08f), handle));
+                NoCol(Box("Pomello", g, new Vector3(x0 - 0.005f, F0 + 0.77f, zc - 0.02f), new Vector3(x0 + 0.02f, F0 + 0.79f, zc + 0.02f), handle));
+            }
+            // sopra: il tagliere e il barattolo del caffè
+            NoCol(Box("Tagliere", g, new Vector3(x0 + 0.12f, F0 + 0.9f, z0 + 1.2f), new Vector3(x0 + 0.42f, F0 + 0.92f, z0 + 1.6f), Flat("Tagliere", "#a8804e")));
+            NoCol(Box("Barattolo", g, new Vector3(x0 + 0.3f, F0 + 0.9f, z0 + 0.5f), new Vector3(x0 + 0.42f, F0 + 1.05f, z0 + 0.62f), Flat("Barattolo del caffè", "#8a3a2a", 0.4f)));
+        }
+
+        /// <summary>La scarpiera dell'ingresso (contro il muro divisore): due ante a ribalta con le maniglie, piedini, sopra un vaso di fiori secchi e le chiavi.</summary>
+        static void ShoeCabinet(Transform parent, Vector3 wallPoint)
+        {
+            var g = Group("Scarpiera", parent);
+            g.position = wallPoint;
+            g.rotation = Quaternion.Euler(0f, -90f, 0f);   // il fronte guarda il corridoio (-X)
+            Material body = Flat("Scarpiera", "#6e4a2c", 0.25f), front = Flat("Ante della scarpiera", "#7e5634", 0.25f),
+                     dark = Flat("Fessure della scarpiera", "#2a1c12"), brass = Flat("Ottone", "#c9a24a", 0.6f);
+            // in locale: X lungo il muro (1.1 m), Z verso il corridoio (0.34 m), il retro contro il muro
+            Box("Corpo", g, new Vector3(-0.55f, 0.06f, 0f), new Vector3(0.55f, 0.88f, 0.34f), body);
+            Box("Piano", g, new Vector3(-0.57f, 0.88f, -0.01f), new Vector3(0.57f, 0.92f, 0.36f), dark);
+            foreach (float x in new[] { -0.5f, 0.46f })
+                foreach (float z in new[] { 0.03f, 0.27f })
+                    Box("Piedino", g, new Vector3(x, 0f, z), new Vector3(x + 0.04f, 0.06f, z + 0.04f), dark);
+            for (int i = 0; i < 2; i++)
+            {
+                float a = -0.53f + i * 0.54f, b = a + 0.52f;
+                NoCol(Box("Anta", g, new Vector3(a, 0.1f, 0.34f), new Vector3(b, 0.84f, 0.355f), front));
+                NoCol(Box("Riquadro", g, new Vector3(a + 0.05f, 0.16f, 0.355f), new Vector3(b - 0.05f, 0.78f, 0.36f), body));
+                NoCol(Box("Maniglia", g, new Vector3((a + b) * 0.5f - 0.07f, 0.74f, 0.36f), new Vector3((a + b) * 0.5f + 0.07f, 0.765f, 0.38f), brass));
+            }
+            NoCol(Box("Vaso", g, new Vector3(0.25f, 0.92f, 0.1f), new Vector3(0.37f, 1.12f, 0.22f), Flat("Vaso di ceramica", "#3a5a7a", 0.5f)));
+            for (int k = 0; k < 5; k++)
+            {
+                var stem = NoCol(Box("Fiore secco", g, new Vector3(0.3f + k * 0.006f, 1.1f, 0.15f), new Vector3(0.31f + k * 0.006f, 1.38f + (k % 2) * 0.06f, 0.16f), Flat("Fiori secchi", "#b8a060")));
+                stem.transform.localRotation = Quaternion.Euler((k - 2) * 7f, 0f, (k - 2) * 9f);
+            }
+            NoCol(Box("Chiavi", g, new Vector3(-0.3f, 0.92f, 0.12f), new Vector3(-0.22f, 0.935f, 0.2f), Flat("Chiavi", "#b0b0b4", 0.7f)));
+            NoCol(Box("Centrino", g, new Vector3(-0.45f, 0.92f, 0.04f), new Vector3(0.05f, 0.925f, 0.3f), Flat("Centrino", "#ece6d8")));
         }
 
         static GameObject NoCol(GameObject go)
