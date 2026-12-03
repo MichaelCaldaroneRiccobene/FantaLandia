@@ -67,8 +67,14 @@ namespace FantaLandia.Messa
 
         [Header("Tempi")]
         public float insideSeconds = 90f;      // quanto si sta in casa prima che arrivi Jeff
-        public int throwsBeforeStorm = 5;
-        public float playSecondsBeforeStorm = 75f;
+        [Tooltip("Quanto dura il gioco col cane, da quando i genitori chiudono la porta (intanto si formano i nuvoloni)")]
+        public float playSeconds = 60f;
+
+        [Header("Apertura (la fattoria dall'alto, col titolo)")]
+        public bool showIntro = true;
+        public float introSeconds = 14f;
+        public Vector3 introFrom = new Vector3(78f, 44f, -70f), introTo = new Vector3(52f, 27f, -46f);
+        public Vector3 introLook = new Vector3(5f, 0f, -3f);
 
         [Header("Ambiente")]
         public float windVolume = 0.3f, insectsVolume = 0.14f;
@@ -81,7 +87,7 @@ namespace FantaLandia.Messa
         ParticleSystem rainFx;
         float inside, fade = 1f, titleAlpha, storm, rainLevel;
         bool mumbling, paralyzed, kidOpened, knocking;
-        string chapterTitle = "CAPITOLO 2", chapterSubtitle = "Casa", endTitle;
+        string chapterTitle = "CAPITOLO 2", chapterSubtitle = "La casa", endTitle;
         Font pixelFont;
         Light sun;
         Material sky;
@@ -154,17 +160,18 @@ namespace FantaLandia.Messa
             if (gateLeft != null) { gateLeft.locked = false; gateLeft.Open(1); }
             if (gateRight != null) { gateRight.locked = false; gateRight.Open(1); }
 
-            // --- 1. l'arrivo: titolo sul nero, frenata, freno a mano, portiere
+            // --- 1. l'apertura: la fattoria dall'alto col titolo (come il capitolo 1), poi sul nero frenata, freno a mano, portiere
             Vector3 car = kidStart != null ? kidStart.position : player.position;
+            if (showIntro) yield return Intro();
+            fade = 1f;
             HorrorAudio.Play2D(HomeAudio.Brake(), 0.55f);
-            for (float t = 0f; t < 1.6f; t += Time.deltaTime) { titleAlpha = Mathf.Clamp01(t / 1.2f); yield return null; }
+            yield return new WaitForSeconds(1.6f);
             HorrorAudio.Play2D(HomeAudio.HandBrake(), 0.6f);
-            yield return new WaitForSeconds(2.4f);
+            yield return new WaitForSeconds(1.6f);
             HorrorAudio.Play2D(ChurchSounds.CarDoor(), 0.7f);
             yield return new WaitForSeconds(0.5f);
             HorrorAudio.Play2D(ChurchSounds.CarDoor(), 0.6f, 1.1f);
-            for (float t = 1f; t > 0f; t -= Time.deltaTime / 1.2f) { titleAlpha = t; yield return null; }
-            titleAlpha = 0f;
+            yield return new WaitForSeconds(0.6f);
             LookAt(momGate != null ? momGate.position + Vector3.up : car + Vector3.forward);
             for (float t = 1f; t > 0f; t -= Time.deltaTime / 2.2f) { fade = t; yield return null; }
             fade = 0f;
@@ -219,7 +226,9 @@ namespace FantaLandia.Messa
             HoldLook(giustino, null);
             yield return GoInside(marilu, giustino);
 
-            // --- 3. il gioco della palla con Leone (il cane gliela porta in bocca)
+            // --- 3. il gioco della palla con Leone (il cane gliela porta in bocca); da qui parte il minuto
+            float playStart = Time.time;
+            StartCoroutine(Storm(0.75f, playSeconds));
             mumbling = true;
             StartCoroutine(Mumbles());
             Objective(T("obiettivi", "gioca", "Gioca con Leone"));
@@ -234,13 +243,10 @@ namespace FantaLandia.Messa
                 Hint("lancia", "Lanciala dove guardi  ([interagisci])", 8f);
             }
 
+            // un minuto di gioco da quando si è chiusa la porta: intanto, piano piano, si formano i nuvoloni grigi
             bool lost = false;
             if (leone != null) leone.BallLost += () => lost = true;
-            float playStart = Time.time;
-            // i nuvoloni arrivano se si continua a giocare (abbastanza lanci e un po' di tempo); se non si gioca, dopo un po' comunque
-            while (!lost && (ball == null || ball.Throws < throwsBeforeStorm || Time.time - playStart < playSecondsBeforeStorm)
-                   && Time.time - playStart < playSecondsBeforeStorm * 2f)
-                yield return null;
+            while (!lost && Time.time - playStart < playSeconds) yield return null;
 
             if (lost)
             {
@@ -250,9 +256,7 @@ namespace FantaLandia.Messa
             }
             else
             {
-                // i nuvoloni neri: il cielo si chiude, un tuono lontano
-                StartCoroutine(Storm(0.75f, 14f));
-                yield return new WaitForSeconds(6f);
+                // i nuvoloni ormai coprono il cielo: un tuono lontano
                 HorrorAudio.Play2D(HomeAudio.Thunder(1), 0.35f);
                 yield return new WaitForSeconds(2.5f);
                 Say("cap2.nuvoloni", Speakers.Figliolo, "Che nuvoloni... Meglio tornare dentro prima che piova.");
@@ -422,6 +426,47 @@ namespace FantaLandia.Messa
 
         // ------------------------------------------------------------------ pezzi della storia
 
+        /// <summary>
+        /// L'apertura, come nel capitolo 1: la fattoria vista dall'alto con un lento movimento di camera, la musica
+        /// drammatica, "CAPITOLO 2" e sotto "La casa"; poi nero. Spazio la salta.
+        /// </summary>
+        IEnumerator Intro()
+        {
+            if (fpc == null || fpc.cam == null) yield break;
+            Transform cam = fpc.cam.transform;
+            fpc.enabled = false; // la camera la muove l'apertura
+            var music = HorrorAudio.CreateLoop(transform, ChurchSounds.ChapterIntro(), 0.8f * GameSettings.Music, false);
+            music.loop = false;
+            music.Play();
+            fade = 1f;
+            for (float t = 0f; t < introSeconds; t += Time.deltaTime)
+            {
+                float u = t / introSeconds;
+                float e = u * u * (3f - 2f * u);
+                cam.position = Vector3.Lerp(introFrom, introTo, e);
+                cam.rotation = Quaternion.LookRotation(introLook - cam.position);
+                fade = Mathf.Clamp01(1f - t / 2f) + Mathf.Clamp01((t - (introSeconds - 1.5f)) / 1.5f);
+                titleAlpha = Mathf.Clamp01((t - 2.2f) / 1.5f) * Mathf.Clamp01((introSeconds - 2.2f - t) / 1.2f);
+                if (SkipKey()) break;
+                yield return null;
+            }
+            titleAlpha = 0f;
+            fade = 1f;
+            for (float t = 0f; t < 0.6f && music.volume > 0f; t += Time.deltaTime) { music.volume = Mathf.Lerp(0.8f * GameSettings.Music, 0f, t / 0.6f); yield return null; }
+            music.Stop();
+            fpc.enabled = true; // la camera torna agli occhi del figliolo
+            yield return new WaitForSeconds(0.3f);
+        }
+
+        static bool SkipKey()
+        {
+#if ENABLE_INPUT_SYSTEM
+            return UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.spaceKey.wasPressedThisFrame;
+#else
+            return Input.GetKeyDown(KeyCode.Space);
+#endif
+        }
+
         IEnumerator MomClosesGate()
         {
             var mom = Actor(marilu);
@@ -552,6 +597,7 @@ namespace FantaLandia.Messa
         void ApplySky()
         {
             float s = storm;
+            CloudDome.Storm = s;                                               // le nuvole: più fitte e grigie
             if (sun != null)
             {
                 sun.intensity = Mathf.Lerp(sunBase, sunBase * 0.22f, s);

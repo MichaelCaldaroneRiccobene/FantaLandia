@@ -221,5 +221,5 @@ TIPO: Testi
 CONTESTO: Le scritte grandi: all'inizio sul nero e alla fine del capitolo.
 TESTI:
 capitolo = CAPITOLO 2
-sottotitolo = Casa
+sottotitolo = La casa
 fine = Fine del capitolo 2
