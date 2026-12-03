@@ -80,6 +80,7 @@ namespace FantaLandia.Messa.EditorTools
 
             var world = new GameObject("Mondo").transform;
             ChurchSceneBuilder.Sky();
+            Mountains(Group("Montagne (a U, davanti alla casa)", world));
             Ground(Group("Grano, cortile e strada", world));
             Fence(Group("Recinto e cancello", world));
             var house = Group("Casa", world);
@@ -92,7 +93,7 @@ namespace FantaLandia.Messa.EditorTools
             // --- personaggi
             Dictionary<string, GameObject> cast = MessaCast.BuildAll();
             var people = Group("Personaggi", world);
-            var mom = Npc(people, cast["marilu"], "Marilù", "marilu", carSide, 0f);
+            var mom = Npc(people, cast["marilu"], "Marilù", "marilu", new Vector3((GateX0 + GateX1) * 0.5f, 0.035f, YardZ0 + 1.2f), 180f); // già al cancello
             var dad = Npc(people, cast["giustino"], "Giustino", "giustino", new Vector3(4.95f, 0.035f, -1.6f), 180f);
             var jeff = Npc(people, cast["jeff"], "Jeff", "jeff", new Vector3(6.8f, 0.035f, -28f), 0f);
             Vector3 kidStart = new Vector3(1.4f, 0.06f, -5.2f);                 // il lato del passeggero
@@ -195,7 +196,7 @@ namespace FantaLandia.Messa.EditorTools
         static void Ground(Transform g)
         {
             // la terra sotto il grano, il prato del cortile, la strada sterrata verso sud
-            Floor("Terra del campo", g, new Vector3(-160f, -0.3f, -230f), new Vector3(170f, 0f, 160f), fieldMat, Surface.Grass);
+            Floor("Terra del campo", g, new Vector3(-4500f, -0.3f, -4500f), new Vector3(4500f, 0f, 4500f), fieldMat, Surface.Grass); // fino alle montagne
             Floor("Prato del cortile", g, new Vector3(YardX0, 0f, YardZ0), new Vector3(YardX1, 0.02f, YardZ1), grassMat, Surface.Grass);
             Floor("Strada sterrata", g, new Vector3(GateX0 - 0.2f, 0f, -220f), new Vector3(GateX1 + 0.2f, 0.03f, YardZ0), dirtMat, Surface.Gravel);
 
@@ -270,6 +271,19 @@ namespace FantaLandia.Messa.EditorTools
             return result.ToArray();
         }
 
+        /// <summary>
+        /// Le montagne a U del capitolo 1, girate: la curva chiusa davanti alla casa (a sud, a circa 3 km), i due bracci a
+        /// est e a ovest; dietro la casa la pianura. Lontane, velate dalla foschia.
+        /// </summary>
+        static void Mountains(Transform g)
+        {
+            Material forest = EditorAssetUtil.Mat("Messa Bosco di montagna", new Color(0.24f, 0.33f, 0.2f), 0.05f);
+            Material rock = HouseKit.MT("Messa Montagna", "#6b6e78", ProceduralTextures.Kind.StoneBlocks, 40f, 0.05f, 0.3f);
+            Material snow = EditorAssetUtil.Mat("Messa Neve sulle cime", new Color(0.92f, 0.94f, 0.97f), 0.3f);
+            g.localRotation = Quaternion.Euler(0f, 90f, 0f);   // la curva della U (verso +X nel capitolo 1) va a sud, davanti alla casa
+            MessaTerrain.Mountains(g, forest, rock, snow);
+        }
+
         // ------------------------------------------------------------------ recinto e cancello
 
         static void Fence(Transform g)
@@ -306,8 +320,11 @@ namespace FantaLandia.Messa.EditorTools
             // fondamenta e pavimenti
             Box("Fondamenta", s, new Vector3(X0, -0.3f, Z0), new Vector3(X1, F0 - 0.02f, Z1), concrete);
             // lo zoccolo: solo una fascia di cemento fuori dai muri (non un blocco pieno, che coprirebbe il pavimento)
-            Box("Zoccolo davanti", s, new Vector3(X0 - 0.03f, -0.05f, Z0 - 0.03f), new Vector3(X1 + 0.03f, 0.45f, Z0 + 0.01f), concrete);
-            Box("Zoccolo dietro", s, new Vector3(X0 - 0.03f, -0.05f, Z1 - 0.01f), new Vector3(X1 + 0.03f, 0.45f, Z1 + 0.03f), concrete);
+            // (interrotto alle porte: lì si entra)
+            Box("Zoccolo davanti", s, new Vector3(X0 - 0.03f, -0.05f, Z0 - 0.03f), new Vector3(4.95f - 0.45f - 0.09f, 0.45f, Z0 + 0.01f), concrete);
+            Box("Zoccolo davanti", s, new Vector3(4.95f + 0.45f + 0.09f, -0.05f, Z0 - 0.03f), new Vector3(X1 + 0.03f, 0.45f, Z0 + 0.01f), concrete);
+            Box("Zoccolo dietro", s, new Vector3(X0 - 0.03f, -0.05f, Z1 - 0.01f), new Vector3(5.1f - 0.45f - 0.09f, 0.45f, Z1 + 0.03f), concrete);
+            Box("Zoccolo dietro", s, new Vector3(5.1f + 0.45f + 0.09f, -0.05f, Z1 - 0.01f), new Vector3(X1 + 0.03f, 0.45f, Z1 + 0.03f), concrete);
             Box("Zoccolo ovest", s, new Vector3(X0 - 0.03f, -0.05f, Z0), new Vector3(X0 + 0.01f, 0.45f, Z1), concrete);
             Box("Zoccolo est", s, new Vector3(X1 - 0.01f, -0.05f, Z0), new Vector3(X1 + 0.03f, 0.45f, Z1), concrete);
             Floor("Pavimento bagno", s, new Vector3(xi0, F0 - 0.02f, zi0), new Vector3(BathX, F0, ClosetZ), floorTile, Surface.Concrete);
@@ -362,8 +379,8 @@ namespace FantaLandia.Messa.EditorTools
             DoorAt(s, "Porta scabuzzino", inner, new Vector3(BathX, F0, 5.95f), -90f);
 
             // gradini fuori dalle porte e tetto
-            Floor("Gradino del portone", s, new Vector3(4.2f, 0f, Z0 - 0.9f), new Vector3(5.7f, F0 - 0.07f, Z0), concrete, Surface.Concrete);
-            Floor("Gradino della porta sul retro", s, new Vector3(4.45f, 0f, Z1), new Vector3(5.75f, F0 - 0.07f, Z1 + 0.8f), concrete, Surface.Concrete);
+            Floor("Gradino del portone", s, new Vector3(4.15f, 0f, Z0 - 0.75f), new Vector3(5.75f, F0 - 0.01f, Z0 + 0.01f), concrete, Surface.Concrete);
+            Floor("Gradino della porta sul retro", s, new Vector3(4.3f, 0f, Z1 - 0.01f), new Vector3(5.9f, F0 - 0.01f, Z1 + 0.75f), concrete, Surface.Concrete);
             // la pensilina sopra il portone
             Box("Pensilina del portone", s, new Vector3(4.1f, F0 + 2.45f, Z0 - 1.0f), new Vector3(5.8f, F0 + 2.55f, Z0), roofMat);
             Box("Mensola della pensilina", s, new Vector3(4.15f, F0 + 2.2f, Z0 - 0.5f), new Vector3(4.25f, F0 + 2.45f, Z0), woodDark);
@@ -565,7 +582,7 @@ namespace FantaLandia.Messa.EditorTools
             // vialetto di ghiaia: dal cancello alla macchina e al portone
             Floor("Ghiaia del vialetto (dal cancello)", g, new Vector3(DriveX0, 0.02f, YardZ0), new Vector3(DriveX1, 0.035f, ParkZ0), gravelMat, Surface.Gravel);
             Floor("Ghiaia davanti a casa (posto macchina)", g, new Vector3(ParkX0, 0.02f, ParkZ0), new Vector3(ParkX1, 0.035f, ParkZ1), gravelMat, Surface.Gravel);
-            Floor("Ghiaia verso il portone", g, new Vector3(4.2f, 0.02f, ParkZ1), new Vector3(5.7f, 0.035f, Z0 - 0.9f), gravelMat, Surface.Gravel);
+            Floor("Ghiaia verso il portone", g, new Vector3(4.2f, 0.02f, ParkZ1), new Vector3(5.7f, 0.035f, Z0 - 0.74f), gravelMat, Surface.Gravel);
 
             // la macchina della mamma (muso verso est, come nello schizzo)
             var car = HouseKit.Place(CarBuilder.MomCar(), g, new Vector3(1.2f, 0.035f, -3.8f), 0f);
@@ -680,8 +697,8 @@ namespace FantaLandia.Messa.EditorTools
             Part(head, "Cranio", new Vector3(0f, 0.06f, 0.06f), new Vector3(0.22f, 0.2f, 0.22f), fur, false);
             Part(head, "Muso", new Vector3(0f, 0.0f, 0.22f), new Vector3(0.13f, 0.1f, 0.14f), furLight, false);
             Part(head, "Naso", new Vector3(0f, 0.035f, 0.295f), new Vector3(0.05f, 0.04f, 0.02f), nose, false);
-            Part(head, "Occhio sinistro", new Vector3(-0.06f, 0.1f, 0.165f), new Vector3(0.035f, 0.035f, 0.01f), eye, false);
-            Part(head, "Occhio destro", new Vector3(0.06f, 0.1f, 0.165f), new Vector3(0.035f, 0.035f, 0.01f), eye, false);
+            Part(head, "Occhio sinistro", new Vector3(-0.06f, 0.1f, 0.176f), new Vector3(0.035f, 0.035f, 0.01f), eye, false);
+            Part(head, "Occhio destro", new Vector3(0.06f, 0.1f, 0.176f), new Vector3(0.035f, 0.035f, 0.01f), eye, false);
             Part(head, "Orecchio sinistro", new Vector3(-0.12f, 0.08f, 0.03f), new Vector3(0.04f, 0.14f, 0.1f), furDark, false);
             Part(head, "Orecchio destro", new Vector3(0.12f, 0.08f, 0.03f), new Vector3(0.04f, 0.14f, 0.1f), furDark, false);
             dog.head = head;

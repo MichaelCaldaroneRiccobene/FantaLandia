@@ -171,35 +171,44 @@ namespace FantaLandia.Messa
             if (fpc != null) fpc.inputLocked = false;
             Objective("");
 
-            // la mamma va a chiudere il cancello (alto quanto il figliolo: oltre non si vede), intanto il papà arriva
+            // la mamma è già al cancello e lo chiude (alto quanto il figliolo: oltre non si vede); il papà è davanti al
+            // portone, ti parla da lì e non si muove finché non arriva lei
             var mom = Actor(marilu);
             var dad = Actor(giustino);
             StartCoroutine(MomClosesGate());
 
             // --- 2. il papà: prima un momento suo col figliolo e col cane
-            HoldLook(giustino, null);
-            yield return dad.WalkTo(player.position + (giustino.transform.position - player.position).normalized * 0.9f, Gait.Walk, 25f);
             yield return dad.FaceTowards(player.position, 0.4f);
-            HoldLook(giustino, null);
+            HoldLookPlayer(giustino);
+            yield return new WaitForSeconds(0.6f);
             Say("cap2.papa_saluta", Speakers.Giustino, "Ehi, campione!");
             var g = Gest(giustino);
-            if (g != null) g.Reach(player.position + Vector3.up * 1.18f, 1.6f);   // gli scompiglia i capelli
-            yield return new WaitForSeconds(2f);
+            bool ruffled = false;
             if (leone != null)
             {
-                leone.GoTo(giustino.transform.position + giustino.transform.forward * 0.7f + giustino.transform.right * 0.4f);
-                yield return new WaitForSeconds(1.2f);
+                yield return new WaitForSeconds(1.6f);
+                leone.GoTo(giustino.transform.position + giustino.transform.forward * 0.7f + giustino.transform.right * 0.35f);
+                for (float t = 0f; t < 4f && Flat(leone.transform.position, giustino.transform.position) > 1.1f; t += Time.deltaTime) yield return null;
                 if (g != null && leone.head != null) g.Reach(leone.head.position + Vector3.up * 0.05f, 1.8f);
                 Say("cap2.papa_cane", Speakers.Giustino, "E tu, Leone? Hai fatto la guardia?");
                 yield return new WaitForSeconds(2.2f);
                 leone.Stay();
             }
-            // torna davanti al portone e guarda la mamma: braccia conserte, severo
-            yield return dad.WalkTo(porch.position + Vector3.right * 0.9f, Gait.Walk, 20f);
+            // finché la mamma non arriva: ti guarda, e se ti avvicini ti scompiglia i capelli
+            while (Flat(marilu.transform.position, porch.position) > 2.2f)
+            {
+                if (!ruffled && g != null && Flat(player.position, giustino.transform.position) < 1.4f)
+                {
+                    ruffled = true;
+                    g.Reach(player.position + Vector3.up * 1.18f, 1.6f);
+                }
+                yield return dad.FaceTowards(player.position, 0.3f);
+                yield return null;
+            }
+            // poi guarda la mamma: braccia conserte, severo
             SetArms(giustino, 1);
             yield return dad.FaceTowards(marilu.transform.position, 0.6f);
             HoldLook(giustino, marilu);
-            while (Flat(marilu.transform.position, porch.position) > 2f) yield return null;
             yield return mom.FaceTowards(player.position, 0.5f);
             Say("cap2.mamma_gioca", Speakers.Marilu, "Gioca pure con il cane, io devo andare a parlare con papà di sopra.");
             yield return new WaitForSeconds(3.6f);
