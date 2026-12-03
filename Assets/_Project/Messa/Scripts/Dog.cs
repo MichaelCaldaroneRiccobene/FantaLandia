@@ -51,6 +51,7 @@ namespace FantaLandia.Messa
         float sit, sniff, bow, hop, pant, barkOpen, tilt, tiltTarget, lookAround, lean, gaitBlend, still;
         float nextIdleAct, idleActUntil;
         int idleAct;                     // 0 niente, 1 seduto, 2 annusa, 3 si guarda intorno, 4 si scrolla
+        float offerBark;
         float lastYaw, shake, turnStep, earTwitch, earTwitchSide, nextTwitch;
         Vector3[] earVel;
         float[] earAng;
@@ -88,6 +89,8 @@ namespace FantaLandia.Messa
         public void Stay() { State = Mode.Idle; }
         /// <summary>Porta al bambino la palla che ha in bocca (e aspetta che gliela prenda).</summary>
         public void Bring() { State = Mode.Return; }
+        /// <summary>Va a prendere la palla dov'è (anche se nessuno l'ha lanciata) e la porta al bambino.</summary>
+        public void FetchBall() { State = Mode.Fetch; }
 
         public void BallTaken()
         {
@@ -169,6 +172,7 @@ namespace FantaLandia.Messa
                     break;
 
                 case Mode.Return:
+                    offerBark = 0f;
                     Move(kid + (me - kid).normalized * 0.9f, runSpeed * 0.8f);
                     if (toKid < 1.3f) State = Mode.Offer;
                     wag = 1.5f;
@@ -178,6 +182,9 @@ namespace FantaLandia.Messa
                     Stop();
                     Face(kid);
                     wag = 2f;
+                    // ti chiede di giocare: ogni tanto un piccolo "bau" (con la palla in bocca, soffocato)
+                    if (offerBark == 0f) offerBark = Time.time + Random.Range(4f, 6f);
+                    if (Time.time > offerBark) { offerBark = Time.time + Random.Range(5f, 8f); Bark(0.35f); }
                     if (toKid > 2.6f) State = Mode.Return; // ti sei allontanato: te la riporta
                     break;
 

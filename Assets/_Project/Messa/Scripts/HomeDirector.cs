@@ -211,6 +211,8 @@ namespace FantaLandia.Messa
                 yield return new WaitForSeconds(2.2f);
                 leone.Stay();
             }
+            // appena il papà ha salutato si può già giocare: la palla è per terra lì vicino
+            StartCoroutine(PlayWithLeone());
             // finché la mamma non arriva: ti guarda, e se ti avvicini ti scompiglia i capelli
             while (Flat(marilu.transform.position, porch.position) > 2.2f)
             {
@@ -242,16 +244,6 @@ namespace FantaLandia.Messa
             mumbling = true;
             StartCoroutine(Mumbles());
             Objective(T("obiettivi", "gioca", "Gioca con Leone"));
-            if (leone != null && ball != null)
-            {
-                ball.canTake = true;
-                leone.playing = true;
-                ball.Carry(leone.mouth);
-                leone.Bring();
-                Hint("palla", "Prendi la palla dalla bocca di Leone  ([interagisci])", 8f);
-                while (Ball.Held == null) yield return null;
-                Hint("lancia", "Lanciala dove guardi  ([interagisci])", 8f);
-            }
 
             // un minuto di gioco da quando si è chiusa la porta: intanto, piano piano, si formano i nuvoloni grigi
             bool lost = false;
@@ -449,6 +441,29 @@ namespace FantaLandia.Messa
         }
 
         // ------------------------------------------------------------------ pezzi della storia
+
+        /// <summary>
+        /// Il gioco con Leone comincia subito dopo il saluto del papà: la palla è per terra, la prendi e la lanci.
+        /// Se non la prendi, dopo qualche secondo la prende Leone e ti viene dietro con la palla in bocca, chiedendoti di
+        /// giocare (finché non gliela prendi).
+        /// </summary>
+        IEnumerator PlayWithLeone()
+        {
+            if (leone == null || ball == null) yield break;
+            ball.canTake = true;
+            leone.playing = true;
+            Objective(T("obiettivi", "gioca", "Gioca con Leone"));
+            Hint("palla_terra", "Prendi la palla e giocaci con Leone  ([interagisci])", 8f);
+            for (float t = 0f; t < 6f && Ball.Held == null && ball.Throws == 0; t += Time.deltaTime) yield return null;
+            if (Ball.Held == null && ball.Throws == 0)
+            {
+                leone.FetchBall();   // la va a prendere lui e te la porta
+                while (ball.state != Ball.State.InMouth && Ball.Held == null) yield return null;
+                if (Ball.Held == null) Hint("palla", "Leone vuole giocare: prendi la palla dalla sua bocca  ([interagisci])", 8f);
+            }
+            while (Ball.Held == null) yield return null;
+            Hint("lancia", "Lanciala dove guardi  ([interagisci])", 8f);
+        }
 
         /// <summary>
         /// L'apertura, come nel capitolo 1: la fattoria vista dall'alto con un lento movimento di camera, la musica

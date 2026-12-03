@@ -188,7 +188,10 @@ TIPO: Testi
 CONTESTO: Il foglietto in alto a sinistra con il consiglio su cosa fare.
 TESTI:
 titolo = Casa
-palla = Prendi la palla dalla bocca di Leone  ([interagisci])
+# appena il papà ha salutato: la palla è per terra
+palla_terra = Prendi la palla e giocaci con Leone  ([interagisci])
+# se non l'hai presa, Leone te la porta in bocca
+palla = Leone vuole giocare: prendi la palla dalla sua bocca  ([interagisci])
 lancia = Lanciala dove guardi  ([interagisci])
 entra = Entra in casa
 divano = Siediti sul divano a guardare i cartoni  ([interagisci])

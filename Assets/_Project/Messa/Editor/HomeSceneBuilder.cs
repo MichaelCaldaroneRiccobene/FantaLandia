@@ -108,7 +108,7 @@ namespace FantaLandia.Messa.EditorTools
             Vector3 kidStart = new Vector3(1.4f, 0.06f, -5.2f);                 // il lato del passeggero
             ChurchSceneBuilder.Player(cast["figliolo"], kidStart, 180f);
             Dog dog = BuildDog(people, new Vector3(6.2f, 0.035f, -2.6f));
-            Ball ball = BuildBall(world, new Vector3(6.4f, 0.3f, -3.2f));
+            Ball ball = BuildBall(world, new Vector3(2.9f, 0.2f, -6.3f));   // per terra, sulla ghiaia vicino al figliolo
             Transform points = Group("Punti della regia", world);
 
             MessaSky.Clouds(world);
