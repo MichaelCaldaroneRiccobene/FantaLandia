@@ -15,11 +15,16 @@ namespace FantaLandia.Messa
         public enum Mode { Idle, Fetch, Return, Offer, FenceBark, Kennel, Lying, GoTo }
 
         [Header("Pezzi (li collega il generatore)")]
-        public Transform body;          // tutto il corpo (si abbassa quando si sdraia)
+        public Transform body;          // tutto il corpo (si abbassa, si inclina, si siede)
+        public Transform chest;         // il busto (respira)
         public Transform head;
-        public Transform tail;
-        public Transform mouth;
-        public Transform[] legs = new Transform[0]; // anteriore sx, anteriore dx, posteriore sx, posteriore dx
+        public Transform jaw;           // la mandibola (si apre per abbaiare, ansimare, tenere la palla)
+        public Transform tongue;        // la lingua (fuori quando ansima)
+        public Transform[] ears = new Transform[0];
+        public Transform tail, tailTip;
+        public Transform mouth;         // tra le mascelle: lì sta la palla
+        public Transform[] legs = new Transform[0];  // anche (anteriore sx, anteriore dx, posteriore sx, posteriore dx)
+        public Transform[] knees = new Transform[0]; // ginocchia/garretti, nello stesso ordine
 
         [Header("Comportamento")]
         public Ball ball;
@@ -36,20 +41,46 @@ namespace FantaLandia.Messa
         public event System.Action BallBrought;
 
         NavMeshAgent agent;
-        float phase, tailPhase, wag = 1f, lie, nextBark, fenceBarks, thrownAt = -1f;
+        float phase, tailPhase, wag = 1f, wagSmooth = 1f, lie, nextBark, fenceBarks, thrownAt = -1f;
         Vector3 goTo, bodyRest;
-        Quaternion[] legRest;
-        Quaternion headRest, tailRest;
+        Quaternion[] legRest, kneeRest, earRest;
+        Quaternion headRest, tailRest, tailTipRest, jawRest, bodyRotRest;
+        Vector3 chestScale = Vector3.one;
+
+        // l'animazione procedurale
+        float sit, sniff, bow, hop, pant, barkOpen, tilt, tiltTarget, lookAround, lean, gaitBlend, still;
+        float nextIdleAct, idleActUntil;
+        int idleAct;                     // 0 niente, 1 seduto, 2 annusa, 3 si guarda intorno, 4 si scrolla
+        float lastYaw, shake;
+        Vector3[] earVel;
+        float[] earAng;
+        Vector3 lastPos;
 
         void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
             if (agent != null) agent.enabled = false; // si accende quando c'è la NavMesh (la cuoce la scena all'avvio)
-            legRest = new Quaternion[legs.Length];
-            for (int i = 0; i < legs.Length; i++) if (legs[i] != null) legRest[i] = legs[i].localRotation;
+            legRest = Rest(legs);
+            kneeRest = Rest(knees);
+            earRest = Rest(ears);
+            earAng = new float[ears.Length];
+            earVel = new Vector3[ears.Length];
             if (head != null) headRest = head.localRotation;
             if (tail != null) tailRest = tail.localRotation;
-            if (body != null) bodyRest = body.localPosition;
+            if (tailTip != null) tailTipRest = tailTip.localRotation;
+            if (jaw != null) jawRest = jaw.localRotation;
+            if (body != null) { bodyRest = body.localPosition; bodyRotRest = body.localRotation; }
+            if (chest != null) chestScale = chest.localScale;
+            lastYaw = transform.eulerAngles.y;
+            lastPos = transform.position;
+            nextIdleAct = Time.time + Random.Range(3f, 6f);
+        }
+
+        static Quaternion[] Rest(Transform[] t)
+        {
+            var r = new Quaternion[t.Length];
+            for (int i = 0; i < t.Length; i++) if (t[i] != null) r[i] = t[i].localRotation;
+            return r;
         }
 
         public void GoToKennel() { State = Mode.Kennel; }
@@ -69,6 +100,7 @@ namespace FantaLandia.Messa
             AudioClip c = barks != null && barks.Length > 0 ? barks[Random.Range(0, barks.Length)] : HomeAudio.Bark(Random.Range(0, 4));
             Vector3 at = head != null ? head.position : transform.position + Vector3.up * 0.5f;
             HorrorAudio.PlayAt(c, at, volume, Random.Range(0.95f, 1.08f), 30f);
+            barkOpen = 1f; // la bocca si apre col "bau"
         }
 
         void Update()
@@ -205,39 +237,151 @@ namespace FantaLandia.Messa
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 240f * Time.deltaTime);
         }
 
+        // ------------------------------------------------------------------ animazione procedurale
+
+        static float Smooth(float x) { x = Mathf.Clamp01(x); return x * x * (3f - 2f * x); }
+        static float Damp(float cur, float to, float speed) => Mathf.Lerp(cur, to, 1f - Mathf.Exp(-speed * Time.deltaTime));
+
+        /// <summary>
+        /// Tutto il corpo, ogni fotogramma: andatura (passo, trotto, galoppo) con zampe a due segmenti che si alzano e
+        /// spingono, corpo che rimbalza e si inclina in curva, testa che segue il bambino o la palla, orecchie che
+        /// ballonzolano (molle), coda che scodinzola secondo l'umore, respiro e fiatone dopo le corse, bocca che si apre
+        /// per abbaiare o tenere la palla. Da fermo fa cose da cane: si siede, annusa per terra, si guarda intorno, si
+        /// scrolla. Se hai la palla in mano si mette nell'"inchino" da gioco e saltella, impaziente.
+        /// </summary>
         void Animate(float speed)
         {
+            float dt = Time.deltaTime;
             float run = Mathf.Clamp01(speed / runSpeed);
-            phase += Time.deltaTime * (4f + speed * 3.2f);
-            float swing = Mathf.Lerp(8f, 38f, run) * Mathf.Clamp01(speed / 0.3f);
+            bool moving = speed > 0.15f;
             bool lying = State == Mode.Lying;
-            lie = Mathf.MoveTowards(lie, lying ? 1f : 0f, Time.deltaTime * 1.5f);
+            bool hasBall = ball != null && ball.state == Ball.State.InMouth;
+            bool kidHasBall = ball != null && Ball.Held == ball && playing && (State == Mode.Idle || State == Mode.GoTo);
+
+            // --- quanto sta fermo, e le "cose da cane" quando è fermo da un po'
+            still = moving ? 0f : still + dt;
+            if (moving || lying || kidHasBall || State == Mode.Offer || State == Mode.FenceBark) { idleAct = 0; nextIdleAct = Time.time + Random.Range(3f, 7f); }
+            else if (idleAct == 0 && Time.time > nextIdleAct && still > 1.5f)
+            {
+                idleAct = 1 + Random.Range(0, 4);
+                idleActUntil = Time.time + (idleAct == 1 ? Random.Range(6f, 12f) : idleAct == 4 ? 1.1f : Random.Range(2.5f, 4.5f));
+                if (idleAct == 4) shake = 1f;
+            }
+            else if (idleAct != 0 && Time.time > idleActUntil) { idleAct = 0; nextIdleAct = Time.time + Random.Range(4f, 9f); }
+
+            sit = Damp(sit, idleAct == 1 ? 1f : 0f, 5f);
+            sniff = Damp(sniff, idleAct == 2 ? 1f : 0f, 4f);
+            lookAround = Damp(lookAround, idleAct == 3 ? 1f : 0f, 3f);
+            bow = Damp(bow, kidHasBall && !moving ? 1f : 0f, 6f);
+            lie = Mathf.MoveTowards(lie, lying ? 1f : 0f, dt * 1.5f);
+            shake = Mathf.MoveTowards(shake, 0f, dt * 0.9f);
+
+            // fiatone: sale correndo, scende piano da fermo
+            pant = Mathf.Clamp01(pant + (run > 0.6f ? dt * 0.12f : -dt * 0.04f));
+            barkOpen = Mathf.MoveTowards(barkOpen, 0f, dt * 5f);
+
+            // --- andatura: dal passo (zampe una per volta) al trotto (diagonali insieme) al galoppo (davanti insieme, dietro insieme)
+            float cadence = Mathf.Lerp(3.2f, 2.3f, run) * (0.6f + speed);
+            phase += dt * cadence * Mathf.PI * 0.5f * (moving ? 1f : 0.3f);
+            gaitBlend = Damp(gaitBlend, run, 4f);
+            float gallop = Smooth((gaitBlend - 0.6f) / 0.3f);
+            float swing = Mathf.Lerp(14f, 34f, run) * Smooth(speed / 0.4f);
+            float lift = Mathf.Lerp(28f, 70f, run) * Smooth(speed / 0.4f);
+            // fasi di ogni zampa: [ant sx, ant dx, post sx, post dx]
+            float[] walk = { 0f, Mathf.PI, Mathf.PI * 1.5f, Mathf.PI * 0.5f };
+            float[] trot = { 0f, Mathf.PI, Mathf.PI, 0f };
+            float[] gal = { 0f, 0.5f, Mathf.PI, Mathf.PI + 0.5f };
+
             for (int i = 0; i < legs.Length; i++)
             {
                 if (legs[i] == null) continue;
-                // trotto: zampe in diagonale insieme (anteriore sx con posteriore dx)
-                float s = (i == 0 || i == 3) ? 1f : -1f;
-                float a = Mathf.Sin(phase) * swing * s;
-                float fold = lie * (i < 2 ? -80f : 80f); // sdraiato: le zampe davanti in avanti, quelle dietro piegate indietro
-                legs[i].localRotation = legRest[i] * Quaternion.Euler(a + fold, 0f, 0f);
+                bool front = i < 2;
+                float off = Mathf.Lerp(Mathf.Lerp(walk[i], trot[i], Smooth(run / 0.4f)), gal[i], gallop);
+                float p = phase + off;
+                float hip = Mathf.Sin(p) * swing;                                    // + = la zampa spinge indietro
+                float knee = lift * Mathf.Max(0f, -Mathf.Cos(p));                    // si piega mentre torna avanti
+                // seduto: le zampe dietro piegate sotto, quelle davanti dritte (contro l'inclinazione del corpo)
+                float bodyPitch = -26f * sit;
+                if (front) { hip += -bodyPitch * 1f; hip += -38f * bow; knee += 10f * bow; }
+                else { hip += -62f * sit; knee += 118f * sit; hip += 8f * bow; }
+                // sdraiato: zampe davanti in avanti, dietro piegate di lato
+                if (front) hip += -75f * lie; else { hip += -70f * lie; knee += 120f * lie; }
+                // scrollata e saltelli: le zampe si tendono un po'
+                legs[i].localRotation = legRest[i] * Quaternion.Euler(hip, 0f, 0f);
+                if (i < knees.Length && knees[i] != null) knees[i].localRotation = kneeRest[i] * Quaternion.Euler(knee, 0f, 0f);
             }
-            if (body != null) body.localPosition = bodyRest + Vector3.up * (Mathf.Abs(Mathf.Sin(phase)) * 0.03f * run - lie * 0.22f);
-            tailPhase += Time.deltaTime * (6f + wag * 8f);
-            if (tail != null) tail.localRotation = tailRest * Quaternion.Euler(-15f * (1f - Mathf.Clamp01(wag)) , Mathf.Sin(tailPhase) * 12f * (0.5f + wag * 1.5f), 0f);
+
+            // --- il corpo: rimbalzo del passo, beccheggio del galoppo, rollio, inclinazione in curva, seduto, inchino
+            float yaw = transform.eulerAngles.y;
+            float yawRate = Mathf.DeltaAngle(lastYaw, yaw) / Mathf.Max(dt, 0.0001f);
+            lastYaw = yaw;
+            lean = Damp(lean, Mathf.Clamp(-yawRate * 0.04f * run, -12f, 12f), 6f);
+            hop = kidHasBall && !moving ? Mathf.Abs(Mathf.Sin(Time.time * 7f)) * 0.05f : Damp(hop, 0f, 8f);
+            float bob = moving ? (Mathf.Cos(phase * 2f) * Mathf.Lerp(0.008f, 0.02f, run) + Mathf.Sin(phase) * 0.025f * gallop) : 0f;
+            float pitch = Mathf.Sin(phase) * 7f * gallop - 26f * sit + 14f * bow + Mathf.Sin(Time.time * 7f) * 3f * (hop > 0.01f ? 1f : 0f);
+            float roll = lean + Mathf.Sin(phase) * 2.5f * (1f - gallop) * Smooth(speed / 0.4f) + Mathf.Sin(Time.time * 38f) * 14f * shake;
+            if (body != null)
+            {
+                body.localPosition = bodyRest + Vector3.up * (bob + hop - 0.11f * sit - 0.07f * bow - 0.22f * lie) + Vector3.back * (0.06f * sit);
+                body.localRotation = bodyRotRest * Quaternion.Euler(pitch, 0f, roll);
+            }
+
+            // --- il respiro: il busto si gonfia piano; col fiatone veloce
+            if (chest != null)
+            {
+                float breath = pant > 0.2f ? Mathf.Sin(Time.time * 18f) * 0.025f * pant : Mathf.Sin(Time.time * 2.4f) * 0.018f;
+                chest.localScale = new Vector3(chestScale.x * (1f + breath), chestScale.y * (1f + breath * 0.6f), chestScale.z);
+            }
+
+            // --- la testa: segue il bambino (o la palla in volo), annusa per terra, si guarda intorno, inclina di lato incuriosita
             if (head != null)
             {
-                // la testa guarda il bambino (entro un angolo), un po' bassa quando è sdraiato
-                Quaternion look = headRest;
-                if (player != null && !lying)
-                {
-                    Vector3 d = transform.InverseTransformPoint(player.position + Vector3.up * 1f) - head.localPosition;
-                    float yaw = Mathf.Clamp(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, -50f, 50f);
-                    float pitch = Mathf.Clamp(-Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg, -30f, 20f);
-                    look = headRest * Quaternion.Euler(pitch, yaw, 0f);
-                }
-                else if (lying) look = headRest * Quaternion.Euler(20f, 0f, 0f);
-                head.localRotation = Quaternion.Slerp(head.localRotation, look, Time.deltaTime * 6f);
+                Vector3 target = player != null ? player.position + Vector3.up * 1f : head.position + transform.forward;
+                if (ball != null && (ball.state == Ball.State.Flying || (ball.state == Ball.State.Ground && State == Mode.Fetch))) target = ball.transform.position;
+                if (kidHasBall && player != null) target = player.position + Vector3.up * 0.9f;  // fissa la mano con la palla
+                Vector3 d = transform.InverseTransformDirection(target - head.position);
+                float hy = Mathf.Clamp(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, -60f, 60f);
+                float hp = Mathf.Clamp(-Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg, -35f, 30f);
+                if (moving) { hy *= 0.4f; hp = Mathf.Lerp(hp, 8f * run, 0.6f); }               // correndo guarda avanti, un po' bassa
+                hy = Mathf.Lerp(hy, Mathf.Sin(Time.time * 0.9f) * 55f, lookAround);
+                hp = Mathf.Lerp(hp, 48f + Mathf.Sin(Time.time * 6f) * 4f, sniff);               // il muso a terra
+                hp = Mathf.Lerp(hp, 20f, lie) - pitch * 0.6f;                                    // compensa un po' il corpo
+                if (Random.value < dt * 0.15f && !moving) tiltTarget = Random.value < 0.5f ? (Random.value < 0.5f ? -18f : 18f) : 0f;
+                if (moving || sniff > 0.5f) tiltTarget = 0f;
+                tilt = Damp(tilt, tiltTarget + (kidHasBall ? Mathf.Sin(Time.time * 2f) * 10f : 0f), 5f);
+                float headBob = moving ? Mathf.Sin(phase * 2f + 0.6f) * Mathf.Lerp(2f, 5f, run) : 0f;
+                Quaternion look = headRest * Quaternion.Euler(hp + headBob, hy, tilt + Mathf.Sin(Time.time * 40f) * 25f * shake);
+                head.localRotation = Quaternion.Slerp(head.localRotation, look, 1f - Mathf.Exp(-8f * dt));
             }
+
+            // --- la bocca: aperta per la palla, per il "bau", o ritmica col fiatone; la lingua fuori quando ansima
+            float open = hasBall ? 22f : barkOpen * 26f + (pant > 0.25f && !hasBall ? (14f + Mathf.Sin(Time.time * 18f) * 5f) * pant : 0f);
+            if (jaw != null) jaw.localRotation = Quaternion.Slerp(jaw.localRotation, jawRest * Quaternion.Euler(open, 0f, 0f), 1f - Mathf.Exp(-14f * dt));
+            if (tongue != null) tongue.gameObject.SetActive(pant > 0.25f && !hasBall);
+
+            // --- le orecchie: molle che ballonzolano col passo e coi movimenti della testa
+            Vector3 vel = (transform.position - lastPos) / Mathf.Max(dt, 0.0001f);
+            lastPos = transform.position;
+            for (int i = 0; i < ears.Length; i++)
+            {
+                if (ears[i] == null) continue;
+                float side = i == 0 ? -1f : 1f;
+                float force = -bob * 900f - vel.magnitude * 1.5f + Mathf.Sin(Time.time * 40f) * 60f * shake;
+                earVel[i].x += (force - earAng[i] * 60f - earVel[i].x * 6f) * dt;
+                earAng[i] += earVel[i].x * dt;
+                earAng[i] = Mathf.Clamp(earAng[i], -35f, 35f);
+                float alert = kidHasBall || State == Mode.FenceBark ? -15f : 0f;               // orecchie su quando è attento
+                ears[i].localRotation = earRest[i] * Quaternion.Euler(earAng[i] + alert + 25f * lie, 0f, side * (earAng[i] * 0.5f));
+            }
+
+            // --- la coda: scodinzola secondo l'umore (veloce e larga se felice, bassa e ferma se triste)
+            float mood = kidHasBall ? 2.4f : wag;
+            wagSmooth = Damp(wagSmooth, mood, 3f);
+            tailPhase += dt * (5f + wagSmooth * 7f);
+            float wagAmp = Mathf.Lerp(6f, 38f, Mathf.Clamp01(wagSmooth / 2f)) * (moving ? 0.6f : 1f);
+            float up = Mathf.Lerp(25f, -25f, Mathf.Clamp01(wagSmooth / 1.5f));                  // + = giù
+            if (tail != null) tail.localRotation = tailRest * Quaternion.Euler(up + 30f * lie - 10f * run, Mathf.Sin(tailPhase) * wagAmp, 0f);
+            if (tailTip != null) tailTip.localRotation = tailTipRest * Quaternion.Euler(-8f, Mathf.Sin(tailPhase - 0.9f) * wagAmp * 0.7f, 0f);
         }
 
         static float Flat(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }

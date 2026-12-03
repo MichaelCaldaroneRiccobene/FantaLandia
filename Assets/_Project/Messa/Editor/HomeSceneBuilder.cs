@@ -661,13 +661,16 @@ namespace FantaLandia.Messa.EditorTools
         }
 
         /// <summary>
-        /// Leone: cane di media taglia color miele, a blocchi (corpo, testa col muso, orecchie, quattro zampe, coda,
-        /// collare rosso). Il muso guarda +Z. I pezzi che si muovono hanno il perno dove si attaccano al corpo.
+        /// Leone: cane di media taglia color miele, a blocchi. Il muso guarda +Z. Ogni pezzo che si muove ha il perno dove
+        /// si attacca: anche e ginocchia (zampe a due segmenti), il busto (respira), la testa, la mandibola con la lingua,
+        /// le orecchie a penzoloni, la coda in due pezzi. La palla sta tra le mascelle ("Bocca").
         /// </summary>
         static Dog BuildDog(Transform parent, Vector3 at)
         {
             Material fur = Flat("Pelo di Leone", "#c8954a"), furDark = Flat("Pelo scuro di Leone", "#9a6e34"), furLight = Flat("Pelo chiaro di Leone", "#e2c08a"),
-                     nose = Flat("Naso", "#1a1412", 0.5f), eye = Flat("Occhio del cane", "#140e0a", 0.7f), collar = Flat("Collare", "#b3332e", 0.3f);
+                     nose = Flat("Naso", "#1a1412", 0.5f), eye = Flat("Occhio del cane", "#140e0a", 0.7f), eyeShine = Flat("Luce dell'occhio", "#f0f0f0", 0.9f),
+                     collar = Flat("Collare", "#b3332e", 0.3f), tag = Flat("Medaglietta", "#d8b84a", 0.7f),
+                     mouthIn = Flat("Bocca del cane", "#5a2226"), tongueMat = Flat("Lingua del cane", "#d8707a", 0.4f);
             var root = new GameObject("Leone (il cane)");
             root.transform.SetParent(parent, false);
             root.transform.position = at;
@@ -675,69 +678,145 @@ namespace FantaLandia.Messa.EditorTools
             agent.radius = 0.25f; agent.height = 0.7f; agent.speed = 4.6f; agent.acceleration = 14f; agent.angularSpeed = 540f;
             agent.stoppingDistance = 0.1f; agent.autoTraverseOffMeshLink = true;
             var dog = root.AddComponent<Dog>();
-            var body = new GameObject("Corpo").transform;
-            body.SetParent(root.transform, false);
-            dog.body = body;
-            Part(body, "Busto", new Vector3(0f, 0.45f, 0f), new Vector3(0.3f, 0.28f, 0.66f), fur, false);
-            Part(body, "Pancia", new Vector3(0f, 0.33f, 0.02f), new Vector3(0.24f, 0.06f, 0.5f), furLight, false);
-            Part(body, "Petto", new Vector3(0f, 0.5f, 0.31f), new Vector3(0.26f, 0.26f, 0.08f), furLight, false);
-            Part(body, "Collare", new Vector3(0f, 0.58f, 0.3f), new Vector3(0.2f, 0.05f, 0.12f), collar, false);
-            Transform Pivot(string name, Transform p, Vector3 local) { var t = new GameObject(name).transform; t.SetParent(p, false); t.localPosition = local; return t; }
-            var legs = new List<Transform>();
-            foreach (var (name, x, z) in new[] { ("Zampa anteriore sinistra", -0.1f, 0.23f), ("Zampa anteriore destra", 0.1f, 0.23f),
-                                                 ("Zampa posteriore sinistra", -0.1f, -0.24f), ("Zampa posteriore destra", 0.1f, -0.24f) })
+            Transform Pivot(string name, Transform p, Vector3 local, Vector3 euler = default)
             {
-                var leg = Pivot(name, body, new Vector3(x, 0.36f, z));
-                Part(leg, "Zampa", new Vector3(0f, -0.17f, 0f), new Vector3(0.085f, 0.34f, 0.085f), fur, false);
-                Part(leg, "Piede", new Vector3(0f, -0.335f, 0.02f), new Vector3(0.095f, 0.04f, 0.12f), furDark, false);
-                legs.Add(leg);
+                var t = new GameObject(name).transform; t.SetParent(p, false); t.localPosition = local; t.localRotation = Quaternion.Euler(euler); return t;
+            }
+
+            var body = Pivot("Corpo", root.transform, Vector3.zero);
+            dog.body = body;
+            var chest = Pivot("Busto", body, new Vector3(0f, 0.45f, 0f));
+            dog.chest = chest;
+            Part(chest, "Busto", new Vector3(0f, 0f, 0f), new Vector3(0.3f, 0.27f, 0.62f), fur, false);
+            Part(chest, "Groppa", new Vector3(0f, 0.01f, -0.24f), new Vector3(0.28f, 0.25f, 0.18f), fur, false);
+            Part(chest, "Schiena", new Vector3(0f, 0.13f, -0.02f), new Vector3(0.2f, 0.03f, 0.5f), furDark, false);
+            Part(chest, "Pancia", new Vector3(0f, -0.13f, 0.02f), new Vector3(0.22f, 0.04f, 0.44f), furLight, false);
+            Part(chest, "Petto", new Vector3(0f, 0.02f, 0.3f), new Vector3(0.26f, 0.25f, 0.08f), furLight, false);
+            Part(body, "Collo", new Vector3(0f, 0.55f, 0.31f), new Vector3(0.17f, 0.17f, 0.15f), fur, false);
+            Part(body, "Collare", new Vector3(0f, 0.56f, 0.31f), new Vector3(0.19f, 0.045f, 0.17f), collar, false);
+            Part(body, "Medaglietta", new Vector3(0f, 0.515f, 0.4f), new Vector3(0.035f, 0.04f, 0.01f), tag, false);
+
+            // le zampe: anca (perno in alto), segmento sopra, ginocchio, segmento sotto, piede
+            var legs = new List<Transform>();
+            var knees = new List<Transform>();
+            foreach (var (name, x, z, front) in new[] { ("anteriore sinistra", -0.1f, 0.22f, true), ("anteriore destra", 0.1f, 0.22f, true),
+                                                        ("posteriore sinistra", -0.1f, -0.24f, false), ("posteriore destra", 0.1f, -0.24f, false) })
+            {
+                var hip = Pivot("Zampa " + name, body, new Vector3(x, 0.4f, z), new Vector3(front ? 0f : -14f, 0f, 0f));
+                Part(hip, "Coscia", new Vector3(0f, -0.09f, 0f), new Vector3(front ? 0.08f : 0.1f, 0.2f, front ? 0.08f : 0.11f), fur, false);
+                var knee = Pivot("Ginocchio " + name, hip, new Vector3(0f, -0.19f, 0f), new Vector3(front ? 0f : 26f, 0f, 0f));
+                Part(knee, "Stinco", new Vector3(0f, -0.08f, 0f), new Vector3(0.07f, 0.17f, 0.07f), front ? fur : furDark, false);
+                Part(knee, "Piede", new Vector3(0f, -0.17f, 0.025f), new Vector3(0.09f, 0.035f, 0.12f), furLight, false);
+                legs.Add(hip);
+                knees.Add(knee);
             }
             dog.legs = legs.ToArray();
-            var head = Pivot("Testa", body, new Vector3(0f, 0.6f, 0.34f));
-            Part(head, "Cranio", new Vector3(0f, 0.06f, 0.06f), new Vector3(0.22f, 0.2f, 0.22f), fur, false);
-            Part(head, "Muso", new Vector3(0f, 0.0f, 0.22f), new Vector3(0.13f, 0.1f, 0.14f), furLight, false);
-            Part(head, "Naso", new Vector3(0f, 0.035f, 0.295f), new Vector3(0.05f, 0.04f, 0.02f), nose, false);
-            Part(head, "Occhio sinistro", new Vector3(-0.06f, 0.1f, 0.176f), new Vector3(0.035f, 0.035f, 0.01f), eye, false);
-            Part(head, "Occhio destro", new Vector3(0.06f, 0.1f, 0.176f), new Vector3(0.035f, 0.035f, 0.01f), eye, false);
-            Part(head, "Orecchio sinistro", new Vector3(-0.12f, 0.08f, 0.03f), new Vector3(0.04f, 0.14f, 0.1f), furDark, false);
-            Part(head, "Orecchio destro", new Vector3(0.12f, 0.08f, 0.03f), new Vector3(0.04f, 0.14f, 0.1f), furDark, false);
+            dog.knees = knees.ToArray();
+
+            // la testa
+            var head = Pivot("Testa", body, new Vector3(0f, 0.62f, 0.38f));
+            Part(head, "Cranio", new Vector3(0f, 0.05f, 0.04f), new Vector3(0.21f, 0.19f, 0.2f), fur, false);
+            Part(head, "Fronte", new Vector3(0f, 0.1f, 0.13f), new Vector3(0.15f, 0.06f, 0.04f), furDark, false);
+            Part(head, "Muso", new Vector3(0f, 0.015f, 0.2f), new Vector3(0.13f, 0.075f, 0.14f), furLight, false);
+            Part(head, "Naso", new Vector3(0f, 0.04f, 0.275f), new Vector3(0.055f, 0.035f, 0.02f), nose, false);
+            Part(head, "Occhio sinistro", new Vector3(-0.058f, 0.09f, 0.145f), new Vector3(0.036f, 0.036f, 0.012f), eye, false);
+            Part(head, "Occhio destro", new Vector3(0.058f, 0.09f, 0.145f), new Vector3(0.036f, 0.036f, 0.012f), eye, false);
+            Part(head, "Luce occhio sinistro", new Vector3(-0.052f, 0.097f, 0.152f), new Vector3(0.01f, 0.01f, 0.004f), eyeShine, false);
+            Part(head, "Luce occhio destro", new Vector3(0.064f, 0.097f, 0.152f), new Vector3(0.01f, 0.01f, 0.004f), eyeShine, false);
+            Part(head, "Sopracciglio sinistro", new Vector3(-0.058f, 0.118f, 0.145f), new Vector3(0.04f, 0.012f, 0.014f), furDark, false);
+            Part(head, "Sopracciglio destro", new Vector3(0.058f, 0.118f, 0.145f), new Vector3(0.04f, 0.012f, 0.014f), furDark, false);
+            var ears = new List<Transform>();
+            foreach (float side in new[] { -1f, 1f })
+            {
+                var ear = Pivot(side < 0 ? "Orecchio sinistro" : "Orecchio destro", head, new Vector3(side * 0.1f, 0.13f, 0.02f), new Vector3(0f, 0f, side * 18f));
+                Part(ear, "Orecchio", new Vector3(side * 0.012f, -0.055f, 0f), new Vector3(0.035f, 0.13f, 0.09f), furDark, false);
+                ears.Add(ear);
+            }
+            dog.ears = ears.ToArray();
+            // la mandibola (perno dietro, sotto il muso) con la lingua
+            var jaw = Pivot("Mandibola", head, new Vector3(0f, -0.025f, 0.13f));
+            Part(jaw, "Mandibola", new Vector3(0f, -0.012f, 0.065f), new Vector3(0.115f, 0.03f, 0.13f), furLight, false);
+            Part(jaw, "Dentro la bocca", new Vector3(0f, 0.004f, 0.06f), new Vector3(0.09f, 0.006f, 0.11f), mouthIn, false);
+            var tongue = Pivot("Lingua", jaw, new Vector3(0f, 0.01f, 0.08f));
+            Part(tongue, "Lingua", new Vector3(0f, -0.012f, 0.05f), new Vector3(0.055f, 0.012f, 0.1f), tongueMat, false);
+            tongue.localRotation = Quaternion.Euler(28f, 0f, 0f);
+            dog.jaw = jaw;
+            dog.tongue = tongue;
             dog.head = head;
-            dog.mouth = Pivot("Bocca (la palla)", head, new Vector3(0f, -0.06f, 0.3f));
-            var tail = Pivot("Coda", body, new Vector3(0f, 0.55f, -0.33f));
-            tail.localRotation = Quaternion.Euler(-35f, 0f, 0f);
-            Part(tail, "Coda", new Vector3(0f, 0f, -0.14f), new Vector3(0.05f, 0.05f, 0.28f), fur, false);
-            Part(tail, "Punta della coda", new Vector3(0f, 0f, -0.29f), new Vector3(0.045f, 0.045f, 0.04f), furLight, false);
+            dog.mouth = Pivot("Bocca (la palla)", jaw, new Vector3(0f, 0.045f, 0.15f));
+
+            // la coda in due pezzi
+            var tail = Pivot("Coda", body, new Vector3(0f, 0.55f, -0.33f), new Vector3(-35f, 0f, 0f));
+            Part(tail, "Coda", new Vector3(0f, 0f, -0.08f), new Vector3(0.055f, 0.055f, 0.16f), fur, false);
+            var tip = Pivot("Punta della coda", tail, new Vector3(0f, 0f, -0.16f), new Vector3(-12f, 0f, 0f));
+            Part(tip, "Coda", new Vector3(0f, 0f, -0.07f), new Vector3(0.045f, 0.045f, 0.14f), fur, false);
+            Part(tip, "Punta", new Vector3(0f, 0f, -0.15f), new Vector3(0.04f, 0.04f, 0.03f), furLight, false);
             dog.tail = tail;
+            dog.tailTip = tip;
+
             dog.kennelPoint = KennelPos + new Vector3(0.95f, -0.02f, 0f);
             dog.kennelYaw = 90f;
             HorrorTestSceneBuilder.SetLayer(root, HorrorTestSceneBuilder.CharacterLayer);
             return dog;
         }
 
-        /// <summary>La palla di Leone: gialla e rossa, rimbalza (si prende e si lancia).</summary>
+        /// <summary>
+        /// La palla di Leone: una palla da tennis un po' consumata (giallo-verde, feltro, la cucitura bianca che gira
+        /// attorno). La texture la disegna il codice; la sfera è quella liscia di Unity.
+        /// </summary>
         static Ball BuildBall(Transform parent, Vector3 at)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             go.name = "Palla di Leone";
             go.transform.SetParent(parent, false);
             go.transform.position = at;
-            go.transform.localScale = Vector3.one * 0.13f;
-            go.GetComponent<MeshRenderer>().sharedMaterial = Flat("Palla", "#e0b020", 0.35f);
-            var stripe = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            stripe.name = "Striscia";
-            Object.DestroyImmediate(stripe.GetComponent<Collider>());
-            stripe.transform.SetParent(go.transform, false);
-            stripe.transform.localScale = new Vector3(1.02f, 0.25f, 1.02f);
-            stripe.GetComponent<MeshRenderer>().sharedMaterial = Flat("Palla (striscia)", "#c03028", 0.35f);
-            var bounce = new PhysicsMaterial("Palla che rimbalza") { bounciness = 0.55f, dynamicFriction = 0.6f, staticFriction = 0.6f, bounceCombine = PhysicsMaterialCombine.Maximum };
+            go.transform.localScale = Vector3.one * 0.136f;
+            go.GetComponent<MeshRenderer>().sharedMaterial = BallMaterial();
+            var bounce = new PhysicsMaterial("Palla che rimbalza") { bounciness = 0.6f, dynamicFriction = 0.7f, staticFriction = 0.7f, bounceCombine = PhysicsMaterialCombine.Maximum };
             go.GetComponent<Collider>().sharedMaterial = bounce;
             var rb = go.AddComponent<Rigidbody>();
-            rb.mass = 0.15f; rb.linearDamping = 0.15f; rb.angularDamping = 0.6f;
+            rb.mass = 0.06f; rb.linearDamping = 0.2f; rb.angularDamping = 0.8f;
             rb.interpolation = RigidbodyInterpolation.Interpolate;
             rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             var ball = go.AddComponent<Ball>();
             ball.yard = new Vector4(YardX0, YardZ0, YardX1, YardZ1);
+            ball.radius = 0.068f;
             return ball;
+        }
+
+        static Material BallMaterial()
+        {
+            const string texPath = Folder + "/Generated/Palla da tennis.asset";
+            EditorAssetUtil.EnsureFolder(Folder + "/Generated");
+            const int W = 128, H = 64;
+            var tex = new Texture2D(W, H, TextureFormat.RGBA32, true) { name = "Palla da tennis", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
+            var rng = new System.Random(5);
+            var felt = new Color(0.82f, 0.86f, 0.22f);
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    float u = x / (float)W, v = y / (float)H;
+                    // la cucitura: una curva che sale e scende due volte attorno alla palla
+                    float seam = 0.5f + 0.2f * Mathf.Sin(u * Mathf.PI * 4f);
+                    float dist = Mathf.Abs(v - seam) * H;
+                    // il feltro: rumore fine, un po' più scuro e sporco verso i "poli" (dove rotola per terra)
+                    float n = (float)rng.NextDouble() * 0.12f - 0.06f + (Mathf.PerlinNoise(u * 18f, v * 9f) - 0.5f) * 0.12f;
+                    float dirt = Mathf.PerlinNoise(u * 5f + 3f, v * 5f) * 0.18f;
+                    Color c = felt * (1f + n - dirt);
+                    c = Color.Lerp(c, new Color(0.55f, 0.45f, 0.3f), dirt * 0.5f);
+                    if (dist < 1.6f) c = Color.Lerp(new Color(0.93f, 0.92f, 0.86f), c, Mathf.Clamp01(dist - 0.6f));
+                    c.a = 1f;
+                    tex.SetPixel(x, y, c);
+                }
+            tex.Apply(true);
+            var old = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            if (old != null) { EditorUtility.CopySerialized(tex, old); tex = old; }
+            else AssetDatabase.CreateAsset(tex, texPath);
+            Material m = Flat("Palla da tennis", "#ffffff", 0.08f);
+            m.SetTexture("_BaseMap", tex);
+            m.mainTexture = tex;
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         // ------------------------------------------------------------------ TV, divano, indizi, revolver
