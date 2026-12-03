@@ -50,7 +50,9 @@ namespace FantaLandia.Messa
             cols = GetComponentsInChildren<Collider>();
         }
 
-        public override string Prompt(Interactor who) => state == State.InMouth ? "Prendi la palla dalla bocca" : "Prendi la palla";
+        public override string Prompt(Interactor who) => state == State.InMouth
+            ? Dialogues.Text("cap2.testi", "palla_bocca", "Prendi la palla dalla bocca")
+            : Dialogues.Text("cap2.testi", "prendi_palla", "Prendi la palla");
 
         public override bool CanInteract(Interactor who) =>
             enabled && canTake && Held == null && who.Held == null &&

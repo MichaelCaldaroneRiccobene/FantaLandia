@@ -21,7 +21,8 @@ namespace FantaLandia.Messa
             t = open ? 1f : 0f;
         }
 
-        public override string Prompt(Interactor who) => open ? "Chiudi il cassetto" : "Apri il cassetto";
+        public override string Prompt(Interactor who) => open ? Dialogues.Text("cap2.testi", "chiudi_cassetto", "Chiudi il cassetto")
+                                                              : Dialogues.Text("cap2.testi", "apri_cassetto", "Apri il cassetto");
         public override bool CanInteract(Interactor who) => enabled && playerCanUse;
         public override void Interact(Interactor who) => SetOpen(!open);
 

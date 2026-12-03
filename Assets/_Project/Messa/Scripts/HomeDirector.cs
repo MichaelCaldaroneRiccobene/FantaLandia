@@ -162,7 +162,7 @@ namespace FantaLandia.Messa
             if (leone != null) { leone.player = player; leone.ball = ball; leone.playing = false; }
             if (ball != null) { ball.dog = leone; ball.canTake = false; }
             if (tv != null) tv.SetChannel(TvChannel.Off);
-            if (sofa != null) sofa.enabled = false;
+            if (sofa != null) { sofa.enabled = false; sofa.label = T("testi", "siediti_divano", "Siediti sul divano"); }
             if (jeffCar != null) jeffCar.SetActive(false);
             if (jeff != null) jeff.gameObject.SetActive(false);
             Lock(frontDoor, T("testi", "gioca_fuori", "La mamma ha detto di giocare fuori"));

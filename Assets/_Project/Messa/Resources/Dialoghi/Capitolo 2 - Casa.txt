@@ -2,21 +2,56 @@
 #   DIALOGHI — CAPITOLO 2: CASA
 #####################################################################
 #
-# Si scrive come il file del capitolo 1 (lì in cima c'è la spiegazione
-# completa). In breve:
-#   CHIAVE:    il nome che usa il gioco. NON CAMBIARLA.
-#   TIPO:      Principale (sottotitoli in basso), Secondario (sopra la
-#              testa di chi parla), Varianti (una a caso), Testi (scritte).
-#   DIALOGO:   una battuta per riga:   Nome → Chi guarda: testo
-#   TESTI:     una scritta per riga:   nome = testo
+# Questo file si apre e si modifica col Blocco note. Il gioco lo legge
+# a ogni partita: salvi, premi Play, e vedi i dialoghi nuovi (non serve
+# rigenerare la scena).
+#
+# COME È FATTO
+#   Le righe che iniziano con # sono commenti: il gioco le ignora.
+#   Ogni dialogo comincia con CHIAVE: e ha queste voci:
+#
+#     CHIAVE:    il nome che usa il gioco per trovarlo. NON CAMBIARLA.
+#     TIPO:      come si vede in gioco (vedi sotto).
+#     SONO:      chi partecipa (solo promemoria).
+#     CONTESTO:  dove e quando succede (solo promemoria).
+#     DIALOGO:   e sotto, le battute, una per riga.
+#
+# I TIPI
+#   Principale  = la battuta compare coi sottotitoli in basso.
+#   Secondario  = la battuta compare sopra la testa di chi parla;
+#                 il gioco non si ferma.
+#   Varianti    = ogni volta il gioco ne sceglie UNA a caso.
+#   Testi       = scritte a schermo che non sono battute (aiuti, obiettivi,
+#                 titoli, le scritte del mirino).
+#
+# COME SI SCRIVE UNA BATTUTA
+#   Nome: testo                         chi parla guarda chi guardava già
+#   Nome → Chi guarda: testo            mentre parla guarda qualcuno
+#                                       (al posto di → va bene anche ->)
+#   Nei Testi:                          nome = testo
+#                                       (il nome a sinistra dell'= NON va cambiato)
+#
+# AGGIUNGERE O TOGLIERE BATTUTE
+#   Nei dialoghi di più battute (la porta, la mamma che scende, il papà
+#   che ragiona, la pistola...) puoi aggiungere righe, toglierle o
+#   cambiare chi parla: il gioco le dice tutte, in ordine, con pause brevi.
+#   Le battute singole (il saluto del papà, la mamma che insulta...)
+#   devono restare di UNA riga: la regia aspetta quella.
+#
+# I TASTI NEI TESTI
+#   Non scrivere il tasto (E, Shift...): il giocatore può cambiarlo. Scrivi
+#   l'azione tra parentesi quadre e il gioco ci mette il tasto scelto:
+#     [interagisci]   [corri]   [abbassati]   [menu]   [muoviti]
 #
 # I NOMI DA USARE
 #   il figliolo   = il protagonista (il giocatore)
-#   Marilù        = la mamma
-#   Giustino      = il papà
+#   Marilù        = la mamma (va bene anche "la mamma")
+#   Giustino      = il papà (va bene anche "il papà")
 #   Jeff          = l'amico della mamma, della chiesa
+#   (Leone, il cane, non parla: i suoi versi sono suoni)
 #
 # LA MAMMA NON NOMINA MAI IL MOSTRO: solo allusioni.
+# È SABATO (venerdì sera è successo quello di Guys Night a Chicago).
 #
 #####################################################################
 
@@ -221,7 +256,7 @@ porta = Qualcuno bussa alla porta
 --- Scritte sulle porte ---
 CHIAVE: cap2.testi
 TIPO: Testi
-CONTESTO: Quello che compare se provi ad aprire una porta chiusa.
+CONTESTO: Quello che compare se provi ad aprire una porta chiusa, e le scritte sotto il mirino (palla, cassetto, divano).
 TESTI:
 # mentre giochi col cane
 gioca_fuori = La mamma ha detto di giocare fuori
@@ -229,6 +264,12 @@ gioca_fuori = La mamma ha detto di giocare fuori
 resta_dentro = Meglio restare in casa
 # il cancelletto delle scale
 cancelletto = Il cancelletto è chiuso
+# le scritte del mirino
+prendi_palla = Prendi la palla
+palla_bocca = Prendi la palla dalla bocca
+apri_cassetto = Apri il cassetto
+chiudi_cassetto = Chiudi il cassetto
+siediti_divano = Siediti sul divano
 
 --- Titoli ---
 CHIAVE: cap2.titoli
