@@ -23,7 +23,7 @@ namespace FantaLandia.Messa.EditorTools
     /// arancioni, vetri azzurri come negli schizzi), porte che si aprono, NavMesh, segnaposti della storia.
     ///
     /// Nord (+Z) è l'alto degli schizzi. La casa va da x 0 a 13 e da z 0 (facciata col portone) a 8 (porta sul retro),
-    /// due piani. Il cortile recintato va da x -7 a 16.5 e da z -8 a 11; il cancello è davanti al portone, da lì una
+    /// due piani. Il cortile recintato va da x -20 a 33 e da z -24 a 22; il cancello è davanti al portone (24 m), da lì una
     /// strada sterrata dritta verso sud in mezzo al grano. Erbetta e cuccia del cane a ovest, la macchina davanti a sinistra.
     ///
     /// Piano terra (da ovest a est): bagno (con finestra) e scabuzzino dietro; le scale chiuse dal cancelletto; il
@@ -53,7 +53,7 @@ namespace FantaLandia.Messa.EditorTools
         const float DividerX = 7.5f, DividerZ = 3.75f;
 
         // cortile
-        const float YardX0 = -7f, YardX1 = 16.5f, YardZ0 = -8f, YardZ1 = 11f;
+        const float YardX0 = -20f, YardX1 = 33f, YardZ0 = -24f, YardZ1 = 22f;
         const float GateX0 = 3.4f, GateX1 = 6.2f;
 
         static Material wallOut, wallIn, floorWood, floorTile, ceiling, furniture, furnitureDark, appliance, doorMat, glassMat, roofMat,
@@ -364,7 +364,8 @@ namespace FantaLandia.Messa.EditorTools
         static void Yard(Transform g, out Vector3 carSide)
         {
             // vialetto di ghiaia: dal cancello alla macchina e al portone
-            Floor("Ghiaia del vialetto", g, new Vector3(-1.6f, 0.02f, YardZ0), new Vector3(GateX1, 0.035f, -2.2f), gravelMat, Surface.Gravel);
+            Floor("Ghiaia del vialetto (dal cancello)", g, new Vector3(GateX0, 0.02f, YardZ0), new Vector3(GateX1, 0.035f, -8f), gravelMat, Surface.Gravel);
+            Floor("Ghiaia davanti a casa (posto macchina)", g, new Vector3(-1.6f, 0.02f, -8f), new Vector3(GateX1, 0.035f, -2.2f), gravelMat, Surface.Gravel);
             Floor("Ghiaia verso il portone", g, new Vector3(4.2f, 0.02f, -2.2f), new Vector3(5.7f, 0.035f, Z0 - 0.9f), gravelMat, Surface.Gravel);
 
             // la macchina della mamma (muso verso est, come nello schizzo)
@@ -399,8 +400,8 @@ namespace FantaLandia.Messa.EditorTools
             var go = new GameObject("NavMesh (casa e cortile)");
             var surface = go.AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.Volume;
-            surface.center = new Vector3(4.75f, 2f, -6f);
-            surface.size = new Vector3(30f, 10f, 40f);   // cortile, casa e i primi 15 m di strada
+            surface.center = new Vector3(6.5f, 2f, -4f);
+            surface.size = new Vector3(58f, 10f, 56f);   // cortile, casa e i primi 8 m di strada
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             surface.layerMask = ~((1 << 2) | (1 << HorrorTestSceneBuilder.DoorLayer) | (1 << HorrorTestSceneBuilder.CharacterLayer));
             go.AddComponent<RuntimeNavMeshBaker>();
