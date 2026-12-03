@@ -24,7 +24,7 @@ namespace FantaLandia.Messa.EditorTools
     ///
     /// Nord (+Z) è l'alto degli schizzi. La casa va da x 0 a 13 e da z 0 (facciata col portone) a 8 (porta sul retro),
     /// due piani. Il cortile recintato va da x -20 a 33 e da z -24 a 22; il cancello è davanti al portone (24 m), da lì una
-    /// strada sterrata dritta verso sud in mezzo al grano. Erbetta e cuccia del cane a ovest, la macchina davanti a sinistra.
+    /// strada sterrata dritta verso sud in mezzo al grano. Erbetta su tutto il prato, cuccia del cane a ovest vicino al recinto, la macchina davanti a sinistra.
     ///
     /// Piano terra (da ovest a est): bagno (con finestra) e scabuzzino dietro; le scale chiuse dal cancelletto; il
     /// corridoio dall'ingresso alla porta secondaria; il muro divisore, il salotto (divano verso la TV, due finestre a
@@ -55,6 +55,9 @@ namespace FantaLandia.Messa.EditorTools
         // cortile
         const float YardX0 = -20f, YardX1 = 33f, YardZ0 = -24f, YardZ1 = 22f;
         const float GateX0 = 3.4f, GateX1 = 6.2f;
+        // lo spiazzo di ghiaia davanti a casa (circa tre macchine di lunghezza) e la cuccia (vicino al recinto ovest)
+        const float ParkX0 = -6.5f, ParkX1 = 7.5f, ParkZ0 = -9.5f, ParkZ1 = -2.2f;
+        static readonly Vector3 KennelPos = new Vector3(YardX0 + 1.6f, 0.02f, 3.9f);
 
         static Material wallOut, wallIn, floorWood, floorTile, ceiling, furniture, furnitureDark, appliance, doorMat, glassMat, roofMat,
                         grassMat, gravelMat, dirtMat, fieldMat, fenceMat, kennelMat;
@@ -177,12 +180,17 @@ namespace FantaLandia.Messa.EditorTools
             wheat.seed = 202;
 
             // l'erbetta a ovest (più alta e fitta del prato)
-            var lawn = new GameObject("Erbetta (ovest)").AddComponent<CropField>();
+            // l'erbetta su tutto il prato del cortile, tranne casa, ghiaia e cuccia
+            var lawn = new GameObject("Erbetta (tutto il prato)").AddComponent<CropField>();
             lawn.transform.SetParent(g, false);
             lawn.material = wheat.material;
-            lawn.rects = new[] { new Vector4(YardX0 + 0.3f, -2f, X0 - 0.8f, YardZ1 - 0.3f), new Vector4(X0 - 0.8f, Z1 + 0.9f, X1 + 1f, YardZ1 - 0.3f) };
+            lawn.rects = Subtract(new Vector4(YardX0 + 0.3f, YardZ0 + 0.3f, YardX1 - 0.3f, YardZ1 - 0.3f),
+                new Vector4(X0 - 0.4f, Z0 - 1.1f, X1 + 0.4f, Z1 + 1.0f),                     // la casa con i gradini
+                new Vector4(ParkX0 - 0.2f, ParkZ0 - 0.2f, ParkX1 + 0.2f, Z0 - 1.1f),         // lo spiazzo e la ghiaia verso il portone
+                new Vector4(GateX0 - 0.2f, YardZ0, GateX1 + 0.2f, ParkZ0 - 0.2f),             // il vialetto dal cancello
+                new Vector4(KennelPos.x - 0.75f, KennelPos.z - 0.85f, KennelPos.x + 1.2f, KennelPos.z + 0.85f)); // la cuccia e la ciotola
             lawn.groundY = 0.02f;
-            lawn.density = 3f;
+            lawn.density = 2.2f;
             lawn.tuftWidth = 0.22f;
             lawn.heightRange = new Vector2(0.12f, 0.26f);
             lawn.bottomColor = new Color32(62, 92, 40, 255);
@@ -190,11 +198,44 @@ namespace FantaLandia.Messa.EditorTools
             lawn.seed = 31;
         }
 
+        /// <summary>Il rettangolo 'outer' (x0, z0, x1, z1) meno i buchi, in rettangoli (strisce lungo Z).</summary>
+        static Vector4[] Subtract(Vector4 outer, params Vector4[] holes)
+        {
+            var xs = new List<float> { outer.x, outer.z };
+            var zs = new List<float> { outer.y, outer.w };
+            foreach (var h in holes)
+            {
+                xs.Add(Mathf.Clamp(h.x, outer.x, outer.z)); xs.Add(Mathf.Clamp(h.z, outer.x, outer.z));
+                zs.Add(Mathf.Clamp(h.y, outer.y, outer.w)); zs.Add(Mathf.Clamp(h.w, outer.y, outer.w));
+            }
+            xs.Sort(); zs.Sort();
+            var result = new List<Vector4>();
+            for (int i = 0; i < xs.Count - 1; i++)
+            {
+                float a = xs[i], b = xs[i + 1];
+                if (b - a < 0.05f) continue;
+                float run = float.NaN, last = 0f;
+                for (int j = 0; j < zs.Count - 1; j++)
+                {
+                    float c = zs[j], d = zs[j + 1];
+                    if (d - c < 0.01f) continue;
+                    float cx = (a + b) * 0.5f, cz = (c + d) * 0.5f;
+                    bool hole = false;
+                    foreach (var h in holes) if (cx > h.x && cx < h.z && cz > h.y && cz < h.w) { hole = true; break; }
+                    if (!hole && float.IsNaN(run)) run = c;
+                    if (hole && !float.IsNaN(run)) { result.Add(new Vector4(a, run, b, c)); run = float.NaN; }
+                    last = d;
+                }
+                if (!float.IsNaN(run)) result.Add(new Vector4(a, run, b, last));
+            }
+            return result.ToArray();
+        }
+
         // ------------------------------------------------------------------ recinto e cancello
 
         static void Fence(Transform g)
         {
-            const float h = 1.05f;
+            const float h = 1.35f;
             HouseKit.Fence(g, "Recinto davanti (sinistra)", new Vector3(YardX0, 0f, YardZ0), new Vector3(GateX0, 0f, YardZ0), h, fenceMat, fenceMat, false);
             HouseKit.Fence(g, "Recinto davanti (destra)", new Vector3(GateX1, 0f, YardZ0), new Vector3(YardX1, 0f, YardZ0), h, fenceMat, fenceMat, false);
             HouseKit.Fence(g, "Recinto est", new Vector3(YardX1, 0f, YardZ0), new Vector3(YardX1, 0f, YardZ1), h, fenceMat, fenceMat, false);
@@ -203,10 +244,10 @@ namespace FantaLandia.Messa.EditorTools
 
             // il cancello a due ante (si aprono come porte)
             float leaf = (GateX1 - GateX0) * 0.5f - 0.03f;
-            Box("Pilastro del cancello", g, new Vector3(GateX0 - 0.15f, 0f, YardZ0 - 0.15f), new Vector3(GateX0 + 0.05f, 1.35f, YardZ0 + 0.15f), wallOut);
-            Box("Pilastro del cancello", g, new Vector3(GateX1 - 0.05f, 0f, YardZ0 - 0.15f), new Vector3(GateX1 + 0.15f, 1.35f, YardZ0 + 0.15f), wallOut);
-            DoorLeaf(g, "Cancello (anta sinistra)", new Vector3(GateX0 + 0.07f, 0.05f, YardZ0), 0f, leaf - 0.06f, 1.1f, 0.05f, fenceMat);
-            DoorLeaf(g, "Cancello (anta destra)", new Vector3(GateX1 - 0.07f, 0.05f, YardZ0), 180f, leaf - 0.06f, 1.1f, 0.05f, fenceMat);
+            Box("Pilastro del cancello", g, new Vector3(GateX0 - 0.15f, 0f, YardZ0 - 0.15f), new Vector3(GateX0 + 0.05f, 1.65f, YardZ0 + 0.15f), wallOut);
+            Box("Pilastro del cancello", g, new Vector3(GateX1 - 0.05f, 0f, YardZ0 - 0.15f), new Vector3(GateX1 + 0.15f, 1.65f, YardZ0 + 0.15f), wallOut);
+            DoorLeaf(g, "Cancello (anta sinistra)", new Vector3(GateX0 + 0.07f, 0.05f, YardZ0), 0f, leaf - 0.06f, 1.4f, 0.05f, fenceMat);
+            DoorLeaf(g, "Cancello (anta destra)", new Vector3(GateX1 - 0.07f, 0.05f, YardZ0), 180f, leaf - 0.06f, 1.4f, 0.05f, fenceMat);
         }
 
         // ------------------------------------------------------------------ la casa: muri, solai, scale, tetto, porte
@@ -364,9 +405,9 @@ namespace FantaLandia.Messa.EditorTools
         static void Yard(Transform g, out Vector3 carSide)
         {
             // vialetto di ghiaia: dal cancello alla macchina e al portone
-            Floor("Ghiaia del vialetto (dal cancello)", g, new Vector3(GateX0, 0.02f, YardZ0), new Vector3(GateX1, 0.035f, -8f), gravelMat, Surface.Gravel);
-            Floor("Ghiaia davanti a casa (posto macchina)", g, new Vector3(-1.6f, 0.02f, -8f), new Vector3(GateX1, 0.035f, -2.2f), gravelMat, Surface.Gravel);
-            Floor("Ghiaia verso il portone", g, new Vector3(4.2f, 0.02f, -2.2f), new Vector3(5.7f, 0.035f, Z0 - 0.9f), gravelMat, Surface.Gravel);
+            Floor("Ghiaia del vialetto (dal cancello)", g, new Vector3(GateX0, 0.02f, YardZ0), new Vector3(GateX1, 0.035f, ParkZ0), gravelMat, Surface.Gravel);
+            Floor("Ghiaia davanti a casa (posto macchina)", g, new Vector3(ParkX0, 0.02f, ParkZ0), new Vector3(ParkX1, 0.035f, ParkZ1), gravelMat, Surface.Gravel);
+            Floor("Ghiaia verso il portone", g, new Vector3(4.2f, 0.02f, ParkZ1), new Vector3(5.7f, 0.035f, Z0 - 0.9f), gravelMat, Surface.Gravel);
 
             // la macchina della mamma (muso verso est, come nello schizzo)
             var car = HouseKit.Place(CarBuilder.MomCar(), g, new Vector3(1.2f, 0.035f, -3.8f), 0f);
@@ -375,7 +416,7 @@ namespace FantaLandia.Messa.EditorTools
 
             // la cuccia del cane sull'erbetta
             var k = Group("Cuccia del cane", g);
-            k.localPosition = new Vector3(-4.5f, 0.02f, 3.9f);
+            k.localPosition = KennelPos;
             Part(k, "Corpo", new Vector3(0f, 0.4f, 0f), new Vector3(0.9f, 0.8f, 1.1f), kennelMat, true);
             Part(k, "Tetto", new Vector3(0f, 0.86f, 0f), new Vector3(1.1f, 0.12f, 1.3f), roofMat, true);
             Part(k, "Ingresso (buio)", new Vector3(0.452f, 0.3f, 0f), new Vector3(0.01f, 0.5f, 0.42f), Flat("Buio", "#1a1512"), false);
@@ -422,7 +463,7 @@ namespace FantaLandia.Messa.EditorTools
             M("Portone (fuori)", new Vector3(4.95f, 0f, -1.4f));
             M("Portone (dentro)", new Vector3(4.95f, F0, 1.0f));
             M("Porta secondaria (fuori)", new Vector3(5.1f, 0f, Z1 + 1.4f));
-            M("Cuccia del cane", new Vector3(-3.6f, 0f, 3.9f));
+            M("Cuccia del cane", KennelPos + new Vector3(0.9f, -0.02f, 0f));
             M("Divano", new Vector3(9.8f, F0, 5.9f));
             M("TV", new Vector3(12.5f, F0, 5.6f));
             M("Cucina: isola", new Vector3(10.6f, F0, 3.3f));
