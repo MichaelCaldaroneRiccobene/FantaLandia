@@ -18,7 +18,7 @@ namespace FantaLandia.Messa
         public static readonly Chapter[] Chapters =
         {
             new Chapter { title = "La Chiesa", line = "Domenica mattina, la messa con la mamma.", scene = "Messa_Capitolo1" },
-            new Chapter { title = "Capitolo 2", line = "Il seguito: titolo da decidere.", scene = "" },
+            new Chapter { title = "Capitolo 2", line = "A casa, in mezzo al grano (block out).", scene = "Messa_Capitolo2" },
             new Chapter { title = "Capitolo 3", line = "", scene = "" },
             new Chapter { title = "Capitolo 4", line = "", scene = "" },
         };

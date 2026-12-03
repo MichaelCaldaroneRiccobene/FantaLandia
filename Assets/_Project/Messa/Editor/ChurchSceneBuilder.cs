@@ -241,7 +241,7 @@ namespace FantaLandia.Messa.EditorTools
         }
 
         /// <summary>I passi registrati di Guys Night (legno, pietra, erba) e la ghiaia del posteggio.</summary>
-        static void Footsteps()
+        internal static void Footsteps()
         {
             const string steps = "Assets/_Project/Horror/Audio/Footsteps - Essentials";
             var lib = new GameObject("Suoni registrati (passi)").AddComponent<SoundLibrary>();
@@ -347,7 +347,7 @@ namespace FantaLandia.Messa.EditorTools
         }
 
         /// <summary>Mattina limpida: cielo procedurale azzurro, sole basso a est-sud-est, foschia leggera in lontananza.</summary>
-        static void Sky()
+        internal static void Sky()
         {
             string path = Folder + "/Generated/Cielo del mattino.mat";
             EditorAssetUtil.EnsureFolder(Folder + "/Generated");
@@ -386,7 +386,7 @@ namespace FantaLandia.Messa.EditorTools
             DynamicGI.UpdateEnvironment();
         }
 
-        static void PostProcessing(Transform parent)
+        internal static void PostProcessing(Transform parent)
         {
             string path = Folder + "/Generated/Mattino (post).asset";
             var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
@@ -1380,7 +1380,7 @@ namespace FantaLandia.Messa.EditorTools
         }
 
         /// <summary>Il figliolo: un bambino (circa 1,2 m), occhi a 1,08 m.</summary>
-        static void Player(GameObject prefab, Vector3 position, float yaw)
+        internal static void Player(GameObject prefab, Vector3 position, float yaw)
         {
             var root = new GameObject("Figliolo (giocatore)");
             root.layer = 2;
