@@ -264,7 +264,7 @@ namespace FantaLandia.Messa.EditorTools
 
         static Opening D(float center, float width) => new Opening(center - width * 0.5f, center + width * 0.5f, F0, F0 + 2.15f, OpeningKind.Door);
         static Opening W(float center, float width, float sill = 0.9f, float top = 2.2f) => new Opening(center - width * 0.5f, center + width * 0.5f, F0 + sill, F0 + top, OpeningKind.Window);
-        static Opening W1(float center, float width) => new Opening(center - width * 0.5f, center + width * 0.5f, F1 + 0.9f, F1 + 2.1f, OpeningKind.Window);
+        static Opening W1(float center, float width) => new Opening(center - width * 0.5f, center + width * 0.5f, 0.9f, 2.1f, OpeningKind.Window); // primo piano (muro da F1)
 
         static void Structure(Transform s)
         {
@@ -273,20 +273,26 @@ namespace FantaLandia.Messa.EditorTools
 
             // fondamenta e pavimenti
             Box("Fondamenta", s, new Vector3(X0, -0.3f, Z0), new Vector3(X1, F0 - 0.02f, Z1), concrete);
-            Box("Zoccolo", s, new Vector3(X0 - 0.03f, -0.05f, Z0 - 0.03f), new Vector3(X1 + 0.03f, 0.45f, Z1 + 0.03f), concrete);
+            // lo zoccolo: solo una fascia di cemento fuori dai muri (non un blocco pieno, che coprirebbe il pavimento)
+            Box("Zoccolo davanti", s, new Vector3(X0 - 0.03f, -0.05f, Z0 - 0.03f), new Vector3(X1 + 0.03f, 0.45f, Z0 + 0.01f), concrete);
+            Box("Zoccolo dietro", s, new Vector3(X0 - 0.03f, -0.05f, Z1 - 0.01f), new Vector3(X1 + 0.03f, 0.45f, Z1 + 0.03f), concrete);
+            Box("Zoccolo ovest", s, new Vector3(X0 - 0.03f, -0.05f, Z0), new Vector3(X0 + 0.01f, 0.45f, Z1), concrete);
+            Box("Zoccolo est", s, new Vector3(X1 - 0.01f, -0.05f, Z0), new Vector3(X1 + 0.03f, 0.45f, Z1), concrete);
             Floor("Pavimento bagno", s, new Vector3(xi0, F0 - 0.02f, zi0), new Vector3(BathX, F0, ClosetZ), floorTile, Surface.Concrete);
             Floor("Pavimento scabuzzino", s, new Vector3(xi0, F0 - 0.02f, ClosetZ), new Vector3(BathX, F0, zi1), floorWood, Surface.Wood);
             Floor("Pavimento (ingresso, salotto, cucina)", s, new Vector3(BathX, F0 - 0.02f, zi0), new Vector3(xi1, F0, zi1), floorWood, Surface.Wood);
 
-            // muri esterni (piano terra + primo piano in un pezzo solo)
-            Wall(s, "Facciata (portone)", true, Z0 + ET * 0.5f, X0, X1, 0f, h, ET, wallOut,
-                 new[] { D(4.95f, 0.9f), W(6.4f, 1.1f), W1(1.6f, 1.0f), W1(6.4f, 1.0f), W1(10.6f, 1.2f) }, glassMat, trim);
-            Wall(s, "Retro (porta secondaria)", true, Z1 - ET * 0.5f, X0, X1, 0f, h, ET, wallOut,
-                 new[] { D(5.1f, 0.9f), W(6.45f, 1.0f), W1(1.6f, 1.0f), W1(9.5f, 1.2f) }, glassMat, trim);
-            Wall(s, "Lato ovest (bagno)", false, X0 + ET * 0.5f, Z0 + ET, Z1 - ET, 0f, h, ET, wallOut,
-                 new[] { W(1.5f, 0.7f, 1.25f, 2.05f), W1(4f, 1.0f) }, glassMat, trim);
-            Wall(s, "Lato est (salotto)", false, X1 - ET * 0.5f, Z0 + ET, Z1 - ET, 0f, h, ET, wallOut,
-                 new[] { W(4.2f, 1.1f), W(6.85f, 1.1f), W1(2f, 1.0f), W1(6f, 1.0f) }, glassMat, trim);
+            // muri esterni: piano terra (da terra a F1) e primo piano (da F1 al tetto) separati, perché le finestre una
+            // sopra l'altra nello stesso muro si coprirebbero a vicenda
+            float up = h - F1;
+            Wall(s, "Facciata (portone)", true, Z0 + ET * 0.5f, X0, X1, 0f, F1, ET, wallOut, new[] { D(4.95f, 0.9f), W(6.4f, 1.1f) }, glassMat, trim);
+            Wall(s, "Facciata (primo piano)", true, Z0 + ET * 0.5f, X0, X1, F1, up, ET, wallOut, new[] { W1(1.6f, 1.0f), W1(6.4f, 1.0f), W1(10.6f, 1.2f) }, glassMat, trim);
+            Wall(s, "Retro (porta secondaria)", true, Z1 - ET * 0.5f, X0, X1, 0f, F1, ET, wallOut, new[] { D(5.1f, 0.9f), W(6.45f, 1.0f) }, glassMat, trim);
+            Wall(s, "Retro (primo piano)", true, Z1 - ET * 0.5f, X0, X1, F1, up, ET, wallOut, new[] { W1(1.6f, 1.0f), W1(9.5f, 1.2f) }, glassMat, trim);
+            Wall(s, "Lato ovest (bagno)", false, X0 + ET * 0.5f, Z0 + ET, Z1 - ET, 0f, F1, ET, wallOut, new[] { W(1.5f, 0.7f, 1.25f, 2.05f) }, glassMat, trim);
+            Wall(s, "Lato ovest (primo piano)", false, X0 + ET * 0.5f, Z0 + ET, Z1 - ET, F1, up, ET, wallOut, new[] { W1(4f, 1.0f) }, glassMat, trim);
+            Wall(s, "Lato est (salotto)", false, X1 - ET * 0.5f, Z0 + ET, Z1 - ET, 0f, F1, ET, wallOut, new[] { W(4.2f, 1.1f), W(6.85f, 1.1f) }, glassMat, trim);
+            Wall(s, "Lato est (primo piano)", false, X1 - ET * 0.5f, Z0 + ET, Z1 - ET, F1, up, ET, wallOut, new[] { W1(2f, 1.0f), W1(6f, 1.0f) }, glassMat, trim);
 
             // muri interni del piano terra
             float ih = F1 - SlabT - F0;
@@ -404,7 +410,7 @@ namespace FantaLandia.Messa.EditorTools
             GameObject shade = Put(liv, "Lampada paralume", 9.45f, 7.4f, 0f, 1.44f, true);
             PointLight(shade.transform, "Luce della lampada", new Vector3(0f, 0.1f, 0f), 3.5f, 0.6f, Warm, false);
             Put(liv, "Libreria", DividerX + IT * 0.5f + 0.15f, 6.4f, 90f);
-            Put(liv, "Pianta", xi1 - 0.35f, zi1 - 0.35f, 30f);
+            Plant(liv, new Vector3(DividerX + IT * 0.5f + 0.35f, F0, zi1 - 0.35f), 11);
             Put(liv, "Orologio", DividerX + IT * 0.5f + 0.01f, 5.0f, 90f, 1.9f);
 
             // cucina con l'isola: frigo, lavello e fornello lungo la facciata, bancone lungo il lato est
@@ -414,7 +420,9 @@ namespace FantaLandia.Messa.EditorTools
             Put(kit, "Fornello", 11.8f, zi0 + 0.3f, 0f);
             Put(kit, "Bancone", xi1 - 0.3f, zi0 + 1.0f, -90f, 0f, true);
             Put(kit, "Isola cucina", 10.3f, 2.5f, 180f);
-            Put(kit, "Bidone", 8.45f, zi0 + 0.95f, 0f);
+            // la pattumiera della cucina (piccola, accanto al frigo)
+            Vol(kit, "Pattumiera", 8.25f, zi0 + 0.05f, 8.57f, zi0 + 0.37f, 0f, 0.45f, Flat("Pattumiera", "#8a8f94", 0.4f));
+            Vol(kit, "Pattumiera (coperchio)", 8.23f, zi0 + 0.03f, 8.59f, zi0 + 0.39f, 0.45f, 0.48f, Flat("Coperchio pattumiera", "#5a5f64", 0.4f));
             Vol(kit, "Pensili", 9.45f, zi0, xi1, zi0 + 0.34f, 1.45f, 2.15f, wood);
             Vol(kit, "Cappa", 11.5f, zi0, 12.1f, zi0 + 0.45f, 1.55f, 1.75f, appliance);
             Vol(kit, "Sgabello", 9.85f, 3.15f, 10.2f, 3.5f, 0f, 0.65f, woodDark);
@@ -444,10 +452,59 @@ namespace FantaLandia.Messa.EditorTools
             Put(hall, "Tavolino ingresso", StairX1 + IT + 0.2f, 3.2f, 90f);
             Put(hall, "Telefono", StairX1 + IT + 0.2f, 3.2f, 90f, 0.8f);
             Put(hall, "Scarpe", 5.85f, zi0 + 0.35f, 10f);
-            Vol(hall, "Attaccapanni", StairX1 + IT, 0.4f, StairX1 + IT + 0.06f, 1.2f, 1.55f, 1.65f, woodDark);
+            CoatRack(hall, new Vector3(7.25f, F0, zi0 + 0.35f));
             Vol(hall, "Scarpiera", DividerX - 0.45f, 4.2f, DividerX - IT * 0.5f, 5.3f, 0f, 0.9f, wood);
             Vol(hall, "Zerbino", 4.5f, zi0 + 0.05f, 5.4f, zi0 + 0.65f, 0f, 0.012f, Flat("Zerbino", "#6b5235"));
-            Put(hall, "Pianta", DividerX - 0.35f, zi1 - 0.35f, -15f);
+            Plant(hall, new Vector3(DividerX - IT * 0.5f - 0.32f, F0, zi1 - 0.32f), 23);
+        }
+
+        /// <summary>Una pianta in vaso: vaso di coccio, terra, fusto e una chioma folta di foglie (cubetti di verdi diversi).</summary>
+        static void Plant(Transform parent, Vector3 at, int seed)
+        {
+            var g = Group("Pianta in vaso", parent);
+            g.position = at;
+            var rng = new System.Random(seed);
+            Material pot = Flat("Vaso di coccio", "#a85a38"), soil = Flat("Terra del vaso", "#3a2a1c"), stem = Flat("Fusto", "#5a4428");
+            Material[] leaves = { Flat("Foglia scura", "#2f5a2a"), Flat("Foglia", "#3d7034"), Flat("Foglia chiara", "#4f8a3e") };
+            Box("Vaso", g, new Vector3(-0.2f, 0f, -0.2f), new Vector3(0.2f, 0.36f, 0.2f), pot);
+            Box("Bordo del vaso", g, new Vector3(-0.23f, 0.33f, -0.23f), new Vector3(0.23f, 0.4f, 0.23f), pot);
+            NoCol(Box("Terra", g, new Vector3(-0.19f, 0.36f, -0.19f), new Vector3(0.19f, 0.385f, 0.19f), soil));
+            NoCol(Box("Fusto", g, new Vector3(-0.025f, 0.38f, -0.025f), new Vector3(0.025f, 1.0f, 0.025f), stem));
+            for (int i = 0; i < 70; i++)
+            {
+                // foglie in una chioma a uovo (più larga in mezzo), qualcuna che pende in basso
+                float a = (float)rng.NextDouble() * Mathf.PI * 2f, r = Mathf.Sqrt((float)rng.NextDouble());
+                float y = 0.75f + (float)rng.NextDouble() * 0.75f;
+                float w = Mathf.Sin(Mathf.InverseLerp(0.7f, 1.55f, y) * Mathf.PI) * 0.42f + 0.08f;
+                var c = new Vector3(Mathf.Cos(a) * r * w, y, Mathf.Sin(a) * r * w);
+                float sz = 0.07f + (float)rng.NextDouble() * 0.06f;
+                var leaf = NoCol(Box("Foglia", g, c - new Vector3(sz, sz * 0.45f, sz), c + new Vector3(sz, sz * 0.45f, sz), leaves[rng.Next(leaves.Length)]));
+                leaf.transform.localRotation = Quaternion.Euler((float)rng.NextDouble() * 50f - 25f, (float)rng.NextDouble() * 360f, (float)rng.NextDouble() * 50f - 25f);
+            }
+        }
+
+        /// <summary>L'attaccapanni a stelo accanto al portone, con la giacca del papà e un cappello.</summary>
+        static void CoatRack(Transform parent, Vector3 at)
+        {
+            var g = Group("Attaccapanni", parent);
+            g.position = at;
+            Box("Base", g, new Vector3(-0.22f, 0f, -0.22f), new Vector3(0.22f, 0.04f, 0.22f), woodDark);
+            Box("Stelo", g, new Vector3(-0.03f, 0.04f, -0.03f), new Vector3(0.03f, 1.8f, 0.03f), woodDark);
+            Box("Pomello", g, new Vector3(-0.045f, 1.8f, -0.045f), new Vector3(0.045f, 1.86f, 0.045f), woodDark);
+            for (int i = 0; i < 4; i++)
+            {
+                var hook = NoCol(Box("Gancio", g, new Vector3(-0.015f, 1.66f, 0.03f), new Vector3(0.015f, 1.7f, 0.17f), woodDark));
+                hook.transform.RotateAround(at, Vector3.up, i * 90f);
+            }
+            NoCol(Box("Giacca", g, new Vector3(-0.2f, 0.95f, 0.04f), new Vector3(0.2f, 1.66f, 0.2f), Flat("Giacca di flanella", "#7a2a22")));
+            NoCol(Box("Cappello", g, new Vector3(-0.17f, 1.6f, -0.24f), new Vector3(0.05f, 1.72f, -0.03f), Flat("Cappello di paglia", "#c9b07a")));
+        }
+
+        static GameObject NoCol(GameObject go)
+        {
+            var c = go.GetComponent<Collider>();
+            if (c != null) Object.DestroyImmediate(c);
+            return go;
         }
 
         static void Lights(Transform g)
