@@ -51,7 +51,7 @@ namespace FantaLandia.Messa
         float sit, sniff, bow, hop, pant, barkOpen, tilt, tiltTarget, lookAround, lean, gaitBlend, still;
         float nextIdleAct, idleActUntil;
         int idleAct;                     // 0 niente, 1 seduto, 2 annusa, 3 si guarda intorno, 4 si scrolla
-        float lastYaw, shake;
+        float lastYaw, shake, turnStep, earTwitch, earTwitchSide, nextTwitch;
         Vector3[] earVel;
         float[] earAng;
         Vector3 lastPos;
@@ -260,6 +260,12 @@ namespace FantaLandia.Messa
         void Animate(float speed)
         {
             float dt = Time.deltaTime;
+            // girandosi da fermo le zampe fanno qualche passo sul posto (come camminare piano)
+            float yaw = transform.eulerAngles.y;
+            float yawRate = Mathf.DeltaAngle(lastYaw, yaw) / Mathf.Max(dt, 0.0001f);
+            lastYaw = yaw;
+            turnStep = Damp(turnStep, Mathf.Clamp(Mathf.Abs(yawRate) * Mathf.Deg2Rad * 0.4f, 0f, 1.2f), 10f);
+            speed = Mathf.Max(speed, turnStep);
             float run = Mathf.Clamp01(speed / runSpeed);
             bool moving = speed > 0.15f;
             bool lying = State == Mode.Lying;
@@ -320,9 +326,6 @@ namespace FantaLandia.Messa
             }
 
             // --- il corpo: rimbalzo del passo, beccheggio del galoppo, rollio, inclinazione in curva, seduto, inchino
-            float yaw = transform.eulerAngles.y;
-            float yawRate = Mathf.DeltaAngle(lastYaw, yaw) / Mathf.Max(dt, 0.0001f);
-            lastYaw = yaw;
             lean = Damp(lean, Mathf.Clamp(-yawRate * 0.04f * run, -12f, 12f), 6f);
             hop = kidHasBall && !moving ? Mathf.Abs(Mathf.Sin(Time.time * 7f)) * 0.05f : Damp(hop, 0f, 8f);
             float bob = moving ? (Mathf.Cos(phase * 2f) * Mathf.Lerp(0.008f, 0.02f, run) + Mathf.Sin(phase) * 0.025f * gallop) : 0f;
@@ -370,6 +373,13 @@ namespace FantaLandia.Messa
             // --- le orecchie: molle che ballonzolano col passo e coi movimenti della testa
             Vector3 vel = (transform.position - lastPos) / Mathf.Max(dt, 0.0001f);
             lastPos = transform.position;
+            if (Time.time > nextTwitch)
+            {
+                nextTwitch = Time.time + Random.Range(1.5f, 5f);
+                earTwitch = 1f;
+                earTwitchSide = Random.value < 0.25f ? 0f : (Random.value < 0.5f ? -1f : 1f);
+            }
+            earTwitch = Mathf.MoveTowards(earTwitch, 0f, dt * 5f);
             for (int i = 0; i < ears.Length; i++)
             {
                 if (ears[i] == null) continue;
@@ -379,7 +389,10 @@ namespace FantaLandia.Messa
                 earAng[i] += earVel[i].x * dt;
                 earAng[i] = Mathf.Clamp(earAng[i], -35f, 35f);
                 float alert = kidHasBall || State == Mode.FenceBark ? -15f : 0f;               // orecchie su quando è attento
-                ears[i].localRotation = earRest[i] * Quaternion.Euler(earAng[i] + alert + 25f * lie, 0f, side * (earAng[i] * 0.5f));
+                // sempre un po' vive: un dondolio lento e ogni tanto uno scatto (un orecchio alla volta)
+                float sway = Mathf.Sin(Time.time * 1.3f + i * 1.7f) * 4f + Mathf.Sin(Time.time * 3.1f + i) * 1.5f;
+                float twitch = (earTwitchSide == side || earTwitchSide == 0f) ? earTwitch * 22f : 0f;
+                ears[i].localRotation = earRest[i] * Quaternion.Euler(earAng[i] + alert + 25f * lie - twitch, side * twitch * 0.6f, side * (earAng[i] * 0.5f + sway));
             }
 
             // --- la coda: scodinzola secondo l'umore (veloce e larga se felice, bassa e ferma se triste)

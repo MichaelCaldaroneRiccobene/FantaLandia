@@ -326,6 +326,7 @@ namespace FantaLandia.Messa.EditorTools
             Box("Cappello del pilastro", g, new Vector3(GateX1 - 0.09f, 1.65f, YardZ0 - 0.24f), new Vector3(GateX1 + 0.24f, 1.72f, YardZ0 + 0.24f), concrete);
             gateL = SlatLeaf(g, "Cancello (anta sinistra)", new Vector3(GateX0 + 0.07f, 0.06f, YardZ0), 0f, leaf - 0.06f, 1.4f, fenceMat);
             gateR = SlatLeaf(g, "Cancello (anta destra)", new Vector3(GateX1 - 0.07f, 0.06f, YardZ0), 180f, leaf - 0.06f, 1.4f, fenceMat);
+            gateL.openAngle = 90f; gateR.openAngle = 90f;
             HouseKit.Place(VoxelFurniture.Get("Cassetta posta"), g, new Vector3(GateX1 + 0.7f, 0f, YardZ0 - 0.45f), 180f);
         }
 
@@ -376,13 +377,15 @@ namespace FantaLandia.Messa.EditorTools
             Wall(s, "Muro divisore (piede)", true, DividerZ + IT * 0.5f, DividerX - IT * 0.5f, DividerX + 1.0f, F0, ih, IT, wallIn, null);
 
             // solaio del primo piano (col buco delle scale) e soffitto del primo piano
-            Rect stairHole = new Rect(StairX0, StairZ0 + 0.9f, StairX1 + IT - StairX0, StairZ1 - StairZ0 - 0.9f);
+            // il buco comincia subito dopo i primi gradini: sopra le scale c'è sempre più di 2 m (la NavMesh dei personaggi
+            // non si interrompe sotto il bordo del solaio)
+            Rect stairHole = new Rect(StairX0, StairZ0 + 0.3f, StairX1 + IT - StairX0, StairZ1 - StairZ0 - 0.3f);
             Slab(s, "Solaio del primo piano", xi0, xi1, zi0, zi1, F1 - SlabT, F1, ceiling, stairHole);
             Box("Soffitto del primo piano", s, new Vector3(xi0, F2 - 0.15f, zi0), new Vector3(xi1, F2, zi1), ceiling);
 
             // le scale (piene, salgono verso il retro) e il parapetto attorno al buco di sopra
             Stairs(s, "Scale per il primo piano", false, StairZ0, 1, StairX0, StairX1, F0, Steps, StepRise, StepRun, F0 - 0.02f, woodDark, Surface.Wood);
-            SlopedBox("Corrimano", s, new Vector3(StairX1 - 0.06f, F0 + 0.95f, StairZ0), new Vector3(StairX1 - 0.06f, F1 + 0.95f, StairZ1), 0.06f, 0.05f, woodDark);
+            NoCol(SlopedBox("Corrimano", s, new Vector3(StairX1 - 0.06f, F0 + 0.95f, StairZ0), new Vector3(StairX1 - 0.06f, F1 + 0.95f, StairZ1), 0.06f, 0.05f, woodDark));
             Box("Parapetto (lato corridoio)", s, new Vector3(StairX1, F1, stairHole.yMin), new Vector3(StairX1 + IT, F1 + 1f, StairZ1), wallIn);
             Box("Pavimento del primo piano", s, new Vector3(X0 + ET, F1, Z0 + ET), new Vector3(X1 - ET, F1 + 0.005f, stairHole.yMin - IT), floorWood);
             Box("Parapetto (davanti)", s, new Vector3(StairX0, F1, stairHole.yMin - IT), new Vector3(StairX1 + IT, F1 + 1f, stairHole.yMin), wallIn);

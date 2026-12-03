@@ -168,8 +168,7 @@ namespace FantaLandia.Messa
         {
             yield return null; // gli agenti si attivano dopo la NavMesh
             yield return null;
-            if (gateLeft != null) { gateLeft.locked = false; gateLeft.Open(1); }
-            if (gateRight != null) { gateRight.locked = false; gateRight.Open(1); }
+            OpenGate();
 
             // --- 1. l'apertura: la fattoria dall'alto col titolo (come il capitolo 1), poi sul nero frenata, freno a mano, portiere
             Vector3 car = kidStart != null ? kidStart.position : player.position;
@@ -308,8 +307,7 @@ namespace FantaLandia.Messa
             yield return null;
             if (jeff.Agent != null && jeffStart != null) { jeff.Agent.enabled = true; jeff.Agent.Warp(jeffStart.position); }
             var jf = Actor(jeff);
-            if (gateLeft != null) gateLeft.Open(1);
-            if (gateRight != null) gateRight.Open(1);
+            OpenGate();
             StartCoroutine(RainIn(3f, 6f));
             yield return jf.WalkTo(doorOutside.position, Gait.Sprint, 30f);
             yield return jf.FaceTowards(frontDoor.transform.position, 0.3f);
@@ -551,6 +549,13 @@ namespace FantaLandia.Messa
             CloseStairGate();
             if (upstairsHidden != null) yield return Actor(m).WalkTo(upstairsHidden.position, Gait.Walk, 8f);
             Warp(m, bedroom.position);
+        }
+
+        /// <summary>Apre le due ante del cancello verso la strada (l'anta destra è girata: si apre col verso opposto).</summary>
+        void OpenGate()
+        {
+            if (gateLeft != null) { gateLeft.locked = false; gateLeft.Open(1); }
+            if (gateRight != null) { gateRight.locked = false; gateRight.Open(-1); }
         }
 
         int gateUsers;
