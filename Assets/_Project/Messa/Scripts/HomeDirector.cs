@@ -62,19 +62,26 @@ namespace FantaLandia.Messa
         public Transform bedroom;             // la camera dei genitori (di sopra, non si vede)
         public Transform drawer;              // davanti al mobile del revolver
         public Transform jeffStart;           // dove scende dalla macchina
+        public Transform dadAim;              // dove sta Giustino quando punta il revolver
+        public Transform dadOpen;             // a sinistra della porta (da dentro): lì Giustino apre a Jeff
+        public Transform momDoor;             // dove sta la mamma quando scende (davanti alla porta)
+        public Transform upstairsHidden;      // di sopra, dietro le scale: lì i genitori compaiono e spariscono
+        public Drawer gunDrawer;              // il cassetto del revolver (chiuso; il figliolo lo può aprire)
+        public GameObject stairBlocker;       // muro invisibile (solo per il figliolo) in fondo alle scale
+        public GameObject[] exitBlockers;     // muri invisibili alle porte di casa, una volta dentro
         public Transform upstairsWindow;      // da dove arrivano i borbottii
         public Transform kidStart;
 
         [Header("Tempi")]
-        public float insideSeconds = 90f;      // quanto si sta in casa prima che arrivi Jeff
+        public float insideSeconds = 60f;      // quanto si sta in casa prima che arrivi Jeff
         [Tooltip("Quanto dura il gioco col cane, da quando i genitori chiudono la porta (intanto si formano i nuvoloni)")]
         public float playSeconds = 60f;
 
         [Header("Apertura (la fattoria dall'alto, col titolo)")]
         public bool showIntro = true;
         public float introSeconds = 14f;
-        public Vector3 introFrom = new Vector3(78f, 44f, -70f), introTo = new Vector3(52f, 27f, -46f);
-        public Vector3 introLook = new Vector3(5f, 0f, -3f);
+        public Vector3 introFrom = new Vector3(40f, 22f, -38f), introTo = new Vector3(21f, 9f, -16f);
+        public Vector3 introLook = new Vector3(6f, 1.5f, 2f);
 
         [Header("Ambiente")]
         public float windVolume = 0.3f, insectsVolume = 0.14f;
@@ -92,6 +99,7 @@ namespace FantaLandia.Messa
         Light sun;
         Material sky;
         float sunBase, skyExposureBase, ambientBase, fogBase;
+        Color skyTintBase;
         Color sunColorBase, fogColorBase;
         Transform gunHand;
         Vector3? gunAim;
@@ -126,10 +134,13 @@ namespace FantaLandia.Messa
                 sky = new Material(RenderSettings.skybox);
                 RenderSettings.skybox = sky;
                 skyExposureBase = sky.HasProperty("_Exposure") ? sky.GetFloat("_Exposure") : 1f;
+                skyTintBase = sky.HasProperty("_SkyTint") ? sky.GetColor("_SkyTint") : Color.gray;
             }
             ambientBase = RenderSettings.ambientIntensity;
             fogBase = RenderSettings.fogDensity;
             fogColorBase = RenderSettings.fogColor;
+            storm = 0.12f;      // già qualche nuvola in più: il temporale si prepara
+            ApplySky();
 
             if (leone != null) { leone.player = player; leone.ball = ball; leone.playing = false; }
             if (ball != null) { ball.dog = leone; ball.canTake = false; }
@@ -272,6 +283,7 @@ namespace FantaLandia.Messa
             while (!IsInside(player.position) || Flat(player.position, frontDoor.transform.position) < 1.2f) yield return null;
             Lock(frontDoor, T("testi", "resta_dentro", "Meglio restare in casa"));
             Lock(backDoor, T("testi", "resta_dentro", "Meglio restare in casa"));
+            if (exitBlockers != null) foreach (var b in exitBlockers) if (b != null) b.SetActive(true);
             if (tv != null) tv.SetChannel(TvChannel.Cartoon);
             if (sofa != null) sofa.enabled = true;
             Objective(T("obiettivi", "cartoni", "Guarda i cartoni sul divano, o gira per casa"));
@@ -282,7 +294,8 @@ namespace FantaLandia.Messa
                 yield return null;
             }
 
-            // --- 5. arriva Jeff: frenata al cancello, tuoni, poi pioggia leggera
+            // --- 5. arriva Jeff: frenata al cancello, tuoni, poi pioggia leggera; di sopra smettono di litigare
+            mumbling = false;
             if (jeffCar != null) jeffCar.SetActive(true);
             Vector3 gate = momGate != null ? momGate.position : porch.position;
             HorrorAudio.PlayAt(HomeAudio.Brake(), gate + Vector3.back * 5f, 0.9f, 1f, 60f);
@@ -327,20 +340,26 @@ namespace FantaLandia.Messa
             }
             else
             {
-                yield return ComeDown(giustino, hallInside.position);
+                // scende, va a sinistra della porta (da dentro) e apre
+                yield return ComeDown(giustino, dadOpen.position);
+                yield return Actor(giustino).FaceTowards(frontDoor.transform.position, 0.3f);
                 frontDoor.locked = false;
                 frontDoor.Open(1);
                 yield return new WaitForSeconds(0.6f);
-                yield return Actor(giustino).WalkTo(dadTalk.position, Gait.Walk, 10f);
+                yield return Actor(giustino).FaceTowards(jeff.transform.position, 0.3f);
                 yield return Script("cap2.papa_apre", "giustino>jeff|Che diavolo succede, Jeff?\njeff>giustino|Dov'è Marilù? Devo parlarle, subito.");
             }
+            // Jeff resta sulla porta, il papà va in cucina
             yield return jf.WalkTo(jeffInside.position, Gait.Walk, 10f);
+            yield return Actor(giustino).WalkTo(dadTalk.position, Gait.Walk, 10f);
+            yield return Actor(giustino).FaceTowards(jeff.transform.position, 0.3f);
             HoldLook(jeff, giustino);
             HoldLook(giustino, jeff);
             Objective("");
 
-            // la mamma scende
-            yield return ComeDown(marilu, dadTalk.position + (jeffInside.position - dadTalk.position) * 0.5f + Vector3.right * 1.1f);
+            // la mamma scende e va davanti alla porta, da Jeff
+            yield return ComeDown(marilu, momDoor.position);
+            yield return Actor(marilu).FaceTowards(jeff.transform.position, 0.3f);
             HoldLook(marilu, jeff);
             yield return Script("cap2.mamma_scende",
                 "marilu>jeff|Che succede?\n" +
@@ -365,11 +384,18 @@ namespace FantaLandia.Messa
             yield return Actor(giustino).WalkTo(drawer.position, Gait.Jog, 12f);
             yield return Actor(giustino).FaceTowards(revolver.position, 0.3f);
             var dg = Gest(giustino);
-            if (dg != null) dg.Reach(revolver.position, 0.8f);
+            if (gunDrawer != null)
+            {
+                gunDrawer.playerCanUse = false;
+                if (!gunDrawer.open) { if (dg != null) dg.Reach(gunDrawer.transform.position + Vector3.up * 0.08f + gunDrawer.transform.forward * 0.45f, 0.6f); yield return new WaitForSeconds(0.35f); gunDrawer.SetOpen(true); yield return new WaitForSeconds(0.5f); }
+            }
+            if (dg != null) dg.Reach(revolver.position, 0.8f);                  // la mano dentro il cassetto
             yield return new WaitForSeconds(0.7f);
             HorrorAudio.PlayAt(ProceduralAudio.PickUp(), revolver.position, 0.7f, 0.8f);
+            revolver.SetParent(null, true);
             gunHand = dg != null ? dg.RightHand : null;
-            yield return Actor(giustino).WalkTo(dadTalk.position, Gait.Jog, 12f);
+            if (gunDrawer != null) gunDrawer.SetOpen(false);
+            yield return Actor(giustino).WalkTo(dadAim.position, Gait.Jog, 12f);
             yield return Actor(giustino).FaceTowards(jeff.transform.position, 0.3f);
             Aim(jeff);
             HoldLook(giustino, jeff);
@@ -378,7 +404,7 @@ namespace FantaLandia.Messa
                 "jeff>giustino|Giustino. Metti giù quella pistola.");
 
             // la mamma sente le urla e scende
-            yield return ComeDown(marilu, dadTalk.position + (jeffInside.position - dadTalk.position) * 0.5f + Vector3.right * 1.1f, Gait.Jog);
+            yield return ComeDown(marilu, momDoor.position, Gait.Jog);
             HoldLook(marilu, giustino);
             yield return Script("cap2.mamma_urla",
                 "marilu>giustino|Giustino! Cosa fai?!\n" +
@@ -484,7 +510,10 @@ namespace FantaLandia.Messa
             yield return mom.WalkTo(porch.position + Vector3.left * 1.1f, Gait.Walk, 40f);
         }
 
-        /// <summary>I due genitori entrano dal portone e salgono (spariscono di sopra, nella loro camera).</summary>
+        /// <summary>
+        /// I due genitori entrano dal portone (che si richiude), salgono le scale (il cancelletto si apre e si richiude
+        /// dietro di loro) e di sopra, dietro le scale, spariscono nella loro camera.
+        /// </summary>
         IEnumerator GoInside(CharacterMotor first, CharacterMotor second)
         {
             frontDoor.locked = false;
@@ -492,34 +521,50 @@ namespace FantaLandia.Messa
             StartCoroutine(Actor(second).WalkTo(hallInside.position + Vector3.right * 0.6f, Gait.Walk, 20f));
             yield return Actor(first).WalkTo(hallInside.position, Gait.Walk, 20f);
             for (float t = 0f; t < 6f && Flat(second.transform.position, hallInside.position) > 1.2f; t += Time.deltaTime) yield return null;
-            yield return new WaitForSeconds(0.4f);
+            yield return new WaitForSeconds(0.3f);
             frontDoor.Close();
             HorrorAudio.PlayAt(ProceduralAudio.DoorShut(), frontDoor.transform.position, 0.6f, 1f, 25f);
             frontDoor.locked = true;
-            yield return new WaitForSeconds(0.3f);
-            Warp(first, bedroom.position);
-            Warp(second, bedroom.position + Vector3.right * 1f);
+            StartCoroutine(GoUpstairs(second, 0.9f));
+            yield return GoUpstairs(first, 0f);
         }
 
-        /// <summary>Scende dalle scale (dal cancelletto, che si apre e si richiude) e va in un punto.</summary>
+        /// <summary>Compare di sopra, dietro le scale (non lo si vede comparire), scende dal cancelletto e va in un punto.</summary>
         IEnumerator ComeDown(CharacterMotor m, Vector3 to, Gait gait = Gait.Walk)
         {
-            Warp(m, upstairs.position);
-            stairGate.locked = false;
-            stairGate.Open(1);
+            Warp(m, upstairsHidden != null ? upstairsHidden.position : upstairs.position);
+            yield return null;
+            yield return Actor(m).WalkTo(upstairs.position, gait, 15f);
+            OpenStairGate();
             yield return Actor(m).WalkTo(stairsBottom.position, gait, 15f);
             yield return Actor(m).WalkTo(to, gait, 15f);
-            stairGate.Close();
-            stairGate.locked = true;
+            CloseStairGate();
         }
 
-        IEnumerator GoUpstairs(CharacterMotor m)
+        /// <summary>Sale le scale (il cancelletto si apre e si richiude) e sparisce di sopra, dietro le scale.</summary>
+        IEnumerator GoUpstairs(CharacterMotor m, float delay = 0f)
         {
+            if (delay > 0f) yield return new WaitForSeconds(delay);
+            yield return Actor(m).WalkTo(stairsBottom.position, Gait.Walk, 15f);
+            OpenStairGate();
+            yield return Actor(m).WalkTo(upstairs.position, Gait.Walk, 15f);
+            CloseStairGate();
+            if (upstairsHidden != null) yield return Actor(m).WalkTo(upstairsHidden.position, Gait.Walk, 8f);
+            Warp(m, bedroom.position);
+        }
+
+        int gateUsers;
+        void OpenStairGate()
+        {
+            gateUsers++;
             stairGate.locked = false;
             stairGate.Open(1);
-            yield return Actor(m).WalkTo(stairsBottom.position, Gait.Jog, 10f);
-            yield return Actor(m).WalkTo(upstairs.position, Gait.Jog, 10f);
-            Warp(m, bedroom.position);
+        }
+
+        void CloseStairGate()
+        {
+            gateUsers = Mathf.Max(0, gateUsers - 1);
+            if (gateUsers > 0) return;
             stairGate.Close();
             stairGate.locked = true;
         }
@@ -600,14 +645,15 @@ namespace FantaLandia.Messa
             CloudDome.Storm = s;                                               // le nuvole: più fitte e grigie
             if (sun != null)
             {
-                sun.intensity = Mathf.Lerp(sunBase, sunBase * 0.22f, s);
-                sun.color = Color.Lerp(sunColorBase, new Color(0.62f, 0.66f, 0.72f), s);
+                sun.intensity = Mathf.Lerp(sunBase, sunBase * 0.4f, s);
+                sun.color = Color.Lerp(sunColorBase, new Color(0.7f, 0.73f, 0.78f), s);
             }
-            if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", Mathf.Lerp(skyExposureBase, skyExposureBase * 0.32f, s));
-            if (sky != null && sky.HasProperty("_AtmosphereThickness")) sky.SetFloat("_AtmosphereThickness", Mathf.Lerp(0.85f, 2.4f, s));
-            RenderSettings.ambientIntensity = Mathf.Lerp(ambientBase, ambientBase * 0.45f, s);
-            RenderSettings.fogColor = Color.Lerp(fogColorBase, new Color(0.38f, 0.4f, 0.44f), s);
-            RenderSettings.fogDensity = Mathf.Lerp(fogBase, Mathf.Max(fogBase, 0.004f), s * s);
+            if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", Mathf.Lerp(skyExposureBase, skyExposureBase * 0.6f, s));
+            if (sky != null && sky.HasProperty("_SkyTint")) sky.SetColor("_SkyTint", Color.Lerp(skyTintBase, new Color(0.46f, 0.48f, 0.5f), s));
+            if (sky != null && sky.HasProperty("_SunSize")) sky.SetFloat("_SunSize", Mathf.Lerp(0.045f, 0.01f, s)); // il sole dietro le nuvole
+            RenderSettings.ambientIntensity = Mathf.Lerp(ambientBase, ambientBase * 0.7f, s);
+            RenderSettings.fogColor = Color.Lerp(fogColorBase, new Color(0.55f, 0.57f, 0.6f), s);
+            RenderSettings.fogDensity = Mathf.Lerp(fogBase, Mathf.Max(fogBase, 0.0012f), s * s);
         }
 
         /// <summary>Comincia la pioggia leggera (gocce attorno al figliolo e il suo fruscio).</summary>

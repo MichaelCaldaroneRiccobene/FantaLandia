@@ -67,6 +67,7 @@ namespace FantaLandia.Messa.EditorTools
         static CrtTv tv;
         static Seat sofaSeat;
         static Transform revolver;
+        static Drawer drawer;
         static GameObject jeffCar;
 
         [MenuItem("FantaLandia Messa/Crea capitolo 2 (la casa)")]
@@ -80,6 +81,14 @@ namespace FantaLandia.Messa.EditorTools
 
             var world = new GameObject("Mondo").transform;
             ChurchSceneBuilder.Sky();
+            // le 11 del mattino d'estate: il sole alto a sud-sud-est (davanti alla casa), luce piena
+            if (RenderSettings.sun != null)
+            {
+                RenderSettings.sun.name = "Sole delle 11";
+                RenderSettings.sun.transform.rotation = Quaternion.Euler(58f, -20f, 0f);
+                RenderSettings.sun.intensity = 1.55f;
+                RenderSettings.sun.color = new Color(1f, 0.97f, 0.92f);
+            }
             Mountains(Group("Montagne (a U, davanti alla casa)", world));
             Ground(Group("Grano, cortile e strada", world));
             Fence(Group("Recinto e cancello", world));
@@ -120,7 +129,13 @@ namespace FantaLandia.Messa.EditorTools
             var dir = new GameObject("Regia capitolo 2").AddComponent<HomeDirector>();
             dir.marilu = mom; dir.giustino = dad; dir.jeff = jeff; dir.leone = dog; dir.ball = ball;
             dir.gateLeft = gateL; dir.gateRight = gateR; dir.frontDoor = frontDoor; dir.backDoor = backDoor; dir.stairGate = stairGate;
-            dir.tv = tv; dir.sofa = sofaSeat; dir.revolver = revolver; dir.jeffCar = jeffCar;
+            dir.tv = tv; dir.sofa = sofaSeat; dir.revolver = revolver; dir.jeffCar = jeffCar; dir.gunDrawer = drawer;
+            dir.stairBlocker = PlayerWall(world, "Muro invisibile: le scale (solo per il figliolo)", new Vector3(StairX0, F0, StairZ0 - 0.35f), new Vector3(StairX1, F0 + 2.6f, StairZ0 + 0.3f), true);
+            dir.exitBlockers = new[]
+            {
+                PlayerWall(world, "Muro invisibile: il portone (solo per il figliolo)", new Vector3(4.4f, F0, Z0 - 0.3f), new Vector3(5.5f, F0 + 2.4f, Z0 + 0.12f), false),
+                PlayerWall(world, "Muro invisibile: la porta sul retro (solo per il figliolo)", new Vector3(4.55f, F0, Z1 - 0.12f), new Vector3(5.65f, F0 + 2.4f, Z1 + 0.3f), false),
+            };
             dir.bloodMaterial = EditorAssetUtil.Mat("Cap2 Sangue", new Color(0.42f, 0.03f, 0.03f), 0.6f);
             dir.rainMaterial = ChurchSceneBuilder.ParticleMat("Cap2 Goccia di pioggia", Texture2D.whiteTexture);
             dir.house = new Vector4(X0, Z0, X1, Z1);
@@ -132,12 +147,16 @@ namespace FantaLandia.Messa.EditorTools
             dir.porch = P("Davanti al portone", new Vector3(4.95f, 0f, -1.6f));
             dir.doorOutside = P("Fuori dal portone (bussa Jeff)", new Vector3(4.95f, 0f, -0.95f));
             dir.hallInside = P("Appena dentro il portone", new Vector3(4.95f, F0, 1.3f));
-            dir.jeffInside = P("Jeff dentro casa", new Vector3(5.0f, F0, 0.95f));
-            dir.dadTalk = P("Giustino parla con Jeff", new Vector3(5.7f, F0, 2.9f));
+            dir.jeffInside = P("Jeff sulla porta", new Vector3(4.95f, F0, 0.75f));
+            dir.dadTalk = P("Giustino in cucina (parla con Jeff)", new Vector3(8.7f, F0, 1.75f));
+            dir.dadAim = P("Giustino punta il revolver", new Vector3(7.0f, F0, 1.7f));
+            dir.dadOpen = P("Giustino apre il portone (a sinistra della porta)", new Vector3(5.85f, F0, 0.7f));
+            dir.momDoor = P("La mamma davanti alla porta", new Vector3(6.05f, F0, 1.35f));
+            dir.upstairsHidden = P("Di sopra, dietro le scale (compaiono qui)", new Vector3(1.6f, F1, 7.1f));
             dir.stairsBottom = P("Davanti al cancelletto delle scale", new Vector3((StairX0 + StairX1) * 0.5f, F0, StairZ0 - 0.7f));
             dir.upstairs = P("In cima alle scale", new Vector3((StairX0 + StairX1) * 0.5f, F1, StairZ1 + 0.6f));
             dir.bedroom = P("La camera dei genitori (di sopra)", new Vector3(11f, F1, 6f));
-            dir.drawer = P("Davanti al mobile del revolver", new Vector3(8f, F0, 2.75f));
+            dir.drawer = P("Davanti al mobile del revolver", new Vector3(8f, F0, 2.85f));
             dir.jeffStart = P("Jeff scende dalla macchina", new Vector3(6.8f, 0f, -28f));
             dir.upstairsWindow = P("La finestra di sopra (borbottii)", new Vector3(10.6f, F1 + 1.4f, 0.3f));
             P("Cuccia di Leone", KennelPos + new Vector3(0.9f, -0.02f, 0f));
@@ -179,6 +198,10 @@ namespace FantaLandia.Messa.EditorTools
             appliance = Flat("Smalto bianco", "#e8e6e0", 0.5f);
             trim = Flat("Cornici bianche", "#efebe2", 0.25f);
             glassMat = EditorAssetUtil.Glass("Cap2 Vetro", new Color(0.62f, 0.78f, 0.82f), 0.22f);
+            // vetri vecchi, un po' opachi: niente riflesso accecante del sole
+            if (glassMat.HasProperty("_Smoothness")) glassMat.SetFloat("_Smoothness", 0.35f);
+            if (glassMat.HasProperty("_SpecularHighlights")) { glassMat.SetFloat("_SpecularHighlights", 0f); glassMat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); }
+            EditorUtility.SetDirty(glassMat);
             roofMat = Tex("Coppi", "#9a4f36", ProceduralTextures.Kind.Shingles, 1.2f, 0.1f, 0.15f);
             grassMat = Tex("Prato", "#6b8c40", ProceduralTextures.Kind.Grass, 3f, 0.05f, 0.2f);
             gravelMat = Tex("Ghiaia", "#a39b8f", ProceduralTextures.Kind.Gravel, 1.2f, 0.05f, 0.15f);
@@ -451,7 +474,7 @@ namespace FantaLandia.Messa.EditorTools
             var liv = Group("Salotto", f);
             Put(liv, "Tappeto", 10.55f, 5.9f, 92f);
             Put(liv, "Divano", 9.75f, 5.9f, 90f);
-            Put(liv, "Tavolino", 10.95f, 5.85f, 88f);
+            CoffeeTable(liv, new Vector3(10.95f, F0, 5.85f));
             Put(liv, "Mobile TV", xi1 - 0.25f, 5.6f, -90f, 0f, true);
             tv = BuildTv(liv, new Vector3(xi1 - 0.27f, F0 + 0.5f, 5.6f), -90f);
             sofaSeat = SofaSeat(liv, new Vector3(9.85f, F0, 5.9f), 90f);
@@ -465,16 +488,16 @@ namespace FantaLandia.Messa.EditorTools
 
             // cucina con l'isola: frigo, lavello e fornello lungo la facciata, bancone lungo il lato est
             var kit = Group("Cucina", f);
-            Put(kit, "Frigo", 9.05f, zi0 + 0.35f, 0f);
-            Put(kit, "Bancone lavello", 10.45f, zi0 + 0.3f, 0f);
-            Put(kit, "Fornello", 11.8f, zi0 + 0.3f, 0f);
+            Put(kit, "Frigo", 8.9f, zi0 + 0.35f, 0f);
+            Put(kit, "Bancone lavello", 10.3f, zi0 + 0.3f, 0f);
+            Put(kit, "Fornello", 11.65f, zi0 + 0.3f, 0f);   // lascia 15 cm prima del bancone d'angolo: lo sportello non si taglia
             Put(kit, "Bancone", xi1 - 0.3f, zi0 + 1.0f, -90f, 0f, true);
             Put(kit, "Isola cucina", 10.3f, 2.5f, 180f);
             // la pattumiera della cucina (piccola, accanto al frigo)
             Vol(kit, "Pattumiera", 8.25f, zi0 + 0.05f, 8.57f, zi0 + 0.37f, 0f, 0.45f, Flat("Pattumiera", "#8a8f94", 0.4f));
             Vol(kit, "Pattumiera (coperchio)", 8.23f, zi0 + 0.03f, 8.59f, zi0 + 0.39f, 0.45f, 0.48f, Flat("Coperchio pattumiera", "#5a5f64", 0.4f));
-            Vol(kit, "Pensili", 9.45f, zi0, xi1, zi0 + 0.34f, 1.45f, 2.15f, wood);
-            Vol(kit, "Cappa", 11.5f, zi0, 12.1f, zi0 + 0.45f, 1.55f, 1.75f, appliance);
+            Vol(kit, "Pensili", 9.3f, zi0, xi1, zi0 + 0.34f, 1.45f, 2.15f, wood);
+            Vol(kit, "Cappa", 11.35f, zi0, 11.95f, zi0 + 0.45f, 1.55f, 1.75f, appliance);
             Vol(kit, "Sgabello", 9.85f, 3.15f, 10.2f, 3.5f, 0f, 0.65f, woodDark);
             Vol(kit, "Sgabello", 10.55f, 3.15f, 10.9f, 3.5f, 0f, 0.65f, woodDark);
 
@@ -552,6 +575,37 @@ namespace FantaLandia.Messa.EditorTools
             NoCol(Box("Cappello", g, new Vector3(-0.17f, 1.6f, -0.24f), new Vector3(0.05f, 1.72f, -0.03f), Flat("Cappello di paglia", "#c9b07a")));
         }
 
+        /// <summary>
+        /// Un muro invisibile che ferma solo il figliolo: sul layer "Ignore Raycast" (come il giocatore), che la NavMesh
+        /// non vede (i personaggi ci passano) e il mirino nemmeno (le porte dietro si possono usare).
+        /// </summary>
+        static GameObject PlayerWall(Transform parent, string name, Vector3 min, Vector3 max, bool active)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = (min + max) * 0.5f;
+            var col = go.AddComponent<BoxCollider>();
+            col.size = max - min;
+            go.layer = 2;
+            go.SetActive(active);
+            return go;
+        }
+
+        /// <summary>Il tavolino del salotto, ordinato: piano di legno, gambe, ripiano sotto con due riviste; sopra solo il telecomando.</summary>
+        static void CoffeeTable(Transform parent, Vector3 at)
+        {
+            var g = Group("Tavolino", parent);
+            g.position = at;
+            Box("Piano", g, new Vector3(-0.3f, 0.38f, -0.5f), new Vector3(0.3f, 0.42f, 0.5f), wood);
+            foreach (float x in new[] { -0.26f, 0.22f })
+                foreach (float z in new[] { -0.46f, 0.42f })
+                    Box("Gamba", g, new Vector3(x, 0f, z), new Vector3(x + 0.04f, 0.38f, z + 0.04f), woodDark);
+            Box("Ripiano", g, new Vector3(-0.26f, 0.1f, -0.46f), new Vector3(0.26f, 0.12f, 0.46f), woodDark);
+            NoCol(Box("Rivista", g, new Vector3(-0.12f, 0.12f, -0.3f), new Vector3(0.1f, 0.13f, -0.02f), Flat("Rivista rossa", "#b83a32")));
+            NoCol(Box("Rivista", g, new Vector3(-0.08f, 0.13f, -0.25f), new Vector3(0.13f, 0.138f, 0.01f), Flat("Rivista blu", "#3a5a9a")));
+            NoCol(Box("Telecomando", g, new Vector3(0.12f, 0.42f, 0.3f), new Vector3(0.17f, 0.44f, 0.45f), Flat("Telecomando", "#1c1c1e", 0.3f)));
+        }
+
         static GameObject NoCol(GameObject go)
         {
             var c = go.GetComponent<Collider>();
@@ -567,11 +621,11 @@ namespace FantaLandia.Messa.EditorTools
                 HouseKit.Place(VoxelFurniture.Get("Plafoniera"), g, new Vector3(p.x, top, p.z), 0f);
                 PointLight(g, name, new Vector3(p.x, top - 0.35f, p.z), range, intensity, c, shadows);
             }
-            Room("Luce salotto", new Vector3(10.2f, 0f, 5.8f), 7f, 1.0f, Warm, true);
-            Room("Luce cucina", new Vector3(10.6f, 0f, 2.0f), 6f, 0.9f, Warm, false);
-            Room("Luce ingresso", new Vector3(5.8f, 0f, 2.5f), 6f, 0.7f, Warm, false);
-            Room("Luce corridoio sul retro", new Vector3(5.6f, 0f, 6.6f), 5f, 0.5f, Warm, false);
-            Room("Luce bagno", new Vector3(1.6f, 0f, 3f), 5f, 0.7f, new Color(0.95f, 0.97f, 1f), false);
+            Room("Luce salotto", new Vector3(10.2f, 0f, 5.8f), 8f, 1.6f, Warm, true);
+            Room("Luce cucina", new Vector3(10.6f, 0f, 2.0f), 7f, 1.5f, Warm, false);
+            Room("Luce ingresso", new Vector3(5.8f, 0f, 2.5f), 7f, 1.2f, Warm, false);
+            Room("Luce corridoio sul retro", new Vector3(5.6f, 0f, 6.6f), 6f, 0.9f, Warm, false);
+            Room("Luce bagno", new Vector3(1.6f, 0f, 3f), 6f, 1.1f, new Color(0.95f, 0.97f, 1f), false);
             Room("Luce scabuzzino", new Vector3(1.6f, 0f, 6.8f), 3f, 0.35f, Warm, false);
         }
 
@@ -921,12 +975,12 @@ namespace FantaLandia.Messa.EditorTools
 
             // la lettera della banca e il giornale sul tavolino del salotto
             var letter = Group("Lettera della banca", g);
-            letter.position = new Vector3(10.78f, F0 + 0.452f, 5.55f);
+            letter.position = new Vector3(10.8f, F0 + 0.421f, 5.6f);
             letter.rotation = Quaternion.Euler(0f, 100f, 0f);
             NoCol(Box("Foglio", letter, new Vector3(-0.1f, 0f, -0.14f), new Vector3(0.1f, 0.003f, 0.14f), paper));
             Writing(letter, "BANCA AGRICOLA\nCONTEA\n\nULTIMO AVVISO\nipoteca fattoria", new Vector3(0f, 0.005f, 0f), Quaternion.Euler(90f, 0f, 0f), 0.004f, ink);
             var paperG = Group("Giornale (Chicago)", g);
-            paperG.position = new Vector3(11.05f, F0 + 0.455f, 6.12f);
+            paperG.position = new Vector3(11.08f, F0 + 0.421f, 6.08f);
             paperG.rotation = Quaternion.Euler(0f, 75f, 0f);
             NoCol(Box("Giornale", paperG, new Vector3(-0.17f, 0f, -0.23f), new Vector3(0.17f, 0.006f, 0.23f), news));
             Writing(paperG, "CHICAGO:\nINTERROTTE LE\nCOMUNICAZIONI", new Vector3(0f, 0.008f, 0.08f), Quaternion.Euler(90f, 0f, 0f), 0.006f, ink);
@@ -958,20 +1012,32 @@ namespace FantaLandia.Messa.EditorTools
         {
             var g = Group("Mobile della cucina (il revolver)", f);
             float zf = DividerZ - 0.02f;                   // il fronte del piede del muro divisore (lato cucina)
-            Box("Credenza", g, new Vector3(7.45f, F0, zf - 0.45f), new Vector3(8.55f, F0 + 0.85f, zf), wood);
+            // la credenza: sotto le ante, sopra il vano del cassetto (il cassetto chiuso ne chiude il fronte)
+            Box("Credenza (sotto)", g, new Vector3(7.45f, F0, zf - 0.45f), new Vector3(8.55f, F0 + 0.6f, zf), wood);
+            Box("Credenza (fianco)", g, new Vector3(7.45f, F0 + 0.6f, zf - 0.45f), new Vector3(7.56f, F0 + 0.85f, zf), wood);
+            Box("Credenza (fianco)", g, new Vector3(8.44f, F0 + 0.6f, zf - 0.45f), new Vector3(8.55f, F0 + 0.85f, zf), wood);
+            Box("Credenza (fondo)", g, new Vector3(7.45f, F0 + 0.6f, zf - 0.05f), new Vector3(8.55f, F0 + 0.85f, zf), wood);
             Box("Piano", g, new Vector3(7.42f, F0 + 0.85f, zf - 0.48f), new Vector3(8.58f, F0 + 0.89f, zf), woodDark);
             Box("Anta", g, new Vector3(7.5f, F0 + 0.08f, zf - 0.47f), new Vector3(7.98f, F0 + 0.58f, zf - 0.45f), woodDark);
             Box("Anta", g, new Vector3(8.02f, F0 + 0.08f, zf - 0.47f), new Vector3(8.5f, F0 + 0.58f, zf - 0.45f), woodDark);
-            // il cassetto aperto (sporge di 20 cm)
-            Box("Cassetto (fondo)", g, new Vector3(7.6f, F0 + 0.62f, zf - 0.62f), new Vector3(8.4f, F0 + 0.635f, zf - 0.47f), wood);
-            Box("Cassetto (fronte)", g, new Vector3(7.58f, F0 + 0.62f, zf - 0.66f), new Vector3(8.42f, F0 + 0.79f, zf - 0.62f), woodDark);
-            Box("Cassetto (lato)", g, new Vector3(7.6f, F0 + 0.62f, zf - 0.62f), new Vector3(7.62f, F0 + 0.76f, zf - 0.47f), wood);
-            Box("Cassetto (lato)", g, new Vector3(8.38f, F0 + 0.62f, zf - 0.62f), new Vector3(8.4f, F0 + 0.76f, zf - 0.47f), wood);
-            NoCol(Box("Pomello", g, new Vector3(7.97f, F0 + 0.69f, zf - 0.69f), new Vector3(8.03f, F0 + 0.72f, zf - 0.66f), Flat("Ottone", "#c9a24a", 0.6f)));
+            // il cassetto (chiuso: si apre e si chiude; dentro il revolver)
+            var drawerGo = new GameObject("Cassetto (il revolver)");
+            drawerGo.transform.SetParent(g, false);
+            drawerGo.transform.position = new Vector3(8f, F0 + 0.62f, zf - 0.04f);
+            drawerGo.transform.rotation = Quaternion.Euler(0f, 180f, 0f);        // la sua Z guarda la cucina (verso cui si apre)
+            Transform d = drawerGo.transform;
+            Box("Fondo", d, new Vector3(-0.4f, 0f, 0.02f), new Vector3(0.4f, 0.015f, 0.4f), wood);
+            Box("Fronte", d, new Vector3(-0.42f, 0f, 0.4f), new Vector3(0.42f, 0.17f, 0.44f), woodDark);
+            Box("Lato", d, new Vector3(-0.4f, 0f, 0.02f), new Vector3(-0.38f, 0.14f, 0.4f), wood);
+            Box("Lato", d, new Vector3(0.38f, 0f, 0.02f), new Vector3(0.4f, 0.14f, 0.4f), wood);
+            Box("Retro", d, new Vector3(-0.4f, 0f, 0.02f), new Vector3(0.4f, 0.14f, 0.04f), wood);
+            NoCol(Box("Pomello", d, new Vector3(-0.03f, 0.07f, 0.44f), new Vector3(0.03f, 0.1f, 0.47f), Flat("Ottone", "#c9a24a", 0.6f)));
+            drawer = drawerGo.AddComponent<Drawer>();
+            drawer.travel = 0.24f;
 
-            var gun = Group("Revolver", g);
-            gun.position = new Vector3(7.95f, F0 + 0.66f, zf - 0.56f);
-            gun.rotation = Quaternion.Euler(0f, 80f, 90f);  // sdraiato nel cassetto
+            var gun = Group("Revolver", d);
+            gun.localPosition = new Vector3(0.05f, 0.04f, 0.22f);
+            gun.localRotation = Quaternion.Euler(0f, 70f, 90f);  // sdraiato nel cassetto
             Material steel = Flat("Acciaio brunito", "#2a2c30", 0.6f), grip = Flat("Calcio di legno", "#5a3a22", 0.3f);
             NoCol(Box("Calcio", gun, new Vector3(-0.016f, -0.1f, -0.04f), new Vector3(0.016f, 0f, 0f), grip));
             NoCol(Box("Telaio", gun, new Vector3(-0.015f, -0.01f, -0.03f), new Vector3(0.015f, 0.035f, 0.07f), steel));

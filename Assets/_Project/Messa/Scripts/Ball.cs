@@ -34,6 +34,7 @@ namespace FantaLandia.Messa
         public int Throws { get; private set; }
         public bool IsOutside => transform.position.x < yard.x || transform.position.x > yard.z || transform.position.z < yard.y || transform.position.z > yard.w;
         public static Ball Held { get; private set; }
+        public Vector3 Velocity => rb != null && !rb.isKinematic ? rb.linearVelocity : Vector3.zero;
 
         Rigidbody rb;
         Collider[] cols;

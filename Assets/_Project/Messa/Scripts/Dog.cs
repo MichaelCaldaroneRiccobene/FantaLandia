@@ -150,13 +150,21 @@ namespace FantaLandia.Messa
                         BallLost?.Invoke();
                         break;
                     }
-                    Move(ball.transform.position, runSpeed);
-                    if (ball.state == Ball.State.Ground && Flat(me, ball.transform.position) < 0.7f)
+                    if (ball.state == Ball.State.Held || ball.state == Ball.State.InMouth) { State = Mode.Idle; break; }
                     {
-                        ball.Carry(mouth);
-                        State = Mode.Return;
+                        // corre dove la palla sta andando (non dove è adesso) e la prende al volo appena è bassa e vicina,
+                        // anche se rotola ancora: non aspetta che si fermi
+                        Vector3 bp = ball.transform.position, v = ball.Velocity;
+                        v.y = 0f;
+                        Vector3 lead = bp + v * Mathf.Clamp(Flat(me, bp) / runSpeed, 0f, 0.8f);
+                        Move(Flat(me, bp) < 1.5f ? bp : lead, runSpeed);
+                        bool low = bp.y < me.y + 0.55f;
+                        if ((ball.state == Ball.State.Ground || ball.state == Ball.State.Flying) && low && Flat(me, bp) < 0.8f && v.magnitude < 8f)
+                        {
+                            ball.Carry(mouth);
+                            State = Mode.Return;
+                        }
                     }
-                    else if (ball.state == Ball.State.Held || ball.state == Ball.State.InMouth) State = Mode.Idle;
                     wag = 1.5f;
                     break;
 

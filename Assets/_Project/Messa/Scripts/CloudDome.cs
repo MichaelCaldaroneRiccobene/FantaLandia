@@ -45,8 +45,8 @@ namespace FantaLandia.Messa
             mr.GetPropertyBlock(block);
             float cov = c == 1 ? baseCoverage * 0.7f : baseCoverage;
             float s = Mathf.Clamp01(Storm);
-            block.SetFloat("_Coverage", Mathf.Lerp(cov, 0.92f, s));
-            block.SetFloat("_Density", baseDensity * (1f + 2.5f * s));
+            block.SetFloat("_Coverage", Mathf.Lerp(cov, 1f, s));
+            block.SetFloat("_Density", baseDensity * (1f + 3.5f * s));
             block.SetColor("_SkyColor", Color.Lerp(baseSky, new Color(0.3f, 0.32f, 0.36f), s));
             mr.SetPropertyBlock(block);
         }

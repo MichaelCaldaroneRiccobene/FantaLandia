@@ -1,0 +1,45 @@
+using FantaLandia.Horror.Audio;
+using FantaLandia.Horror.Interaction;
+using UnityEngine;
+
+namespace FantaLandia.Messa
+{
+    /// <summary>Un cassetto che si apre e si chiude (scorre in avanti di 'travel' metri lungo la sua Z locale).</summary>
+    public class Drawer : Interactable
+    {
+        public float travel = 0.22f;
+        public float speed = 4f;
+        public bool open;
+        public bool playerCanUse = true;
+
+        Vector3 closedPos;
+        float t;
+
+        void Awake()
+        {
+            closedPos = transform.localPosition;
+            t = open ? 1f : 0f;
+        }
+
+        public override string Prompt(Interactor who) => open ? "Chiudi il cassetto" : "Apri il cassetto";
+        public override bool CanInteract(Interactor who) => enabled && playerCanUse;
+        public override void Interact(Interactor who) => SetOpen(!open);
+
+        public void SetOpen(bool value)
+        {
+            if (open == value) return;
+            open = value;
+            HorrorAudio.PlayAt(ProceduralAudio.WoodCreak(Random.Range(0, 4)), transform.position, 0.35f, open ? 1.6f : 1.8f, 6f);
+        }
+
+        void Update()
+        {
+            float target = open ? 1f : 0f;
+            if (Mathf.Approximately(t, target)) return;
+            t = Mathf.MoveTowards(t, target, Time.deltaTime * speed);
+            float e = t * t * (3f - 2f * t);
+            transform.localPosition = closedPos + Vector3.forward * (travel * e);
+            if (!open && t <= 0f) HorrorAudio.PlayAt(ProceduralAudio.Thud(), transform.position, 0.25f, 1.6f, 6f);
+        }
+    }
+}
