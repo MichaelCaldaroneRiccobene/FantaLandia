@@ -104,10 +104,10 @@ Jeff → il figliolo: Figliolo! Dov'è tua mamma?
 --- Il papà scende (ha aperto il figliolo) ---
 CHIAVE: cap2.papa_scende_figliolo
 TIPO: Principale
-SONO: Giustino, Jeff
-CONTESTO: Il papà esce dalla camera e scende le scale.
+SONO: Giustino, il figliolo, Jeff
+CONTESTO: Il figliolo ha aperto il portone. Il papà compare di sopra e scende le scale: a metà strada chiede chi è, poi riconosce Jeff.
 DIALOGO:
-Giustino → Jeff: Jeff? Che ci fai qui?
+Giustino → il figliolo: Figliolo, chi è?... Oh, sei tu, Jeff.
 Jeff → Giustino: Dov'è Marilù? Devo parlarle, subito.
 
 --- Il papà apre (il figliolo è rimasto sul divano) ---
@@ -153,21 +153,33 @@ Jeff → Giustino: Lei ha scelto.
 CHIAVE: cap2.pistola
 TIPO: Principale
 SONO: Giustino, Jeff
-CONTESTO: Il papà ha preso il revolver dal mobile della cucina e lo punta contro Jeff.
+CONTESTO: Il papà ha preso il revolver dal mobile della cucina e lo punta contro Jeff. Il papà urla; Jeff gli risponde con calma.
 DIALOGO:
-Giustino → Jeff: Ho detto vattene! Mio figlio non lo porti da nessuna parte!
-Jeff → Giustino: Giustino. Metti giù quella pistola.
+Giustino → Jeff: VATTENE! Vattene da casa mia, hai capito?!
+Jeff → Giustino: Giustino. Calmati.
+Giustino → Jeff: MIO FIGLIO NON LO PORTI DA NESSUNA PARTE!
+Jeff → Giustino: Nessuno vuole farti del male. Metti giù la pistola.
 
---- La mamma sente le urla ---
-CHIAVE: cap2.mamma_urla
+--- La mamma scende e cerca di calmarlo ---
+CHIAVE: cap2.mamma_calma
 TIPO: Principale
-SONO: Marilù, Giustino, il figliolo
-CONTESTO: La mamma scende di corsa. Subito dopo l'ultima battuta, i tre colpi (uno a Jeff, due alla mamma).
+SONO: Marilù, Giustino, Jeff
+CONTESTO: La mamma sente le urla e scende. Lei e Jeff parlano piano, calmi, e gli chiedono di posare la pistola. Dopo l'ultima battuta il papà fa un paio di passi indietro e spara a Jeff.
 DIALOGO:
-Marilù → Giustino: Giustino! Cosa fai?!
-Marilù → Giustino: Metti giù quella pistola! Dobbiamo andare, adesso!
+Marilù → Giustino: Giustino... Tesoro, guardami.
+Marilù → Giustino: Va tutto bene. Posa la pistola.
+Giustino → Marilù: NON VA TUTTO BENE! Tu e la tua chiesa avete rovinato tutto!
+Jeff → Giustino: Ascolta Marilù. Posala, e ne parliamo.
+Marilù → Giustino: Dobbiamo andare, amore. Tutti e tre. Posala.
 Giustino → Marilù: Tu non vai da nessuna parte!
-Marilù → il figliolo: Figliolo, vieni qui!
+
+--- La mamma gli urla contro ---
+CHIAVE: cap2.mamma_insulta
+TIPO: Principale
+SONO: Marilù, Giustino
+CONTESTO: Subito dopo lo sparo a Jeff. La mamma urla; non finisce la frase: il papà le spara (due colpi).
+DIALOGO:
+Marilù → Giustino: Sei un pezzo di merda! Sei solo un pezzo di.....
 
 --- La fine ---
 CHIAVE: cap2.fine

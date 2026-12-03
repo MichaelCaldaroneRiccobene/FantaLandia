@@ -354,8 +354,14 @@ namespace FantaLandia.Messa
                 yield return jf.FaceTowards(player.position, 0.3f);
                 HoldLookPlayer(jeff);
                 yield return Line("cap2.jeff_figliolo", Speakers.Jeff, "Figliolo! Dov'è tua mamma?");
-                yield return ComeDown(giustino, dadTalk.position);
-                yield return Script("cap2.papa_scende_figliolo", "giustino>jeff|Jeff? Che ci fai qui?\njeff>giustino|Dov'è Marilù? Devo parlarle, subito.");
+                // il papà scende: a metà strada (sulle scale) chiede chi è, e riconosce Jeff
+                bool down = false;
+                StartCoroutine(Then(ComeDown(giustino, dadTalk.position), () => down = true));
+                yield return null;
+                for (float t = 0f; t < 12f && Flat(giustino.transform.position, upstairs.position) > 1.2f && !down; t += Time.deltaTime) yield return null;
+                yield return new WaitForSeconds(0.8f);
+                yield return Script("cap2.papa_scende_figliolo", "giustino>figliolo|Figliolo, chi è?... Oh, sei tu, Jeff.\njeff>giustino|Dov'è Marilù? Devo parlarle, subito.");
+                while (!down) yield return null;
             }
             else
             {
@@ -419,28 +425,39 @@ namespace FantaLandia.Messa
             yield return Actor(giustino).FaceTowards(jeff.transform.position, 0.3f);
             Aim(jeff);
             HoldLook(giustino, jeff);
+            // il papà urla; Jeff gli risponde calmo
             yield return Script("cap2.pistola",
-                "giustino>jeff|Ho detto vattene! Mio figlio non lo porti da nessuna parte!\n" +
-                "jeff>giustino|Giustino. Metti giù quella pistola.");
+                "giustino>jeff|VATTENE! Vattene da casa mia, hai capito?!\n" +
+                "jeff>giustino|Giustino. Calmati.\n" +
+                "giustino>jeff|MIO FIGLIO NON LO PORTI DA NESSUNA PARTE!\n" +
+                "jeff>giustino|Nessuno vuole farti del male. Metti giù la pistola.");
 
-            // la mamma sente le urla e scende
+            // la mamma sente le urla e scende: con calma, cerca di farlo ragionare
             yield return ComeDown(marilu, momDoor.position, Gait.Jog);
             HoldLook(marilu, giustino);
-            yield return Script("cap2.mamma_urla",
-                "marilu>giustino|Giustino! Cosa fai?!\n" +
-                "marilu>giustino|Metti giù quella pistola! Dobbiamo andare, adesso!\n" +
-                "giustino>marilu|Tu non vai da nessuna parte!\n" +
-                "marilu>figliolo|Figliolo, vieni qui!");
+            yield return Script("cap2.mamma_calma",
+                "marilu>giustino|Giustino... Tesoro, guardami.\n" +
+                "marilu>giustino|Va tutto bene. Posa la pistola.\n" +
+                "giustino>marilu|NON VA TUTTO BENE! Tu e la tua chiesa avete rovinato tutto!\n" +
+                "jeff>giustino|Ascolta Marilù. Posala, e ne parliamo.\n" +
+                "marilu>giustino|Dobbiamo andare, amore. Tutti e tre. Posala.\n" +
+                "giustino>marilu|Tu non vai da nessuna parte!");
 
-            // tre colpi: uno a Jeff, due alla mamma; prima il papà indietreggia di un passo o due, col revolver puntato
+            // il papà indietreggia, col revolver puntato, e spara a Jeff
             Paralyze();
             Aim(jeff);
+            HoldLook(giustino, jeff);
             yield return StepBack(giustino, 0.8f, 0.9f);
             yield return new WaitForSeconds(0.2f);
             Shoot(jeff, 1);
-            yield return new WaitForSeconds(0.55f);
+            yield return new WaitForSeconds(0.7f);
+
+            // la mamma gli urla contro; non finisce la frase: lui spara
             Aim(marilu);
-            yield return Actor(giustino).FaceTowards(marilu.transform.position, 0.25f);
+            HoldLook(giustino, marilu);
+            StartCoroutine(Actor(giustino).FaceTowards(marilu.transform.position, 0.3f));
+            Say("cap2.mamma_insulta", Speakers.Marilu, "Sei un pezzo di merda! Sei solo un pezzo di.....");
+            yield return new WaitForSeconds(2.1f);
             Shoot(marilu, 1);
             yield return new WaitForSeconds(0.45f);
             Shoot(marilu, 2);
@@ -511,6 +528,13 @@ namespace FantaLandia.Messa
         }
 
         /// <summary>Indietreggia di 'distance' metri senza girarsi (guardando sempre avanti).</summary>
+        /// <summary>Esegue una coroutine e poi chiama 'done'.</summary>
+        static IEnumerator Then(IEnumerator routine, System.Action done)
+        {
+            yield return routine;
+            done?.Invoke();
+        }
+
         IEnumerator StepBack(CharacterMotor m, float distance, float seconds)
         {
             Vector3 back = -m.transform.forward; back.y = 0f; back.Normalize();
