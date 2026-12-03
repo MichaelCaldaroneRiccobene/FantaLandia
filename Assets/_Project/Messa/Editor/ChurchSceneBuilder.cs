@@ -192,7 +192,7 @@ namespace FantaLandia.Messa.EditorTools
                 pause.squaredPaper = true;
                 pause.pauseMenu = true;
                 pause.diaryTitle = "I miei appunti";
-                pause.diarySubtitle = "Domenica mattina · Capitolo 1";
+                pause.diarySubtitle = "Sabato mattina · Capitolo 1";
             }
         }
 

@@ -17,7 +17,7 @@ namespace FantaLandia.Messa
         /// <summary>I capitoli del gioco (quelli senza scena arrivano più avanti).</summary>
         public static readonly Chapter[] Chapters =
         {
-            new Chapter { title = "La Chiesa", line = "Domenica mattina, la messa con la mamma.", scene = "Messa_Capitolo1" },
+            new Chapter { title = "La Chiesa", line = "Sabato mattina, la messa con la mamma.", scene = "Messa_Capitolo1" },
             new Chapter { title = "Capitolo 2", line = "A casa, in mezzo al grano.", scene = "Messa_Capitolo2" },
             new Chapter { title = "Capitolo 3", line = "", scene = "" },
             new Chapter { title = "Capitolo 4", line = "", scene = "" },

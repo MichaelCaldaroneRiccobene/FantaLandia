@@ -38,7 +38,7 @@ namespace FantaLandia.Messa
             if (Mathf.Approximately(t, target)) return;
             t = Mathf.MoveTowards(t, target, Time.deltaTime * speed);
             float e = t * t * (3f - 2f * t);
-            transform.localPosition = closedPos + Vector3.forward * (travel * e);
+            transform.localPosition = closedPos + transform.localRotation * Vector3.forward * (travel * e); // avanti nel verso del cassetto
             if (!open && t <= 0f) HorrorAudio.PlayAt(ProceduralAudio.Thud(), transform.position, 0.25f, 1.6f, 6f);
         }
     }

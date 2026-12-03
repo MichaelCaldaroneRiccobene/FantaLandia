@@ -73,9 +73,12 @@ namespace FantaLandia.Messa
         public Transform kidStart;
 
         [Header("Tempi")]
-        public float insideSeconds = 60f;      // quanto si sta in casa prima che arrivi Jeff
+        public float insideSeconds = 30f;      // quanto si sta in casa prima che arrivi Jeff
         [Tooltip("Quanto dura il gioco col cane, da quando i genitori chiudono la porta (intanto si formano i nuvoloni)")]
         public float playSeconds = 60f;
+        [Tooltip("Quanti secondi prima dell'arrivo al cancello la macchina di Jeff compare in fondo alla strada")]
+        public float carApproachSeconds = 10f;
+        public float carStartDistance = 230f;
 
         [Header("Apertura (la fattoria dall'alto, col titolo)")]
         public bool showIntro = true;
@@ -101,7 +104,7 @@ namespace FantaLandia.Messa
         float sunBase, skyExposureBase, ambientBase, fogBase;
         Color skyTintBase;
         Color sunColorBase, fogColorBase;
-        Transform gunHand;
+        Transform gunHand, doorCenter;
         Vector3? gunAim;
 
         static float Flat(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
@@ -279,15 +282,16 @@ namespace FantaLandia.Messa
             if (sofa != null) sofa.enabled = true;
             Objective(T("obiettivi", "cartoni", "Guarda i cartoni sul divano, o gira per casa"));
             Hint("divano", "Siediti sul divano a guardare i cartoni  ([interagisci])", 8f);
+            bool carComing = false;
             for (float t = 0f; t < insideSeconds; t += Time.deltaTime)
             {
                 if (fpc != null && fpc.IsSeated) fpc.canStandUp = false;   // seduto: non ci si alza finché non bussano
+                if (!carComing && t >= insideSeconds - carApproachSeconds) { carComing = true; StartCoroutine(JeffCarApproaches(carApproachSeconds)); }
                 yield return null;
             }
 
             // --- 5. arriva Jeff: frenata al cancello, tuoni, poi pioggia leggera; di sopra smettono di litigare
             mumbling = false;
-            if (jeffCar != null) jeffCar.SetActive(true);
             Vector3 gate = momGate != null ? momGate.position : porch.position;
             HorrorAudio.PlayAt(HomeAudio.Brake(), gate + Vector3.back * 5f, 0.9f, 1f, 60f);
             StartCoroutine(Storm(1f, 4f));
@@ -302,7 +306,9 @@ namespace FantaLandia.Messa
             OpenGate();
             StartCoroutine(RainIn(3f, 6f));
             yield return jf.WalkTo(doorOutside.position, Gait.Sprint, 30f);
-            yield return jf.FaceTowards(frontDoor.transform.position, 0.3f);
+            doorCenter = new GameObject("Il portone (dove guarda Jeff)").transform;
+            doorCenter.position = frontDoor.transform.position + frontDoor.transform.right * 0.45f + Vector3.up * 1.45f;
+            yield return jf.FaceTowards(doorCenter.position, 0.3f);
 
             // bussa forte; seduto ci si può alzare adesso
             if (fpc != null) fpc.canStandUp = true;
@@ -312,7 +318,15 @@ namespace FantaLandia.Messa
             StartCoroutine(Knock());
             Say("cap2.jeff_bussa", Speakers.Jeff, "Marilù! Marilù, apri!");
             float knockStart = Time.time;
-            while (!frontDoor.IsOpen && Time.time - knockStart < 9f) yield return null;
+            float nextGlance = Time.time + Random.Range(3f, 5f), glanceEnd = 0f;
+            var jsp = jeff.GetComponent<NpcSpeaker>();
+            while (!frontDoor.IsOpen && Time.time - knockStart < 9f)
+            {
+                // guarda la porta; ogni tanto si gira a guardare te (dalla finestra o dalla porta)
+                if (Time.time > nextGlance) { glanceEnd = Time.time + 1.2f; nextGlance = Time.time + Random.Range(3.5f, 5.5f); }
+                if (jsp != null) jsp.holdLook = Time.time < glanceEnd && fpc != null ? fpc.cam.transform : doorCenter;
+                yield return null;
+            }
             kidOpened = frontDoor.IsOpen;
             knocking = false;
             frontDoor.locked = true; // non si chiude più (né si esce)
@@ -362,7 +376,7 @@ namespace FantaLandia.Messa
 
             // --- 7. il papà prova a ragionare; Jeff guarda l'orologio, risponde sereno
             yield return Script("cap2.ragionare",
-                "giustino>jeff|Senti, Jeff. È una domenica qualunque.\n" +
+                "giustino>jeff|Senti, Jeff. È un sabato qualunque.\n" +
                 "jeff>giustino|Lo capirai.\n" +
                 "giustino>jeff|A Chicago non è successo niente. Il vostro pastore vi sta prendendo in giro.\n" +
                 "jeff>giustino|Non c'è tempo.\n" +
@@ -402,10 +416,11 @@ namespace FantaLandia.Messa
                 "giustino>marilu|Tu non vai da nessuna parte!\n" +
                 "marilu>figliolo|Figliolo, vieni qui!");
 
-            // tre colpi: uno a Jeff, due alla mamma
+            // tre colpi: uno a Jeff, due alla mamma; prima il papà indietreggia di un passo o due, col revolver puntato
             Paralyze();
             Aim(jeff);
-            yield return new WaitForSeconds(0.5f);
+            yield return StepBack(giustino, 0.8f, 0.9f);
+            yield return new WaitForSeconds(0.2f);
             Shoot(jeff, 1);
             yield return new WaitForSeconds(0.55f);
             Aim(marilu);
@@ -413,7 +428,13 @@ namespace FantaLandia.Messa
             Shoot(marilu, 1);
             yield return new WaitForSeconds(0.45f);
             Shoot(marilu, 2);
-            yield return new WaitForSeconds(2.5f);
+            yield return new WaitForSeconds(0.8f);
+            HoldLookPlayer(giustino);                        // ora guarda il figliolo
+            gunAim = null;
+            var dg2 = Gest(giustino);
+            if (dg2 != null) dg2.AimAt(null);
+            yield return Actor(giustino).FaceTowards(player.position, 0.6f);
+            yield return new WaitForSeconds(1.2f);
 
             // --- 9. il papà viene dal figliolo
             gunAim = null;
@@ -441,6 +462,48 @@ namespace FantaLandia.Messa
         }
 
         // ------------------------------------------------------------------ pezzi della storia
+
+        /// <summary>
+        /// La macchina di Jeff compare in fondo alla strada, piccolissima (scala 0.1), e arriva al cancello in
+        /// 'seconds' secondi crescendo con una curva esponenziale (0.1 → 1); si sente il motore avvicinarsi.
+        /// </summary>
+        IEnumerator JeffCarApproaches(float seconds)
+        {
+            if (jeffCar == null) yield break;
+            Transform car = jeffCar.transform;
+            Vector3 end = car.position, start = end + Vector3.back * carStartDistance;
+            Vector3 fullScale = car.localScale;
+            jeffCar.SetActive(true);
+            var engine = HorrorAudio.CreateLoop(car, ProceduralAudio.EngineLoop(), 0f, true, 120f);
+            engine.Play();
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float u = t / seconds;
+                float k = Mathf.Pow(10f, u - 1f);                              // 0.1 → 1, esponenziale
+                car.localScale = fullScale * k;
+                car.position = Vector3.Lerp(start, end, 1f - (1f - u) * (1f - u));   // rallenta arrivando
+                engine.volume = Mathf.Lerp(0.05f, 0.7f, u) * GameSettings.Effects;
+                yield return null;
+            }
+            car.localScale = fullScale;
+            car.position = end;
+            for (float t = 0f; t < 1.5f; t += Time.deltaTime) { engine.volume = Mathf.Lerp(0.7f, 0f, t / 1.5f) * GameSettings.Effects; yield return null; }
+            engine.Stop();
+        }
+
+        /// <summary>Indietreggia di 'distance' metri senza girarsi (guardando sempre avanti).</summary>
+        IEnumerator StepBack(CharacterMotor m, float distance, float seconds)
+        {
+            Vector3 back = -m.transform.forward; back.y = 0f; back.Normalize();
+            m.MoveTo(m.transform.position, false);
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                Vector3 step = back * (distance / seconds) * Time.deltaTime;
+                if (m.Agent != null && m.Agent.enabled) m.Agent.Move(step); else m.transform.position += step;
+                m.MoveTo(m.transform.position, false);   // la meta è dove si trova: non si gira per tornare indietro
+                yield return null;
+            }
+        }
 
         /// <summary>
         /// Il gioco con Leone comincia subito dopo il saluto del papà: la palla è per terra, la prendi e la lanci.
@@ -602,7 +665,7 @@ namespace FantaLandia.Messa
             string script = Dialogues.Script("cap2.litigio",
                 "giustino>marilu|Ancora quella chiesa, Marilù?\n" +
                 "marilu>giustino|Non qui. Di sopra.\n" +
-                "giustino>marilu|Ogni domenica la stessa storia.");
+                "giustino>marilu|Ogni volta la stessa storia.");
             foreach (string raw in script.Split('\n'))
             {
                 string line = raw.Trim();
@@ -642,8 +705,11 @@ namespace FantaLandia.Messa
 
         IEnumerator Knock()
         {
+            var g = jeff != null ? Gest(jeff) : null;
             while (knocking)
             {
+                if (g != null && doorCenter != null) g.Knock(doorCenter.position + (jeff.transform.position - doorCenter.position).normalized * 0.05f, 0.9f);
+                yield return new WaitForSeconds(0.12f);
                 AudioClip c = knockClips != null && knockClips.Length > 0 ? knockClips[Random.Range(0, knockClips.Length)] : ProceduralAudio.Knock();
                 HorrorAudio.PlayAt(c, frontDoor.transform.position + Vector3.up * 1.4f, 1f, Random.Range(0.92f, 1.05f), 30f);
                 yield return new WaitForSeconds(Random.Range(1.4f, 2.1f));
@@ -772,10 +838,9 @@ namespace FantaLandia.Messa
         {
             var sp = m.GetComponent<NpcSpeaker>();
             if (sp != null) sp.holdLook = null;
-            var actor = Actor(m);
-            if (actor != null) actor.enabled = false;
             if (m.Agent != null) m.Agent.enabled = false;
-            m.enabled = false;
+            // si ferma tutto quello che muove il corpo (camminare, guardare, gesti, animazione): resta a terra
+            foreach (var mb in m.GetComponentsInChildren<MonoBehaviour>()) if (mb != null && !(mb is ProceduralBodyAnimator)) mb.enabled = false;
             var anim = m.GetComponentInChildren<ProceduralBodyAnimator>();
             yield return new WaitForSeconds(0.15f);
             if (anim != null) anim.enabled = false;
@@ -864,7 +929,7 @@ namespace FantaLandia.Messa
             var l = Dialogues.Pick(key);
             Say(key, who, text);
             string said = l != null ? l.text : text;
-            yield return new WaitForSeconds(1.2f + said.Length * 0.055f);
+            yield return new WaitForSeconds(0.35f + said.Length * 0.042f);
         }
 
         /// <summary>Un dialogo di più battute ("id&gt;chi|testo" per riga), coi sottotitoli, una dopo l'altra.</summary>
@@ -883,7 +948,7 @@ namespace FantaLandia.Messa
                 NpcSpeaker.NextLookAt = look;
                 DialogueSystem.Bark(Speakers.Find(id), text, sp != null ? sp.EyePoint : (Vector3?)null, false);
                 NpcSpeaker.NextLookAt = null;
-                yield return new WaitForSeconds(1.2f + text.Length * 0.055f);
+                yield return new WaitForSeconds(0.35f + text.Length * 0.042f);   // botta e risposta: pause brevi
             }
         }
 

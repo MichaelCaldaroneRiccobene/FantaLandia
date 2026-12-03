@@ -399,7 +399,9 @@ namespace FantaLandia.Messa.EditorTools
             // le porte
             GameObject outer = VoxelAssetLibrary.Load("Porta"), inner = VoxelFurniture.Get("Porta interna");
             frontDoor = DoorAt(s, "Porta d'entrata", outer, new Vector3(4.95f - 0.45f, F0, Z0 + ET * 0.5f), 0f);
+            frontDoor.openAngle = 80f;   // aperta non chiude il passaggio verso le scale
             backDoor = DoorAt(s, "Porta secondaria (sul retro)", outer, new Vector3(5.1f - 0.45f, F0, Z1 - ET * 0.5f), 0f);
+            backDoor.openAngle = 80f;
             // nei muri lungo Z: con yaw -90 l'anta va verso +Z dal cardine
             DoorAt(s, "Porta bagno", inner, new Vector3(BathX, F0, 0.62f), -90f);
             DoorAt(s, "Porta scabuzzino", inner, new Vector3(BathX, F0, 5.95f), -90f);
@@ -647,7 +649,7 @@ namespace FantaLandia.Messa.EditorTools
             carSide = new Vector3(0.6f, 0.035f, -2.35f);        // lato guida (nord)
             // la macchina di Jeff: fuori dal cancello, sulla strada (compare quando arriva)
             var cars = CarBuilder.ParkingCars();
-            jeffCar = HouseKit.Place(cars[3 % cars.Count], g, new Vector3(5.0f, 0.03f, -29.5f), -90f);
+            jeffCar = HouseKit.Place(cars[3 % cars.Count], g, new Vector3(5.0f, 0.03f, -29.5f), -90f); // dove si ferma (la regia la fa arrivare da lontano)
             jeffCar.name = "Macchina di Jeff";
 
             // la cuccia del cane sull'erbetta (l'apertura guarda la casa)
@@ -975,18 +977,6 @@ namespace FantaLandia.Messa.EditorTools
                     Vector3 c = new Vector3(-0.15f + d * 0.05f, 0.1f - w * 0.07f, -0.006f);
                     NoCol(Box("Giorno", cal, c - new Vector3(0.016f, 0.02f, 0f), c + new Vector3(0.016f, 0.02f, 0.001f), d == 6 ? red : news));
                 }
-
-            // la lettera della banca e il giornale sul tavolino del salotto
-            var letter = Group("Lettera della banca", g);
-            letter.position = new Vector3(10.8f, F0 + 0.421f, 5.6f);
-            letter.rotation = Quaternion.Euler(0f, 100f, 0f);
-            NoCol(Box("Foglio", letter, new Vector3(-0.1f, 0f, -0.14f), new Vector3(0.1f, 0.003f, 0.14f), paper));
-            Writing(letter, "BANCA AGRICOLA\nCONTEA\n\nULTIMO AVVISO\nipoteca fattoria", new Vector3(0f, 0.005f, 0f), Quaternion.Euler(90f, 0f, 0f), 0.004f, ink);
-            var paperG = Group("Giornale (Chicago)", g);
-            paperG.position = new Vector3(11.08f, F0 + 0.421f, 6.08f);
-            paperG.rotation = Quaternion.Euler(0f, 75f, 0f);
-            NoCol(Box("Giornale", paperG, new Vector3(-0.17f, 0f, -0.23f), new Vector3(0.17f, 0.006f, 0.23f), news));
-            Writing(paperG, "CHICAGO:\nINTERROTTE LE\nCOMUNICAZIONI", new Vector3(0f, 0.008f, 0.08f), Quaternion.Euler(90f, 0f, 0f), 0.006f, ink);
 
             // la foto di famiglia accanto al telefono: il papà è stato ritagliato via (resta il buco bianco)
             var ph = Group("Foto di famiglia (ritagliata)", g);

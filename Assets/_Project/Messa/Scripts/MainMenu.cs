@@ -588,7 +588,7 @@ namespace FantaLandia.Messa
                             Txt(R, "Sicuro? I capitoli giocati restano sbloccati.", 40f, Red, X0, 260f, 700f, 60f);
                             YesNoAsk(R, 340f);
                         }
-                        else if (!SaveGame.HasSave) Txt(R, "Domenica mattina. La mamma ti aspetta in macchina.", 40f, Pencil, X0, 260f, 700f, 120f);
+                        else if (!SaveGame.HasSave) Txt(R, "Sabato mattina. La mamma ti aspetta in macchina.", 40f, Pencil, X0, 260f, 700f, 120f);
                         break;
                     case "chap":
                         Txt(R, "Capitoli", 40f, Pencil, X0, 110f, 600f, 60f);

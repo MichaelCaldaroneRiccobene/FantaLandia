@@ -40,6 +40,11 @@ namespace FantaLandia.Messa
         /// <summary>Allunga la mano destra verso un punto per qualche secondo, strofinando piano (scompigliare i capelli, accarezzare il cane).</summary>
         public void Reach(Vector3 point, float seconds = 1.8f) { reachPoint = point; reachUntil = Time.time + seconds; }
 
+        /// <summary>Bussa con il pugno su un punto (la porta) per qualche secondo: il braccio va avanti e indietro.</summary>
+        public void Knock(Vector3 point, float seconds = 1.5f) { knockPoint = point; knockUntil = Time.time + seconds; }
+        Vector3 knockPoint;
+        float knockUntil, knockW;
+
         /// <summary>Punta il braccio destro (il revolver) verso un punto; null lo abbassa.</summary>
         public void AimAt(Vector3? point) => aimAt = point;
 
@@ -71,6 +76,16 @@ namespace FantaLandia.Messa
                 Vector3 wrist = shoulder + dir * 0.55f;
                 Quaternion palm = Quaternion.LookRotation(dir, up) * Quaternion.Euler(0f, 0f, -90f);
                 anim.SetExternalHandIK(1, wrist, right + Vector3.down * 0.6f, aw, palm);
+                return;
+            }
+            knockW = Mathf.MoveTowards(knockW, t < knockUntil ? 1f : 0f, Time.deltaTime * 5f);
+            if (knockW > 0.001f)
+            {
+                float kw = knockW * knockW * (3f - 2f * knockW);
+                float hit = Mathf.Pow(Mathf.Abs(Mathf.Sin(t * 9f)), 3f);            // colpi secchi
+                Vector3 dirToDoor = (knockPoint - chest.position).normalized;
+                Vector3 wrist = Vector3.Lerp(knockPoint - dirToDoor * 0.22f, knockPoint - dirToDoor * 0.04f, hit);
+                anim.SetExternalHandIK(1, wrist, right + Vector3.down * 0.6f, kw);
                 return;
             }
             reachW = Mathf.MoveTowards(reachW, t < reachUntil ? 1f : 0f, Time.deltaTime * 3f);

@@ -57,7 +57,7 @@ CONTESTO: Entrano in casa e salgono; si sente appena, poi la porta si chiude. Da
 DIALOGO:
 Giustino → Marilù: Ancora quella chiesa, Marilù?
 Marilù → Giustino: Non qui. Di sopra.
-Giustino → Marilù: Ogni domenica la stessa storia.
+Giustino → Marilù: Ogni volta la stessa storia.
 
 
 =====================================================================
@@ -142,7 +142,7 @@ TIPO: Principale
 SONO: Giustino, Jeff
 CONTESTO: Jeff aspetta sulla porta e guarda l'orologio. Il papà parla con calma, poi capisce che non si può ragionare: la voce gli si alza, smette di guardarlo negli occhi.
 DIALOGO:
-Giustino → Jeff: Senti, Jeff. È una domenica qualunque.
+Giustino → Jeff: Senti, Jeff. È un sabato qualunque.
 Jeff → Giustino: Lo capirai.
 Giustino → Jeff: A Chicago non è successo niente. Il vostro pastore vi sta prendendo in giro.
 Jeff → Giustino: Non c'è tempo.
