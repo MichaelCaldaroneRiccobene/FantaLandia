@@ -188,18 +188,13 @@ namespace FantaLandia.Messa
             HoldLookAt(cassiera, radio); HoldLookAt(cliente, radio); HoldLookAt(giustino, radio);
             queue = false;
             // mentre parla la radio il papà, piano, si avvicina di qualche passo per sentire meglio
-            if (dadRadio != null)
-            {
-                giustino.SetSpeedCap(0.55f);
-                StartCoroutine(Actor(giustino).WalkTo(dadRadio.position, Gait.Walk, 20f));
-            }
+            if (dadRadio != null) StartCoroutine(DadToRadio(5f));
             yield return Script("cap3.radio",
                 "radio|Interrompiamo la programmazione per un'edizione straordinaria.\n" +
                 "radio|Da ieri sera non riusciamo più a metterci in contatto con l'area di Chicago.\n" +
                 "radio|Le autorità chiedono di restare in casa e di non avvicinarsi alla città. L'esercito ha chiuso le strade a nord e a est.\n" +
                 "radio|Alcuni testimoni parlano di... di qualcosa di enorme. Restate sintonizzati.");
             if (radioSound != null) { radioSound.clip = ProceduralAudio.TvStatic(); radioSound.volume = 0.08f * GameSettings.Effects; radioSound.Play(); }
-            giustino.SetSpeedCap(0f);
             // il papà capisce: si blocca e guarda nel vuoto
             var voidPoint = new GameObject("Il vuoto (dove guarda il papà)").transform;
             voidPoint.position = giustino.transform.position + giustino.transform.forward * 2.5f + Vector3.up * 0.6f;
@@ -402,6 +397,15 @@ namespace FantaLandia.Messa
         }
 
         // ------------------------------------------------------------------ pezzi
+
+        /// <summary>Dopo 'delay' secondi di notiziario il papà, piano, fa qualche passo verso la radio.</summary>
+        IEnumerator DadToRadio(float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            giustino.SetSpeedCap(0.55f);
+            yield return Actor(giustino).WalkTo(dadRadio.position, Gait.Walk, 15f);
+            giustino.SetSpeedCap(0f);
+        }
 
         static IEnumerator Then(IEnumerator routine, System.Action done)
         {

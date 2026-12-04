@@ -144,7 +144,7 @@ namespace FantaLandia.Messa.EditorTools
                 PlayerWall(world, "Muro invisibile: il portone (solo per il figliolo)", new Vector3(4.4f, F0, Z0 - 0.3f), new Vector3(5.5f, F0 + 2.4f, Z0 + 0.12f), false),
                 PlayerWall(world, "Muro invisibile: la porta sul retro (solo per il figliolo)", new Vector3(4.55f, F0, Z1 - 0.12f), new Vector3(5.65f, F0 + 2.4f, Z1 + 0.3f), false),
             };
-            dir.bloodMaterial = EditorAssetUtil.Mat("Cap2 Sangue", new Color(0.42f, 0.03f, 0.03f), 0.6f);
+            dir.bloodMaterial = MessaGrime.Blood();
             dir.rainMaterial = ChurchSceneBuilder.ParticleMat("Cap2 Goccia di pioggia", Texture2D.whiteTexture);
             dir.splashMaterial = fx.softMaterial;
             dir.heartbeatClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Horror/Audio/Gioco/battito.ogg");
