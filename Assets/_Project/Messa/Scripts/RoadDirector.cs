@@ -271,7 +271,6 @@ namespace FantaLandia.Messa
             var dg = Gest(giustino);
             gunHand = dg != null ? dg.RightHand : null;
             gunAim = dadLap.position;
-            if (dg != null) dg.AimAt(gunAim);
             music = HorrorAudio.CreateLoop(transform, RoadSounds.Tension(), 0.85f * GameSettings.Music, false);
             music.loop = false;
             music.Play();
@@ -293,7 +292,6 @@ namespace FantaLandia.Messa
             yield return AimAtKid(2.8f, 3.5f);
             yield return Line("cap4.non_ci_riesco", Speakers.Giustino, "Non ci riesco... Dio, non ci riesco...");
             gunAim = dadLap.position;
-            if (dg != null) dg.AimAt(gunAim);
             yield return new WaitForSeconds(2.2f);
             // la seconda: arma il cane
             Say("cap4.perdonami", Speakers.Giustino, "Perdonami.");
@@ -318,7 +316,6 @@ namespace FantaLandia.Messa
             // --- 4. lo lascia cadere; l'abbraccio
             gunHand = null;
             gunAim = null;
-            if (dg != null) dg.AimAt(null);
             StartCoroutine(DropGun());
             fear = 0.75f;
             yield return new WaitForSeconds(0.9f);
@@ -509,7 +506,6 @@ namespace FantaLandia.Messa
         /// <summary>Il papà punta il revolver alla testa del figliolo: ci arriva in 'raise' secondi e ci resta 'hold', tremando.</summary>
         IEnumerator AimAtKid(float raise, float hold)
         {
-            var dg = Gest(giustino);
             Vector3 head = cam.position;
             Vector3 start = gunAim ?? dadLap.position;
             for (float t = 0f; t < raise + hold; t += Time.deltaTime)
@@ -518,7 +514,6 @@ namespace FantaLandia.Messa
                 float tremble = 0.03f + 0.02f * fear;
                 Vector3 jitter = new Vector3(Mathf.PerlinNoise(Time.time * 7f, 1f) - 0.5f, Mathf.PerlinNoise(2f, Time.time * 7f) - 0.5f, Mathf.PerlinNoise(Time.time * 6f, 5f) - 0.5f) * 2f * tremble;
                 gunAim = Vector3.Lerp(start, head + jitter, e);
-                if (dg != null) dg.AimAt(gunAim);
                 yield return null;
             }
         }
@@ -744,12 +739,12 @@ namespace FantaLandia.Messa
             Quaternion r0 = model.localRotation;
             Vector3 p0 = model.localPosition;
             // in avanti sul volante e di lato, verso la portiera aperta
-            Quaternion r1 = r0 * Quaternion.Euler(28f, 0f, -22f);
+            Quaternion r1 = r0 * Quaternion.Euler(28f, 0f, 22f);
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.45f)
             {
                 float e = t * t;
                 model.localRotation = Quaternion.Slerp(r0, r1, e);
-                model.localPosition = p0 + new Vector3(0.12f, -0.06f, 0.05f) * e;
+                model.localPosition = p0 + new Vector3(-0.1f, -0.06f, 0.05f) * e;
                 yield return null;
             }
             HorrorAudio.PlayAt(ProceduralAudio.Thud(), wheelTop.position, 0.6f, 0.8f, 6f);
@@ -812,6 +807,20 @@ namespace FantaLandia.Messa
                 Vector3 fwd = giustino.transform.forward;
                 dadAnim.SetExternalHandIK(-1, wheelLeft.position, Vector3.down + giustino.transform.right * -0.6f - fwd * 0.3f, 1f);
                 if (!rightHandBusy) dadAnim.SetExternalHandIK(1, wheelRight.position, Vector3.down + giustino.transform.right * 0.6f - fwd * 0.3f, 1f);
+            }
+            // il revolver in mano: il braccio piegato, la canna verso il punto (a una spanna dalla faccia del figliolo)
+            if (dadAnim != null && dadAnim.enabled && gunHand != null && gunAim.HasValue && dadRig != null)
+            {
+                Transform chest = dadRig.Joint(BodyPart.Chest);
+                if (chest != null)
+                {
+                    Vector3 r = giustino.transform.right;
+                    Vector3 shoulder = chest.position + r * 0.17f + Vector3.up * 0.12f;
+                    Vector3 d = (gunAim.Value - shoulder).normalized;
+                    Vector3 wrist = shoulder + d * 0.3f;
+                    Quaternion palm = Quaternion.LookRotation(d, Vector3.up) * Quaternion.Euler(0f, 0f, -90f);
+                    dadAnim.SetExternalHandIK(1, wrist, r + Vector3.down * 0.7f, 1f, palm);
+                }
             }
             // l'abbraccio: si piega verso il figliolo, un braccio dietro la schiena, una mano sulla testa
             if (dadAnim != null && dadAnim.enabled && hugging)
