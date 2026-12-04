@@ -36,6 +36,22 @@ namespace FantaLandia.Messa
         public string outputPath = "Copertina/copertina.png";
         public bool stopPlayAfter = true;
 
+        [Header("L'icona (il ghigno del papà)")]
+        public bool makeIcon = true;
+        [Tooltip("Dove salva le icone (rispetto alla cartella del progetto): icona_1024.png, icona_512.png ... icona_16.png")]
+        public string iconFolder = "Copertina/icona";
+        [Tooltip("Quanto è lontana la camera dalla faccia del papà (m): meno = faccia più grande")]
+        public float iconDistance = 1.05f;
+        [Tooltip("Apertura della camera dell'icona (gradi)")]
+        public float iconFov = 20f;
+        [Tooltip("Quanto in basso (m) rispetto agli occhi sta il centro dell'icona: verso la bocca")]
+        public float iconDown = 0.07f;
+        [Tooltip("Il bordo chiaro della foto, in frazione del lato")]
+        [Range(0f, 0.15f)] public float iconBorder = 0.045f;
+        public static readonly int[] IconSizes = { 1024, 512, 256, 128, 64, 48, 32, 16 };
+        /// <summary>Dove l'editor trova l'icona grande per metterla nelle impostazioni del gioco.</summary>
+        public const string IconAsset = "Assets/_Project/Messa/Generated/Icona del gioco.png";
+
         [Header("Il titolo")]
         public string title = "FAMILY TIME";
         public string[] letterColors = { "#f07a3a", "#f3c23a", "#e85a6a", "#5aa8d8", "#7cc45a", "#f3c23a", "", "#e85a6a", "#5aa8d8", "#f07a3a", "#7cc45a" };
@@ -49,7 +65,9 @@ namespace FantaLandia.Messa
         FaceAnimator momFace, dadFace, kidFace;
         Renderer momLid, dadLid;
         Transform kidGround;
-        bool shot;
+        bool shot, iconShot;
+        Camera iconCam;
+        float iconReadyAt = -1f;
 
         void Start()
         {
@@ -94,13 +112,18 @@ namespace FantaLandia.Messa
         void Update()
         {
             Pose();
-            if (!shot && Time.timeSinceLevelLoad > shootAfter && EyesOpen()) Capture();
+            if (!shot && Time.timeSinceLevelLoad > shootAfter && EyesOpen())
+            {
+                Capture();
+                if (makeIcon) StartIcon(); else Done();
+            }
+            if (shot && !iconShot && iconReadyAt > 0f && Time.time > iconReadyAt && EyesOpen()) CaptureIcon();
         }
 
         void LateUpdate()
         {
             if (momFace != null) momFace.lookTarget = cam.transform;
-            if (dadFace != null) dadFace.lookTarget = cam.transform;
+            if (dadFace != null) dadFace.lookTarget = iconCam != null ? iconCam.transform : cam.transform;
             if (kidFace != null) kidFace.lookTarget = kidGround;
         }
 
@@ -278,24 +301,37 @@ namespace FantaLandia.Messa
             var sh = t.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0.15f, 0.07f, 0.03f, 0.6f); sh.effectDistance = new Vector2(10f, -14f);
         }
 
+        static Texture2D Render(Camera c, int w, int h)
+        {
+            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 8 };
+            var prev = c.targetTexture;
+            c.targetTexture = rt;
+            c.aspect = w / (float)h;
+            c.Render();
+            var prevActive = RenderTexture.active;
+            RenderTexture.active = rt;
+            var img = new Texture2D(w, h, TextureFormat.RGB24, false);
+            img.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            img.Apply();
+            RenderTexture.active = prevActive;
+            c.targetTexture = prev;
+            c.ResetAspect();
+            rt.Release();
+            Destroy(rt);
+            return img;
+        }
+
+        void Done()
+        {
+#if UNITY_EDITOR
+            if (stopPlayAfter) UnityEditor.EditorApplication.isPlaying = false;
+#endif
+        }
+
         void Capture()
         {
             shot = true;
-            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 8 };
-            var prev = cam.targetTexture;
-            cam.targetTexture = rt;
-            cam.aspect = width / (float)height;
-            cam.Render();
-            var prevActive = RenderTexture.active;
-            RenderTexture.active = rt;
-            var img = new Texture2D(width, height, TextureFormat.RGB24, false);
-            img.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-            img.Apply();
-            RenderTexture.active = prevActive;
-            cam.targetTexture = prev;
-            cam.ResetAspect();
-            rt.Release();
-            Destroy(rt);
+            var img = Render(cam, width, height);
 
             // la foto stampata: il bordo chiaro tutto intorno
             int W = width + border * 2, H = height + border * 2;
@@ -311,9 +347,94 @@ namespace FantaLandia.Messa
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             File.WriteAllBytes(path, photo.EncodeToPNG());
             Debug.Log("[Copertina] Salvata: " + path);
+        }
+
+        // ------------------------------------------------------------------ l'icona
+
+        /// <summary>
+        /// La seconda camera, davanti alla faccia del papà (dritta, all'altezza della bocca). Il papà gira gli occhi e la
+        /// testa verso di lei; quando ci è arrivato, si scatta.
+        /// </summary>
+        void StartIcon()
+        {
+            Transform head = dadRig != null ? dadRig.Joint(BodyPart.Head) : null;
+            if (head == null) { Done(); return; }
+            var go = new GameObject("Camera dell'icona");
+            iconCam = go.AddComponent<Camera>();
+            iconCam.CopyFrom(cam);
+            iconCam.fieldOfView = iconFov;
+            iconCam.nearClipPlane = 0.05f;
+            iconCam.enabled = false;                                 // rende solo quando scattiamo
+            var data = iconCam.GetUniversalAdditionalCameraData();
+            if (data != null) data.renderPostProcessing = true;
+            Vector3 eyes = dadFace != null ? dadFace.EyePoint : head.position + Vector3.up * 0.12f;
+            Vector3 aim = eyes + Vector3.down * iconDown;
+            Vector3 fwd = dad.transform.forward; fwd.y = 0f; fwd.Normalize();
+            go.transform.position = aim + fwd * iconDistance;
+            go.transform.rotation = Quaternion.LookRotation(aim - go.transform.position, Vector3.up);
+            iconReadyAt = Time.time + 1.6f;                         // il tempo di girare gli occhi e la testa
+        }
+
+        void CaptureIcon()
+        {
+            iconShot = true;
+            const int S = 1024;
+            int b = Mathf.RoundToInt(S * iconBorder), inner = S - b * 2;
+            var img = Render(iconCam, inner, inner);
+            var icon = new Texture2D(S, S, TextureFormat.RGB24, false);
+            var fill = new Color32[S * S];
+            Color32 pc = paper;
+            for (int i = 0; i < fill.Length; i++) fill[i] = pc;
+            icon.SetPixels32(fill);
+            icon.SetPixels(b, b, inner, inner, img.GetPixels());
+            icon.Apply();
+
+            string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", iconFolder));
+            Directory.CreateDirectory(folder);
+            // le misure più piccole: dimezzando (media di 2x2), così restano nitide; 48 viene dal 64
+            var cur = icon;
+            var bySize = new System.Collections.Generic.Dictionary<int, Texture2D> { [S] = icon };
+            while (cur.width > 16) { cur = Half(cur); bySize[cur.width] = cur; }
+            bySize[48] = Resize(bySize[64], 48);
+            foreach (int size in IconSizes)
+                if (bySize.TryGetValue(size, out var t)) File.WriteAllBytes(Path.Combine(folder, $"icona_{size}.png"), t.EncodeToPNG());
 #if UNITY_EDITOR
-            if (stopPlayAfter) UnityEditor.EditorApplication.isPlaying = false;
+            // l'icona grande anche dentro Assets: l'editor la mette nelle impostazioni del gioco quando esce dal Play
+            string asset = Path.GetFullPath(Path.Combine(Application.dataPath, "..", IconAsset));
+            Directory.CreateDirectory(Path.GetDirectoryName(asset));
+            File.WriteAllBytes(asset, icon.EncodeToPNG());
 #endif
+            Debug.Log("[Copertina] Icona salvata in " + folder);
+            Done();
+        }
+
+        static Texture2D Half(Texture2D src)
+        {
+            int w = src.width / 2, h = src.height / 2;
+            var s = src.GetPixels();
+            var d = new Color[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    int i = (y * 2) * src.width + x * 2;
+                    d[y * w + x] = (s[i] + s[i + 1] + s[i + src.width] + s[i + src.width + 1]) * 0.25f;
+                }
+            var t = new Texture2D(w, h, TextureFormat.RGB24, false);
+            t.SetPixels(d);
+            t.Apply();
+            return t;
+        }
+
+        static Texture2D Resize(Texture2D src, int size)
+        {
+            var t = new Texture2D(size, size, TextureFormat.RGB24, false);
+            var d = new Color[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                    d[y * size + x] = src.GetPixelBilinear((x + 0.5f) / size, (y + 0.5f) / size);
+            t.SetPixels(d);
+            t.Apply();
+            return t;
         }
     }
 }

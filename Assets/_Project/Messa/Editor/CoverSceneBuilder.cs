@@ -75,7 +75,8 @@ namespace FantaLandia.Messa.EditorTools
             shot.dog = dog != null ? dog.transform : null;
 
             EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), CoverScene);
-            Debug.Log("[Copertina] Scena creata: " + CoverScene + ". Vado in Play per scattare la foto...");
+            Debug.Log("[Copertina] Scena creata: " + CoverScene + ". Vado in Play per scattare la foto e l'icona...");
+            SessionState.SetBool(IconPending, true);
             EditorApplication.isPlaying = true;
         }
 
@@ -85,7 +86,39 @@ namespace FantaLandia.Messa.EditorTools
             if (!File.Exists(CoverScene)) { Build(); return; }
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().path != CoverScene) EditorSceneManager.OpenScene(CoverScene, OpenSceneMode.Single);
+            SessionState.SetBool(IconPending, true);
             EditorApplication.isPlaying = true;
+        }
+
+        [MenuItem("FantaLandia Messa/Usa l'icona nel gioco")]
+        public static void UseIcon()
+        {
+            AssetDatabase.ImportAsset(CoverShot.IconAsset, ImportAssetOptions.ForceUpdate);
+            var imp = AssetImporter.GetAtPath(CoverShot.IconAsset) as TextureImporter;
+            if (imp == null) { Debug.LogWarning("[Copertina] Non trovo l'icona: fai prima \"Crea copertina\" o \"Rifai la foto della copertina\"."); return; }
+            imp.textureType = TextureImporterType.Default;
+            imp.mipmapEnabled = false;
+            imp.textureCompression = TextureImporterCompression.Uncompressed;
+            imp.npotScale = TextureImporterNPOTScale.None;
+            imp.isReadable = true;
+            imp.SaveAndReimport();
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(CoverShot.IconAsset);
+            PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { tex }, IconKind.Any);
+            Debug.Log("[Copertina] Icona del gioco impostata (Project Settings > Player > Default Icon): " + CoverShot.IconAsset);
+        }
+
+        const string IconPending = "FantaLandia.Copertina.IconaDaImpostare";
+
+        /// <summary>Quando la foto è fatta e si esce dal Play, l'icona nuova va da sola nelle impostazioni del gioco.</summary>
+        [InitializeOnLoadMethod]
+        static void WatchPlayMode()
+        {
+            EditorApplication.playModeStateChanged += state =>
+            {
+                if (state != PlayModeStateChange.EnteredEditMode || !SessionState.GetBool(IconPending, false)) return;
+                SessionState.SetBool(IconPending, false);
+                if (File.Exists(CoverShot.IconAsset)) UseIcon();
+            };
         }
 
         /// <summary>
