@@ -16,18 +16,19 @@ namespace FantaLandia.Messa
 {
     /// <summary>
     /// Capitolo 3 – La stazione di servizio. La regia, passo per passo (la trama è nel documento "Trama – Family Time"):
-    ///  1. l'apertura dall'alto col titolo; poi in coda col papà, notte, pioggia forte; i cassieri chiacchierano, la
-    ///     ragazza passa i prodotti dell'uomo davanti (bip), la radio suona rock. Il papà non ti perde d'occhio;
-    ///     il portone è chiuso: si esce solo quando il papà è nel magazzino;
-    ///  2. la porta sul retro sbatte: la cassiera manda il commesso a chiuderla;
-    ///  3. la radio: edizione straordinaria su Chicago; il papà si blocca: "No… non può essere…";
-    ///  4. rumori e urla dal magazzino; il papà: "Resta qui. Non muoverti." e va; due spari;
-    ///  5. la scelta: resti (si va avanti), esci e ti allontani (lo scricchiolio, poi l'onda di creature: si muore e si
-    ///     ricomincia), esci ma torni prima dello scricchiolio (ti blocchi, e si va avanti);
-    ///  6. il papà torna di corsa e ti si mette davanti; le creature escono dal magazzino; il commesso torna, cade,
-    ///     "No…", una creatura gli salta allo stomaco;
-    ///  7. la fuga: la ragazza e l'uomo restano dietro il vetro, il papà ti trascina fuori, un colpo a una creatura,
-    ///     la macchina; nero. Fine.
+    ///  1. l'apertura dalla strada col titolo; poi in coda col papà, notte, pioggia forte; i cassieri chiacchierano, la
+    ///     ragazza passa la spesa dell'uomo davanti (bip), la radio suona rock. Il papà ti segue con gli occhi;
+    ///     il portone è chiuso: si esce solo quando il papà va nel magazzino;
+    ///  2. la porta sul retro sbatte: i cassieri discutono, lei manda il commesso a chiuderla;
+    ///  3. la radio: edizione straordinaria su Chicago; il papà si avvicina, poi si blocca: "No… non può essere…";
+    ///  4. rumori e urla dal magazzino; il papà: "Resta qui. Non muoverti." e va, lasciando la porta aperta; in fondo,
+    ///     dietro il muretto, spara (colpo 3 di 6: Jeff e la mamma un colpo ciascuno nel capitolo 2);
+    ///  5. corre dal figliolo: se è vicino al bancone gli si mette accanto, se no lo prende e lo trascina lì. Fino ad
+    ///     allora si può scappare: se ti allontani troppo, lo scricchiolio, l'onda di creature, nero, si ricomincia;
+    ///  6. il papà ti si mette davanti; il commesso esce all'indietro, cade, "No…", una creatura gli mangia la pancia;
+    ///     ne escono altre due: colpi 4 e 5;
+    ///  7. la fuga: la ragazza e l'uomo restano dietro il bancone e supplicano, il papà ti trascina fuori, il colpo 6 a
+    ///     una creatura, la macchina; nero. Fine. Il revolver è vuoto.
     /// Le battute sono nel file Dialoghi/Capitolo 3 - La stazione di servizio.txt (chiavi cap3.*).
     /// </summary>
     public class StationDirector : MonoBehaviour

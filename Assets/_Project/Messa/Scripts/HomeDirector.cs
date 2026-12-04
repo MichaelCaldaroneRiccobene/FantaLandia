@@ -458,10 +458,8 @@ namespace FantaLandia.Messa
             StartCoroutine(Actor(giustino).FaceTowards(marilu.transform.position, 0.3f));
             Say("cap2.mamma_insulta", Speakers.Marilu, "Sei un pezzo di merda! Sei solo un pezzo di.....");
             yield return new WaitForSeconds(2.1f);
-            Shoot(marilu, 1);
-            yield return new WaitForSeconds(0.45f);
-            Shoot(marilu, 2);
-            yield return new WaitForSeconds(0.8f);
+            Shoot(marilu, 1);                                // un colpo solo (sei in tutto nel revolver: vedi la trama)
+            yield return new WaitForSeconds(1.25f);
             HoldLookPlayer(giustino);                        // ora guarda il figliolo
             // Leone, fuori, si mette ad abbaiare contro la porta
             if (leone != null && doorOutside != null)

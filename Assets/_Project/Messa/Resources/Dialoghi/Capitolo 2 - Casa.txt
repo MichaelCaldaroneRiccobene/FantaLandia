@@ -212,7 +212,7 @@ Giustino → Marilù: Tu non vai da nessuna parte!
 CHIAVE: cap2.mamma_insulta
 TIPO: Principale
 SONO: Marilù, Giustino
-CONTESTO: Subito dopo lo sparo a Jeff. La mamma urla; non finisce la frase: il papà le spara (due colpi).
+CONTESTO: Subito dopo lo sparo a Jeff. La mamma urla; non finisce la frase: il papà le spara (un colpo).
 DIALOGO:
 Marilù → Giustino: Sei un pezzo di merda! Sei solo un pezzo di.....
 
