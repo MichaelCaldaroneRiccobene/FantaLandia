@@ -52,9 +52,11 @@ namespace FantaLandia.Messa
         [Header("Punti")]
         public Transform kidStart;
         public Transform storeOutside, storeInside, backDoorInside;
+        public Transform storeDoorway;                  // appena dentro la porta del magazzino (da lì esce il commesso)
+        public GameObject storeBlocker;                 // muro invisibile (solo per il figliolo) sulla porta del magazzino
         public Transform shieldPoint, clerkFall;
         public Transform entranceInside, entranceOutside, carPassenger, carDriver;
-        public Transform glassCashier, glassCustomer;   // dove restano la ragazza e l'uomo (dietro le vetrine)
+        public Transform glassCashier, glassCustomer;   // dove restano la ragazza e l'uomo (dietro il bancone, impauriti)
 
         [Header("Tempi")]
         public float queueSeconds = 22f;
@@ -200,14 +202,19 @@ namespace FantaLandia.Messa
             yield return Actor(giustino).FaceTowards(player.position, 0.3f);
             HoldLookPlayer(giustino);
             yield return Line("cap3.papa_resta", Speakers.Giustino, "Resta qui. Non muoverti.");
+            // l'uomo in fila guarda verso il magazzino mentre il papà ci va
+            HoldLookAt(cliente, storeDoor.transform);
+            StartCoroutine(Actor(cliente).FaceTowards(storeOutside.position, 0.5f));
+            HoldLookAt(cassiera, storeDoor.transform);
             yield return Enter(giustino, Gait.Jog);
             LockFront(false);                                                   // ora si può uscire
             Objective(T("obiettivi", "resta", "Il papà ha detto di non muoverti"));
-            yield return new WaitForSeconds(1.6f);
-            Gunshot(storeInside.position, 0.75f);
-            yield return new WaitForSeconds(0.7f);
-            Gunshot(storeInside.position, 0.75f);
+            // dal magazzino: colpi, strilli, il commesso che urla
+            yield return new WaitForSeconds(1.4f);
+            HorrorAudio.PlayAt(StationAudio.BackDoorBang(), storeInside.position, 1f, 0.7f, 30f);
             HorrorAudio.PlayAt(StationAudio.Screech(1), storeInside.position, 0.8f, 0.9f, 30f);
+            yield return new WaitForSeconds(0.9f);
+            HorrorAudio.PlayAt(StationAudio.Scream(false), storeInside.position, 0.9f, 1.15f, 30f);
             HorrorAudio.PlayAt(StationAudio.Scream(true), cassiera.transform.position + Vector3.up * 1.5f, 0.8f, 1f, 30f);
 
             // --- 5. la scelta: restare, scappare, o uscire e tornare
@@ -231,7 +238,7 @@ namespace FantaLandia.Messa
             LockFront(true);
             Objective("");
 
-            // --- 6. il papà torna di corsa, si mette davanti al figliolo; escono le creature
+            // --- 6. il papà torna di corsa e si mette davanti al figliolo, col revolver puntato sulla porta del magazzino
             if (fpc != null) fpc.inputLocked = true;
             yield return Exit(giustino, shieldPoint.position, Gait.Sprint);
             if (revolver != null) revolver.gameObject.SetActive(true);
@@ -243,34 +250,50 @@ namespace FantaLandia.Messa
             LookAt(storeOutside.position + Vector3.up * 1f);
             if (fpc != null) fpc.inputLocked = false;
             Say("cap3.papa_dietro", Speakers.Giustino, "Dietro di me! Stai dietro di me!");
+            // la ragazza e l'uomo si nascondono dietro il bancone, impauriti
+            HorrorAudio.PlayAt(StationAudio.Scream(true), cassiera.transform.position + Vector3.up * 1.5f, 1f, 1.05f, 30f);
+            StartCoroutine(Hide(cassiera, glassCashier.position));
+            StartCoroutine(Hide(cliente, glassCustomer.position));
+
+            // il commesso esce dalla porta all'indietro, cade sulla schiena; una creatura gli mangia la pancia
+            yield return new WaitForSeconds(1f);
             storeDoor.locked = false;
             storeDoor.Open(-1);
-            for (int i = 0; i < 3; i++)
-            {
-                var c = Spawn(storeInside.position + new Vector3(Random.Range(-0.8f, 0.8f), 0f, Random.Range(-0.5f, 0.5f)));
-                c.Wander(storeOutside.position + new Vector3(Random.Range(-1f, 1f), 0f, -1.2f));
-                yield return new WaitForSeconds(0.35f);
-            }
-            HorrorAudio.PlayAt(StationAudio.Scream(true), cassiera.transform.position + Vector3.up * 1.5f, 1f, 1.05f, 30f);
-            HorrorAudio.PlayAt(StationAudio.Scream(false), cliente.transform.position + Vector3.up * 1.6f, 0.9f, 0.95f, 30f);
-            StartCoroutine(Actor(cliente).WalkTo(glassCustomer.position, Gait.Sprint, 10f));
-            StartCoroutine(Actor(cassiera).WalkTo(glassCashier.position, Gait.Sprint, 10f));
-
-            // il commesso torna, terrorizzato; cade; si gira: "No…"; una creatura gli salta allo stomaco
-            yield return new WaitForSeconds(0.8f);
-            Warp(commesso, storeInside.position);
-            yield return Actor(commesso).WalkTo(clerkFall.position, Gait.Sprint, 6f);
-            StartCoroutine(Fall(commesso, -commesso.transform.forward, 60f));     // inciampa
-            yield return new WaitForSeconds(0.7f);
+            Warp(commesso, storeDoorway.position);
+            commesso.transform.rotation = Quaternion.LookRotation(Vector3.forward);   // guarda dentro il magazzino
+            HorrorAudio.PlayAt(StationAudio.Scream(false), storeDoorway.position + Vector3.up * 1.5f, 1f, 1.1f, 30f);
+            yield return Backpedal(commesso, clerkFall.position, 0.7f);
+            StartCoroutine(Fall(commesso, Vector3.back, 86f));                        // sulla schiena
+            yield return new WaitForSeconds(0.6f);
             Say("cap3.commesso_no", Speakers.Commesso, "No...");
-            yield return new WaitForSeconds(0.9f);
-            var eater = Spawn(storeOutside.position);
+            var eater = Spawn(storeDoorway.position);
             bool bitten = false;
-            eater.Attack(commesso.transform, 0.35f, () => bitten = true);
+            eater.Attack(commesso.transform, 0.18f, () => bitten = true);
             for (float t = 0f; t < 4f && !bitten; t += Time.deltaTime) yield return null;
-            Blood(commesso.transform.position + Vector3.up * 0.4f, Vector3.up, 1.3f);
-            HorrorAudio.PlayAt(StationAudio.Scream(false), commesso.transform.position + Vector3.up * 0.5f, 1f, 1.15f, 30f);
-            yield return new WaitForSeconds(1.6f);
+            Blood(commesso.transform.position + Vector3.up * 0.25f, Vector3.up, 1.3f);
+            HorrorAudio.PlayAt(StationAudio.Scream(false), commesso.transform.position + Vector3.up * 0.4f, 1f, 1.15f, 30f);
+            yield return new WaitForSeconds(1.2f);
+
+            // ne escono altre due che corrono verso di voi: il papà le abbatte (primo e secondo colpo)
+            for (int i = 0; i < 2; i++)
+            {
+                var c = Spawn(storeDoorway.position + new Vector3(Random.Range(-0.3f, 0.3f), 0f, 0f));
+                c.RunTo(Vector3.Lerp(storeOutside.position, shieldPoint.position, 0.75f) + new Vector3(0f, 0f, Random.Range(-0.6f, 0.6f)));
+                for (float t = 0f; t < 1.6f && Flat(c.transform.position, giustino.transform.position) > 3.2f; t += Time.deltaTime)
+                {
+                    gunAim = c.transform.position + Vector3.up * 0.2f;
+                    if (dg != null) dg.AimAt(gunAim);
+                    yield return null;
+                }
+                Gunshot(revolver != null ? revolver.position : giustino.transform.position + Vector3.up * 1.3f, 1f);
+                Blood(c.transform.position + Vector3.up * 0.2f, Vector3.up, 0.8f);
+                HorrorAudio.PlayAt(StationAudio.Screech(i), c.transform.position, 0.9f, 0.8f, 25f);
+                c.gameObject.SetActive(false);
+                yield return new WaitForSeconds(0.9f);
+            }
+            gunAim = storeOutside.position + Vector3.up * 0.4f;
+            if (dg != null) dg.AimAt(gunAim);
+            yield return new WaitForSeconds(0.8f);
 
             // --- 7. la fuga: il papà ti trascina fuori
             if (fpc != null) fpc.inputLocked = true;
@@ -363,7 +386,7 @@ namespace FantaLandia.Messa
         {
             yield return Actor(m).WalkTo(storeOutside.position, gait, 15f);
             storeDoor.locked = false;
-            storeDoor.Open(-1);
+            storeDoor.Open(1);                                                       // verso dentro il magazzino
             yield return Actor(m).WalkTo(storeInside.position, gait, 8f);
             yield return new WaitForSeconds(0.2f);
             storeDoor.Close();
@@ -378,6 +401,32 @@ namespace FantaLandia.Messa
             HorrorAudio.PlayAt(ProceduralAudio.DoorShut(), storeDoor.transform.position, 0.7f, 0.8f, 20f);
             yield return Actor(m).WalkTo(to, gait, 10f);
             yield return Actor(m).FaceTowards(storeOutside.position, 0.25f);
+        }
+
+        /// <summary>Si nasconde dietro il bancone e ci resta, impaurito (rannicchiato, guarda la porta del magazzino, ogni tanto urla).</summary>
+        IEnumerator Hide(CharacterMotor m, Vector3 spot)
+        {
+            yield return Actor(m).WalkTo(spot, Gait.Sprint, 12f);
+            HoldLookAt(m, storeDoor.transform);
+            yield return Actor(m).FaceTowards(storeOutside.position, 0.4f);
+            var anim = m.GetComponentInChildren<ProceduralBodyAnimator>();
+            if (anim != null) anim.idleStyle = 1;                                   // braccia strette al petto
+            var model = m.transform.Find("Modello");                                // un po' accucciato dietro il bancone
+            if (model != null) model.localPosition += Vector3.down * 0.25f;
+        }
+
+        /// <summary>Indietreggia (senza girarsi) fino a un punto, in fretta.</summary>
+        IEnumerator Backpedal(CharacterMotor m, Vector3 to, float seconds)
+        {
+            Vector3 from = m.transform.position;
+            to.y = from.y;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                Vector3 p = Vector3.Lerp(from, to, t / seconds);
+                if (m.Agent != null && m.Agent.enabled) m.Agent.Move(p - m.transform.position); else m.transform.position = p;
+                m.MoveTo(m.transform.position, false);
+                yield return null;
+            }
         }
 
         /// <summary>Il papà ti trascina: il figliolo corre (senza comandi) lungo i punti, guardando dove va.</summary>

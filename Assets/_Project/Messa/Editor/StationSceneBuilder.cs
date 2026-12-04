@@ -120,16 +120,18 @@ namespace FantaLandia.Messa.EditorTools
             dir.radio = P("La radio", new Vector3(15.5f, F0 + 1.12f, 7.5f));
             dir.kidStart = P("Il figliolo in fila", new Vector3(11.0f, F0, 3.25f));
             dir.storeOutside = P("Davanti alla porta del magazzino", new Vector3(3.9f, F0, 6.5f));
-            dir.storeInside = P("Dentro il magazzino", new Vector3(4.0f, F0, 8.4f));
+            dir.storeInside = P("In fondo al magazzino (da fuori non si vede)", new Vector3(6.95f, F0, 9.35f));
+            dir.storeDoorway = P("Appena dentro la porta del magazzino", new Vector3(3.9f, F0, 7.75f));
+            dir.storeBlocker = PlayerWall(world, "Muro invisibile: il magazzino (solo per il figliolo)", new Vector3(3.3f, F0, 6.95f), new Vector3(4.5f, F0 + 2.3f, 7.4f));
             dir.backDoorInside = P("La porta sul retro (dentro)", new Vector3(1.4f, F0, 9.3f));
             dir.shieldPoint = P("Il papà davanti al figliolo", new Vector3(9.8f, F0, 3.4f));
-            dir.clerkFall = P("Il commesso cade", new Vector3(6.2f, F0, 6.2f));
+            dir.clerkFall = P("Il commesso cade (sulla schiena, fuori dalla porta)", new Vector3(3.9f, F0, 6.2f));
             dir.entranceInside = P("L'entrata (dentro)", new Vector3(11.6f, F0, 1.0f));
             dir.entranceOutside = P("L'entrata (fuori)", new Vector3(11.6f, 0f, -1.4f));
             dir.carPassenger = P("Portiera del passeggero", new Vector3(8.2f, 0f, -5.3f));
             dir.carDriver = P("Portiera del guidatore", new Vector3(7.3f, 0f, -2.75f));
-            dir.glassCashier = P("La cassiera dietro le vetrine", new Vector3(9.6f, F0, 0.8f));
-            dir.glassCustomer = P("L'uomo dietro le vetrine", new Vector3(8.2f, F0, 0.9f));
+            dir.glassCashier = P("La cassiera nascosta dietro il bancone", new Vector3(14.75f, F0, 5.0f));
+            dir.glassCustomer = P("L'uomo nascosto dietro il bancone", new Vector3(14.8f, F0, 6.8f));
             new GameObject("Impostazioni").AddComponent<SettingsApplier>();
             ChurchSceneBuilder.Footsteps();
             ChurchSceneBuilder.PostProcessing(world);
@@ -392,6 +394,17 @@ namespace FantaLandia.Messa.EditorTools
                 var c = HouseKit.Place(cars[(i * 5 + 2) % cars.Count], g, new Vector3(xs[i], 0.025f, 5.9f), -90f);
                 c.name = names[i];
             }
+        }
+
+        /// <summary>Un muro invisibile che ferma solo il figliolo (layer "Ignore Raycast": la NavMesh e il mirino non lo vedono).</summary>
+        static GameObject PlayerWall(Transform parent, string name, Vector3 min, Vector3 max)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = (min + max) * 0.5f;
+            go.AddComponent<BoxCollider>().size = max - min;
+            go.layer = 2;
+            return go;
         }
 
         static Collider NoRainBox(Transform parent, string name, Vector3 min, Vector3 max)

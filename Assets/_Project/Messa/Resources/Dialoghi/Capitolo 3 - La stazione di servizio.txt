@@ -125,7 +125,7 @@ Cassiera: Mike?! MIKE!
 CHIAVE: cap3.papa_resta
 TIPO: Principale
 SONO: Giustino, il figliolo
-CONTESTO: Si gira verso il figliolo, poi va nel magazzino. Si sentono due spari. Da qui il portone si può aprire.
+CONTESTO: Si gira verso il figliolo, poi va nel magazzino (l'uomo in fila guarda verso il magazzino). Dal magazzino colpi, strilli e urla. Da qui il portone si può aprire.
 DIALOGO:
 Giustino → il figliolo: Resta qui. Non muoverti.
 
@@ -146,7 +146,7 @@ LE CREATURE
 CHIAVE: cap3.papa_dietro
 TIPO: Principale
 SONO: Giustino, il figliolo
-CONTESTO: Il papà esce di corsa dal magazzino col revolver e si mette davanti al figliolo. Escono le creature.
+CONTESTO: Il papà esce di corsa dal magazzino col revolver e si mette davanti al figliolo. La ragazza e l'uomo si nascondono dietro il bancone.
 DIALOGO:
 Giustino → il figliolo: Dietro di me! Stai dietro di me!
 
@@ -154,7 +154,7 @@ Giustino → il figliolo: Dietro di me! Stai dietro di me!
 CHIAVE: cap3.commesso_no
 TIPO: Principale
 SONO: Commesso
-CONTESTO: Torna dal magazzino terrorizzato, cade, si gira. Una creatura gli salta allo stomaco.
+CONTESTO: Esce dalla porta del magazzino all'indietro e cade sulla schiena; una creatura gli salta sulla pancia. Poi ne escono altre due e il papà le abbatte (primo e secondo colpo).
 DIALOGO:
 Commesso: No...
 
@@ -170,7 +170,7 @@ Giustino: Via! Andiamo, via!
 CHIAVE: cap3.cassiera_aiuto
 TIPO: Principale
 SONO: Cassiera
-CONTESTO: Fuori, il figliolo si volta: la ragazza e l'uomo sono ancora dietro le vetrine.
+CONTESTO: Fuori, il figliolo si volta: la ragazza e l'uomo sono rimasti nascosti dietro il bancone.
 DIALOGO:
 Cassiera: Aspettate! Non lasciateci qui!
 
