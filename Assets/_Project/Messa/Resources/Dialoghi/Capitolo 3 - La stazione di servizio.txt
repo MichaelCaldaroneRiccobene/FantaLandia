@@ -214,9 +214,8 @@ solo_personale = Solo personale
 --- Titoli ---
 CHIAVE: cap3.titoli
 TIPO: Testi
-CONTESTO: Le scritte grandi: all'inizio sull'apertura, alla fine, e se scappi (game over).
+CONTESTO: Le scritte grandi: all'inizio sull'apertura e alla fine.
 TESTI:
 capitolo = CAPITOLO 3
 sottotitolo = La stazione di servizio
 fine = Fine del capitolo 3
-morto = Da solo non ce la puoi fare.

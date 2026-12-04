@@ -388,9 +388,8 @@ namespace FantaLandia.Messa
             for (float t = 0f; t < 6f && !dead; t += Time.deltaTime) { LookAtSmooth(first.transform.position + Vector3.up * 0.3f, 6f); yield return null; }
             creak.Stop();
             HorrorAudio.Play2D(StationAudio.Screech(2), 1f, 0.8f);
-            fade = 1f;
-            deathTitle = T("titoli", "morto", "Da solo non ce la puoi fare.");
-            yield return new WaitForSeconds(4f);
+            fade = 1f;                                                          // schermo nero, nessuna scritta
+            yield return new WaitForSeconds(2.5f);
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
 
