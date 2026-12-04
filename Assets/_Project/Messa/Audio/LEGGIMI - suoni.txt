@@ -183,25 +183,95 @@ pioggia sul tetto      Un loop diverso da sentire solo dentro casa (ora è la
 =====================================================================
   SUONI DEL CAPITOLO 3 (LA STAZIONE DI SERVIZIO)
 =====================================================================
-Per ora sono GENERATI dal codice (StationAudio) e non ancora collegati ai
-file: quando li hai dimmelo e li collego come quelli della casa.
+Come per gli altri capitoli: metti il file in questa cartella col nome
+della colonna FILE (più varianti: "strillo 1", "strillo 2"...), poi
+rigenera la scena: FantaLandia Messa > Crea capitolo 3 (la stazione di
+servizio). Nella Console compare quanti suoni registrati ha trovato.
+Se il file non c'è, il gioco usa il segnaposto generato dal codice.
 
-FILE                   DOVE / QUANDO
-rock alla radio (loop) La radio della cassa, mentre si aspetta in coda.
-edizione straordinaria La sigla prima della notizia su Chicago.
-bip della cassa        Lo scanner: la ragazza passa i prodotti dell'uomo.
-porta che sbatte       La porta sul retro col vento (dal magazzino).
-scricchiolio (loop)    Le creature: dal magazzino, e se scappi lontano
-                       (sale finché non arriva l'onda).
-strillo 1, 2, 3        Le creature che corrono e saltano.
-urlo donna, urlo uomo  La cassiera, il commesso, l'uomo in fila.
-spia della benzina     In macchina, sul nero, alla fine.
-pioggia forte (loop)   Fuori battente, dentro attutita.
 
-Questi invece sono GIÀ collegati: sono gli stessi file del capitolo 2.
-revolver               Gli spari del papà (in fondo al magazzino, alle
-                       creature, nella fuga).
-battito (loop)         Il cuore del figliolo: parte al primo sparo e
-                       cresce fino alla macchina.
-respiro (loop)         Il respiro affannato, subito dopo il primo sparo
-                       e fino alla macchina.
+---------------------------------------------------------------------
+  COLLEGATI (basta mettere il file col nome giusto)
+---------------------------------------------------------------------
+
+FILE                   STATO        DOVE / QUANDO
+pioggia forte          GENERATO     Loop. Fuori battente; dentro il negozio si
+                                    sente attutita (il gioco la filtra da solo),
+                                    e più forte quando il portone è aperto.
+ronzio neon            REGISTRATO   Loop, mono. I neon e i lampioni che
+                                    sfarfallano: si sente da vicino e si zittisce
+                                    quando la luce si spegne. Ora usa "ronzio"
+                                    di Guys Night.
+
+LA CASSA E LA RADIO
+rock alla radio        GENERATO     Loop, mono. La radio sul bancone mentre si
+                                    aspetta in coda (piano, un po' gracchiante).
+edizione straordinaria GENERATO     La sigla che interrompe il rock, prima della
+                                    notizia (2-3 secondi).
+voce della radio       MANCA        Il giornalista che legge tutto il notiziario
+                                    su Chicago, in un file solo (circa 20
+                                    secondi; il testo è nei dialoghi,
+                                    cap3.radio). Mono, con l'effetto radio.
+                                    Senza file ci sono solo i sottotitoli.
+radio disturbata       GENERATO     Loop. Dopo la notizia la radio resta accesa
+                                    sul fruscio, bassissima.
+bip della cassa        GENERATO     Lo scanner: ogni prodotto dell'uomo in fila.
+                                    Corto; più varianti vanno bene.
+
+IL MAGAZZINO E LE CREATURE
+porta che sbatte       GENERATO     La porta sul retro che sbatte col vento (la
+                                    sentono i cassieri), e i colpi dal magazzino.
+                                    Più varianti vanno bene.
+scricchiolio           GENERATO     Loop. Le creature: dal magazzino quando il
+                                    commesso urla, e se scappi lontano (sale
+                                    finché non arriva l'onda di creature).
+strillo 1, 2, 3...     GENERATO     Le creature: quando corrono, saltano, e
+                                    quando il papà le colpisce.
+morso                  MANCA        La creatura che salta sulla pancia del
+                                    commesso e morde (carne, schiocchi umidi).
+                                    Senza file c'è solo l'urlo.
+caduta                 GENERATO     Il commesso che cade sulla schiena fuori dal
+                                    magazzino (è lo stesso nome del capitolo 2:
+                                    se c'è già, lo usa anche qui).
+
+LE PERSONE
+urlo donna 1, 2...     GENERATO     La cassiera: quando il commesso urla, allo
+                                    sparo nel magazzino, quando si nasconde, e
+                                    quando il papà vi porta via.
+urlo uomo 1, 2...      GENERATO     Il commesso nel magazzino e quando viene
+                                    morso.
+
+MUSICA
+apertura stazione      CAPITOLO 1   La musica dell'apertura (la stazione dalla
+                                    strada) col titolo "CAPITOLO 3". Se non c'è
+                                    usa "apertura capitolo" (quella del
+                                    capitolo 1).
+
+
+---------------------------------------------------------------------
+  GIÀ A POSTO (gli stessi file del capitolo 2)
+---------------------------------------------------------------------
+
+revolver               Gli spari del papà: in fondo al magazzino, alle due
+                       creature, nella fuga.
+battito                Il cuore del figliolo: parte al primo sparo e cresce
+                       fino alla macchina.
+respiro                Il respiro affannato, subito dopo il primo sparo e
+                       fino alla macchina.
+
+
+---------------------------------------------------------------------
+  NON SERVONO (li fa già il gioco)
+---------------------------------------------------------------------
+
+porte                  Cigolii e colpi delle porte di Guys Night.
+passi                  I passi di Guys Night (asfalto, piastrelle).
+
+
+---------------------------------------------------------------------
+  I DIALOGHI
+---------------------------------------------------------------------
+Le battute del capitolo 3 sono in
+  Assets/_Project/Messa/Resources/Dialoghi/Capitolo 3 - La stazione di servizio.txt
+Si modificano col Blocco note (le istruzioni sono in cima al file). Non
+serve rigenerare la scena: salvi e premi Play.

@@ -109,12 +109,12 @@ namespace FantaLandia.Messa
             fpc = FindFirstObjectByType<FirstPersonController>();
             if (fpc != null) { player = fpc.transform; fpc.inputLocked = true; }
             pixelFont = Resources.Load<Font>("Fonts/PressStart2P-Regular");
-            rainSound = HorrorAudio.CreateLoop(transform, HomeAudio.Rain(true), 0f, false);
+            rainSound = HorrorAudio.CreateLoop(transform, StationSounds.Rain(), 0f, false);
             rainSound.Play();
             rainFilter = rainSound.gameObject.AddComponent<AudioLowPassFilter>();
             if (radio != null)
             {
-                radioSound = HorrorAudio.CreateLoop(radio, StationAudio.RockRadio(), 0.35f * GameSettings.Music, true, 9f);
+                radioSound = HorrorAudio.CreateLoop(radio, StationSounds.RockRadio(), 0.35f * GameSettings.Music, true, 9f);
                 radioSound.minDistance = 1.2f;
                 radioSound.Play();
             }
@@ -172,7 +172,7 @@ namespace FantaLandia.Messa
 
             // --- 2. la porta sul retro sbatte
             chatting = false;
-            HorrorAudio.PlayAt(StationAudio.BackDoorBang(), backDoorInside.position, 0.9f, 1f, 30f);
+            HorrorAudio.PlayAt(StationSounds.BackDoorBang(), backDoorInside.position, 0.9f, 1f, 30f);
             yield return new WaitForSeconds(1.2f);
             HoldLook(cassiera, commesso);
             HoldLook(commesso, cassiera);
@@ -193,7 +193,7 @@ namespace FantaLandia.Messa
             yield return new WaitForSeconds(5f);
             scanning = false;                             // la spesa si ferma dov'è: la ragazza alza il volume
             if (radioSound != null) radioSound.Stop();
-            HorrorAudio.PlayAt(StationAudio.NewsSting(), radio.position, 0.6f, 1f, 12f);
+            HorrorAudio.PlayAt(StationSounds.NewsSting(), radio.position, 0.6f, 1f, 12f);
             var g = Gest(cassiera);
             if (g != null) g.Reach(radio.position, 1.2f);                        // alza il volume
             yield return new WaitForSeconds(2.2f);
@@ -201,12 +201,15 @@ namespace FantaLandia.Messa
             queue = false;
             // mentre parla la radio il papà, piano, si avvicina di qualche passo per sentire meglio
             if (dadRadio != null) StartCoroutine(DadToRadio(5f));
+            // la voce del giornalista (se c'è il file): tutto il notiziario, mentre scorrono i sottotitoli
+            var voice = StationSounds.RadioVoice();
+            if (voice != null) HorrorAudio.PlayAt(voice, radio.position, 1f, 1f, 14f);
             yield return Script("cap3.radio",
                 "radio|Interrompiamo la programmazione per un'edizione straordinaria.\n" +
                 "radio|Da ieri sera non riusciamo più a metterci in contatto con l'area di Chicago.\n" +
                 "radio|Le autorità chiedono di restare in casa e di non avvicinarsi alla città. L'esercito ha chiuso le strade a nord e a est.\n" +
                 "radio|Alcuni testimoni parlano di... di qualcosa di enorme. Restate sintonizzati.");
-            if (radioSound != null) { radioSound.clip = ProceduralAudio.TvStatic(); radioSound.volume = 0.08f * GameSettings.Effects; radioSound.Play(); }
+            if (radioSound != null) { radioSound.clip = StationSounds.RadioStatic(); radioSound.volume = 0.08f * GameSettings.Effects; radioSound.Play(); }
             // il papà capisce: si blocca e guarda nel vuoto
             var voidPoint = new GameObject("Il vuoto (dove guarda il papà)").transform;
             voidPoint.position = giustino.transform.position + giustino.transform.forward * 2.5f + Vector3.up * 0.6f;
@@ -216,11 +219,11 @@ namespace FantaLandia.Messa
             yield return new WaitForSeconds(1.5f);
 
             // --- 4. rumori e urla dal magazzino
-            HorrorAudio.PlayAt(StationAudio.BackDoorBang(), storeInside.position, 1f, 0.8f, 30f);
+            HorrorAudio.PlayAt(StationSounds.BackDoorBang(), storeInside.position, 1f, 0.8f, 30f);
             yield return new WaitForSeconds(0.8f);
-            HorrorAudio.PlayAt(StationAudio.Creak(), storeInside.position, 0.7f, 1f, 25f);
+            HorrorAudio.PlayAt(StationSounds.Creak(), storeInside.position, 0.7f, 1f, 25f);
             yield return Line("cap3.commesso_rumori", Speakers.Commesso, "Ehi! Che cos'è?! Che cos'è quel...");
-            HorrorAudio.PlayAt(StationAudio.Scream(false), storeInside.position, 1f, 1.1f, 40f);
+            HorrorAudio.PlayAt(StationSounds.Scream(false), storeInside.position, 1f, 1.1f, 40f);
             HoldLook(cassiera, null); HoldLook(cliente, null);
             yield return Line("cap3.cassiera_mike", Speakers.Cassiera, "Mike?! MIKE!");
             yield return Actor(giustino).FaceTowards(player.position, 0.3f);
@@ -248,8 +251,8 @@ namespace FantaLandia.Messa
             yield return Watch(0.45f);
             if (doomed) { yield return Doom(); yield break; }
             Gunshot(revolver != null ? revolver.position : giustino.transform.position + Vector3.up * 1.3f, 1f);
-            HorrorAudio.PlayAt(StationAudio.Screech(1), backDoorInside != null ? backDoorInside.position : storeInside.position, 0.9f, 0.85f, 30f);
-            HorrorAudio.PlayAt(StationAudio.Scream(true), cassiera.transform.position + Vector3.up * 1.5f, 0.8f, 1f, 30f);
+            HorrorAudio.PlayAt(StationSounds.Screech(1), backDoorInside != null ? backDoorInside.position : storeInside.position, 0.9f, 0.85f, 30f);
+            HorrorAudio.PlayAt(StationSounds.Scream(true), cassiera.transform.position + Vector3.up * 1.5f, 0.8f, 1f, 30f);
             yield return Watch(0.4f);
             if (doomed) { yield return Doom(); yield break; }
             if (dg != null) dg.AimAt(null);
@@ -268,7 +271,7 @@ namespace FantaLandia.Messa
             if (fpc != null) fpc.inputLocked = false;
             Say("cap3.papa_dietro", Speakers.Giustino, "Dietro di me! Stai dietro di me!");
             // la ragazza e l'uomo si nascondono dietro il bancone, impauriti
-            HorrorAudio.PlayAt(StationAudio.Scream(true), cassiera.transform.position + Vector3.up * 1.5f, 1f, 1.05f, 30f);
+            HorrorAudio.PlayAt(StationSounds.Scream(true), cassiera.transform.position + Vector3.up * 1.5f, 1f, 1.05f, 30f);
             StartCoroutine(Hide(cassiera, glassCashier.position));
             StartCoroutine(Hide(cliente, glassCustomer.position));
 
@@ -278,7 +281,7 @@ namespace FantaLandia.Messa
             if (!storeDoor.IsOpen) storeDoor.Open(1);                              // è rimasta aperta dal papà
             Warp(commesso, storeDoorway.position);
             commesso.transform.rotation = Quaternion.LookRotation(Vector3.forward);   // guarda dentro il magazzino
-            HorrorAudio.PlayAt(StationAudio.Scream(false), storeDoorway.position + Vector3.up * 1.5f, 1f, 1.1f, 30f);
+            HorrorAudio.PlayAt(StationSounds.Scream(false), storeDoorway.position + Vector3.up * 1.5f, 1f, 1.1f, 30f);
             yield return Backpedal(commesso, clerkFall.position, 0.7f);
             StartCoroutine(Fall(commesso, Vector3.back, 86f));                        // sulla schiena
             yield return new WaitForSeconds(0.6f);
@@ -288,7 +291,9 @@ namespace FantaLandia.Messa
             eater.Attack(commesso.transform, 0.18f, () => bitten = true);
             for (float t = 0f; t < 4f && !bitten; t += Time.deltaTime) yield return null;
             Blood(commesso.transform.position + Vector3.up * 0.25f, Vector3.up, 1.3f);
-            HorrorAudio.PlayAt(StationAudio.Scream(false), commesso.transform.position + Vector3.up * 0.4f, 1f, 1.15f, 30f);
+            var bite = StationSounds.Bite();
+            if (bite != null) HorrorAudio.PlayAt(bite, commesso.transform.position + Vector3.up * 0.3f, 1f, 1f, 20f);
+            HorrorAudio.PlayAt(StationSounds.Scream(false), commesso.transform.position + Vector3.up * 0.4f, 1f, 1.15f, 30f);
             yield return new WaitForSeconds(1.2f);
 
             // ne escono altre due che corrono verso di voi: il papà le abbatte (primo e secondo colpo)
@@ -304,7 +309,7 @@ namespace FantaLandia.Messa
                 }
                 Gunshot(revolver != null ? revolver.position : giustino.transform.position + Vector3.up * 1.3f, 1f);
                 Blood(c.transform.position + Vector3.up * 0.2f, Vector3.up, 0.8f);
-                HorrorAudio.PlayAt(StationAudio.Screech(i), c.transform.position, 0.9f, 0.8f, 25f);
+                HorrorAudio.PlayAt(StationSounds.Screech(i), c.transform.position, 0.9f, 0.8f, 25f);
                 c.gameObject.SetActive(false);
                 yield return new WaitForSeconds(0.9f);
             }
@@ -358,7 +363,7 @@ namespace FantaLandia.Messa
         /// </summary>
         IEnumerator Doom()
         {
-            var creak = HorrorAudio.CreateLoop(transform, StationAudio.Creak(), 0.4f * GameSettings.Effects, false);
+            var creak = HorrorAudio.CreateLoop(transform, StationSounds.Creak(), 0.4f * GameSettings.Effects, false);
             creak.Play();
             float wait = Random.Range(5f, 10f);
             for (float t = 0f; t < wait; t += Time.deltaTime) { creak.volume = Mathf.Lerp(0.4f, 0.9f, t / wait) * GameSettings.Effects; yield return null; }
@@ -379,7 +384,7 @@ namespace FantaLandia.Messa
             for (float t = 0f; t < 1.2f; t += Time.deltaTime) { LookAtSmooth(player.position + back * 10f + Vector3.up * 0.5f, 4f); yield return null; }
             for (float t = 0f; t < 6f && !dead; t += Time.deltaTime) { LookAtSmooth(first.transform.position + Vector3.up * 0.3f, 6f); yield return null; }
             creak.Stop();
-            HorrorAudio.Play2D(StationAudio.Screech(2), 1f, 0.8f);
+            HorrorAudio.Play2D(StationSounds.Screech(2), 1f, 0.8f);
             fade = 1f;                                                          // schermo nero, nessuna scritta
             yield return new WaitForSeconds(2.5f);
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
@@ -547,10 +552,10 @@ namespace FantaLandia.Messa
                 if (gt > 0) id = id.Substring(0, gt).Trim();
                 var sp = NpcSpeaker.Find(id);
                 DialogueSystem.Bark(Speakers.Find(id), text, sp != null ? sp.EyePoint : (Vector3?)null, false);
-                if (first) { first = false; HorrorAudio.PlayAt(StationAudio.Scream(true), cassiera.transform.position + Vector3.up * 1.2f, 0.7f, 1.1f, 30f); }
+                if (first) { first = false; HorrorAudio.PlayAt(StationSounds.Scream(true), cassiera.transform.position + Vector3.up * 1.2f, 0.7f, 1.1f, 30f); }
                 yield return new WaitForSeconds(0.6f + text.Length * 0.045f);
             }
-            HorrorAudio.PlayAt(StationAudio.Scream(true), cassiera.transform.position + Vector3.up * 1.2f, 0.9f, 1f, 40f);
+            HorrorAudio.PlayAt(StationSounds.Scream(true), cassiera.transform.position + Vector3.up * 1.2f, 0.9f, 1f, 40f);
         }
 
         /// <summary>Si nasconde dietro il bancone e ci resta, impaurito (rannicchiato, guarda la porta del magazzino, ogni tanto urla).</summary>
@@ -660,7 +665,7 @@ namespace FantaLandia.Messa
                 yield return null;
             }
             t.rotation = Quaternion.AngleAxis(angle, axis) * from;
-            HorrorAudio.PlayAt(ProceduralAudio.Thud(), t.position, 0.8f);
+            HorrorAudio.PlayAt(StationSounds.BodyFall(), t.position, 0.8f);
         }
 
         static void Warp(CharacterMotor m, Vector3 p)
@@ -722,7 +727,7 @@ namespace FantaLandia.Messa
                     if (groceries.Length > 0) yield break;                     // la spesa è finita
                     if (g != null) g.Reach(scan, 0.6f);
                     yield return new WaitForSeconds(0.35f);
-                    HorrorAudio.PlayAt(StationAudio.Beep(), scan, 0.35f, 1f, 10f);
+                    HorrorAudio.PlayAt(StationSounds.Beep(), scan, 0.35f, 1f, 10f);
                     continue;
                 }
                 // lo prende
@@ -734,7 +739,7 @@ namespace FantaLandia.Messa
                 yield return Slide(item, over, Quaternion.Euler(0f, Random.Range(-30f, 30f), 0f), 0.7f, 0.08f);
                 // lo gira un po' sopra lo scanner finché non legge il codice
                 yield return new WaitForSeconds(Random.Range(0.3f, 0.9f));
-                HorrorAudio.PlayAt(StationAudio.Beep(), over, 0.35f, 1f, 10f);
+                HorrorAudio.PlayAt(StationSounds.Beep(), over, 0.35f, 1f, 10f);
                 yield return new WaitForSeconds(0.45f);
                 // nel sacchetto (un po' a caso, uno sull'altro)
                 Vector3 into = bag != null
@@ -769,7 +774,7 @@ namespace FantaLandia.Messa
             if (fpc == null || fpc.cam == null) yield break;
             Transform cam = fpc.cam.transform;
             fpc.enabled = false;
-            var music = HorrorAudio.CreateLoop(transform, ChurchSounds.ChapterIntro(), 0.8f * GameSettings.Music, false);
+            var music = HorrorAudio.CreateLoop(transform, StationSounds.ChapterIntro(), 0.8f * GameSettings.Music, false);
             music.loop = false;
             music.Play();
             fade = 1f;

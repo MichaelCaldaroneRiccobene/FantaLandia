@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using FantaLandia.EditorTools;
 using FantaLandia.Horror.Audio;
@@ -126,6 +127,7 @@ namespace FantaLandia.Messa.EditorTools
             snd.gunshot = ChurchSceneBuilder.Rec("revolver");
             snd.heartbeat = ChurchSceneBuilder.Rec("battito") ?? Gn("battito");
             snd.breathing = ChurchSceneBuilder.Rec("respiro") ?? Gn("respiro");
+            Sounds(world);
             dir.bag = bagSpot;
             dir.scanner = scannerSpot;
             dir.introFrom = new Vector3(8.2f, 6.5f, -42f);          // davanti, dall'altra parte della strada
@@ -476,6 +478,36 @@ namespace FantaLandia.Messa.EditorTools
         /// La cassa: bancone a L laminato col fronte a righe rosse, il registratore (tastiera, display verde, cassetto),
         /// lo scanner, le gomme e i biglietti; dietro il retrocassa con le sigarette, e la radio su una mensola.
         /// </summary>
+        /// <summary>
+        /// I suoni registrati del capitolo 3: i file in Messa/Audio coi nomi del LEGGIMI (sezione "CAPITOLO 3") vengono
+        /// agganciati a StationSounds. Dove manca il file resta il segnaposto generato.
+        /// </summary>
+        static void Sounds(Transform world)
+        {
+            AudioClip Rec(string n) => ChurchSceneBuilder.Rec(n);
+            AudioClip[] Recs(string n) => ChurchSceneBuilder.Recs(n);
+            var s = new GameObject("Suoni registrati (stazione)").AddComponent<StationSounds>();
+            s.transform.SetParent(world, false);
+            s.rain = Rec("pioggia forte");
+            s.neonBuzz = Rec("ronzio neon") ?? AssetDatabase.LoadAssetAtPath<AudioClip>(ChurchSceneBuilder.Recorded + "/ronzio.ogg");
+            s.radioRock = Rec("rock alla radio");
+            s.newsSting = Rec("edizione straordinaria");
+            s.radioVoice = Rec("voce della radio");
+            s.radioStatic = Rec("radio disturbata");
+            s.beeps = Recs("bip della cassa");
+            s.backDoorBangs = Recs("porta che sbatte");
+            s.creak = Rec("scricchiolio");
+            s.screeches = Recs("strillo");
+            s.bite = Rec("morso");
+            s.bodyFall = Rec("caduta");
+            s.femaleScreams = Recs("urlo donna");
+            s.maleScreams = Recs("urlo uomo");
+            s.chapterIntro = Rec("apertura stazione") ?? Rec("apertura capitolo");
+            int found = new Object[] { s.rain, s.neonBuzz, s.radioRock, s.newsSting, s.radioVoice, s.radioStatic, s.creak, s.bite, s.bodyFall, s.chapterIntro }
+                .Count(o => o != null) + s.beeps.Length + s.backDoorBangs.Length + s.screeches.Length + s.femaleScreams.Length + s.maleScreams.Length;
+            Debug.Log($"[Capitolo 3] Suoni registrati trovati in {ChurchSceneBuilder.MessaAudio}: {found} (gli altri sono segnaposto generati)");
+        }
+
         static readonly List<Transform> groceryItems = new List<Transform>();
         static Transform bagSpot, scannerSpot;
 

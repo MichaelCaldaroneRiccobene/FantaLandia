@@ -1,3 +1,5 @@
+using FantaLandia.Horror.Audio;
+using FantaLandia.Horror.UI;
 using UnityEngine;
 
 namespace FantaLandia.Messa
@@ -14,6 +16,7 @@ namespace FantaLandia.Messa
         [Range(0f, 1f)] public float jitter = 0.06f;
 
         Light l;
+        AudioSource buzz;
         float baseIntensity, next, until;
         int blinks;
         float blinkAt;
@@ -24,6 +27,17 @@ namespace FantaLandia.Messa
             l = GetComponent<Light>();
             baseIntensity = l.intensity;
             next = Time.time + Random.Range(pause.x, pause.y);
+        }
+
+        void Start()
+        {
+            // il ronzio (solo se c'è il file "ronzio neon"): si sente da vicino, e si spegne con la luce
+            var clip = StationSounds.NeonBuzz();
+            if (clip == null) return;
+            buzz = HorrorAudio.CreateLoop(transform, clip, 0.25f * GameSettings.Effects, true, 6f);
+            buzz.minDistance = 0.8f;
+            buzz.time = Random.Range(0f, clip.length);
+            buzz.Play();
         }
 
         void Update()
@@ -40,6 +54,7 @@ namespace FantaLandia.Messa
                 if (on) blinks--;
                 blinkAt = Time.time + (on ? Random.Range(0.03f, 0.12f) : Random.Range(0.04f, 0.25f));
                 foreach (var r in tubes) if (r != null) r.enabled = on;
+                if (buzz != null) buzz.volume = (on ? 0.25f : 0.03f) * GameSettings.Effects;
             }
             float n = (Mathf.PerlinNoise(Time.time * 23f, 0.3f) - 0.5f) * 2f * jitter;
             l.intensity = on ? baseIntensity * (1f + n) : baseIntensity * 0.04f;

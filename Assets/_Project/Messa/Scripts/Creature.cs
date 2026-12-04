@@ -114,7 +114,7 @@ namespace FantaLandia.Messa
             if ((Current == State.Chase || Current == State.Run) && Time.time > nextScreech)
             {
                 nextScreech = Time.time + Random.Range(1.5f, 4f);
-                HorrorAudio.PlayAt(StationAudio.Screech(Random.Range(0, 3)), transform.position, 0.35f, Random.Range(0.9f, 1.2f), 18f);
+                HorrorAudio.PlayAt(StationSounds.Screech(Random.Range(0, 3)), transform.position, 0.35f, Random.Range(0.9f, 1.2f), 18f);
             }
         }
 
@@ -126,7 +126,7 @@ namespace FantaLandia.Messa
             leapFrom = transform.position;
             leapT = 0f;
             Current = State.Leap;
-            HorrorAudio.PlayAt(StationAudio.Screech(Random.Range(0, 3)), transform.position, 0.8f, Random.Range(0.85f, 1.1f), 25f);
+            HorrorAudio.PlayAt(StationSounds.Screech(Random.Range(0, 3)), transform.position, 0.8f, Random.Range(0.85f, 1.1f), 25f);
         }
 
         /// <summary>Si muove verso un punto: con la NavMesh se c'è, sennò dritto. Restituisce la velocità.</summary>
