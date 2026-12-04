@@ -83,6 +83,12 @@ namespace FantaLandia.Messa
         Font pixelFont;
         bool queue, chatting, scanning, dead, doomed, wentOut;
         FaceAnimator dadFace;
+        // la paura del figliolo: dal primo sparo il cuore batte (sempre più forte fino alla fuga) e il respiro è affannato;
+        // a ogni sparo la visuale trema e gli occhi si chiudono per mezzo secondo
+        AudioSource heart, breath;
+        float fearStart = -1f, shake, blinkAt = -10f;
+        bool escaped;
+        Texture2D lidTex;
         Transform gunHand;
         Vector3? gunAim;
         readonly List<Creature> creatures = new List<Creature>();
@@ -333,7 +339,8 @@ namespace FantaLandia.Messa
             StartCoroutine(Actor(giustino).WalkTo(carDriver.position, Gait.Sprint, 10f));
             yield return Drag(carCorner != null ? new[] { carCorner.position, carPassenger.position } : new[] { carPassenger.position });
 
-            // arrivati alla macchina: nero, e il capitolo finisce
+            // arrivati alla macchina: nero, e il capitolo finisce (il cuore e il respiro sfumano col nero)
+            escaped = true;
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.8f) { fade = t; yield return null; }
             fade = 1f;
             yield return new WaitForSeconds(1f);
@@ -600,7 +607,19 @@ namespace FantaLandia.Messa
 
         void Gunshot(Vector3 at, float volume)
         {
-            HorrorAudio.PlayAt(HomeAudio.Gunshot(), at, volume, Random.Range(0.96f, 1.03f), 60f);
+            HorrorAudio.PlayAt(HomeSounds.Gunshot(), at, volume, Random.Range(0.96f, 1.03f), 60f);
+            // il figliolo: la visuale trema, chiude gli occhi di scatto; al primo sparo parte il cuore, e il respiro
+            shake = 1f;
+            blinkAt = Time.time;
+            if (fearStart < 0f)
+            {
+                fearStart = Time.time;
+                heart = HorrorAudio.CreateLoop(transform, HomeSounds.Heartbeat(), 0f, false);
+                heart.bypassListenerEffects = true;
+                heart.Play();
+                var b = HomeSounds.Breathing();
+                if (b != null) { breath = HorrorAudio.CreateLoop(transform, b, 0f, false); breath.bypassListenerEffects = true; }
+            }
             if (revolver != null && revolver.gameObject.activeInHierarchy)
             {
                 Vector3 tip = revolver.position + revolver.forward * 0.18f;
@@ -791,14 +810,57 @@ namespace FantaLandia.Messa
             rainSound.volume = 0.55f * Mathf.Lerp(0.55f, 1f, through) * GameSettings.Effects;
             rainFilter.cutoffFrequency = Mathf.Lerp(2000f, 22000f, through * through);
 
+            UpdateFear();
+
             // in coda il papà non ti perde d'occhio: ti segue con gli occhi e la testa (fin dove si gira una testa),
             // senza voltare il corpo
             if (dadFace != null) dadFace.turnBody = !queue;
             if (queue && giustino != null) HoldLookPlayer(giustino);
         }
 
+        /// <summary>
+        /// Il cuore: parte al primo sparo e sale (volume e velocità) per una trentina di secondi; il respiro affannato arriva
+        /// subito dopo. Arrivati alla macchina sfumano col nero.
+        /// </summary>
+        void UpdateFear()
+        {
+            shake = Mathf.MoveTowards(shake, 0f, Time.deltaTime * 2.2f);
+            if (fearStart < 0f) return;
+            float t = Time.time - fearStart, k = Mathf.Clamp01(t / 30f);
+            float end = escaped ? Mathf.Clamp01(1f - fade) : 1f;
+            if (heart != null)
+            {
+                heart.volume = Mathf.Lerp(0.25f, 0.95f, k) * end * GameSettings.Effects;
+                heart.pitch = Mathf.Lerp(1.05f, 1.6f, k);
+            }
+            if (breath != null)
+            {
+                if (t > 0.8f && !breath.isPlaying) breath.Play();
+                breath.volume = Mathf.Clamp01((t - 0.8f) / 2f) * Mathf.Lerp(0.45f, 0.75f, k) * end * GameSettings.Effects;
+            }
+        }
+
+        void Shake()
+        {
+            if (shake <= 0.001f || fpc == null || fpc.cam == null) return;
+            float k = shake * shake, t = Time.time * 38f;
+            fpc.cam.transform.localRotation *= Quaternion.Euler((Mathf.PerlinNoise(t, 0.3f) - 0.5f) * 9f * k, (Mathf.PerlinNoise(0.7f, t) - 0.5f) * 9f * k, (Mathf.PerlinNoise(t, t) - 0.5f) * 5f * k);
+        }
+
+        /// <summary>Quanto sono chiusi gli occhi (0 aperti, 1 chiusi): si chiudono di scatto allo sparo, si riaprono in mezzo secondo.</summary>
+        float Lids()
+        {
+            float d = Time.time - blinkAt;
+            if (d < 0f || d > 0.5f) return 0f;
+            if (d < 0.07f) return d / 0.07f;
+            if (d < 0.22f) return 1f;
+            float o = (d - 0.22f) / 0.28f;
+            return 1f - o * o * (3f - 2f * o);
+        }
+
         void LateUpdate()
         {
+            Shake();
             // il revolver nella mano del papà
             if (gunHand != null && revolver != null && revolver.gameObject.activeInHierarchy)
             {
@@ -900,6 +962,24 @@ namespace FantaLandia.Messa
         void OnGUI()
         {
             GUI.depth = -60;
+            float lid = Lids();
+            if (lid > 0.001f)
+            {
+                // le palpebre: dall'alto e dal basso, col bordo sfumato
+                if (lidTex == null)
+                {
+                    lidTex = new Texture2D(1, 32) { wrapMode = TextureWrapMode.Clamp };
+                    for (int i = 0; i < 32; i++) lidTex.SetPixel(0, i, new Color(0f, 0f, 0f, Mathf.Clamp01(i / 31f * 1.6f)));
+                    lidTex.Apply();
+                }
+                float sh = Screen.height, half = sh * 0.5f * lid, soft = sh * 0.08f;
+                GUI.color = Color.black;
+                GUI.DrawTexture(new Rect(0f, 0f, Screen.width, half), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(0f, sh - half, Screen.width, half), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                GUI.DrawTexture(new Rect(0f, half, Screen.width, soft), lidTex);                  // sfumatura sotto la palpebra di sopra
+                GUI.DrawTextureWithTexCoords(new Rect(0f, sh - half - soft, Screen.width, soft), lidTex, new Rect(0f, 1f, 1f, -1f));   // e sopra quella di sotto
+            }
             if (fade > 0.001f)
             {
                 GUI.color = new Color(0f, 0f, 0f, fade);

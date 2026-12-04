@@ -197,3 +197,11 @@ strillo 1, 2, 3        Le creature che corrono e saltano.
 urlo donna, urlo uomo  La cassiera, il commesso, l'uomo in fila.
 spia della benzina     In macchina, sul nero, alla fine.
 pioggia forte (loop)   Fuori battente, dentro attutita.
+
+Questi invece sono GIÀ collegati: sono gli stessi file del capitolo 2.
+revolver               Gli spari del papà (in fondo al magazzino, alle
+                       creature, nella fuga).
+battito (loop)         Il cuore del figliolo: parte al primo sparo e
+                       cresce fino alla macchina.
+respiro (loop)         Il respiro affannato, subito dopo il primo sparo
+                       e fino alla macchina.

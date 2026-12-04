@@ -119,6 +119,13 @@ namespace FantaLandia.Messa.EditorTools
             dir.rain = rainFx;
             dir.bloodMaterial = MessaGrime.Blood();
             dir.groceries = groceryItems.ToArray();
+            // i suoni registrati della paura (gli stessi del capitolo 2): lo sparo, il battito, il respiro affannato
+            var snd = new GameObject("Suoni registrati (paura)").AddComponent<HomeSounds>();
+            snd.transform.SetParent(world, false);
+            AudioClip Gn(string n) => AssetDatabase.LoadAssetAtPath<AudioClip>($"{ChurchSceneBuilder.Recorded}/{n}.ogg");
+            snd.gunshot = ChurchSceneBuilder.Rec("revolver");
+            snd.heartbeat = ChurchSceneBuilder.Rec("battito") ?? Gn("battito");
+            snd.breathing = ChurchSceneBuilder.Rec("respiro") ?? Gn("respiro");
             dir.bag = bagSpot;
             dir.scanner = scannerSpot;
             dir.introFrom = new Vector3(8.2f, 6.5f, -42f);          // davanti, dall'altra parte della strada
