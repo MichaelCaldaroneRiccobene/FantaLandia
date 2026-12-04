@@ -178,13 +178,16 @@ CONTESTO: Il papà trascina via il figliolo verso l'uscita.
 DIALOGO:
 Giustino: Via! Andiamo, via!
 
---- La cassiera dietro il vetro ---
+--- La cassiera vi supplica ---
 CHIAVE: cap3.cassiera_aiuto
 TIPO: Principale
-SONO: Cassiera
-CONTESTO: Fuori, il figliolo si volta: la ragazza e l'uomo sono rimasti nascosti dietro il bancone.
+SONO: Cassiera, Cliente
+CONTESTO: Il papà trascina via il figliolo (che non si volta: si sentono soltanto). La ragazza e l'uomo, nascosti dietro il bancone, supplicano e urlano. Si possono aggiungere o togliere righe.
 DIALOGO:
 Cassiera: Aspettate! Non lasciateci qui!
+Cassiera: Vi prego! VI PREGO!
+Cliente: Portateci con voi!
+Cassiera: Non andate via... non andate via...
 
 
 =====================================================================

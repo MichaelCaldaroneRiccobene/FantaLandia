@@ -120,7 +120,7 @@ namespace FantaLandia.Messa.EditorTools
             dir.radio = P("La radio", new Vector3(15.5f, F0 + 1.12f, 7.5f));
             dir.kidStart = P("Il figliolo in fila", new Vector3(11.0f, F0, 3.25f));
             dir.storeOutside = P("Davanti alla porta del magazzino", new Vector3(3.9f, F0, 6.5f));
-            dir.storeInside = P("In fondo al magazzino (da fuori non si vede)", new Vector3(6.95f, F0, 9.35f));
+            dir.storeInside = P("Dietro il muretto del magazzino (da fuori non si vede)", new Vector3(6.3f, F0, 7.9f));
             dir.storeDoorway = P("Appena dentro la porta del magazzino", new Vector3(3.9f, F0, 7.75f));
             dir.storeBlocker = PlayerWall(world, "Muro invisibile: il magazzino (solo per il figliolo)", new Vector3(3.3f, F0, 6.95f), new Vector3(4.5f, F0 + 2.3f, 7.4f));
             dir.backDoorInside = P("La porta sul retro (dentro)", new Vector3(1.4f, F0, 9.3f));
@@ -249,6 +249,9 @@ namespace FantaLandia.Messa.EditorTools
             // il magazzino
             Wall(s, "Muro del magazzino", true, StoreZ, X0 + ET, StoreX, F0, H - F0, IT, wallIn, new[] { new Opening(3.4f, 4.4f, 0f, 2.15f, OpeningKind.Door) });
             Wall(s, "Muro del magazzino (est)", false, StoreX - IT * 0.5f, StoreZ, Z1 - ET, F0, H - F0, IT, wallIn, null);
+            // il muretto dentro il magazzino, a est della porta: dietro (nell'angolo verso il muro sud) chi entra sparisce;
+            // da nessun punto del negozio, nemmeno di sbieco dalla porta, si vede cosa c'è dietro. Si passa in fondo.
+            Wall(s, "Muretto del magazzino", false, 5.0f, StoreZ + IT * 0.5f, 8.7f, F0, H - F0, IT, wallIn, null);
             // soffitto, tetto piatto col parapetto, insegna sopra le vetrine
             Box("Soffitto", s, new Vector3(X0, H - 0.05f, Z0), new Vector3(X1, H, Z1), ceiling);
             Box("Tetto", s, new Vector3(X0 - 0.2f, H, Z0 - 0.2f), new Vector3(X1 + 0.2f, H + 0.25f, Z1 + 0.2f), roofMat);

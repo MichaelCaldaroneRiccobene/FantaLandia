@@ -329,11 +329,9 @@ namespace FantaLandia.Messa
             frontLeft.locked = false; frontRight.locked = false;
             frontLeft.Open(1); frontRight.Open(-1);
             StartCoroutine(Actor(giustino).WalkTo(entranceOutside.position + Vector3.right * 0.8f, Gait.Sprint, 10f));
+            // la ragazza, nascosta dietro il bancone, vi supplica e urla (il figliolo non si volta: si sente soltanto)
+            StartCoroutine(CashierTerror());
             yield return Drag(new[] { entranceInside.position, entranceOutside.position });
-            // ti volti: la ragazza e l'uomo sono ancora lì, dietro il vetro
-            Vector3 glass = (glassCashier.position + glassCustomer.position) * 0.5f + Vector3.up * 1.3f;
-            for (float t = 0f; t < 1.6f; t += Time.deltaTime) { LookAtSmooth(glass, 5f); yield return null; }
-            Say("cap3.cassiera_aiuto", Speakers.Cassiera, "Aspettate! Non lasciateci qui!");
             // una creatura esce dalla porta: il papà le spara (il terzo colpo)
             var chaser = Spawn(entranceInside.position);
             chaser.RunTo(entranceOutside.position);
@@ -424,6 +422,31 @@ namespace FantaLandia.Messa
             HorrorAudio.PlayAt(ProceduralAudio.DoorShut(), storeDoor.transform.position, 0.7f, 0.8f, 20f);
             yield return Actor(m).WalkTo(to, gait, 10f);
             yield return Actor(m).FaceTowards(storeOutside.position, 0.25f);
+        }
+
+        /// <summary>La cassiera dietro il bancone, mentre il papà vi porta via: suppliche e urla, una dopo l'altra.</summary>
+        IEnumerator CashierTerror()
+        {
+            string script = Dialogues.Script("cap3.cassiera_aiuto",
+                "cassiera|Aspettate! Non lasciateci qui!\n" +
+                "cassiera|Vi prego! VI PREGO!\n" +
+                "cliente|Portateci con voi!\n" +
+                "cassiera|Non andate via... non andate via...");
+            bool first = true;
+            foreach (string raw in script.Split('\n'))
+            {
+                string line = raw.Trim();
+                int bar = line.IndexOf('|');
+                if (bar <= 0) continue;
+                string id = line.Substring(0, bar), text = line.Substring(bar + 1);
+                int gt = id.IndexOf('>');
+                if (gt > 0) id = id.Substring(0, gt).Trim();
+                var sp = NpcSpeaker.Find(id);
+                DialogueSystem.Bark(Speakers.Find(id), text, sp != null ? sp.EyePoint : (Vector3?)null, false);
+                if (first) { first = false; HorrorAudio.PlayAt(StationAudio.Scream(true), cassiera.transform.position + Vector3.up * 1.2f, 0.7f, 1.1f, 30f); }
+                yield return new WaitForSeconds(0.6f + text.Length * 0.045f);
+            }
+            HorrorAudio.PlayAt(StationAudio.Scream(true), cassiera.transform.position + Vector3.up * 1.2f, 0.9f, 1f, 40f);
         }
 
         /// <summary>Si nasconde dietro il bancone e ci resta, impaurito (rannicchiato, guarda la porta del magazzino, ogni tanto urla).</summary>
