@@ -188,10 +188,10 @@ namespace FantaLandia.Messa
             yield return Line("cap3.vado", Speakers.Commesso, "Vado, vado...");
             HoldLook(cassiera, cliente);
             StartCoroutine(Enter(commesso, Gait.Walk));   // va nel magazzino (la porta si chiude dietro di lui)
-            scanning = false;
 
             // --- 3. la radio: edizione straordinaria, 5 secondi dopo che il commesso si è avviato
             yield return new WaitForSeconds(5f);
+            scanning = false;                             // la spesa si ferma dov'è: la ragazza alza il volume
             if (radioSound != null) radioSound.Stop();
             HorrorAudio.PlayAt(StationAudio.NewsSting(), radio.position, 0.6f, 1f, 12f);
             var g = Gest(cassiera);
@@ -712,7 +712,7 @@ namespace FantaLandia.Messa
             int next = 0, inBag = 0;
             while (scanning)
             {
-                yield return new WaitForSeconds(Random.Range(1.2f, 2.6f));
+                yield return new WaitForSeconds(Random.Range(2.8f, 4.5f));
                 if (!scanning) yield break;
                 Transform item = null;
                 while (next < groceries.Length && item == null) item = groceries[next++];
@@ -726,21 +726,23 @@ namespace FantaLandia.Messa
                     continue;
                 }
                 // lo prende
-                if (g != null) g.Reach(item.position + Vector3.up * 0.1f, 0.5f);
-                yield return new WaitForSeconds(0.3f);
+                if (g != null) g.Reach(item.position + Vector3.up * 0.1f, 0.9f);
+                yield return new WaitForSeconds(0.6f);
                 // sopra lo scanner (sul bancone, sotto la mano)
                 Vector3 over = scanner != null ? scanner.position + Vector3.up * 0.03f : item.position + Vector3.up * 0.06f;
-                yield return Slide(item, over, Quaternion.Euler(0f, Random.Range(-30f, 30f), 0f), 0.3f, 0.08f);
-                if (g != null) g.Reach(over + Vector3.up * 0.1f, 0.5f);
+                if (g != null) g.Reach(over + Vector3.up * 0.1f, 1.4f);
+                yield return Slide(item, over, Quaternion.Euler(0f, Random.Range(-30f, 30f), 0f), 0.7f, 0.08f);
+                // lo gira un po' sopra lo scanner finché non legge il codice
+                yield return new WaitForSeconds(Random.Range(0.3f, 0.9f));
                 HorrorAudio.PlayAt(StationAudio.Beep(), over, 0.35f, 1f, 10f);
-                yield return new WaitForSeconds(0.2f);
+                yield return new WaitForSeconds(0.45f);
                 // nel sacchetto (un po' a caso, uno sull'altro)
                 Vector3 into = bag != null
                     ? bag.position + new Vector3(Random.Range(-0.07f, 0.07f), 0.01f + (inBag / 3) * 0.06f, Random.Range(-0.07f, 0.07f))
                     : item.position + Vector3.forward * 1.5f;
                 inBag++;
-                if (g != null) g.Reach(into + Vector3.up * 0.15f, 0.6f);
-                yield return Slide(item, into, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), 0.4f, 0.25f);
+                if (g != null) g.Reach(into + Vector3.up * 0.15f, 1f);
+                yield return Slide(item, into, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), 0.8f, 0.25f);
             }
         }
 
