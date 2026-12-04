@@ -1,0 +1,215 @@
+#####################################################################
+#   DIALOGHI — CAPITOLO 3: LA STAZIONE DI SERVIZIO
+#####################################################################
+#
+# Questo file si apre e si modifica col Blocco note. Il gioco lo legge
+# a ogni partita: salvi, premi Play, e vedi i dialoghi nuovi (non serve
+# rigenerare la scena).
+#
+# COME È FATTO
+#   Le righe che iniziano con # sono commenti: il gioco le ignora.
+#   Ogni dialogo comincia con CHIAVE: e ha queste voci:
+#
+#     CHIAVE:    il nome che usa il gioco per trovarlo. NON CAMBIARLA.
+#     TIPO:      come si vede in gioco (vedi sotto).
+#     SONO:      chi partecipa (solo promemoria).
+#     CONTESTO:  dove e quando succede (solo promemoria).
+#     DIALOGO:   e sotto, le battute, una per riga.
+#
+# I TIPI
+#   Principale  = la battuta compare coi sottotitoli in basso.
+#   Secondario  = la battuta compare sopra la testa di chi parla;
+#                 il gioco non si ferma.
+#   Testi       = scritte a schermo che non sono battute.
+#
+# COME SI SCRIVE UNA BATTUTA
+#   Nome: testo                         chi parla guarda chi guardava già
+#   Nome → Chi guarda: testo            mentre parla guarda qualcuno
+#   Nei Testi:                          nome = testo (il nome a sinistra NON va cambiato)
+#
+# AGGIUNGERE O TOGLIERE BATTUTE
+#   Nei dialoghi di più battute (le chiacchiere alla cassa, la radio) puoi
+#   aggiungere o togliere righe. Le battute singole devono restare di UNA riga.
+#
+# I NOMI DA USARE
+#   il figliolo   = il protagonista (il giocatore)
+#   Giustino      = il papà
+#   Cassiera      = la ragazza alla cassa (Sue)
+#   Commesso      = il ragazzo (Mike)
+#   Cliente       = l'uomo in fila davanti al papà
+#   Radio         = la voce della radio
+#
+#####################################################################
+
+
+=====================================================================
+IN CODA
+=====================================================================
+
+--- Le chiacchiere alla cassa ---
+CHIAVE: cap3.chiacchiere
+TIPO: Secondario
+SONO: Cassiera, Commesso, Cliente
+CONTESTO: Mentre si aspetta in coda. Sopra le loro teste, una battuta dopo l'altra, e poi da capo. La ragazza intanto passa i prodotti dell'uomo (bip).
+DIALOGO:
+Cassiera → Commesso: Te l'ho detto, sabato prossimo chiudo io. Tu apri.
+Commesso → Cassiera: Sabato prossimo c'è la partita, Sue. Lo sai.
+Cassiera → Commesso: La partita la senti alla radio, come tutti.
+Commesso → Cassiera: E il sabato dopo chiudo io. Giuro.
+Cassiera → Cliente: Sono diciotto e quaranta.
+Cliente → Cassiera: Con 'sta pioggia sulla strada non si vede niente.
+Commesso → Cliente: Ieri sera è venuto giù il cartello. Il vento.
+
+--- La porta del retro ---
+CHIAVE: cap3.retro
+TIPO: Principale
+SONO: Cassiera, Commesso
+CONTESTO: Dal magazzino si sente la porta sul retro che sbatte.
+DIALOGO:
+Cassiera → Commesso: Mike, la porta del retro! Vai a chiuderla, sennò si allaga tutto.
+
+--- Il commesso va ---
+CHIAVE: cap3.vado
+TIPO: Principale
+SONO: Commesso
+CONTESTO: Va nel magazzino; la porta si chiude dietro di lui.
+DIALOGO:
+Commesso: Vado, vado...
+
+
+=====================================================================
+LA RADIO
+=====================================================================
+
+--- L'edizione straordinaria ---
+CHIAVE: cap3.radio
+TIPO: Principale
+SONO: Radio
+CONTESTO: Il rock si interrompe, la sigla, la ragazza alza il volume. Tutti guardano la radio.
+DIALOGO:
+Radio: Interrompiamo la programmazione per un'edizione straordinaria.
+Radio: Da ieri sera non riusciamo più a metterci in contatto con l'area di Chicago.
+Radio: Le autorità chiedono di restare in casa e di non avvicinarsi alla città. L'esercito ha chiuso le strade a nord e a est.
+Radio: Alcuni testimoni parlano di... di qualcosa di enorme. Restate sintonizzati.
+
+--- Il papà capisce ---
+CHIAVE: cap3.papa_capisce
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Si blocca, guarda nel vuoto, sottovoce. Capisce che la mamma aveva ragione.
+DIALOGO:
+Giustino: No... non può essere...
+
+
+=====================================================================
+IL MAGAZZINO
+=====================================================================
+
+--- Il commesso nel magazzino ---
+CHIAVE: cap3.commesso_rumori
+TIPO: Principale
+SONO: Commesso
+CONTESTO: Dal magazzino, dopo rumori e uno scricchiolio. Poi urla.
+DIALOGO:
+Commesso: Ehi! Che cos'è?! Che cos'è quel...
+
+--- La cassiera lo chiama ---
+CHIAVE: cap3.cassiera_mike
+TIPO: Principale
+SONO: Cassiera
+CONTESTO: Subito dopo l'urlo.
+DIALOGO:
+Cassiera: Mike?! MIKE!
+
+--- Il papà va a vedere ---
+CHIAVE: cap3.papa_resta
+TIPO: Principale
+SONO: Giustino, il figliolo
+CONTESTO: Si gira verso il figliolo, poi va nel magazzino. Si sentono due spari. Da qui il portone si può aprire.
+DIALOGO:
+Giustino → il figliolo: Resta qui. Non muoverti.
+
+--- Il figliolo esce ---
+CHIAVE: cap3.forse
+TIPO: Principale
+SONO: il figliolo
+CONTESTO: Appena il figliolo esce dal negozio (la scelta: se si allontana troppo si sente lo scricchiolio e non si torna più).
+DIALOGO:
+il figliolo: Forse dovrei... forse non dovrei...
+
+
+=====================================================================
+LE CREATURE
+=====================================================================
+
+--- Il papà torna ---
+CHIAVE: cap3.papa_dietro
+TIPO: Principale
+SONO: Giustino, il figliolo
+CONTESTO: Il papà esce di corsa dal magazzino col revolver e si mette davanti al figliolo. Escono le creature.
+DIALOGO:
+Giustino → il figliolo: Dietro di me! Stai dietro di me!
+
+--- Il commesso ---
+CHIAVE: cap3.commesso_no
+TIPO: Principale
+SONO: Commesso
+CONTESTO: Torna dal magazzino terrorizzato, cade, si gira. Una creatura gli salta allo stomaco.
+DIALOGO:
+Commesso: No...
+
+--- Via ---
+CHIAVE: cap3.papa_via
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Il papà trascina via il figliolo verso l'uscita.
+DIALOGO:
+Giustino: Via! Andiamo, via!
+
+--- La cassiera dietro il vetro ---
+CHIAVE: cap3.cassiera_aiuto
+TIPO: Principale
+SONO: Cassiera
+CONTESTO: Fuori, il figliolo si volta: la ragazza e l'uomo sono ancora dietro le vetrine.
+DIALOGO:
+Cassiera: Aspettate! Non lasciateci qui!
+
+--- La benzina ---
+CHIAVE: cap3.benzina
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Sul nero, in macchina, dopo la spia della benzina. Fine del capitolo.
+DIALOGO:
+Giustino: No... no, no, no. La benzina...
+
+
+=====================================================================
+SCRITTE A SCHERMO
+=====================================================================
+
+--- Obiettivi del quaderno ---
+CHIAVE: cap3.obiettivi
+TIPO: Testi
+CONTESTO: Il "da fare" scritto sul quaderno di pausa (Esc).
+TESTI:
+coda = Aspetta in fila col papà
+resta = Il papà ha detto di non muoverti
+
+--- Scritte sulle porte ---
+CHIAVE: cap3.testi
+TIPO: Testi
+CONTESTO: Quello che compare se provi ad aprire una porta chiusa.
+TESTI:
+resta_col_papa = Il papà ha detto di restare vicino a lui
+chiusa = È chiusa
+solo_personale = Solo personale
+
+--- Titoli ---
+CHIAVE: cap3.titoli
+TIPO: Testi
+CONTESTO: Le scritte grandi: all'inizio sull'apertura, alla fine, e se scappi (game over).
+TESTI:
+capitolo = CAPITOLO 3
+sottotitolo = La stazione di servizio
+fine = Fine del capitolo 3
+morto = Da solo non ce la puoi fare.

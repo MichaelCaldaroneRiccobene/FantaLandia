@@ -1,45 +1,703 @@
+using System.Collections;
+using System.Collections.Generic;
+using FantaLandia.Characters;
+using FantaLandia.Characters.Body;
 using FantaLandia.Horror.Audio;
+using FantaLandia.Horror.Dialogue;
+using FantaLandia.Horror.Interaction;
+using FantaLandia.Horror.Player;
+using FantaLandia.Horror.Story;
 using FantaLandia.Horror.UI;
+using FantaLandia.Horror.World;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace FantaLandia.Messa
 {
     /// <summary>
-    /// Regia del capitolo 3 (la stazione di servizio). Per ora è solo il block out: salva che il capitolo è iniziato,
-    /// scrive l'obiettivo nel quaderno di pausa e fa i suoni d'ambiente (pioggia forte fuori, attutita dentro).
-    /// I segnaposti della storia sono nella scena (gruppo "Segnaposti della storia").
+    /// Capitolo 3 – La stazione di servizio. La regia, passo per passo (la trama è nel documento "Trama – Family Time"):
+    ///  1. l'apertura dall'alto col titolo; poi in coda col papà, notte, pioggia forte; i cassieri chiacchierano, la
+    ///     ragazza passa i prodotti dell'uomo davanti (bip), la radio suona rock. Il papà non ti perde d'occhio;
+    ///     il portone è chiuso: si esce solo quando il papà è nel magazzino;
+    ///  2. la porta sul retro sbatte: la cassiera manda il commesso a chiuderla;
+    ///  3. la radio: edizione straordinaria su Chicago; il papà si blocca: "No… non può essere…";
+    ///  4. rumori e urla dal magazzino; il papà: "Resta qui. Non muoverti." e va; due spari;
+    ///  5. la scelta: resti (si va avanti), esci e ti allontani (lo scricchiolio, poi l'onda di creature: si muore e si
+    ///     ricomincia), esci ma torni prima dello scricchiolio (ti blocchi, e si va avanti);
+    ///  6. il papà torna di corsa e ti si mette davanti; le creature escono dal magazzino; il commesso torna, cade,
+    ///     "No…", una creatura gli salta allo stomaco;
+    ///  7. la fuga: la ragazza e l'uomo restano dietro il vetro, il papà ti trascina fuori, un colpo a una creatura,
+    ///     la macchina; sul nero la spia della benzina. Fine.
+    /// Le battute sono nel file Dialoghi/Capitolo 3 - La stazione di servizio.txt (chiavi cap3.*).
     /// </summary>
     public class StationDirector : MonoBehaviour
     {
         public const int Chapter = 3;
-        [TextArea] public string objective = "Aspetta in fila col papà";
+
+        [Header("Personaggi")]
+        public CharacterMotor giustino, cassiera, commesso, cliente;
+
+        [Header("Porte")]
+        public HorrorDoor frontLeft, frontRight, sideDoor, backDoor, storeDoor;
+
+        [Header("Cose")]
+        public Transform radio;
+        public Transform revolver;            // la pistola del papà (nascosta finché non la tira fuori)
+        public Creature creatureTemplate;     // il modello delle creature (spento: la regia ne fa copie)
+        public Material bloodMaterial;
+        public RainFx rain;
         [Tooltip("Il dentro del negozio (x0, z0, x1, z1)")]
         public Vector4 shop = new Vector4(0f, 0f, 16f, 10f);
 
-        AudioSource rain;
-        AudioLowPassFilter filter;
+        [Header("Punti")]
+        public Transform kidStart;
+        public Transform storeOutside, storeInside, backDoorInside;
+        public Transform shieldPoint, clerkFall;
+        public Transform entranceInside, entranceOutside, carPassenger, carDriver;
+        public Transform glassCashier, glassCustomer;   // dove restano la ragazza e l'uomo (dietro le vetrine)
+
+        [Header("Tempi")]
+        public float queueSeconds = 22f;
+        public float choiceSeconds = 8f;
+        [Tooltip("Uscito dal negozio: oltre questa distanza dall'entrata si sente lo scricchiolio (e non si torna più)")]
+        public float creakDistance = 10f;
+
+        [Header("Apertura")]
+        public bool showIntro = true;
+        public float introSeconds = 13f;
+        public Vector3 introFrom = new Vector3(-18f, 20f, -34f), introTo = new Vector3(-4f, 8f, -18f);
+        public Vector3 introLook = new Vector3(9f, 2f, 3f);
+
+        FirstPersonController fpc;
         Transform player;
-        float inside = 1f;
+        AudioSource rainSound, radioSound;
+        AudioLowPassFilter rainFilter;
+        float inside = 1f, fade = 1f, titleAlpha;
+        string chapterTitle = "CAPITOLO 3", chapterSubtitle = "La stazione di servizio", endTitle, deathTitle;
+        Font pixelFont;
+        bool queue, chatting, scanning, dead;
+        float nextDadTurn;
+        Transform gunHand;
+        Vector3? gunAim;
+        readonly List<Creature> creatures = new List<Creature>();
+
+        static float Flat(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
+        static NpcActor Actor(CharacterMotor m) => m.GetComponent<NpcActor>();
+        static Gestures Gest(CharacterMotor m) => m.GetComponentInChildren<Gestures>();
+        bool IsInside(Vector3 p) => p.x > shop.x && p.x < shop.z && p.z > shop.y && p.z < shop.w;
 
         void Start()
         {
             SaveGame.ChapterStarted(Chapter);
-            FantaLandia.Horror.Story.StoryDirector.Objective = objective;
-            rain = HorrorAudio.CreateLoop(transform, HomeAudio.Rain(true), 0.5f * GameSettings.Effects, false);
-            rain.Play();
-            filter = rain.gameObject.AddComponent<AudioLowPassFilter>();
-            var cam = Camera.main;
-            if (cam != null) player = cam.transform;
+            chapterTitle = T("titoli", "capitolo", chapterTitle);
+            chapterSubtitle = T("titoli", "sottotitolo", chapterSubtitle);
+            Objective("");
+            fpc = FindFirstObjectByType<FirstPersonController>();
+            if (fpc != null) { player = fpc.transform; fpc.inputLocked = true; }
+            pixelFont = Resources.Load<Font>("Fonts/PressStart2P-Regular");
+            rainSound = HorrorAudio.CreateLoop(transform, HomeAudio.Rain(true), 0f, false);
+            rainSound.Play();
+            rainFilter = rainSound.gameObject.AddComponent<AudioLowPassFilter>();
+            if (radio != null)
+            {
+                radioSound = HorrorAudio.CreateLoop(radio, StationAudio.RockRadio(), 0.35f * GameSettings.Music, true, 9f);
+                radioSound.minDistance = 1.2f;
+                radioSound.Play();
+            }
+            if (revolver != null) revolver.gameObject.SetActive(false);
+            if (creatureTemplate != null) creatureTemplate.gameObject.SetActive(false);
+            StartCoroutine(Main());
         }
+
+        static void Lock(HorrorDoor d, string text)
+        {
+            if (d == null) return;
+            d.Close();
+            d.locked = true;
+            d.lockedText = text;
+        }
+
+        void LockFront(bool locked)
+        {
+            foreach (var d in new[] { frontLeft, frontRight })
+            {
+                if (d == null) continue;
+                if (locked) Lock(d, T("testi", "resta_col_papa", "Il papà ha detto di restare vicino a lui"));
+                else d.locked = false;
+            }
+        }
+
+        // ------------------------------------------------------------------ la storia
+
+        IEnumerator Main()
+        {
+            yield return null; // gli agenti si attivano dopo la NavMesh
+            yield return null;
+            LockFront(true);
+            Lock(sideDoor, T("testi", "chiusa", "È chiusa"));
+            Lock(backDoor, T("testi", "chiusa", "È chiusa"));
+            Lock(storeDoor, T("testi", "solo_personale", "Solo personale"));
+
+            // --- 1. l'apertura, poi la coda
+            if (showIntro) yield return Intro();
+            fade = 1f;
+            LookAt(cassiera.transform.position + Vector3.up * 1.4f);
+            yield return new WaitForSeconds(0.4f);
+            for (float t = 1f; t > 0f; t -= Time.deltaTime / 2f) { fade = t; yield return null; }
+            fade = 0f;
+            if (fpc != null) fpc.inputLocked = false;
+            queue = true;
+            Objective(T("obiettivi", "coda", "Aspetta in fila col papà"));
+            HoldLook(cassiera, cliente);
+            HoldLook(cliente, cassiera);
+            chatting = true; scanning = true;
+            StartCoroutine(Chatter());
+            StartCoroutine(Scanner());
+            yield return new WaitForSeconds(queueSeconds);
+
+            // --- 2. la porta sul retro sbatte
+            chatting = false;
+            HorrorAudio.PlayAt(StationAudio.BackDoorBang(), backDoorInside.position, 0.9f, 1f, 30f);
+            yield return new WaitForSeconds(1.2f);
+            HoldLook(cassiera, commesso);
+            yield return Line("cap3.retro", Speakers.Cassiera, "Mike, la porta del retro! Vai a chiuderla, sennò si allaga tutto.");
+            yield return Line("cap3.vado", Speakers.Commesso, "Vado, vado...");
+            HoldLook(cassiera, cliente);
+            yield return Enter(commesso, Gait.Walk);   // nel magazzino (la porta si chiude dietro di lui)
+            scanning = false;
+
+            // --- 3. la radio: edizione straordinaria
+            yield return new WaitForSeconds(4f);
+            if (radioSound != null) radioSound.Stop();
+            HorrorAudio.PlayAt(StationAudio.NewsSting(), radio.position, 0.6f, 1f, 12f);
+            var g = Gest(cassiera);
+            if (g != null) g.Reach(radio.position, 1.2f);                        // alza il volume
+            yield return new WaitForSeconds(2.2f);
+            HoldLookAt(cassiera, radio); HoldLookAt(cliente, radio); HoldLookAt(giustino, radio);
+            queue = false;
+            yield return Script("cap3.radio",
+                "radio|Interrompiamo la programmazione per un'edizione straordinaria.\n" +
+                "radio|Da ieri sera non riusciamo più a metterci in contatto con l'area di Chicago.\n" +
+                "radio|Le autorità chiedono di restare in casa e di non avvicinarsi alla città. L'esercito ha chiuso le strade a nord e a est.\n" +
+                "radio|Alcuni testimoni parlano di... di qualcosa di enorme. Restate sintonizzati.");
+            if (radioSound != null) { radioSound.clip = ProceduralAudio.TvStatic(); radioSound.volume = 0.08f * GameSettings.Effects; radioSound.Play(); }
+            // il papà capisce: si blocca e guarda nel vuoto
+            var voidPoint = new GameObject("Il vuoto (dove guarda il papà)").transform;
+            voidPoint.position = giustino.transform.position + giustino.transform.forward * 2.5f + Vector3.up * 0.6f;
+            HoldLookAt(giustino, voidPoint);
+            yield return new WaitForSeconds(1.2f);
+            yield return Line("cap3.papa_capisce", Speakers.Giustino, "No... non può essere...");
+            yield return new WaitForSeconds(1.5f);
+
+            // --- 4. rumori e urla dal magazzino
+            HorrorAudio.PlayAt(StationAudio.BackDoorBang(), storeInside.position, 1f, 0.8f, 30f);
+            yield return new WaitForSeconds(0.8f);
+            HorrorAudio.PlayAt(StationAudio.Creak(), storeInside.position, 0.7f, 1f, 25f);
+            yield return Line("cap3.commesso_rumori", Speakers.Commesso, "Ehi! Che cos'è?! Che cos'è quel...");
+            HorrorAudio.PlayAt(StationAudio.Scream(false), storeInside.position, 1f, 1.1f, 40f);
+            HoldLook(cassiera, null); HoldLook(cliente, null);
+            yield return Line("cap3.cassiera_mike", Speakers.Cassiera, "Mike?! MIKE!");
+            yield return Actor(giustino).FaceTowards(player.position, 0.3f);
+            HoldLookPlayer(giustino);
+            yield return Line("cap3.papa_resta", Speakers.Giustino, "Resta qui. Non muoverti.");
+            yield return Enter(giustino, Gait.Jog);
+            LockFront(false);                                                   // ora si può uscire
+            Objective(T("obiettivi", "resta", "Il papà ha detto di non muoverti"));
+            yield return new WaitForSeconds(1.6f);
+            Gunshot(storeInside.position, 0.75f);
+            yield return new WaitForSeconds(0.7f);
+            Gunshot(storeInside.position, 0.75f);
+            HorrorAudio.PlayAt(StationAudio.Screech(1), storeInside.position, 0.8f, 0.9f, 30f);
+            HorrorAudio.PlayAt(StationAudio.Scream(true), cassiera.transform.position + Vector3.up * 1.5f, 0.8f, 1f, 30f);
+
+            // --- 5. la scelta: restare, scappare, o uscire e tornare
+            bool wentOut = false;
+            for (float t = 0f; t < choiceSeconds || !IsInside(player.position); t += Time.deltaTime)
+            {
+                if (!IsInside(player.position))
+                {
+                    if (!wentOut) { wentOut = true; Say("cap3.forse", Speakers.Figliolo, "Forse dovrei... forse non dovrei..."); }
+                    if (Flat(player.position, entranceOutside.position) > creakDistance) { yield return Doom(); yield break; }
+                }
+                yield return null;
+            }
+            if (wentOut)
+            {
+                // tornato dentro prima dello scricchiolio: si blocca, e il papà esce dal magazzino
+                if (fpc != null) fpc.inputLocked = true;
+                LookAt(storeOutside.position + Vector3.up * 1.2f);
+                yield return new WaitForSeconds(1f);
+            }
+            LockFront(true);
+            Objective("");
+
+            // --- 6. il papà torna di corsa, si mette davanti al figliolo; escono le creature
+            if (fpc != null) fpc.inputLocked = true;
+            yield return Exit(giustino, shieldPoint.position, Gait.Sprint);
+            if (revolver != null) revolver.gameObject.SetActive(true);
+            var dg = Gest(giustino);
+            gunHand = dg != null ? dg.RightHand : null;
+            gunAim = storeOutside.position + Vector3.up * 0.4f;
+            if (dg != null) dg.AimAt(gunAim);
+            HoldLookAt(giustino, storeDoor.transform);
+            LookAt(storeOutside.position + Vector3.up * 1f);
+            if (fpc != null) fpc.inputLocked = false;
+            Say("cap3.papa_dietro", Speakers.Giustino, "Dietro di me! Stai dietro di me!");
+            storeDoor.locked = false;
+            storeDoor.Open(-1);
+            for (int i = 0; i < 3; i++)
+            {
+                var c = Spawn(storeInside.position + new Vector3(Random.Range(-0.8f, 0.8f), 0f, Random.Range(-0.5f, 0.5f)));
+                c.Wander(storeOutside.position + new Vector3(Random.Range(-1f, 1f), 0f, -1.2f));
+                yield return new WaitForSeconds(0.35f);
+            }
+            HorrorAudio.PlayAt(StationAudio.Scream(true), cassiera.transform.position + Vector3.up * 1.5f, 1f, 1.05f, 30f);
+            HorrorAudio.PlayAt(StationAudio.Scream(false), cliente.transform.position + Vector3.up * 1.6f, 0.9f, 0.95f, 30f);
+            StartCoroutine(Actor(cliente).WalkTo(glassCustomer.position, Gait.Sprint, 10f));
+            StartCoroutine(Actor(cassiera).WalkTo(glassCashier.position, Gait.Sprint, 10f));
+
+            // il commesso torna, terrorizzato; cade; si gira: "No…"; una creatura gli salta allo stomaco
+            yield return new WaitForSeconds(0.8f);
+            Warp(commesso, storeInside.position);
+            yield return Actor(commesso).WalkTo(clerkFall.position, Gait.Sprint, 6f);
+            StartCoroutine(Fall(commesso, -commesso.transform.forward, 60f));     // inciampa
+            yield return new WaitForSeconds(0.7f);
+            Say("cap3.commesso_no", Speakers.Commesso, "No...");
+            yield return new WaitForSeconds(0.9f);
+            var eater = Spawn(storeOutside.position);
+            bool bitten = false;
+            eater.Attack(commesso.transform, 0.35f, () => bitten = true);
+            for (float t = 0f; t < 4f && !bitten; t += Time.deltaTime) yield return null;
+            Blood(commesso.transform.position + Vector3.up * 0.4f, Vector3.up, 1.3f);
+            HorrorAudio.PlayAt(StationAudio.Scream(false), commesso.transform.position + Vector3.up * 0.5f, 1f, 1.15f, 30f);
+            yield return new WaitForSeconds(1.6f);
+
+            // --- 7. la fuga: il papà ti trascina fuori
+            if (fpc != null) fpc.inputLocked = true;
+            Say("cap3.papa_via", Speakers.Giustino, "Via! Andiamo, via!");
+            if (dg != null) dg.AimAt(null);
+            gunAim = null;
+            frontLeft.locked = false; frontRight.locked = false;
+            frontLeft.Open(1); frontRight.Open(-1);
+            StartCoroutine(Actor(giustino).WalkTo(entranceOutside.position + Vector3.right * 0.8f, Gait.Sprint, 10f));
+            yield return Drag(new[] { entranceInside.position, entranceOutside.position });
+            // ti volti: la ragazza e l'uomo sono ancora lì, dietro il vetro
+            Vector3 glass = (glassCashier.position + glassCustomer.position) * 0.5f + Vector3.up * 1.3f;
+            for (float t = 0f; t < 1.6f; t += Time.deltaTime) { LookAtSmooth(glass, 5f); yield return null; }
+            Say("cap3.cassiera_aiuto", Speakers.Cassiera, "Aspettate! Non lasciateci qui!");
+            // una creatura esce dalla porta: il papà le spara (il terzo colpo)
+            var chaser = Spawn(entranceInside.position);
+            chaser.RunTo(entranceOutside.position);
+            yield return new WaitForSeconds(0.6f);
+            gunAim = chaser.transform.position + Vector3.up * 0.2f;
+            if (dg != null) dg.AimAt(gunAim);
+            yield return new WaitForSeconds(0.25f);
+            Gunshot(revolver != null ? revolver.position : giustino.transform.position + Vector3.up * 1.3f, 1f);
+            Blood(chaser.transform.position + Vector3.up * 0.2f, Vector3.up, 0.8f);
+            chaser.gameObject.SetActive(false);
+            if (dg != null) dg.AimAt(null);
+            gunAim = null;
+            yield return new WaitForSeconds(0.3f);
+            StartCoroutine(Actor(giustino).WalkTo(carDriver.position, Gait.Sprint, 10f));
+            yield return Drag(new[] { carPassenger.position });
+
+            // in macchina: nero, portiere, motore; la spia della benzina
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.8f) { fade = t; yield return null; }
+            fade = 1f;
+            HorrorAudio.Play2D(ChurchSounds.CarDoor(), 0.7f);
+            yield return new WaitForSeconds(0.5f);
+            HorrorAudio.Play2D(ChurchSounds.CarDoor(), 0.65f, 1.08f);
+            yield return new WaitForSeconds(0.6f);
+            HorrorAudio.Play2D(HomeAudio.DriveAway(), 0.75f);
+            yield return new WaitForSeconds(3.5f);
+            HorrorAudio.Play2D(StationAudio.FuelChime(), 0.6f);
+            yield return new WaitForSeconds(1.2f);
+            yield return Line("cap3.benzina", Speakers.Giustino, "No... no, no, no. La benzina...");
+            yield return new WaitForSeconds(1.5f);
+            SaveGame.ChapterFinished(Chapter);
+            endTitle = T("titoli", "fine", "Fine del capitolo 3");
+            yield return new WaitForSeconds(4.5f);
+            SaveGame.BackToMenu();
+        }
+
+        // ------------------------------------------------------------------ la fuga sbagliata
+
+        /// <summary>
+        /// Uscito e lontano: lo scricchiolio (la scelta è presa). Dopo 5-10 secondi il figliolo si ferma da solo, si gira, e
+        /// un'onda di creature gli arriva addosso. Nero; si ricomincia il capitolo.
+        /// </summary>
+        IEnumerator Doom()
+        {
+            var creak = HorrorAudio.CreateLoop(transform, StationAudio.Creak(), 0.4f * GameSettings.Effects, false);
+            creak.Play();
+            float wait = Random.Range(5f, 10f);
+            for (float t = 0f; t < wait; t += Time.deltaTime) { creak.volume = Mathf.Lerp(0.4f, 0.9f, t / wait) * GameSettings.Effects; yield return null; }
+            if (fpc != null) fpc.inputLocked = true;
+            // l'onda arriva da dietro
+            Vector3 back = -fpc.cam.transform.forward; back.y = 0f; back.Normalize();
+            Vector3 side = Vector3.Cross(Vector3.up, back);
+            Creature first = null;
+            for (int i = 0; i < 16; i++)
+            {
+                Vector3 p = player.position + back * Random.Range(14f, 24f) + side * Random.Range(-7f, 7f);
+                var c = Spawn(p);
+                c.speed = Random.Range(6.5f, 8.5f);
+                if (first == null) { first = c; c.Attack(player, 0.6f, () => dead = true); }
+                else c.RunTo(player.position + side * Random.Range(-1.5f, 1.5f));
+            }
+            // si gira da solo
+            for (float t = 0f; t < 1.2f; t += Time.deltaTime) { LookAtSmooth(player.position + back * 10f + Vector3.up * 0.5f, 4f); yield return null; }
+            for (float t = 0f; t < 6f && !dead; t += Time.deltaTime) { LookAtSmooth(first.transform.position + Vector3.up * 0.3f, 6f); yield return null; }
+            creak.Stop();
+            HorrorAudio.Play2D(StationAudio.Screech(2), 1f, 0.8f);
+            fade = 1f;
+            deathTitle = T("titoli", "morto", "Da solo non ce la puoi fare.");
+            yield return new WaitForSeconds(4f);
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+
+        // ------------------------------------------------------------------ pezzi
+
+        /// <summary>Entra nel magazzino: la porta si apre, entra, la porta si richiude dietro di lui.</summary>
+        IEnumerator Enter(CharacterMotor m, Gait gait)
+        {
+            yield return Actor(m).WalkTo(storeOutside.position, gait, 15f);
+            storeDoor.locked = false;
+            storeDoor.Open(-1);
+            yield return Actor(m).WalkTo(storeInside.position, gait, 8f);
+            yield return new WaitForSeconds(0.2f);
+            storeDoor.Close();
+            storeDoor.locked = true;
+        }
+
+        /// <summary>Esce dal magazzino (la porta si spalanca) e corre in un punto.</summary>
+        IEnumerator Exit(CharacterMotor m, Vector3 to, Gait gait)
+        {
+            storeDoor.locked = false;
+            storeDoor.Open(-1);
+            HorrorAudio.PlayAt(ProceduralAudio.DoorShut(), storeDoor.transform.position, 0.7f, 0.8f, 20f);
+            yield return Actor(m).WalkTo(to, gait, 10f);
+            yield return Actor(m).FaceTowards(storeOutside.position, 0.25f);
+        }
+
+        /// <summary>Il papà ti trascina: il figliolo corre (senza comandi) lungo i punti, guardando dove va.</summary>
+        IEnumerator Drag(Vector3[] path)
+        {
+            var cc = player != null ? player.GetComponent<CharacterController>() : null;
+            foreach (var p in path)
+            {
+                for (float t = 0f; t < 6f; t += Time.deltaTime)
+                {
+                    Vector3 d = p - player.position; d.y = 0f;
+                    if (d.magnitude < 0.35f) break;
+                    Vector3 step = d.normalized * Mathf.Min(3.4f * Time.deltaTime, d.magnitude) + Vector3.down * 0.5f * Time.deltaTime;
+                    if (cc != null) cc.Move(step); else player.position += step;
+                    LookAtSmooth(p + Vector3.up * 1.0f, 6f);
+                    yield return null;
+                }
+            }
+        }
+
+        Creature Spawn(Vector3 at)
+        {
+            var c = Instantiate(creatureTemplate, at, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+            c.gameObject.SetActive(true);
+            creatures.Add(c);
+            return c;
+        }
+
+        void Gunshot(Vector3 at, float volume)
+        {
+            HorrorAudio.PlayAt(HomeAudio.Gunshot(), at, volume, Random.Range(0.96f, 1.03f), 60f);
+            if (revolver != null && revolver.gameObject.activeInHierarchy)
+            {
+                Vector3 tip = revolver.position + revolver.forward * 0.18f;
+                var flash = new GameObject("Lampo dello sparo").AddComponent<Light>();
+                flash.transform.position = tip;
+                flash.color = new Color(1f, 0.8f, 0.5f);
+                flash.range = 7f;
+                flash.intensity = 6f;
+                Destroy(flash.gameObject, 0.06f);
+                MessaFx.Bits(tip, new Color(1f, 0.85f, 0.4f), new Color(1f, 0.45f, 0.1f), 12, 0.6f, 0.9f, 0.018f, 0.35f, revolver.forward * 5f);
+                MessaFx.Dust(tip, new Color(0.8f, 0.8f, 0.8f, 0.4f), 6, 0.5f, 0.14f, 1.4f);
+            }
+        }
+
+        void Blood(Vector3 at, Vector3 dir, float k)
+        {
+            if (bloodMaterial == null) return;
+            BloodFx.Spray(bloodMaterial, at, dir, Mathf.RoundToInt(60 * k), 3f * k, 70f, 1.2f);
+            BloodFx.Spray(bloodMaterial, at, Vector3.down, Mathf.RoundToInt(20 * k), 1.2f, 80f, 1.3f);
+            BloodFx.Pool(bloodMaterial, at + Vector3.up * 0.3f, 0.9f * k);
+        }
+
+        /// <summary>Cade (all'indietro o di lato, di 'angle' gradi) e resta a terra.</summary>
+        IEnumerator Fall(CharacterMotor m, Vector3 away, float angle)
+        {
+            if (m.Agent != null) m.Agent.enabled = false;
+            foreach (var mb in m.GetComponentsInChildren<MonoBehaviour>()) if (mb != null && !(mb is ProceduralBodyAnimator)) mb.enabled = false;
+            var anim = m.GetComponentInChildren<ProceduralBodyAnimator>();
+            yield return new WaitForSeconds(0.1f);
+            if (anim != null) anim.enabled = false;
+            Transform t = m.transform;
+            away.y = 0f; away.Normalize();
+            Vector3 axis = Vector3.Cross(Vector3.up, away);
+            Quaternion from = t.rotation;
+            for (float k = 0f; k < 1f; k += Time.deltaTime / 0.4f)
+            {
+                t.rotation = Quaternion.AngleAxis(k * k * angle, axis) * from;
+                yield return null;
+            }
+            t.rotation = Quaternion.AngleAxis(angle, axis) * from;
+            HorrorAudio.PlayAt(ProceduralAudio.Thud(), t.position, 0.8f);
+        }
+
+        static void Warp(CharacterMotor m, Vector3 p)
+        {
+            if (m.Agent != null && m.Agent.enabled) m.Agent.Warp(p);
+            else m.transform.position = p;
+            m.MoveTo(p, false);
+        }
+
+        /// <summary>I cassieri chiacchierano tra loro e con l'uomo in fila (battute sopra la testa, una dopo l'altra).</summary>
+        IEnumerator Chatter()
+        {
+            string script = Dialogues.Script("cap3.chiacchiere",
+                "cassiera>commesso|Te l'ho detto, sabato prossimo chiudo io. Tu apri.\n" +
+                "commesso>cassiera|Sabato prossimo c'è la partita, Sue. Lo sai.\n" +
+                "cassiera>commesso|La partita la senti alla radio, come tutti.\n" +
+                "commesso>cassiera|E il sabato dopo chiudo io. Giuro.\n" +
+                "cassiera>cliente|Sono diciotto e quaranta.\n" +
+                "cliente>cassiera|Con 'sta pioggia sulla strada non si vede niente.\n" +
+                "commesso>cliente|Ieri sera è venuto giù il cartello. Il vento.");
+            while (chatting)
+            {
+                foreach (string raw in script.Split('\n'))
+                {
+                    if (!chatting) yield break;
+                    string line = raw.Trim();
+                    int bar = line.IndexOf('|');
+                    if (bar <= 0) continue;
+                    string id = line.Substring(0, bar), text = line.Substring(bar + 1), look = null;
+                    int gt = id.IndexOf('>');
+                    if (gt > 0) { look = id.Substring(gt + 1).Trim(); id = id.Substring(0, gt).Trim(); }
+                    var sp = NpcSpeaker.Find(id);
+                    NpcSpeaker.NextLookAt = look;
+                    DialogueSystem.Bark(Speakers.Find(id), text, sp != null ? sp.EyePoint : (Vector3?)null, true);
+                    NpcSpeaker.NextLookAt = null;
+                    yield return new WaitForSeconds(1.6f + text.Length * 0.05f);
+                }
+                yield return new WaitForSeconds(4f);
+            }
+        }
+
+        /// <summary>La ragazza passa i prodotti dell'uomo davanti: un bip ogni tanto.</summary>
+        IEnumerator Scanner()
+        {
+            var g = Gest(cassiera);
+            while (scanning)
+            {
+                yield return new WaitForSeconds(Random.Range(1.4f, 3.2f));
+                if (!scanning) yield break;
+                Vector3 at = cassiera.transform.position + cassiera.transform.forward * 0.6f + Vector3.up * 1.05f;
+                if (g != null) g.Reach(at, 0.6f);
+                yield return new WaitForSeconds(0.35f);
+                HorrorAudio.PlayAt(StationAudio.Beep(), at, 0.35f, 1f, 10f);
+            }
+        }
+
+        // ------------------------------------------------------------------ apertura
+
+        IEnumerator Intro()
+        {
+            if (fpc == null || fpc.cam == null) yield break;
+            Transform cam = fpc.cam.transform;
+            fpc.enabled = false;
+            var music = HorrorAudio.CreateLoop(transform, ChurchSounds.ChapterIntro(), 0.8f * GameSettings.Music, false);
+            music.loop = false;
+            music.Play();
+            fade = 1f;
+            for (float t = 0f; t < introSeconds; t += Time.deltaTime)
+            {
+                float u = t / introSeconds, e = u * u * (3f - 2f * u);
+                cam.position = Vector3.Lerp(introFrom, introTo, e);
+                cam.rotation = Quaternion.LookRotation(introLook - cam.position);
+                fade = Mathf.Clamp01(1f - t / 2f) + Mathf.Clamp01((t - (introSeconds - 1.5f)) / 1.5f);
+                titleAlpha = Mathf.Clamp01((t - 2.2f) / 1.5f) * Mathf.Clamp01((introSeconds - 2.2f - t) / 1.2f);
+                if (SkipKey()) break;
+                yield return null;
+            }
+            titleAlpha = 0f;
+            fade = 1f;
+            for (float t = 0f; t < 0.6f && music.volume > 0f; t += Time.deltaTime) { music.volume = Mathf.Lerp(0.8f * GameSettings.Music, 0f, t / 0.6f); yield return null; }
+            music.Stop();
+            fpc.enabled = true;
+            yield return new WaitForSeconds(0.3f);
+        }
+
+        static bool SkipKey()
+        {
+#if ENABLE_INPUT_SYSTEM
+            return UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.spaceKey.wasPressedThisFrame;
+#else
+            return Input.GetKeyDown(KeyCode.Space);
+#endif
+        }
+
+        // ------------------------------------------------------------------ ogni fotogramma
 
         void Update()
         {
             if (player == null) return;
-            Vector3 p = player.position;
-            bool isIn = p.x > shop.x && p.x < shop.z && p.z > shop.y && p.z < shop.w;
+            bool isIn = IsInside(player.position);
             inside = Mathf.MoveTowards(inside, isIn ? 1f : 0f, Time.deltaTime * 1.5f);
-            rain.volume = Mathf.Lerp(0.6f, 0.35f, inside) * GameSettings.Effects;
-            filter.cutoffFrequency = Mathf.Lerp(22000f, 1800f, inside);
+            bool doorOpen = (frontLeft != null && frontLeft.IsOpen) || (frontRight != null && frontRight.IsOpen);
+            float through = Mathf.Max(1f - inside, doorOpen ? 0.8f : 0f);
+            rainSound.volume = 0.55f * Mathf.Lerp(0.55f, 1f, through) * GameSettings.Effects;
+            rainFilter.cutoffFrequency = Mathf.Lerp(2000f, 22000f, through * through);
+
+            // in coda il papà non ti perde d'occhio: ti guarda, e se gli giri dietro si volta
+            if (queue && giustino != null)
+            {
+                HoldLookPlayer(giustino);
+                Vector3 to = player.position - giustino.transform.position; to.y = 0f;
+                if (Time.time > nextDadTurn && to.sqrMagnitude > 0.01f && Vector3.Angle(giustino.transform.forward, to) > 55f)
+                {
+                    nextDadTurn = Time.time + 0.8f;
+                    StartCoroutine(Actor(giustino).FaceTowards(player.position, 0.45f));
+                }
+            }
+        }
+
+        void LateUpdate()
+        {
+            // il revolver nella mano del papà
+            if (gunHand != null && revolver != null && revolver.gameObject.activeInHierarchy)
+            {
+                Vector3 hand = gunHand.position;
+                if (gunAim.HasValue)
+                {
+                    Vector3 d = (gunAim.Value - hand).normalized;
+                    revolver.SetPositionAndRotation(hand + d * 0.06f, Quaternion.LookRotation(d, Vector3.up));
+                }
+                else revolver.SetPositionAndRotation(hand + Vector3.down * 0.05f, Quaternion.LookRotation(Vector3.down, giustino.transform.forward));
+            }
+        }
+
+        // ------------------------------------------------------------------ battute e sguardi
+
+        void Say(string key, Speaker who, string text)
+        {
+            var l = Dialogues.Pick(key);
+            string id = l != null ? l.speaker : who.id;
+            Speaker sp = l != null ? Speakers.Find(l.speaker) : who;
+            var head = NpcSpeaker.Find(id);
+            Vector3? at = head != null ? head.EyePoint : (Vector3?)null;
+            bool overhead = Dialogues.Get(key)?.kind == SceneKind.Secondario;
+            NpcSpeaker.NextLookAt = l != null && !string.IsNullOrWhiteSpace(l.lookAt) ? l.lookAt : null;
+            DialogueSystem.Bark(sp, l != null ? l.text : text, at, overhead);
+            NpcSpeaker.NextLookAt = null;
+        }
+
+        IEnumerator Line(string key, Speaker who, string text)
+        {
+            var l = Dialogues.Pick(key);
+            Say(key, who, text);
+            string said = l != null ? l.text : text;
+            yield return new WaitForSeconds(0.35f + said.Length * 0.042f);
+        }
+
+        IEnumerator Script(string key, string fallback)
+        {
+            string script = Dialogues.Script(key, fallback);
+            foreach (string raw in script.Split('\n'))
+            {
+                string line = raw.Trim();
+                int bar = line.IndexOf('|');
+                if (bar <= 0) continue;
+                string id = line.Substring(0, bar), text = line.Substring(bar + 1), look = null;
+                int gt = id.IndexOf('>');
+                if (gt > 0) { look = id.Substring(gt + 1).Trim(); id = id.Substring(0, gt).Trim(); }
+                var sp = NpcSpeaker.Find(id);
+                Vector3? at = sp != null ? sp.EyePoint : (id == "radio" && radio != null ? radio.position : (Vector3?)null);
+                NpcSpeaker.NextLookAt = look;
+                DialogueSystem.Bark(Speakers.Find(id), text, at, false);
+                NpcSpeaker.NextLookAt = null;
+                yield return new WaitForSeconds(0.5f + text.Length * 0.045f);
+            }
+        }
+
+        static void HoldLook(CharacterMotor m, CharacterMotor other)
+        {
+            var sp = m != null ? m.GetComponent<NpcSpeaker>() : null;
+            if (sp == null) return;
+            var o = other != null ? other.GetComponent<NpcSpeaker>() : null;
+            sp.holdLook = o != null ? o.LookPoint : null;
+            sp.holdBrow = 0f;
+        }
+
+        static void HoldLookAt(CharacterMotor m, Transform t)
+        {
+            var sp = m != null ? m.GetComponent<NpcSpeaker>() : null;
+            if (sp != null) sp.holdLook = t;
+        }
+
+        void HoldLookPlayer(CharacterMotor m)
+        {
+            var sp = m != null ? m.GetComponent<NpcSpeaker>() : null;
+            if (sp != null && fpc != null) sp.holdLook = fpc.cam.transform;
+        }
+
+        void LookAt(Vector3 p)
+        {
+            if (fpc == null) return;
+            Vector3 d = p - fpc.cam.transform.position;
+            fpc.SetLook(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg);
+        }
+
+        void LookAtSmooth(Vector3 p, float speed)
+        {
+            if (fpc == null) return;
+            Vector3 d = p - fpc.cam.transform.position;
+            float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, pitch = -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg;
+            float k = 1f - Mathf.Exp(-speed * Time.deltaTime);
+            fpc.SetLook(Mathf.LerpAngle(fpc.Yaw, yaw, k), Mathf.LerpAngle(fpc.Pitch, pitch, k));
+        }
+
+        static string T(string group, string id, string fallback) => Dialogues.Text("cap3." + group, id, fallback);
+        static void Objective(string s) => StoryDirector.Objective = s;
+
+        // ------------------------------------------------------------------ schermo
+
+        void OnGUI()
+        {
+            GUI.depth = -60;
+            if (fade > 0.001f)
+            {
+                GUI.color = new Color(0f, 0f, 0f, fade);
+                GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+            }
+            float h = Screen.height;
+            if (titleAlpha > 0.001f)
+            {
+                var big = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(h * 0.065f), alignment = TextAnchor.MiddleCenter, font = pixelFont };
+                var small = new GUIStyle(big) { fontSize = Mathf.RoundToInt(h * 0.03f) };
+                GUI.color = new Color(1f, 0.97f, 0.9f, titleAlpha);
+                GUI.Label(new Rect(0f, h * 0.36f, Screen.width, h * 0.12f), chapterTitle, big);
+                GUI.color = new Color(0.85f, 0.82f, 0.75f, titleAlpha);
+                GUI.Label(new Rect(0f, h * 0.48f, Screen.width, h * 0.07f), chapterSubtitle, small);
+                GUI.color = Color.white;
+            }
+            string title = !string.IsNullOrEmpty(deathTitle) ? deathTitle : endTitle;
+            if (!string.IsNullOrEmpty(title))
+            {
+                var st = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(h * 0.05f), alignment = TextAnchor.MiddleCenter };
+                if (UiStyle.Hand != null) st.font = UiStyle.Hand;
+                GUI.color = !string.IsNullOrEmpty(deathTitle) ? new Color(0.85f, 0.2f, 0.2f) : Color.white;
+                GUI.Label(new Rect(0f, 0f, Screen.width, h), title, st);
+                GUI.color = Color.white;
+            }
         }
     }
 }

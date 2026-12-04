@@ -178,3 +178,22 @@ cartone in TV          "Lucia e il buio" di Guys Night (musica e voci).
 grida                  Un urlo della mamma al primo sparo (prima di insultarlo).
 pioggia sul tetto      Un loop diverso da sentire solo dentro casa (ora è la
                        stessa pioggia con un filtro).
+
+
+=====================================================================
+  SUONI DEL CAPITOLO 3 (LA STAZIONE DI SERVIZIO)
+=====================================================================
+Per ora sono GENERATI dal codice (StationAudio) e non ancora collegati ai
+file: quando li hai dimmelo e li collego come quelli della casa.
+
+FILE                   DOVE / QUANDO
+rock alla radio (loop) La radio della cassa, mentre si aspetta in coda.
+edizione straordinaria La sigla prima della notizia su Chicago.
+bip della cassa        Lo scanner: la ragazza passa i prodotti dell'uomo.
+porta che sbatte       La porta sul retro col vento (dal magazzino).
+scricchiolio (loop)    Le creature: dal magazzino, e se scappi lontano
+                       (sale finché non arriva l'onda).
+strillo 1, 2, 3        Le creature che corrono e saltano.
+urlo donna, urlo uomo  La cassiera, il commesso, l'uomo in fila.
+spia della benzina     In macchina, sul nero, alla fine.
+pioggia forte (loop)   Fuori battente, dentro attutita.

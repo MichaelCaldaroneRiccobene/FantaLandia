@@ -58,8 +58,13 @@ namespace FantaLandia.Horror.Dialogue
         public static readonly Speaker Walt = new Speaker("walt", "Walt", new Color(0.7f, 0.8f, 0.75f), 0.9f);
         public static readonly Speaker Doris = new Speaker("doris", "Doris", new Color(0.95f, 0.8f, 0.7f), 1.25f);
 
+        // capitolo 3 (la stazione di servizio): la cassiera, il commesso, l'uomo in fila
+        public static readonly Speaker Cassiera = new Speaker("cassiera", "Cassiera", new Color(1f, 0.62f, 0.55f), 1.3f);
+        public static readonly Speaker Commesso = new Speaker("commesso", "Commesso", new Color(0.65f, 0.8f, 1f), 1.0f);
+        public static readonly Speaker Cliente = new Speaker("cliente", "Uomo in fila", new Color(0.8f, 0.78f, 0.65f), 0.7f);
+
         static readonly Speaker[] All = { Muark, Tom, Jef, Roy, NeighborMan, NeighborWoman, Tv, Frank, Martha, Gary, Linda, Radio, Ham, Military, PizzaBoy,
-                                          Figliolo, Marilu, Giustino, Jeff, Earl, Peggy, Pastore, Fedele, Fedela, Hank, Walt, Doris };
+                                          Figliolo, Marilu, Giustino, Jeff, Earl, Peggy, Pastore, Fedele, Fedela, Hank, Walt, Doris, Cassiera, Commesso, Cliente };
 
         /// <summary>Tutti i personaggi scritti nel codice (per l'editor dei dialoghi).</summary>
         public static IReadOnlyList<Speaker> Builtin => All;

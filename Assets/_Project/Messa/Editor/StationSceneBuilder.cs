@@ -67,12 +67,14 @@ namespace FantaLandia.Messa.EditorTools
             // --- personaggi (al loro posto all'inizio: la coda alla cassa)
             Dictionary<string, GameObject> cast = MessaCast.BuildAll();
             var people = Group("Personaggi", world);
-            Npc(people, cast["giustino"], "Giustino", "giustino", new Vector3(11.6f, F0, 3.8f), 75f);
-            Npc(people, cast["cliente"], "Uomo in fila", "cliente", new Vector3(12.6f, F0, 4.9f), 80f);
-            Npc(people, cast["cassiera"], "Cassiera", "cassiera", new Vector3(14.6f, F0, 5.6f), -90f);
-            Npc(people, cast["commesso"], "Commesso", "commesso", new Vector3(14.6f, F0, 7.4f), -100f);
+            var dad = Npc(people, cast["giustino"], "Giustino", "giustino", new Vector3(11.6f, F0, 3.8f), 75f);
+            var customer = Npc(people, cast["cliente"], "Uomo in fila", "cliente", new Vector3(12.6f, F0, 4.9f), 80f);
+            var girl = Npc(people, cast["cassiera"], "Cassiera", "cassiera", new Vector3(14.6f, F0, 5.6f), -90f);
+            var clerk = Npc(people, cast["commesso"], "Commesso", "commesso", new Vector3(14.6f, F0, 7.4f), -100f);
             ChurchSceneBuilder.Player(cast["figliolo"], new Vector3(11.0f, F0 + 0.06f, 3.25f), 70f);
             Markers(Group("Segnaposti della storia", world));
+            Creature creature = BuildCreature(people);
+            Transform gun = BuildRevolver(world);
 
             var fpc = Object.FindFirstObjectByType<FirstPersonController>();
             if (fpc != null)
@@ -92,7 +94,42 @@ namespace FantaLandia.Messa.EditorTools
             fx.bitMaterial = ChurchSceneBuilder.ParticleMat("Messa Particella quadrata", Texture2D.whiteTexture);
             fx.churchInside = new Bounds(new Vector3(0f, -500f, 0f), Vector3.one);
 
-            new GameObject("Regia capitolo 3").AddComponent<StationDirector>().shop = new Vector4(X0, Z0, X1, Z1);
+            // la pioggia battente (non piove nel negozio né sotto la pensilina)
+            var rainGo = new GameObject("Pioggia");
+            rainGo.transform.SetParent(world, false);
+            var rainFx = rainGo.AddComponent<RainFx>();
+            rainFx.dropMaterial = ChurchSceneBuilder.ParticleMat("Cap2 Goccia di pioggia", Texture2D.whiteTexture);
+            rainFx.splashMaterial = fx.softMaterial;
+            rainFx.heavy = true;
+            rainFx.noRain = new Collider[]
+            {
+                NoRainBox(world, "Sotto il tetto (niente pioggia)", new Vector3(X0 - 0.3f, 0f, Z0 - 0.3f), new Vector3(X1 + 0.3f, 7f, Z1 + 0.3f)),
+                NoRainBox(world, "Sotto la pensilina (niente pioggia)", new Vector3(2.4f, 0f, -8.8f), new Vector3(14.2f, 5f, -3.4f)),
+            };
+
+            var dir = new GameObject("Regia capitolo 3").AddComponent<StationDirector>();
+            dir.shop = new Vector4(X0, Z0, X1, Z1);
+            dir.giustino = dad; dir.cliente = customer; dir.cassiera = girl; dir.commesso = clerk;
+            dir.frontLeft = doors[0]; dir.frontRight = doors[1]; dir.backDoor = doors[2]; dir.storeDoor = doors[3]; dir.sideDoor = doors[4];
+            dir.creatureTemplate = creature;
+            dir.revolver = gun;
+            dir.rain = rainFx;
+            dir.bloodMaterial = EditorAssetUtil.Mat("Cap2 Sangue", new Color(0.42f, 0.03f, 0.03f), 0.6f);
+            var pts = Group("Punti della regia", world);
+            Transform P(string name, Vector3 at) { var t = new GameObject(name).transform; t.SetParent(pts, false); t.position = at; return t; }
+            dir.radio = P("La radio", new Vector3(15.5f, F0 + 1.12f, 7.5f));
+            dir.kidStart = P("Il figliolo in fila", new Vector3(11.0f, F0, 3.25f));
+            dir.storeOutside = P("Davanti alla porta del magazzino", new Vector3(3.9f, F0, 6.5f));
+            dir.storeInside = P("Dentro il magazzino", new Vector3(4.0f, F0, 8.4f));
+            dir.backDoorInside = P("La porta sul retro (dentro)", new Vector3(1.4f, F0, 9.3f));
+            dir.shieldPoint = P("Il papà davanti al figliolo", new Vector3(9.8f, F0, 3.4f));
+            dir.clerkFall = P("Il commesso cade", new Vector3(6.2f, F0, 6.2f));
+            dir.entranceInside = P("L'entrata (dentro)", new Vector3(11.6f, F0, 1.0f));
+            dir.entranceOutside = P("L'entrata (fuori)", new Vector3(11.6f, 0f, -1.4f));
+            dir.carPassenger = P("Portiera del passeggero", new Vector3(8.2f, 0f, -5.3f));
+            dir.carDriver = P("Portiera del guidatore", new Vector3(7.3f, 0f, -2.75f));
+            dir.glassCashier = P("La cassiera dietro le vetrine", new Vector3(9.6f, F0, 0.8f));
+            dir.glassCustomer = P("L'uomo dietro le vetrine", new Vector3(8.2f, F0, 0.9f));
             new GameObject("Impostazioni").AddComponent<SettingsApplier>();
             ChurchSceneBuilder.Footsteps();
             ChurchSceneBuilder.PostProcessing(world);
@@ -355,6 +392,104 @@ namespace FantaLandia.Messa.EditorTools
                 var c = HouseKit.Place(cars[(i * 5 + 2) % cars.Count], g, new Vector3(xs[i], 0.025f, 5.9f), -90f);
                 c.name = names[i];
             }
+        }
+
+        static Collider NoRainBox(Transform parent, string name, Vector3 min, Vector3 max)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = (min + max) * 0.5f;
+            go.layer = 2;
+            var b = go.AddComponent<BoxCollider>();
+            b.isTrigger = true;
+            b.size = max - min;
+            return b;
+        }
+
+        /// <summary>
+        /// Il modello delle creature (spento: la regia ne fa le copie). Mezzo metro: corpo grigio a goccia, otto zampe
+        /// sottili a due segmenti, la bocca tonda davanti con i denti in cerchio, quattro occhi lattiginosi.
+        /// </summary>
+        static Creature BuildCreature(Transform parent)
+        {
+            Material skin = Flat("Pelle delle creature", "#7d8084", 0.35f), skinDark = Flat("Pelle scura delle creature", "#55585c", 0.3f),
+                     tooth = Flat("Denti", "#e8e2cc", 0.5f), gum = Flat("Gola", "#5a1418", 0.6f), eye = Flat("Occhi lattiginosi", "#d8e4e8", 0.9f);
+            var root = new GameObject("Creatura (modello)");
+            root.transform.SetParent(parent, false);
+            root.transform.position = new Vector3(0f, -50f, 0f);
+            var agent = root.AddComponent<NavMeshAgent>();
+            agent.radius = 0.2f; agent.height = 0.4f; agent.speed = 7f; agent.acceleration = 30f; agent.angularSpeed = 900f;
+            agent.autoTraverseOffMeshLink = true;
+            agent.enabled = false;
+            var c = root.AddComponent<Creature>();
+            Transform Pivot(string n, Transform p, Vector3 local, Vector3 euler = default)
+            { var t = new GameObject(n).transform; t.SetParent(p, false); t.localPosition = local; t.localRotation = Quaternion.Euler(euler); return t; }
+            void Bx(Transform p, string n, Vector3 center, Vector3 size, Material m, Vector3 euler = default)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                go.name = n;
+                Object.DestroyImmediate(go.GetComponent<Collider>());
+                go.transform.SetParent(p, false);
+                go.transform.localPosition = center;
+                go.transform.localRotation = Quaternion.Euler(euler);
+                go.transform.localScale = size;
+                go.GetComponent<Renderer>().sharedMaterial = m;
+            }
+            var body = Pivot("Corpo", root.transform, Vector3.zero);
+            c.body = body;
+            Bx(body, "Addome", new Vector3(0f, 0.2f, -0.1f), new Vector3(0.28f, 0.2f, 0.32f), skin);
+            Bx(body, "Dorso", new Vector3(0f, 0.3f, -0.12f), new Vector3(0.2f, 0.06f, 0.26f), skinDark);
+            Bx(body, "Torace", new Vector3(0f, 0.19f, 0.1f), new Vector3(0.22f, 0.17f, 0.16f), skin);
+            // la bocca tonda: un anello di denti attorno alla gola rossa
+            var mouth = Pivot("Bocca", body, new Vector3(0f, 0.19f, 0.19f));
+            c.mouth = mouth;
+            Bx(mouth, "Gola", Vector3.zero, new Vector3(0.11f, 0.11f, 0.02f), gum);
+            for (int i = 0; i < 12; i++)
+            {
+                float a = i / 12f * Mathf.PI * 2f;
+                Bx(mouth, "Dente", new Vector3(Mathf.Cos(a) * 0.065f, Mathf.Sin(a) * 0.065f, 0.012f), new Vector3(0.018f, 0.03f, 0.03f), tooth, new Vector3(0f, 0f, a * Mathf.Rad2Deg - 90f));
+            }
+            foreach (var (x, y) in new[] { (-0.07f, 0.27f), (0.07f, 0.27f), (-0.035f, 0.3f), (0.035f, 0.3f) })
+                Bx(body, "Occhio", new Vector3(x, y, 0.17f), new Vector3(0.03f, 0.03f, 0.02f), eye);
+            // otto zampe: anca sul fianco, segmento che sale in fuori, ginocchio, segmento che scende a terra
+            var legs = new List<Transform>();
+            var knees = new List<Transform>();
+            for (int i = 0; i < 4; i++)
+            {
+                float z = 0.12f - i * 0.09f;
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    var hip = Pivot("Zampa", body, new Vector3(side * 0.1f, 0.2f, z), new Vector3(0f, side * (25f - i * 17f), 0f));
+                    Bx(hip, "Femore", new Vector3(side * 0.11f, 0.07f, 0f), new Vector3(0.24f, 0.022f, 0.022f), skinDark, new Vector3(0f, 0f, side * 32f));
+                    var knee = Pivot("Ginocchio", hip, new Vector3(side * 0.21f, 0.13f, 0f));
+                    Bx(knee, "Tibia", new Vector3(side * 0.06f, -0.15f, 0f), new Vector3(0.018f, 0.32f, 0.018f), skin, new Vector3(0f, 0f, side * 22f));
+                    legs.Add(hip);
+                    knees.Add(knee);
+                }
+            }
+            c.legs = legs.ToArray();
+            c.knees = knees.ToArray();
+            HorrorTestSceneBuilder.SetLayer(root, HorrorTestSceneBuilder.CharacterLayer);
+            root.SetActive(false);
+            return c;
+        }
+
+        /// <summary>Il revolver del papà (dietro nei pantaloni: si vede solo quando lo tira fuori). Canna verso +Z.</summary>
+        static Transform BuildRevolver(Transform parent)
+        {
+            var gun = Group("Revolver del papà", parent);
+            Material steel = Flat("Acciaio brunito", "#2a2c30", 0.6f), grip = Flat("Calcio di legno", "#5a3a22", 0.3f);
+            void G(string n, Vector3 a, Vector3 b, Material m)
+            {
+                var go = Box(n, gun, a, b, m);
+                Object.DestroyImmediate(go.GetComponent<Collider>());
+            }
+            G("Calcio", new Vector3(-0.016f, -0.1f, -0.04f), new Vector3(0.016f, 0f, 0f), grip);
+            G("Telaio", new Vector3(-0.015f, -0.01f, -0.03f), new Vector3(0.015f, 0.035f, 0.07f), steel);
+            G("Tamburo", new Vector3(-0.022f, 0f, 0.015f), new Vector3(0.022f, 0.04f, 0.06f), steel);
+            G("Canna", new Vector3(-0.008f, 0.018f, 0.07f), new Vector3(0.008f, 0.034f, 0.2f), steel);
+            G("Grilletto", new Vector3(-0.004f, -0.04f, 0.005f), new Vector3(0.004f, -0.01f, 0.012f), steel);
+            return gun;
         }
 
         // ------------------------------------------------------------------ personaggi, NavMesh, segnaposti
