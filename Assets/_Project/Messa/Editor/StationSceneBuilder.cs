@@ -18,8 +18,10 @@ using static FantaLandia.Horror.EditorTools.HouseKit;
 namespace FantaLandia.Messa.EditorTools
 {
     /// <summary>
-    /// Capitolo 3 – La stazione di servizio. BLOCK OUT: misure vere, volumi a tinta unita (muri grigi, mobili arancioni,
-    /// vetri azzurri), porte che si aprono, NavMesh, personaggi al loro posto, segnaposti della storia. Notte, pioggia.
+    /// Capitolo 3 – La stazione di servizio, di notte sotto la pioggia battente: blocchi di cemento fuori, piastrelle e
+    /// pannelli dentro, frighi pieni di bottiglie, scaffali pieni di confezioni, la cassa col registratore e le sigarette,
+    /// la radio, la pensilina rossa e bianca con le pompe, il cartello dei prezzi, i lampioni. Porte che si aprono,
+    /// NavMesh, personaggi al loro posto, segnaposti della storia.
     ///
     /// Nord (+Z) è l'alto dello schizzo. Il minimarket va da x 0 a 16 e da z 0 (facciata con vetrine ed entrata) a 10,
     /// con gli angoli a est smussati. Dentro: il magazzino (lo scabuzzino) nell'angolo nord-ovest con la porta sul
@@ -28,7 +30,7 @@ namespace FantaLandia.Messa.EditorTools
     /// davanti all'entrata (lì è ferma la macchina della mamma, guidata dal papà), la strada a sud da est a ovest,
     /// il posteggio con tre macchine a est (muso a nord), i campi tutto intorno.
     ///
-    /// Menu: FantaLandia Messa > Crea capitolo 3 (la stazione di servizio, block out).
+    /// Menu: FantaLandia Messa > Crea capitolo 3 (la stazione di servizio).
     /// </summary>
     public static class StationSceneBuilder
     {
@@ -45,7 +47,7 @@ namespace FantaLandia.Messa.EditorTools
         static Material wallOut, wallIn, floorMat, ceiling, furniture, furnitureDark, cooler, glassMat, doorMat, roofMat,
                         asphalt, asphaltDark, lineMat, grassMat, concrete, pumpMat, canopyMat, signMat, lampMat;
 
-        [MenuItem("FantaLandia Messa/Crea capitolo 3 (la stazione di servizio, block out)")]
+        [MenuItem("FantaLandia Messa/Crea capitolo 3 (la stazione di servizio)")]
         public static void Build()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -119,6 +121,7 @@ namespace FantaLandia.Messa.EditorTools
             Transform P(string name, Vector3 at) { var t = new GameObject(name).transform; t.SetParent(pts, false); t.position = at; return t; }
             dir.radio = P("La radio", new Vector3(15.5f, F0 + 1.12f, 7.5f));
             dir.kidStart = P("Il figliolo in fila", new Vector3(11.0f, F0, 3.25f));
+            dir.dadRadio = P("Il papà si avvicina alla radio", new Vector3(12.75f, F0, 6.3f));
             dir.storeOutside = P("Davanti alla porta del magazzino", new Vector3(3.9f, F0, 6.5f));
             dir.storeInside = P("Dietro il muretto del magazzino (da fuori non si vede)", new Vector3(6.3f, F0, 7.9f));
             dir.storeDoorway = P("Appena dentro la porta del magazzino", new Vector3(3.9f, F0, 7.75f));
@@ -129,6 +132,7 @@ namespace FantaLandia.Messa.EditorTools
             dir.entranceInside = P("L'entrata (dentro)", new Vector3(11.6f, F0, 1.0f));
             dir.entranceOutside = P("L'entrata (fuori)", new Vector3(11.6f, 0f, -1.4f));
             dir.carPassenger = P("Portiera del passeggero", new Vector3(8.2f, 0f, -5.3f));
+            dir.carCorner = P("Dietro la macchina (per arrivare alla portiera)", new Vector3(10.7f, 0f, -5.4f));
             dir.carDriver = P("Portiera del guidatore", new Vector3(7.3f, 0f, -2.75f));
             dir.glassCashier = P("La cassiera nascosta dietro il bancone", new Vector3(14.75f, F0, 5.0f));
             dir.glassCustomer = P("L'uomo nascosto dietro il bancone", new Vector3(14.8f, F0, 6.8f));
@@ -143,7 +147,7 @@ namespace FantaLandia.Messa.EditorTools
             int at = list.FindIndex(x => x.path.EndsWith("/Messa_Capitolo2.unity"));
             list.Insert(at >= 0 ? at + 1 : list.Count, new EditorBuildSettingsScene(ScenePath, true));
             EditorBuildSettings.scenes = list.ToArray();
-            Debug.Log("[FantaLandia Messa] Capitolo 3 (block out) creato: " + ScenePath);
+            Debug.Log("[FantaLandia Messa] Capitolo 3 creato: " + ScenePath);
         }
 
         // ------------------------------------------------------------------ materiali
@@ -154,28 +158,85 @@ namespace FantaLandia.Messa.EditorTools
             return EditorAssetUtil.Mat("Cap3 " + name, c, smooth);
         }
 
+        static Material Tex(string name, string hex, ProceduralTextures.Kind kind, float tile, float smooth = 0.1f, float bigNoise = 0.12f) =>
+            HouseKit.MT("Cap3 " + name, hex, kind, tile, smooth, bigNoise);
+
+        static Material white, red, metal, laminate, packaging, textInk;
+
         static void Materials()
         {
-            wallOut = Flat("Muro esterno", "#b9b4ab");
-            wallIn = Flat("Muro interno", "#dcd8cf");
-            floorMat = Flat("Pavimento", "#9a968e", 0.3f);
-            ceiling = Flat("Soffitto", "#ece9e2");
-            furniture = Flat("Mobili", "#e0963c");
-            furnitureDark = Flat("Mobili scuri", "#a86424");
-            cooler = Flat("Frighi", "#9fd3e6", 0.5f);
-            glassMat = EditorAssetUtil.Glass("Cap3 Vetro", new Color(0.36f, 0.88f, 0.9f), 0.3f);
-            doorMat = Flat("Porte", "#5c4030");
-            roofMat = Flat("Tetto", "#6b6b70");
-            asphalt = Flat("Asfalto", "#3a3a3e", 0.35f);
-            asphaltDark = Flat("Asfalto strada", "#2e2e32", 0.4f);
-            lineMat = Flat("Strisce", "#d8c060");
-            grassMat = Flat("Campi", "#4a5a34");
-            concrete = Flat("Cemento", "#9a968c");
-            pumpMat = Flat("Pompe", "#c23b32", 0.3f);
-            canopyMat = Flat("Pensilina", "#e8e4da");
-            signMat = EditorAssetUtil.Emissive("Cap3 Insegna", new Color(1f, 0.55f, 0.2f), 2f);
+            wallOut = Tex("Blocchi esterni", "#cdc6b6", ProceduralTextures.Kind.CinderBlock, 1.2f, 0.08f, 0.15f);
+            wallIn = Tex("Intonaco del negozio", "#e9e5da", ProceduralTextures.Kind.Plaster, 1.5f, 0.05f, 0.06f);
+            floorMat = Tex("Piastrelle", "#d6d0c2", ProceduralTextures.Kind.Slabs, 0.6f, 0.4f, 0.08f);
+            ceiling = Tex("Pannelli del soffitto", "#efece4", ProceduralTextures.Kind.Slabs, 0.6f, 0.05f, 0.03f);
+            furniture = Flat("Scaffali (metallo chiaro)", "#e2e0da", 0.35f);
+            furnitureDark = Flat("Metallo scuro", "#3a3d42", 0.4f);
+            cooler = EditorAssetUtil.Emissive("Cap3 Luce dei frighi", new Color(0.85f, 0.95f, 1f), 1.4f);
+            glassMat = EditorAssetUtil.Glass("Cap3 Vetro", new Color(0.62f, 0.72f, 0.78f), 0.18f);
+            if (glassMat.HasProperty("_Smoothness")) glassMat.SetFloat("_Smoothness", 0.8f);
+            doorMat = Flat("Telai", "#3a3d42", 0.4f);
+            roofMat = Tex("Tetto", "#7a7670", ProceduralTextures.Kind.Concrete, 2f, 0.1f, 0.15f);
+            asphalt = Tex("Asfalto bagnato", "#3a3a3e", ProceduralTextures.Kind.Asphalt, 3f, 0.55f, 0.12f);
+            asphaltDark = Tex("Asfalto della strada", "#2f2f33", ProceduralTextures.Kind.Asphalt, 3f, 0.6f, 0.12f);
+            lineMat = Flat("Strisce", "#d8c060", 0.5f);
+            grassMat = Tex("Campi di notte", "#3e4c2e", ProceduralTextures.Kind.Grass, 4f, 0.1f, 0.2f);
+            concrete = Tex("Cemento", "#a29d92", ProceduralTextures.Kind.Concrete, 1.5f, 0.3f, 0.15f);
+            pumpMat = Flat("Rosso della compagnia", "#b3262a", 0.4f);
+            red = pumpMat;
+            canopyMat = Flat("Pensilina", "#ece9e2", 0.3f);
+            white = Flat("Bianco smaltato", "#eeece6", 0.45f);
+            metal = Flat("Acciaio", "#9a9ca2", 0.6f);
+            laminate = Tex("Laminato del bancone", "#b89e74", ProceduralTextures.Kind.WoodGrain, 0.8f, 0.35f, 0.05f);
+            packaging = Flat("Cartone", "#b08a5a");
+            textInk = Flat("Inchiostro", "#1a1a1e");
+            signMat = EditorAssetUtil.Emissive("Cap3 Insegna", new Color(0.95f, 0.18f, 0.15f), 1.6f);
             lampMat = EditorAssetUtil.Emissive("Cap3 Neon", new Color(0.9f, 0.97f, 1f), 2.5f);
             AssetDatabase.SaveAssets();
+        }
+
+        static readonly Dictionary<string, Material> colorCache = new Dictionary<string, Material>();
+        /// <summary>Un colore "da confezione" (cache per non creare mille materiali).</summary>
+        static Material Col(string hex, float smooth = 0.25f)
+        {
+            if (colorCache.TryGetValue(hex, out var m) && m != null) return m;
+            return colorCache[hex] = Flat("Colore " + hex, hex, smooth);
+        }
+
+        /// <summary>Un pezzo senza collider (le cose piccole: prodotti, scritte, decorazioni).</summary>
+        static GameObject B(string name, Transform parent, Vector3 min, Vector3 max, Material m)
+        {
+            var go = Box(name, parent, min, max, m);
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            return go;
+        }
+
+        /// <summary>Un collider invisibile (per i mobili fatti di tanti pezzi: si cammina attorno, la NavMesh li vede).</summary>
+        static void Solid(Transform parent, string name, Vector3 min, Vector3 max)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = (min + max) * 0.5f;
+            go.AddComponent<BoxCollider>().size = max - min;
+        }
+
+        /// <summary>Una scritta (TextMesh): leggibile guardando verso +Z (girata di 'yaw').</summary>
+        static void Writing(Transform parent, string text, Vector3 pos, float yaw, float size, Color color, float pitch = 0f)
+        {
+            var go = new GameObject("Scritta: " + text.Replace("\n", " "));
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+            var tm = go.AddComponent<TextMesh>();
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            tm.font = font;
+            tm.text = text;
+            tm.fontSize = 64;
+            tm.characterSize = size;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.fontStyle = FontStyle.Bold;
+            tm.color = color;
+            go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
         }
 
         // ------------------------------------------------------------------ la notte
@@ -255,7 +316,11 @@ namespace FantaLandia.Messa.EditorTools
             // soffitto, tetto piatto col parapetto, insegna sopra le vetrine
             Box("Soffitto", s, new Vector3(X0, H - 0.05f, Z0), new Vector3(X1, H, Z1), ceiling);
             Box("Tetto", s, new Vector3(X0 - 0.2f, H, Z0 - 0.2f), new Vector3(X1 + 0.2f, H + 0.25f, Z1 + 0.2f), roofMat);
-            Box("Insegna", s, new Vector3(1.5f, H - 0.2f, Z0 - 0.35f), new Vector3(9f, H + 0.45f, Z0 - 0.2f), signMat);
+            // l'insegna sopra le vetrine: pannello rosso illuminato con la scritta, e la fascia rossa sotto il tetto
+            Box("Insegna", s, new Vector3(1.0f, H - 0.15f, Z0 - 0.32f), new Vector3(9.4f, H + 0.55f, Z0 - 0.17f), signMat);
+            Writing(s, "MINIMARKET", new Vector3(5.2f, H + 0.2f, Z0 - 0.34f), 0f, 0.075f, Color.white);
+            B("Fascia rossa", s, new Vector3(X0 - 0.21f, H - 0.35f, Z0 - 0.21f), new Vector3(SeX, H - 0.15f, Z0 - 0.15f), red);
+            Writing(s, "BENZINA  ·  TABACCHI  ·  ALIMENTARI", new Vector3(12.4f, H - 0.25f, Z0 - 0.23f), 0f, 0.02f, Color.white);
             // le porte
             doors.Add(Leaf(s, "Porta d'entrata (vetro, sinistra)", new Vector3(10.8f, F0, Z0 + ET * 0.5f), 0f, 0.8f, 2.28f, glassMat));
             doors.Add(Leaf(s, "Porta d'entrata (vetro, destra)", new Vector3(12.4f, F0, Z0 + ET * 0.5f), 180f, 0.8f, 2.28f, glassMat));
@@ -299,40 +364,204 @@ namespace FantaLandia.Messa.EditorTools
             return door;
         }
 
-        // ------------------------------------------------------------------ dentro (volumi)
+        // ------------------------------------------------------------------ dentro
 
         static GameObject Vol(Transform g, string name, float x0, float z0, float x1, float z1, float y0, float y1, Material m = null) =>
             Box(name, g, new Vector3(x0, F0 + y0, z0), new Vector3(x1, F0 + y1, z1), m != null ? m : furniture);
 
+        static readonly string[] Packs = { "#c23b32", "#e0b020", "#2f6fb0", "#3a8a3e", "#e8e2d2", "#d06a2a", "#7a3a8a", "#1e2a4a", "#f0d040", "#b8303a", "#4aa0c0", "#8a5a2a" };
+        static readonly string[] Drinks = { "#5a2a1a", "#e07a20", "#2f8a3a", "#4a90d0", "#c02a2a", "#e8d84a", "#d8e8f0" };
+
         static void Interior(Transform f)
         {
+            var rng = new System.Random(303);
             float xi0 = X0 + ET;
-            // i frighi lungo il muro ovest (sei ante di vetro)
-            var cool = Group("Frighi", f);
+            Fridges(Group("Frighi", f), xi0, rng);
+            var sh = Group("Scaffali", f);
+            Gondola(sh, 1.6f, rng, "PATATINE · DOLCI");
+            Gondola(sh, 4.4f, rng, "CASA · AUTO · CAFFÈ");
+            ChipsRack(sh, new Vector3(10.7f, F0, 6.0f), rng);
+            Counter(Group("Cassa", f), rng);
+            Storeroom(Group("Magazzino", f), xi0, rng);
+            Decor(Group("Cartelli e manifesti", f));
+        }
+
+        /// <summary>I frighi lungo il muro ovest: sei ante di vetro, dentro i ripiani con le bottiglie e la luce; sopra l'insegna.</summary>
+        static void Fridges(Transform g, float xi0, System.Random rng)
+        {
             for (int i = 0; i < 6; i++)
             {
                 float z = 0.6f + i * 1.05f;
-                Vol(cool, "Frigo", xi0, z, xi0 + 0.75f, z + 1.0f, 0f, 2.05f, furnitureDark);
-                Vol(cool, "Anta di vetro", xi0 + 0.75f, z + 0.05f, xi0 + 0.78f, z + 0.95f, 0.1f, 1.95f, cooler);
+                B("Fianco", g, new Vector3(xi0, F0, z), new Vector3(xi0 + 0.78f, F0 + 2.1f, z + 0.05f), furnitureDark);
+                B("Fianco", g, new Vector3(xi0, F0, z + 0.95f), new Vector3(xi0 + 0.78f, F0 + 2.1f, z + 1.0f), furnitureDark);
+                B("Zoccolo", g, new Vector3(xi0, F0, z), new Vector3(xi0 + 0.78f, F0 + 0.18f, z + 1.0f), furnitureDark);
+                B("Cappello", g, new Vector3(xi0, F0 + 1.95f, z), new Vector3(xi0 + 0.78f, F0 + 2.1f, z + 1.0f), furnitureDark);
+                B("Fondo illuminato", g, new Vector3(xi0, F0 + 0.18f, z + 0.05f), new Vector3(xi0 + 0.04f, F0 + 1.95f, z + 0.95f), cooler);
+                for (int lv = 0; lv < 5; lv++)
+                {
+                    float y = F0 + 0.22f + lv * 0.35f;
+                    B("Ripiano", g, new Vector3(xi0 + 0.04f, y - 0.015f, z + 0.05f), new Vector3(xi0 + 0.72f, y, z + 0.95f), metal);
+                    string col = Drinks[rng.Next(Drinks.Length)];
+                    for (int b = 0; b < 6; b++)
+                    {
+                        if (rng.NextDouble() < 0.12) continue;                      // qualche buco: è venerdì sera
+                        float bz = z + 0.12f + b * 0.14f, h = lv == 4 ? 0.22f : 0.26f;
+                        if (rng.NextDouble() < 0.3) col = Drinks[rng.Next(Drinks.Length)];
+                        B("Bottiglia", g, new Vector3(xi0 + 0.45f, y, bz - 0.04f), new Vector3(xi0 + 0.53f, y + h, bz + 0.04f), Col(col, 0.6f));
+                        B("Tappo", g, new Vector3(xi0 + 0.47f, y + h, bz - 0.015f), new Vector3(xi0 + 0.51f, y + h + 0.03f, bz + 0.015f), Col("#e8e8e8", 0.5f));
+                    }
+                }
+                B("Anta di vetro", g, new Vector3(xi0 + 0.78f, F0 + 0.2f, z + 0.04f), new Vector3(xi0 + 0.8f, F0 + 1.93f, z + 0.96f), glassMat);
+                B("Maniglia", g, new Vector3(xi0 + 0.8f, F0 + 0.75f, z + 0.85f), new Vector3(xi0 + 0.83f, F0 + 1.45f, z + 0.88f), metal);
             }
-            // gli scaffali: due file in mezzo, più l'espositore vicino alla cassa
-            var sh = Group("Scaffali", f);
-            foreach (float z in new[] { 1.6f, 4.4f })
+            Solid(g, "Frighi (ingombro)", new Vector3(xi0, F0, 0.6f), new Vector3(xi0 + 0.83f, F0 + 2.1f, 6.9f));
+            // l'insegna sopra i frighi
+            B("Insegna dei frighi", g, new Vector3(xi0, F0 + 2.15f, 0.6f), new Vector3(xi0 + 0.06f, F0 + 2.55f, 6.9f), Col("#1e4a8a", 0.3f));
+            Writing(g, "BIBITE FRESCHE", new Vector3(xi0 + 0.07f, F0 + 2.35f, 3.75f), -90f, 0.035f, Color.white);
+        }
+
+        /// <summary>Uno scaffale a isola: base, pannello centrale, quattro ripiani per lato pieni di confezioni colorate; il cartello appeso.</summary>
+        static void Gondola(Transform parent, float zc, System.Random rng, string label)
+        {
+            var g = Group("Scaffale " + label, parent);
+            const float x0 = 4.3f, x1 = 9.3f, hh = 1.5f;
+            B("Base", g, new Vector3(x0, F0, zc - 0.45f), new Vector3(x1, F0 + 0.12f, zc + 0.45f), furnitureDark);
+            B("Pannello centrale", g, new Vector3(x0, F0 + 0.12f, zc - 0.025f), new Vector3(x1, F0 + hh, zc + 0.025f), furniture);
+            B("Testata", g, new Vector3(x0 - 0.03f, F0, zc - 0.45f), new Vector3(x0, F0 + hh, zc + 0.45f), furniture);
+            B("Testata", g, new Vector3(x1, F0, zc - 0.45f), new Vector3(x1 + 0.03f, F0 + hh, zc + 0.45f), furniture);
+            foreach (float side in new[] { -1f, 1f })
+                for (int lv = 0; lv < 4; lv++)
+                {
+                    float y = F0 + 0.12f + lv * 0.34f;
+                    float zin = zc + side * 0.03f, zout = zc + side * 0.44f;
+                    B("Ripiano", g, new Vector3(x0, y, Mathf.Min(zin, zout)), new Vector3(x1, y + 0.02f, Mathf.Max(zin, zout)), furniture);
+                    B("Cartellino dei prezzi", g, new Vector3(x0, y - 0.03f, Mathf.Min(zout, zout + side * 0.01f)), new Vector3(x1, y + 0.02f, Mathf.Max(zout, zout + side * 0.01f)), white);
+                    float x = x0 + 0.05f;
+                    while (x < x1 - 0.12f)
+                    {
+                        float w = 0.08f + (float)rng.NextDouble() * 0.14f, h = 0.1f + (float)rng.NextDouble() * (lv == 3 ? 0.18f : 0.24f), d = 0.15f + (float)rng.NextDouble() * 0.2f;
+                        if (rng.NextDouble() < 0.1) { x += w + 0.05f; continue; }       // un buco
+                        int n = 1 + rng.Next(3);                                        // la stessa confezione, uno accanto all'altro
+                        var m = Col(Packs[rng.Next(Packs.Length)]);
+                        for (int k = 0; k < n && x < x1 - 0.12f; k++, x += w + 0.01f)
+                        {
+                            float a = zc + side * 0.05f, b2 = zc + side * (0.05f + d);
+                            B("Confezione", g, new Vector3(x, y + 0.02f, Mathf.Min(a, b2)), new Vector3(x + w, y + 0.02f + h, Mathf.Max(a, b2)), m);
+                        }
+                        x += 0.02f;
+                    }
+                }
+            Solid(g, "Scaffale (ingombro)", new Vector3(x0 - 0.03f, F0, zc - 0.45f), new Vector3(x1 + 0.03f, F0 + hh, zc + 0.45f));
+            // il cartello del corridoio, appeso al soffitto
+            B("Filo", g, new Vector3(6.79f, F0 + 2.3f, zc - 0.005f), new Vector3(6.81f, H, zc + 0.005f), furnitureDark);
+            B("Cartello del corridoio", g, new Vector3(6.1f, F0 + 2.0f, zc - 0.02f), new Vector3(7.5f, F0 + 2.3f, zc + 0.02f), red);
+            Writing(g, label, new Vector3(6.8f, F0 + 2.15f, zc - 0.025f), 0f, 0.018f, Color.white);
+            Writing(g, label, new Vector3(6.8f, F0 + 2.15f, zc + 0.025f), 180f, 0.018f, Color.white);
+        }
+
+        /// <summary>L'espositore delle patatine vicino alla cassa: un traliccio di fil di ferro con i sacchetti appesi.</summary>
+        static void ChipsRack(Transform parent, Vector3 at, System.Random rng)
+        {
+            var g = Group("Espositore delle patatine", parent);
+            g.position = at;
+            B("Base", g, new Vector3(-0.5f, 0f, -0.6f), new Vector3(0.5f, 0.06f, 0.6f), furnitureDark);
+            foreach (float x in new[] { -0.45f, 0.42f }) B("Montante", g, new Vector3(x, 0.06f, -0.03f), new Vector3(x + 0.03f, 1.4f, 0.03f), metal);
+            B("Testa", g, new Vector3(-0.5f, 1.35f, -0.04f), new Vector3(0.5f, 1.55f, 0.04f), red);
+            Writing(g, "PATATINE", at + new Vector3(0f, 1.45f, -0.045f), 0f, 0.016f, Color.white);
+            for (int r = 0; r < 4; r++)
+                for (int c = 0; c < 4; c++)
+                    foreach (float side in new[] { -1f, 1f })
+                    {
+                        float x = -0.38f + c * 0.22f, y = 0.15f + r * 0.3f;
+                        var m = Col(Packs[rng.Next(Packs.Length)]);
+                        float a = side * 0.05f, b2 = side * 0.16f;
+                        B("Sacchetto", g, new Vector3(x, y, Mathf.Min(a, b2)), new Vector3(x + 0.18f, y + 0.26f, Mathf.Max(a, b2)), m);
+                    }
+            Solid(g, "Espositore (ingombro)", at + new Vector3(-0.5f, 0f, -0.6f), at + new Vector3(0.5f, 1.55f, 0.6f));
+        }
+
+        /// <summary>
+        /// La cassa: bancone a L laminato col fronte a righe rosse, il registratore (tastiera, display verde, cassetto),
+        /// lo scanner, le gomme e i biglietti; dietro il retrocassa con le sigarette, e la radio su una mensola.
+        /// </summary>
+        static void Counter(Transform g, System.Random rng)
+        {
+            float cx0 = CounterX - 0.3f, cx1 = CounterX + 0.3f;
+            // il bancone
+            B("Bancone (lungo)", g, new Vector3(cx0, F0, CounterZ0), new Vector3(cx1, F0 + 0.95f, CounterZ1), laminate);
+            B("Bancone (piede)", g, new Vector3(cx0, F0, CounterZ0), new Vector3(15.2f, F0 + 0.95f, CounterZ0 + 0.6f), laminate);
+            B("Piano (lungo)", g, new Vector3(cx0 - 0.04f, F0 + 0.95f, CounterZ0 - 0.02f), new Vector3(cx1 + 0.02f, F0 + 1.0f, CounterZ1 + 0.02f), Col("#d8d4cc", 0.5f));
+            B("Piano (piede)", g, new Vector3(cx0 - 0.04f, F0 + 0.95f, CounterZ0 - 0.04f), new Vector3(15.24f, F0 + 1.0f, CounterZ0 + 0.62f), Col("#d8d4cc", 0.5f));
+            B("Fascia rossa", g, new Vector3(cx0 - 0.01f, F0 + 0.6f, CounterZ0), new Vector3(cx0, F0 + 0.7f, CounterZ1), red);
+            B("Fascia rossa", g, new Vector3(cx0, F0 + 0.6f, CounterZ0 - 0.01f), new Vector3(15.2f, F0 + 0.7f, CounterZ0), red);
+            B("Zoccolo", g, new Vector3(cx0 + 0.04f, F0, CounterZ0 + 0.04f), new Vector3(cx1, F0 + 0.08f, CounterZ1), furnitureDark);
+            Solid(g, "Bancone (ingombro)", new Vector3(cx0 - 0.04f, F0, CounterZ0 - 0.04f), new Vector3(cx1 + 0.02f, F0 + 1.0f, CounterZ1 + 0.02f));
+            Solid(g, "Bancone, piede (ingombro)", new Vector3(cx0 - 0.04f, F0, CounterZ0 - 0.04f), new Vector3(15.24f, F0 + 1.0f, CounterZ0 + 0.62f));
+            // il registratore di cassa
+            float ry = F0 + 1.0f;
+            B("Registratore (base)", g, new Vector3(CounterX - 0.2f, ry, 6.2f), new Vector3(CounterX + 0.22f, ry + 0.12f, 6.8f), Col("#2a2c30", 0.4f));
+            var keys = B("Registratore (tastiera)", g, new Vector3(CounterX - 0.18f, ry + 0.12f, 6.25f), new Vector3(CounterX + 0.05f, ry + 0.17f, 6.75f), Col("#c8c4ba", 0.3f));
+            keys.transform.rotation = Quaternion.Euler(0f, 0f, 12f);
+            B("Registratore (display)", g, new Vector3(CounterX + 0.08f, ry + 0.12f, 6.35f), new Vector3(CounterX + 0.12f, ry + 0.3f, 6.65f), Col("#2a2c30", 0.4f));
+            B("Display verde", g, new Vector3(CounterX + 0.07f, ry + 0.2f, 6.4f), new Vector3(CounterX + 0.08f, ry + 0.27f, 6.6f), EditorAssetUtil.Emissive("Cap3 Display verde", new Color(0.3f, 1f, 0.4f), 1.5f));
+            B("Scanner", g, new Vector3(CounterX - 0.25f, ry, 5.6f), new Vector3(CounterX + 0.05f, ry + 0.02f, 5.95f), Col("#1a2a30", 0.9f));
+            B("Luce dello scanner", g, new Vector3(CounterX - 0.2f, ry + 0.02f, 5.7f), new Vector3(CounterX, ry + 0.025f, 5.85f), EditorAssetUtil.Emissive("Cap3 Rosso scanner", new Color(1f, 0.1f, 0.1f), 1.2f));
+            // le gomme da masticare e le caramelle sul piede del bancone
+            for (int r = 0; r < 3; r++)
+                for (int c = 0; c < 6; c++)
+                    B("Caramelle", g, new Vector3(14.0f + c * 0.18f, ry + r * 0.08f, CounterZ0 + 0.05f + r * 0.1f), new Vector3(14.15f + c * 0.18f, ry + 0.06f + r * 0.08f, CounterZ0 + 0.13f + r * 0.1f), Col(Packs[rng.Next(Packs.Length)]));
+            B("Cartello dei biglietti", g, new Vector3(CounterX - 0.05f, ry, 7.6f), new Vector3(CounterX + 0.05f, ry + 0.35f, 8.1f), Col("#f0d040"));
+            Writing(g, "GRATTA\nE VINCI", new Vector3(CounterX - 0.06f, ry + 0.18f, 7.85f), 90f, 0.01f, new Color(0.7f, 0.1f, 0.1f));
+            // il retrocassa: armadietto basso, sopra le sigarette; la mensola con la radio
+            B("Armadietto", g, new Vector3(15.2f, F0, 4.6f), new Vector3(15.75f, F0 + 1.0f, 8.0f), laminate);
+            B("Piano dell'armadietto", g, new Vector3(15.15f, F0 + 1.0f, 4.58f), new Vector3(15.75f, F0 + 1.04f, 8.02f), Col("#d8d4cc", 0.5f));
+            B("Espositore delle sigarette", g, new Vector3(15.55f, F0 + 1.3f, 4.6f), new Vector3(15.75f, F0 + 2.2f, 6.8f), furnitureDark);
+            for (int r = 0; r < 6; r++)
+                for (int c = 0; c < 14; c++)
+                    B("Pacchetto", g, new Vector3(15.5f, F0 + 1.35f + r * 0.14f, 4.66f + c * 0.15f), new Vector3(15.55f, F0 + 1.45f + r * 0.14f, 4.75f + c * 0.15f), Col(c % 3 == 0 ? "#e8e2d2" : Packs[(r * 3 + c) % Packs.Length]));
+            B("Insegna dei tabacchi", g, new Vector3(15.5f, F0 + 2.25f, 4.6f), new Vector3(15.56f, F0 + 2.55f, 6.8f), Col("#1e2a4a", 0.3f));
+            Writing(g, "TABACCHI", new Vector3(15.49f, F0 + 2.4f, 5.7f), 90f, 0.03f, Color.white);
+            Solid(g, "Retrocassa (ingombro)", new Vector3(15.15f, F0, 4.58f), new Vector3(15.75f, F0 + 2.2f, 8.02f));
+            var radio = HouseKit.Place(VoxelFurniture.Get("Radio"), g, new Vector3(15.5f, F0 + 1.04f, 7.5f), 90f);   // il davanti verso il negozio
+            radio.name = "Radio (rock, poi la notizia)";
+            HouseKit.Place(VoxelFurniture.Get("Orologio"), g, new Vector3(15.74f, F0 + 2.6f, 7.4f), -90f);
+        }
+
+        /// <summary>Il magazzino: scaffalatura col muro ovest piena di scatoloni, una pila accanto al muretto; il centro libero.</summary>
+        static void Storeroom(Transform g, float xi0, System.Random rng)
+        {
+            B("Scaffalatura", g, new Vector3(xi0, F0, StoreZ + 0.3f), new Vector3(xi0 + 0.5f, F0 + 2.4f, Z1 - ET), furnitureDark);
+            for (int lv = 0; lv < 4; lv++)
+                for (float z = StoreZ + 0.35f; z < Z1 - ET - 0.3f; z += 0.42f)
+                    if (rng.NextDouble() < 0.8)
+                        B("Scatolone", g, new Vector3(xi0 + 0.04f, F0 + 0.05f + lv * 0.6f, z), new Vector3(xi0 + 0.46f, F0 + 0.4f + lv * 0.6f + (float)rng.NextDouble() * 0.1f, z + 0.38f), packaging);
+            Solid(g, "Scaffalatura (ingombro)", new Vector3(xi0, F0, StoreZ + 0.3f), new Vector3(xi0 + 0.5f, F0 + 2.4f, Z1 - ET));
+            for (int k = 0; k < 3; k++)
+                Box("Scatolone", g, new Vector3(4.52f, F0 + k * 0.42f, 7.45f + (k % 2) * 0.05f), new Vector3(4.93f, F0 + 0.4f + k * 0.42f, 7.95f), packaging);
+            B("Secchio", g, new Vector3(2.2f, F0, 9.2f), new Vector3(2.5f, F0 + 0.3f, 9.5f), Col("#e0b020", 0.4f));
+            B("Mocio", g, new Vector3(2.33f, F0 + 0.3f, 9.33f), new Vector3(2.37f, F0 + 1.4f, 9.37f), Col("#8a6a4a"));
+        }
+
+        /// <summary>I manifesti alle pareti, il cartello APERTO, lo zerbino.</summary>
+        static void Decor(Transform g)
+        {
+            void Poster(string text, Vector3 at, float yaw, float w, float h, string bg, Color ink)
             {
-                Vol(sh, "Scaffale", 4.3f, z - 0.45f, 9.3f, z + 0.45f, 0f, 1.5f);
-                Vol(sh, "Cartello del corridoio", 6.5f, z - 0.02f, 7.1f, z + 0.02f, 1.5f, 2.1f, furnitureDark);
+                var p = Group("Manifesto: " + text.Replace("\n", " "), g);
+                p.position = at;
+                p.rotation = Quaternion.Euler(0f, yaw, 0f);
+                B("Foglio", p, at + p.rotation * new Vector3(-w * 0.5f, -h * 0.5f, -0.005f), at + p.rotation * new Vector3(w * 0.5f, h * 0.5f, 0f), Col(bg, 0.2f))
+                    .transform.rotation = Quaternion.identity;
+                Writing(g, text, at + p.rotation * new Vector3(0f, 0f, -0.008f), yaw, h * 0.055f, ink);
             }
-            Vol(sh, "Espositore", 10.2f, 5.4f, 11.2f, 6.6f, 0f, 1.0f);
-            // la cassa: bancone a L, il registratore, il retrocassa con la radio
-            var c = Group("Cassa", f);
-            Vol(c, "Bancone (lungo)", CounterX - 0.3f, CounterZ0, CounterX + 0.3f, CounterZ1, 0f, 1.0f, furnitureDark);
-            Vol(c, "Bancone (piede)", CounterX - 0.3f, CounterZ0, 15.2f, CounterZ0 + 0.6f, 0f, 1.0f, furnitureDark);
-            Vol(c, "Registratore di cassa", CounterX - 0.2f, 6.2f, CounterX + 0.2f, 6.8f, 1.0f, 1.3f, concrete);
-            Vol(c, "Retrocassa (sigarette)", 15.25f, 4.6f, 15.75f, 8.0f, 0f, 2.0f, furniture);
-            Vol(c, "Radio", 15.3f, 7.3f, 15.7f, 7.75f, 1.0f, 1.25f, concrete);
-            // il magazzino: libero in mezzo (ci passano il commesso, il papà e le creature); solo la scaffalatura al muro
-            var st = Group("Magazzino", f);
-            Vol(st, "Scaffalatura", xi0, StoreZ + 0.3f, xi0 + 0.5f, Z1 - ET, 0f, 2.4f, furnitureDark);
+            // sul muro nord del negozio, tra il magazzino e la cassa (si leggono guardando verso nord)
+            Poster("BIRRA\nFREDDA", new Vector3(10.2f, F0 + 1.7f, Z1 - ET - 0.01f), 0f, 0.7f, 0.9f, "#e0b020", new Color(0.6f, 0.1f, 0.1f));
+            Poster("CAFFÈ\n0,75", new Vector3(11.4f, F0 + 1.7f, Z1 - ET - 0.01f), 0f, 0.6f, 0.8f, "#5a3a22", Color.white);
+            Poster("NON SI FA\nCREDITO", new Vector3(12.2f, F0 + 1.9f, Z1 - ET - 0.01f), 0f, 0.6f, 0.4f, "#e8e2d2", new Color(0.1f, 0.1f, 0.1f));
+            // il cartello APERTO (rosso, acceso) dietro la vetrina accanto alla porta
+            Writing(g, "APERTO", new Vector3(9.0f, F0 + 1.9f, Z0 + ET + 0.02f), 180f, 0.035f, new Color(1f, 0.2f, 0.15f));
+            Writing(g, "APERTO", new Vector3(9.0f, F0 + 1.9f, Z0 - 0.02f), 0f, 0.035f, new Color(1f, 0.2f, 0.15f));
+            B("Zerbino", g, new Vector3(10.8f, F0, Z0 + ET), new Vector3(12.4f, F0 + 0.012f, Z0 + ET + 0.9f), Col("#3a2e22"));
         }
 
         static void Lights(Transform g)
@@ -340,7 +569,9 @@ namespace FantaLandia.Messa.EditorTools
             // i neon del soffitto: luce fredda, un po' verdina; una sfarfalla (la mette la regia)
             foreach (var p in new[] { new Vector3(3f, 0f, 3f), new Vector3(6.8f, 0f, 3f), new Vector3(10.5f, 0f, 3f), new Vector3(6.8f, 0f, 6f), new Vector3(13.8f, 0f, 6.5f), new Vector3(3.8f, 0f, 8.6f) })
             {
-                Box("Neon", g, new Vector3(p.x - 0.6f, H - 0.12f, p.z - 0.08f), new Vector3(p.x + 0.6f, H - 0.06f, p.z + 0.08f), lampMat);
+                B("Plafoniera", g, new Vector3(p.x - 0.65f, H - 0.1f, p.z - 0.16f), new Vector3(p.x + 0.65f, H - 0.04f, p.z + 0.16f), white);
+                B("Tubo al neon", g, new Vector3(p.x - 0.6f, H - 0.13f, p.z - 0.1f), new Vector3(p.x + 0.6f, H - 0.1f, p.z - 0.04f), lampMat);
+                B("Tubo al neon", g, new Vector3(p.x - 0.6f, H - 0.13f, p.z + 0.04f), new Vector3(p.x + 0.6f, H - 0.1f, p.z + 0.1f), lampMat);
                 PointLight(g, "Luce al neon", new Vector3(p.x, H - 0.4f, p.z), 7f, 1.3f, new Color(0.88f, 0.96f, 1f), p.x > 13f);
             }
         }
@@ -349,35 +580,73 @@ namespace FantaLandia.Messa.EditorTools
 
         static void Forecourt(Transform g)
         {
-            // la pensilina sopra le pompe, coi pilastri e le luci
+            // la pensilina: tetto bianco, fascia rossa tutt'attorno con la scritta, pilastri rivestiti, faretti sotto
             Box("Tetto della pensilina", g, new Vector3(2.4f, 4.6f, -8.8f), new Vector3(14.2f, 5.0f, -3.4f), canopyMat);
-            Box("Bordo luminoso", g, new Vector3(2.35f, 4.55f, -3.45f), new Vector3(14.25f, 4.7f, -3.35f), signMat);
+            B("Fascia (sud)", g, new Vector3(2.35f, 4.55f, -8.85f), new Vector3(14.25f, 5.05f, -8.78f), red);
+            B("Fascia (nord)", g, new Vector3(2.35f, 4.55f, -3.42f), new Vector3(14.25f, 5.05f, -3.35f), red);
+            B("Fascia (ovest)", g, new Vector3(2.35f, 4.55f, -8.85f), new Vector3(2.42f, 5.05f, -3.35f), red);
+            B("Fascia (est)", g, new Vector3(14.18f, 4.55f, -8.85f), new Vector3(14.25f, 5.05f, -3.35f), red);
+            B("Riga bianca", g, new Vector3(2.34f, 4.68f, -8.86f), new Vector3(14.26f, 4.72f, -8.85f), white);
+            Writing(g, "BENZINA", new Vector3(8.3f, 4.85f, -8.87f), 0f, 0.05f, Color.white);
             foreach (float x in new[] { 3.2f, 13.4f })
                 foreach (float z in new[] { -7.9f, -4.3f })
-                    Box("Pilastro", g, new Vector3(x - 0.15f, 0f, z - 0.15f), new Vector3(x + 0.15f, 4.6f, z + 0.15f), concrete);
+                {
+                    Box("Pilastro", g, new Vector3(x - 0.18f, 0f, z - 0.18f), new Vector3(x + 0.18f, 4.6f, z + 0.18f), white);
+                    B("Fascia del pilastro", g, new Vector3(x - 0.19f, 0.3f, z - 0.19f), new Vector3(x + 0.19f, 0.6f, z + 0.19f), red);
+                }
+            for (float x = 3.6f; x < 14f; x += 2.6f)
+                for (float z = -8.1f; z < -3.8f; z += 2.2f)
+                    B("Faretto", g, new Vector3(x - 0.25f, 4.56f, z - 0.25f), new Vector3(x + 0.25f, 4.6f, z + 0.25f), lampMat);
             foreach (var p in new[] { new Vector3(4.5f, 0f, -5f), new Vector3(10.9f, 0f, -5f), new Vector3(7.7f, 0f, -7.6f) })
-            {
-                Box("Faretto", g, new Vector3(p.x - 0.3f, 4.5f, p.z - 0.3f), new Vector3(p.x + 0.3f, 4.6f, p.z + 0.3f), lampMat);
                 PointLight(g, "Luce della pensilina", new Vector3(p.x, 4.3f, p.z), 12f, 2.2f, new Color(1f, 0.96f, 0.88f), p.z < -6f);
-            }
-            // l'isola delle pompe
+            Floor("Cemento sotto la pensilina", g, new Vector3(2.4f, 0.025f, -8.8f), new Vector3(14.2f, 0.03f, -3.4f), concrete, Surface.Concrete);
+            // l'isola con le due pompe
             Floor("Isola delle pompe", g, new Vector3(4.4f, 0f, -7.3f), new Vector3(10.6f, 0.18f, -6.3f), concrete, Surface.Concrete);
+            B("Bordo giallo", g, new Vector3(4.38f, 0.14f, -7.32f), new Vector3(10.62f, 0.19f, -6.28f), Col("#e0c020", 0.3f));
             foreach (float x in new[] { 5.6f, 9.4f })
             {
-                Box("Pompa", g, new Vector3(x - 0.45f, 0.18f, -7.15f), new Vector3(x + 0.45f, 1.9f, -6.45f), pumpMat);
-                Box("Pistola", g, new Vector3(x + 0.45f, 0.9f, -6.9f), new Vector3(x + 0.55f, 1.3f, -6.7f), concrete);
+                var p = Group("Pompa", g);
+                Box("Corpo", p, new Vector3(x - 0.42f, 0.18f, -7.12f), new Vector3(x + 0.42f, 1.75f, -6.48f), white);
+                B("Testa rossa", p, new Vector3(x - 0.44f, 1.75f, -7.14f), new Vector3(x + 0.44f, 2.05f, -6.46f), red);
+                Writing(p, "SUPER", new Vector3(x, 1.9f, -7.15f), 0f, 0.016f, Color.white);
+                B("Display", p, new Vector3(x - 0.3f, 1.25f, -7.13f), new Vector3(x + 0.3f, 1.6f, -7.12f), Col("#141618", 0.6f));
+                Writing(p, "00.00", new Vector3(x, 1.5f, -7.14f), 0f, 0.012f, new Color(0.4f, 1f, 0.5f));
+                Writing(p, "1,19 /L", new Vector3(x, 1.33f, -7.14f), 0f, 0.008f, new Color(1f, 0.85f, 0.3f));
+                B("Pistola", p, new Vector3(x + 0.42f, 0.95f, -6.95f), new Vector3(x + 0.5f, 1.25f, -6.82f), furnitureDark);
+                B("Tubo", p, new Vector3(x + 0.43f, 0.45f, -6.9f), new Vector3(x + 0.47f, 1.0f, -6.86f), furnitureDark);
+                B("Tubo", p, new Vector3(x + 0.43f, 0.45f, -6.9f), new Vector3(x + 0.6f, 0.49f, -6.86f), furnitureDark);
             }
-            // il cartello coi prezzi, alto, verso la strada
-            Box("Palo del cartello", g, new Vector3(-3.15f, 0f, -9.65f), new Vector3(-2.85f, 6f, -9.35f), concrete);
-            Box("Cartello dei prezzi", g, new Vector3(-4.2f, 6f, -9.6f), new Vector3(-1.8f, 7.8f, -9.4f), signMat);
-            PointLight(g, "Luce del cartello", new Vector3(-3f, 6.8f, -8.6f), 8f, 1.2f, new Color(1f, 0.6f, 0.3f), false);
+            foreach (float x in new[] { 4.55f, 10.45f })
+                Box("Paracolpi", g, new Vector3(x - 0.08f, 0.18f, -6.88f), new Vector3(x + 0.08f, 1.1f, -6.72f), Col("#e0c020", 0.3f));
+            Box("Cestino", g, new Vector3(7.3f, 0.18f, -7.05f), new Vector3(7.7f, 0.85f, -6.55f), Col("#2a5a3a", 0.3f));
+            B("Distributore di carta", g, new Vector3(7.85f, 0.9f, -7.0f), new Vector3(8.15f, 1.3f, -6.75f), white);
+            // il cartello alto coi prezzi, verso la strada
+            Box("Palo del cartello", g, new Vector3(-3.15f, 0f, -9.65f), new Vector3(-2.85f, 6f, -9.35f), white);
+            Box("Cartello dei prezzi", g, new Vector3(-4.2f, 6f, -9.6f), new Vector3(-1.8f, 8.2f, -9.4f), signMat);
+            B("Pannello dei prezzi", g, new Vector3(-4.0f, 6.15f, -9.62f), new Vector3(-2.0f, 7.4f, -9.6f), Col("#141618", 0.5f));
+            Writing(g, "MINIMARKET", new Vector3(-3f, 7.8f, -9.63f), 0f, 0.035f, Color.white);
+            Writing(g, "SUPER   1,19\nDIESEL  1,05", new Vector3(-3f, 6.78f, -9.63f), 0f, 0.03f, new Color(1f, 0.85f, 0.3f));
+            PointLight(g, "Luce del cartello", new Vector3(-3f, 7f, -8.6f), 8f, 1.2f, new Color(1f, 0.6f, 0.3f), false);
             // i lampioni del piazzale
             foreach (var p in new[] { new Vector3(-4.5f, 0f, 4f), new Vector3(24.5f, 0f, 10.5f), new Vector3(20f, 0f, -9.5f) })
             {
-                Box("Lampione", g, new Vector3(p.x - 0.1f, 0f, p.z - 0.1f), new Vector3(p.x + 0.1f, 5.5f, p.z + 0.1f), concrete);
-                Box("Lampada", g, new Vector3(p.x - 0.35f, 5.4f, p.z - 0.2f), new Vector3(p.x + 0.35f, 5.55f, p.z + 0.2f), lampMat);
-                PointLight(g, "Luce del lampione", new Vector3(p.x, 5.2f, p.z), 12f, 1.4f, new Color(1f, 0.82f, 0.55f), false);
+                Box("Lampione", g, new Vector3(p.x - 0.1f, 0f, p.z - 0.1f), new Vector3(p.x + 0.1f, 5.5f, p.z + 0.1f), metal);
+                B("Braccio", g, new Vector3(p.x - 0.05f, 5.4f, p.z - 0.6f), new Vector3(p.x + 0.05f, 5.48f, p.z + 0.05f), metal);
+                B("Lampada", g, new Vector3(p.x - 0.25f, 5.3f, p.z - 0.85f), new Vector3(p.x + 0.25f, 5.42f, p.z - 0.45f), lampMat);
+                PointLight(g, "Luce del lampione", new Vector3(p.x, 5.1f, p.z - 0.65f), 12f, 1.4f, new Color(1f, 0.82f, 0.55f), false);
             }
+            // davanti al negozio: il frigo del ghiaccio, il distributore dei giornali, i paracolpi davanti alle vetrine
+            Box("Frigo del ghiaccio", g, new Vector3(0.4f, 0f, -0.95f), new Vector3(1.9f, 1.1f, -0.2f), white);
+            B("Fascia blu", g, new Vector3(0.39f, 0.65f, -0.96f), new Vector3(1.91f, 0.95f, -0.95f), Col("#2f6fb0", 0.3f));
+            Writing(g, "GHIACCIO", new Vector3(1.15f, 0.8f, -0.97f), 0f, 0.022f, Color.white);
+            Box("Distributore dei giornali", g, new Vector3(2.4f, 0f, -0.75f), new Vector3(2.9f, 1.05f, -0.25f), Col("#c23b32", 0.35f));
+            B("Vetrinetta dei giornali", g, new Vector3(2.45f, 0.6f, -0.76f), new Vector3(2.85f, 0.95f, -0.75f), Col("#d8d2c2"));
+            for (float x = 3.6f; x < 10f; x += 1.6f)
+                Box("Paracolpi", g, new Vector3(x - 0.08f, 0f, -1.38f), new Vector3(x + 0.08f, 0.9f, -1.22f), Col("#e0c020", 0.3f));
+            // il telefono a gettoni accanto alla porta laterale, e il cassonetto dietro
+            Box("Telefono pubblico", g, new Vector3(X1 + 0.02f, 1.0f, 4.0f), new Vector3(X1 + 0.32f, 1.7f, 4.5f), Col("#8a9096", 0.5f));
+            B("Cornetta", g, new Vector3(X1 + 0.32f, 1.35f, 4.1f), new Vector3(X1 + 0.38f, 1.55f, 4.18f), furnitureDark);
+            Box("Cassonetto", g, new Vector3(3.5f, 0f, Z1 + 0.6f), new Vector3(5.3f, 1.3f, Z1 + 1.7f), Col("#2a5a3a", 0.3f));
         }
 
         static void Cars(Transform g)

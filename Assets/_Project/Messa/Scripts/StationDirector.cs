@@ -51,11 +51,12 @@ namespace FantaLandia.Messa
 
         [Header("Punti")]
         public Transform kidStart;
+        public Transform dadRadio;                      // dove si avvicina il papà per sentire la radio
         public Transform storeOutside, storeInside, backDoorInside;
         public Transform storeDoorway;                  // appena dentro la porta del magazzino (da lì esce il commesso)
         public GameObject storeBlocker;                 // muro invisibile (solo per il figliolo) sulla porta del magazzino
         public Transform shieldPoint, clerkFall;
-        public Transform entranceInside, entranceOutside, carPassenger, carDriver;
+        public Transform entranceInside, entranceOutside, carPassenger, carDriver, carCorner;
         public Transform glassCashier, glassCustomer;   // dove restano la ragazza e l'uomo (dietro il bancone, impauriti)
 
         [Header("Tempi")]
@@ -174,11 +175,11 @@ namespace FantaLandia.Messa
             HoldLook(commesso, null);
             yield return Line("cap3.vado", Speakers.Commesso, "Vado, vado...");
             HoldLook(cassiera, cliente);
-            yield return Enter(commesso, Gait.Walk);   // nel magazzino (la porta si chiude dietro di lui)
+            StartCoroutine(Enter(commesso, Gait.Walk));   // va nel magazzino (la porta si chiude dietro di lui)
             scanning = false;
 
-            // --- 3. la radio: edizione straordinaria
-            yield return new WaitForSeconds(4f);
+            // --- 3. la radio: edizione straordinaria, 5 secondi dopo che il commesso si è avviato
+            yield return new WaitForSeconds(5f);
             if (radioSound != null) radioSound.Stop();
             HorrorAudio.PlayAt(StationAudio.NewsSting(), radio.position, 0.6f, 1f, 12f);
             var g = Gest(cassiera);
@@ -186,12 +187,19 @@ namespace FantaLandia.Messa
             yield return new WaitForSeconds(2.2f);
             HoldLookAt(cassiera, radio); HoldLookAt(cliente, radio); HoldLookAt(giustino, radio);
             queue = false;
+            // mentre parla la radio il papà, piano, si avvicina di qualche passo per sentire meglio
+            if (dadRadio != null)
+            {
+                giustino.SetSpeedCap(0.55f);
+                StartCoroutine(Actor(giustino).WalkTo(dadRadio.position, Gait.Walk, 20f));
+            }
             yield return Script("cap3.radio",
                 "radio|Interrompiamo la programmazione per un'edizione straordinaria.\n" +
                 "radio|Da ieri sera non riusciamo più a metterci in contatto con l'area di Chicago.\n" +
                 "radio|Le autorità chiedono di restare in casa e di non avvicinarsi alla città. L'esercito ha chiuso le strade a nord e a est.\n" +
                 "radio|Alcuni testimoni parlano di... di qualcosa di enorme. Restate sintonizzati.");
             if (radioSound != null) { radioSound.clip = ProceduralAudio.TvStatic(); radioSound.volume = 0.08f * GameSettings.Effects; radioSound.Play(); }
+            giustino.SetSpeedCap(0f);
             // il papà capisce: si blocca e guarda nel vuoto
             var voidPoint = new GameObject("Il vuoto (dove guarda il papà)").transform;
             voidPoint.position = giustino.transform.position + giustino.transform.forward * 2.5f + Vector3.up * 0.6f;
@@ -346,7 +354,7 @@ namespace FantaLandia.Messa
             gunAim = null;
             yield return new WaitForSeconds(0.3f);
             StartCoroutine(Actor(giustino).WalkTo(carDriver.position, Gait.Sprint, 10f));
-            yield return Drag(new[] { carPassenger.position });
+            yield return Drag(carCorner != null ? new[] { carCorner.position, carPassenger.position } : new[] { carPassenger.position });
 
             // arrivati alla macchina: nero, e il capitolo finisce
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.8f) { fade = t; yield return null; }
