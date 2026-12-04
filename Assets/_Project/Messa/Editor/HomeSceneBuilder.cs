@@ -816,7 +816,7 @@ namespace FantaLandia.Messa.EditorTools
 
         // ------------------------------------------------------------------ personaggi, cane, palla
 
-        static CharacterMotor Npc(Transform parent, GameObject prefab, string name, string id, Vector3 pos, float yaw)
+        internal static CharacterMotor Npc(Transform parent, GameObject prefab, string name, string id, Vector3 pos, float yaw)
         {
             var m = HorrorTestSceneBuilder.BuildNpc(parent, prefab, name, id, pos, yaw);
             m.GetComponent<NpcActor>().keepPersonalSpace = false;
