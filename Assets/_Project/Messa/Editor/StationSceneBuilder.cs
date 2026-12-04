@@ -327,12 +327,9 @@ namespace FantaLandia.Messa.EditorTools
             Vol(c, "Registratore di cassa", CounterX - 0.2f, 6.2f, CounterX + 0.2f, 6.8f, 1.0f, 1.3f, concrete);
             Vol(c, "Retrocassa (sigarette)", 15.25f, 4.6f, 15.75f, 8.0f, 0f, 2.0f, furniture);
             Vol(c, "Radio", 15.3f, 7.3f, 15.7f, 7.75f, 1.0f, 1.25f, concrete);
-            // il magazzino: bancali e scatoloni
+            // il magazzino: libero in mezzo (ci passano il commesso, il papà e le creature); solo la scaffalatura al muro
             var st = Group("Magazzino", f);
-            Vol(st, "Scaffalatura", xi0, StoreZ + 0.3f, xi0 + 0.6f, Z1 - ET, 0f, 2.4f, furnitureDark);
-            Vol(st, "Bancale di scatoloni", 2.6f, 8.3f, 3.8f, 9.4f, 0f, 1.3f);
-            Vol(st, "Bancale di acqua", 5.2f, 8.0f, 6.4f, 9.2f, 0f, 1.0f);
-            Vol(st, "Scatoloni", 4.4f, 7.5f, 4.9f, 8.0f, 0f, 0.5f);
+            Vol(st, "Scaffalatura", xi0, StoreZ + 0.3f, xi0 + 0.5f, Z1 - ET, 0f, 2.4f, furnitureDark);
         }
 
         static void Lights(Transform g)

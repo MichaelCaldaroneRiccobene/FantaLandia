@@ -27,7 +27,7 @@ namespace FantaLandia.Messa
     ///  6. il papà torna di corsa e ti si mette davanti; le creature escono dal magazzino; il commesso torna, cade,
     ///     "No…", una creatura gli salta allo stomaco;
     ///  7. la fuga: la ragazza e l'uomo restano dietro il vetro, il papà ti trascina fuori, un colpo a una creatura,
-    ///     la macchina; sul nero la spia della benzina. Fine.
+    ///     la macchina; nero. Fine.
     /// Le battute sono nel file Dialoghi/Capitolo 3 - La stazione di servizio.txt (chiavi cap3.*).
     /// </summary>
     public class StationDirector : MonoBehaviour
@@ -350,19 +350,10 @@ namespace FantaLandia.Messa
             StartCoroutine(Actor(giustino).WalkTo(carDriver.position, Gait.Sprint, 10f));
             yield return Drag(new[] { carPassenger.position });
 
-            // in macchina: nero, portiere, motore; la spia della benzina
+            // arrivati alla macchina: nero, e il capitolo finisce
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.8f) { fade = t; yield return null; }
             fade = 1f;
-            HorrorAudio.Play2D(ChurchSounds.CarDoor(), 0.7f);
-            yield return new WaitForSeconds(0.5f);
-            HorrorAudio.Play2D(ChurchSounds.CarDoor(), 0.65f, 1.08f);
-            yield return new WaitForSeconds(0.6f);
-            HorrorAudio.Play2D(HomeAudio.DriveAway(), 0.75f);
-            yield return new WaitForSeconds(3.5f);
-            HorrorAudio.Play2D(StationAudio.FuelChime(), 0.6f);
-            yield return new WaitForSeconds(1.2f);
-            yield return Line("cap3.benzina", Speakers.Giustino, "No... no, no, no. La benzina...");
-            yield return new WaitForSeconds(1.5f);
+            yield return new WaitForSeconds(1f);
             SaveGame.ChapterFinished(Chapter);
             endTitle = T("titoli", "fine", "Fine del capitolo 3");
             yield return new WaitForSeconds(4.5f);

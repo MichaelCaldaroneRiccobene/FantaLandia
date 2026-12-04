@@ -186,14 +186,6 @@ CONTESTO: Fuori, il figliolo si volta: la ragazza e l'uomo sono rimasti nascosti
 DIALOGO:
 Cassiera: Aspettate! Non lasciateci qui!
 
---- La benzina ---
-CHIAVE: cap3.benzina
-TIPO: Principale
-SONO: Giustino
-CONTESTO: Sul nero, in macchina, dopo la spia della benzina. Fine del capitolo.
-DIALOGO:
-Giustino: No... no, no, no. La benzina...
-
 
 =====================================================================
 SCRITTE A SCHERMO
