@@ -860,7 +860,7 @@ namespace FantaLandia.Messa.EditorTools
         /// Il modello delle creature (spento: la regia ne fa le copie). Mezzo metro: corpo grigio a goccia, otto zampe
         /// sottili a due segmenti, la bocca tonda davanti con i denti in cerchio, quattro occhi lattiginosi.
         /// </summary>
-        static Creature BuildCreature(Transform parent)
+        internal static Creature BuildCreature(Transform parent)
         {
             Material skin = Flat("Pelle delle creature", "#7d8084", 0.35f), skinDark = Flat("Pelle scura delle creature", "#55585c", 0.3f),
                      tooth = Flat("Denti", "#e8e2cc", 0.5f), gum = Flat("Gola", "#5a1418", 0.6f), eye = Flat("Occhi lattiginosi", "#d8e4e8", 0.9f);
@@ -925,7 +925,7 @@ namespace FantaLandia.Messa.EditorTools
         }
 
         /// <summary>Il revolver del papà (dietro nei pantaloni: si vede solo quando lo tira fuori). Canna verso +Z.</summary>
-        static Transform BuildRevolver(Transform parent)
+        internal static Transform BuildRevolver(Transform parent)
         {
             var gun = Group("Revolver del papà", parent);
             Material steel = Flat("Acciaio brunito", "#2a2c30", 0.6f), grip = Flat("Calcio di legno", "#5a3a22", 0.3f);

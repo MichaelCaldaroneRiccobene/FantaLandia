@@ -144,6 +144,15 @@ namespace FantaLandia.Messa.EditorTools
         public static Shape Commesso() { var s = Adult("Messa_Commesso", false, "#c8956c", "#2a1a10", HairStyle.Short, Top.TShirt, "#b3332e", Bottom.Jeans, "#3a4a66", Shoes.Sneakers, "#3a3a3a", 0.05f); s.displayName = "Commesso"; s.outfit.hat = Hat.CapBackwards; s.outfit.hatColor = C("#1e2a4a"); return s; }
 
         /// <summary>Capitolo 3: l'uomo in fila davanti al papà (camionista: giacca di jeans, cappellino).</summary>
+        /// <summary>I militari del capitolo 4: mimetica verde oliva, anfibi neri (elmetto, maschera antigas e armi le mette il generatore della scena).</summary>
+        public static Shape Soldato(int i)
+        {
+            string[] skins = { "#d8ac88", "#a87a58", "#e0b898", "#7a5238", "#c89a78" };
+            var s = Adult("Messa_Soldato" + i, false, skins[i % skins.Length], "#2a2622", HairStyle.Buzz, Top.LongSleeve, "#4b5236", Bottom.Slacks, "#444a32", Shoes.HighTops, "#1c1c1c", 0.05f);
+            s.displayName = "Militare";
+            return s;
+        }
+
         public static Shape Cliente() { var s = Adult("Messa_Cliente", false, "#d8ac88", "#6a6a6a", HairStyle.Short, Top.LongSleeve, "#5a7aa0", Bottom.Jeans, "#2e3a52", Shoes.HighTops, "#5a3a1a", 0.55f); s.displayName = "Cliente"; s.outfit.hat = Hat.Cap; s.outfit.hatColor = C("#c8c0a8"); return s; }
 
                 public static Shape Earl()

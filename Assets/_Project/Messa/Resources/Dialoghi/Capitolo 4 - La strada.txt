@@ -1,0 +1,207 @@
+#####################################################################
+#   DIALOGHI — CAPITOLO 4: LA STRADA
+#####################################################################
+#
+# Questo file si apre e si modifica col Blocco note. Il gioco lo legge
+# a ogni partita: salvi, premi Play, e vedi i dialoghi nuovi (non serve
+# rigenerare la scena).
+#
+# COME È FATTO
+#   Le righe che iniziano con # sono commenti: il gioco le ignora.
+#   Ogni dialogo comincia con CHIAVE: e ha queste voci:
+#
+#     CHIAVE:    il nome che usa il gioco per trovarlo. NON CAMBIARLA.
+#     TIPO:      come si vede in gioco (vedi sotto).
+#     SONO:      chi partecipa (solo promemoria).
+#     CONTESTO:  dove e quando succede (solo promemoria).
+#     DIALOGO:   e sotto, le battute, una per riga.
+#
+# I TIPI
+#   Principale  = la battuta compare coi sottotitoli in basso.
+#   Secondario  = la battuta compare sopra la testa di chi parla;
+#                 il gioco non si ferma.
+#   Testi       = scritte a schermo che non sono battute.
+#
+# COME SI SCRIVE UNA BATTUTA
+#   Nome: testo                         chi parla guarda chi guardava già
+#   Nome → Chi guarda: testo            mentre parla guarda qualcuno
+#   Nei Testi:                          nome = testo (il nome a sinistra NON va cambiato)
+#
+# AGGIUNGERE O TOGLIERE BATTUTE
+#   Nei dialoghi di più battute (il discorso del papà, le scuse, la radio)
+#   puoi aggiungere o togliere righe. Le battute singole devono restare di
+#   UNA riga.
+#
+# I NOMI DA USARE
+#   il figliolo   = il protagonista (il giocatore)
+#   Giustino      = il papà
+#   Militare      = i militari (anche quelli alla radio)
+#
+#####################################################################
+
+
+=====================================================================
+LA MACCHINA FERMA
+=====================================================================
+
+--- La chiave ---
+CHIAVE: cap4.dai
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Il papà gira la chiave: il motorino gira a vuoto. Tra il primo e il secondo tentativo.
+DIALOGO:
+Giustino: Dai... dai, ti prego...
+
+--- Il volante ---
+CHIAVE: cap4.maledizione
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Batte tre volte le mani sul volante.
+DIALOGO:
+Giustino: Maledizione!
+
+--- Le sagome ---
+CHIAVE: cap4.cosa
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Qualcosa attraversa la luce dei fari, nella nebbia.
+DIALOGO:
+Giustino: Cos'era...?
+
+--- Non guardare ---
+CHIAVE: cap4.non_guardare
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Dopo la creatura sul cofano e quella al finestrino del figliolo. Subito dopo tira fuori il revolver.
+DIALOGO:
+Giustino: Non guardare fuori. Non guardare.
+
+
+=====================================================================
+IL REVOLVER
+=====================================================================
+
+--- Il discorso ---
+CHIAVE: cap4.discorso
+TIPO: Principale
+SONO: Giustino, il figliolo
+CONTESTO: Col revolver in grembo, ti fa girare verso di lui. Poi punta il revolver alla testa del figliolo. Si possono aggiungere o togliere righe.
+DIALOGO:
+Giustino → il figliolo: Figliolo... guardami. Guarda me.
+Giustino → il figliolo: Li hai visti, cosa fanno. Al ragazzo del negozio...
+Giustino → il figliolo: Non lo lascerò fare a te. Non a te.
+Giustino → il figliolo: La mamma aveva ragione. Aveva ragione, e io l'ho...
+Giustino → il figliolo: Chiudi gli occhi, figliolo. Chiudi gli occhi.
+
+--- La prima volta ---
+CHIAVE: cap4.non_ci_riesco
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Punta, trema, abbassa il revolver.
+DIALOGO:
+Giustino: Non ci riesco... Dio, non ci riesco...
+
+--- La seconda volta ---
+CHIAVE: cap4.perdonami
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Rialza il revolver, arma il cane. Poi: clic. Il tamburo è vuoto.
+DIALOGO:
+Giustino: Perdonami.
+
+--- Vuoto ---
+CHIAVE: cap4.vuoto
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Dopo i tre clic a vuoto.
+DIALOGO:
+Giustino: No... no, no...
+
+--- Le scuse ---
+CHIAVE: cap4.scusa
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Lascia cadere il revolver e abbraccia il figliolo. Si possono aggiungere o togliere righe.
+DIALOGO:
+Giustino: Scusami... scusami, figliolo...
+Giustino: Ho fatto tutto sbagliato. Tutto.
+Giustino: Ti voglio bene. Ti voglio tanto bene.
+
+
+=====================================================================
+I MILITARI
+=====================================================================
+
+--- L'elicottero ---
+CHIAVE: cap4.senti
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Si stacca dall'abbraccio: si sente l'elicottero, poi arriva il faro dal cielo.
+DIALOGO:
+Giustino: Senti...?
+
+--- Salvi ---
+CHIAVE: cap4.soldati
+TIPO: Principale
+SONO: Giustino
+CONTESTO: I militari scendono dai camion e bruciano le creature.
+DIALOGO:
+Giustino: Sono i soldati... sono i soldati! Siamo salvi, figliolo! Siamo salvi!
+
+--- Grazie ---
+CHIAVE: cap4.grazie
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Il militare apre la portiera del papà.
+DIALOGO:
+Giustino: Grazie... grazie. Dio vi benedica...
+
+--- Mi dispiace ---
+CHIAVE: cap4.mi_dispiace
+TIPO: Principale
+SONO: Militare
+CONTESTO: Il militare guarda il figliolo; la musica si interrompe. Poi spara.
+DIALOGO:
+Militare: Mi dispiace.
+
+--- Cosa ---
+CHIAVE: cap4.cosa_fate
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Non finisce la frase: lo sparo.
+DIALOGO:
+Giustino: Cosa...
+
+--- Papà ---
+CHIAVE: cap4.papa
+TIPO: Principale
+SONO: il figliolo
+CONTESTO: Il papà è morto. Il fucile si gira piano verso il figliolo.
+DIALOGO:
+il figliolo: Papà...
+
+--- La radio, nel nero ---
+CHIAVE: cap4.radio
+TIPO: Principale
+SONO: Militare
+CONTESTO: Dopo lo sparo, schermo nero: si sente attutito, da lontano. Si possono aggiungere o togliere righe.
+DIALOGO:
+Militare: Falco due. Settore sette, veicolo civile.
+Militare: Due civili. Neutralizzati.
+Militare: Ricevuto, Falco due. Procedete come da ordini. Bruciate tutto.
+Militare: Ricevuto.
+
+
+=====================================================================
+SCRITTE A SCHERMO
+=====================================================================
+
+--- Titoli ---
+CHIAVE: cap4.titoli
+TIPO: Testi
+CONTESTO: Le scritte grandi: all'inizio sul nero, e alla fine del gioco.
+TESTI:
+capitolo = CAPITOLO 4
+sottotitolo = La strada
+grazie = Grazie per aver giocato.
+continua = La storia continuerà.

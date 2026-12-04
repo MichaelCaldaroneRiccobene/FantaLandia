@@ -12,7 +12,7 @@ namespace FantaLandia.Messa
     /// </summary>
     public class Creature : MonoBehaviour
     {
-        public enum State { Idle, Run, Chase, Leap, Attached, Gone, Wander }
+        public enum State { Idle, Run, Chase, Leap, Attached, Gone, Wander, Burning, Dead }
 
         [Header("Pezzi (li collega il generatore)")]
         public Transform body;
@@ -49,6 +49,56 @@ namespace FantaLandia.Messa
         /// <summary>Gira a scatti attorno a un punto (annusando, in attesa).</summary>
         public void Wander(Vector3 center) { wanderCenter = center; Current = State.Wander; nextWander = 0f; }
 
+        /// <summary>
+        /// Prende fuoco: si dimena e corre a scatti di qua e di là strillando, si annerisce, poi si accartoccia a terra
+        /// con le zampe chiuse sotto di sé e resta lì (morta).
+        /// </summary>
+        public void Burn()
+        {
+            if (Current == State.Burning || Current == State.Dead || Current == State.Gone) return;
+            if (transform.parent != null && Current == State.Attached) transform.SetParent(null, true);
+            Current = State.Burning;
+            burnT = 0f;
+            nextWander = 0f;
+            wanderCenter = transform.position;
+            renderers = GetComponentsInChildren<Renderer>();
+            baseColors = new Color[renderers.Length];
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                var m = renderers[i].sharedMaterial;
+                baseColors[i] = m != null && m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.gray;
+            }
+            HorrorAudio.PlayAt(StationSounds.Screech(Random.Range(0, 3)), transform.position, 1f, Random.Range(1.1f, 1.35f), 30f);
+        }
+        /// <summary>Si ferma dov'è (la muove qualcun altro: la regia).</summary>
+        public void Stand() { Current = State.Idle; }
+
+        /// <summary>Colpita (un colpo di fucile): si accartoccia subito a terra, senza bruciare.</summary>
+        public void Die()
+        {
+            if (Current == State.Dead || Current == State.Gone) return;
+            if (transform.parent != null) transform.SetParent(null, true);
+            Current = State.Dead;
+            burnT = 0f;
+            if (agent != null && agent.enabled) agent.enabled = false;
+        }
+        float burnT;
+        Renderer[] renderers;
+        Color[] baseColors;
+
+        void Char(float k)
+        {
+            if (renderers == null) return;
+            var mpb = new MaterialPropertyBlock();
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] == null) continue;
+                renderers[i].GetPropertyBlock(mpb);
+                mpb.SetColor("_BaseColor", Color.Lerp(baseColors[i], new Color(0.05f, 0.04f, 0.035f), k));
+                renderers[i].SetPropertyBlock(mpb);
+            }
+        }
+
         /// <summary>Insegue la vittima e le salta allo stomaco ('stomachHeight' da terra); 'hit' quando la tocca.</summary>
         public void Attack(Transform who, float stomachHeight, System.Action hitCallback)
         {
@@ -73,6 +123,42 @@ namespace FantaLandia.Messa
                     if (Time.time > nextWander) { nextWander = Time.time + Random.Range(0.6f, 1.6f); target = wanderCenter + new Vector3(Random.Range(-1.5f, 1.5f), 0f, Random.Range(-1.5f, 1.5f)); }
                     moveSpeed = Move(target, 0.3f, 0.5f);
                     break;
+                case State.Burning:
+                {
+                    burnT += dt;
+                    if (Time.time > nextWander)
+                    {
+                        nextWander = Time.time + Random.Range(0.25f, 0.6f);
+                        target = wanderCenter + new Vector3(Random.Range(-2.5f, 2.5f), 0f, Random.Range(-2.5f, 2.5f));
+                        if (Random.value < 0.5f) HorrorAudio.PlayAt(StationSounds.Screech(Random.Range(0, 3)), transform.position, 0.7f, Random.Range(1.15f, 1.4f), 25f);
+                    }
+                    moveSpeed = Move(target, 0.2f, Mathf.Lerp(0.9f, 0.2f, burnT / 2.6f));
+                    transform.localRotation *= Quaternion.Euler(0f, Mathf.Sin(Time.time * 37f) * 6f, 0f);
+                    Char(Mathf.Clamp01(burnT / 2.2f));
+                    if (burnT > 2.6f)
+                    {
+                        Current = State.Dead;
+                        burnT = 0f;
+                        if (agent != null && agent.enabled) agent.enabled = false;
+                    }
+                    break;
+                }
+                case State.Dead:
+                {
+                    // le zampe si chiudono sotto il corpo, il corpo si abbassa e si ribalta un po' su un fianco
+                    burnT += dt;
+                    float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(burnT / 0.8f));
+                    for (int i = 0; i < legs.Length; i++)
+                    {
+                        if (legs[i] == null) continue;
+                        float side = i % 2 == 0 ? -1f : 1f;
+                        legs[i].localRotation = legRest[i] * Quaternion.Euler(0f, 0f, -side * 70f * k);
+                        if (i < knees.Length && knees[i] != null) knees[i].localRotation = kneeRest[i] * Quaternion.Euler(0f, 0f, side * 80f * k);
+                    }
+                    if (body != null) body.localPosition = Vector3.down * 0.12f * k;
+                    Char(1f);
+                    return;                                           // niente più animazione delle zampe
+                }
                 case State.Chase:
                     if (victim == null) { Current = State.Idle; break; }
                     moveSpeed = Move(victim.position, 0.2f);

@@ -275,3 +275,83 @@ Le battute del capitolo 3 sono in
   Assets/_Project/Messa/Resources/Dialoghi/Capitolo 3 - La stazione di servizio.txt
 Si modificano col Blocco note (le istruzioni sono in cima al file). Non
 serve rigenerare la scena: salvi e premi Play.
+
+
+=====================================================================
+  SUONI DEL CAPITOLO 4 (LA STRADA)
+=====================================================================
+Come per gli altri capitoli: metti il file in questa cartella col nome
+della colonna FILE (più varianti: "unghie 1", "unghie 2"...), poi
+rigenera la scena: FantaLandia Messa > Crea capitolo 4 (la strada).
+Nella Console compare quanti suoni registrati ha trovato.
+Se il file non c'è, il gioco usa il segnaposto generato dal codice.
+
+
+---------------------------------------------------------------------
+  COLLEGATI (basta mettere il file col nome giusto)
+---------------------------------------------------------------------
+
+FILE                   STATO        DOVE / QUANDO
+LA MACCHINA
+motore che si spegne   GENERATO     Sul nero all'inizio: il motore tossisce, perde
+                                    colpi e si spegne (circa 5 secondi).
+spia della benzina     GENERATO     Il din-din della spia, subito dopo.
+motorino               GENERATO     Il papà gira la chiave: il motorino
+                                    d'avviamento che gira a vuoto e non parte
+                                    (2-3 secondi). Si sente due volte.
+pioggia sul tetto      GENERATO     Loop. La pioggia battente sulla lamiera,
+                                    sentita da dentro la macchina.
+unghie 1, 2, 3...      GENERATO     Le creature che grattano sul tetto e sul
+                                    finestrino.
+colpo sul cofano       GENERATO     Una creatura salta sul cofano (lamiera).
+
+IL REVOLVER
+cane del revolver      GENERATO     Il papà arma il cane col pollice (due scatti).
+clic a vuoto           GENERATO     Il grilletto a vuoto: il tamburo è vuoto.
+                                    Si sente tre volte.
+
+I MILITARI
+elicottero             GENERATO     Loop. Le pale sopra la nebbia, lontane, poi
+                                    più vicine.
+camion                 GENERATO     Loop. I due camion militari che arrivano e
+                                    restano accesi (diesel grosso).
+lanciafiamme           GENERATO     Loop. Il getto di fuoco (ruggito di gas).
+fuoco                  GENERATO     Loop. Il fuoco per terra che crepita.
+fucile                 GENERATO     Lo sparo del fucile (con l'eco sui campi).
+radio militare 1, 2... GENERATO     La radio dei militari (fruscio, voci
+                                    incomprensibili), alla fine nel nero.
+portiera               CAPITOLO 1   Il militare apre la portiera del papà.
+
+MUSICA
+apertura strada        CAPITOLO 1   Il titolo "CAPITOLO 4" sul nero. Se non c'è usa
+                                    "apertura capitolo".
+tensione strada        CAPITOLO 2   Il papà col revolver: cresce fino al clic,
+                                    dove si interrompe di colpo (lungo almeno 40
+                                    secondi). Se non c'è usa "tensione".
+salvezza               GENERATO     Arrivano i militari: musica viva, di
+                                    salvezza, che si apre (circa 25 secondi).
+                                    Si interrompe di colpo quando il militare
+                                    guarda il figliolo.
+dopo lo sparo          GENERATO     Loop. Il bordone grave dopo lo sparo al papà,
+                                    fino alla fine.
+
+
+---------------------------------------------------------------------
+  GIÀ A POSTO (gli stessi file dei capitoli 2 e 3)
+---------------------------------------------------------------------
+
+pioggia forte          La pioggia fuori (attutita; forte con la portiera
+                       aperta).
+scricchiolio           Le creature attorno alla macchina.
+strillo                Le creature.
+battito, respiro       La paura del figliolo.
+fischio                Il fischio nelle orecchie dopo lo sparo al papà.
+freno a mano           I camion che si fermano.
+
+
+---------------------------------------------------------------------
+  I DIALOGHI
+---------------------------------------------------------------------
+Le battute del capitolo 4 sono in
+  Assets/_Project/Messa/Resources/Dialoghi/Capitolo 4 - La strada.txt
+Si modificano col Blocco note. Non serve rigenerare la scena.
