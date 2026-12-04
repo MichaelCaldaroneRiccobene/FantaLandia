@@ -60,11 +60,23 @@ Cassiera → Cliente: Sono diciotto e quaranta.
 Cliente → Cassiera: Con 'sta pioggia sulla strada non si vede niente.
 Commesso → Cliente: Ieri sera è venuto giù il cartello. Il vento.
 
+--- Discutono su chi deve andare ---
+CHIAVE: cap3.discussione
+TIPO: Principale
+SONO: Cassiera, Commesso
+CONTESTO: Dal magazzino si sente la porta sul retro che sbatte. I due cassieri discutono (da amici) su chi deve andare a chiuderla.
+DIALOGO:
+Cassiera → Commesso: Hai sentito? È la porta del retro.
+Commesso → Cassiera: È il vento. Ci vado dopo.
+Cassiera → Commesso: Dopo si allaga il magazzino, Mike.
+Commesso → Cassiera: Ci sono andato io anche l'ultima volta!
+Cassiera → Commesso: E io ho pulito il bagno. Due volte.
+
 --- La porta del retro ---
 CHIAVE: cap3.retro
 TIPO: Principale
 SONO: Cassiera, Commesso
-CONTESTO: Dal magazzino si sente la porta sul retro che sbatte.
+CONTESTO: Dopo la discussione: lo manda lei.
 DIALOGO:
 Cassiera → Commesso: Mike, la porta del retro! Vai a chiuderla, sennò si allaga tutto.
 
@@ -125,7 +137,7 @@ Cassiera: Mike?! MIKE!
 CHIAVE: cap3.papa_resta
 TIPO: Principale
 SONO: Giustino, il figliolo
-CONTESTO: Si gira verso il figliolo, poi va nel magazzino (l'uomo in fila guarda verso il magazzino). Dal magazzino colpi, strilli e urla. Da qui il portone si può aprire.
+CONTESTO: Si gira verso il figliolo, poi va nel magazzino (l'uomo in fila guarda verso il magazzino). Appena il papà si allontana il portone si può aprire. Dal magazzino colpi, strilli e urla.
 DIALOGO:
 Giustino → il figliolo: Resta qui. Non muoverti.
 

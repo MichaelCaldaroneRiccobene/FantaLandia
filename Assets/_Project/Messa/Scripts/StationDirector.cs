@@ -77,7 +77,7 @@ namespace FantaLandia.Messa
         float inside = 1f, fade = 1f, titleAlpha;
         string chapterTitle = "CAPITOLO 3", chapterSubtitle = "La stazione di servizio", endTitle, deathTitle;
         Font pixelFont;
-        bool queue, chatting, scanning, dead;
+        bool queue, chatting, scanning, dead, doomed;
         float nextDadTurn;
         Transform gunHand;
         Vector3? gunAim;
@@ -162,7 +162,16 @@ namespace FantaLandia.Messa
             HorrorAudio.PlayAt(StationAudio.BackDoorBang(), backDoorInside.position, 0.9f, 1f, 30f);
             yield return new WaitForSeconds(1.2f);
             HoldLook(cassiera, commesso);
+            HoldLook(commesso, cassiera);
+            // discutono un po' su chi deve andare
+            yield return Script("cap3.discussione",
+                "cassiera>commesso|Hai sentito? È la porta del retro.\n" +
+                "commesso>cassiera|È il vento. Ci vado dopo.\n" +
+                "cassiera>commesso|Dopo si allaga il magazzino, Mike.\n" +
+                "commesso>cassiera|Ci sono andato io anche l'ultima volta!\n" +
+                "cassiera>commesso|E io ho pulito il bagno. Due volte.");
             yield return Line("cap3.retro", Speakers.Cassiera, "Mike, la porta del retro! Vai a chiuderla, sennò si allaga tutto.");
+            HoldLook(commesso, null);
             yield return Line("cap3.vado", Speakers.Commesso, "Vado, vado...");
             HoldLook(cassiera, cliente);
             yield return Enter(commesso, Gait.Walk);   // nel magazzino (la porta si chiude dietro di lui)
@@ -206,26 +215,43 @@ namespace FantaLandia.Messa
             HoldLookAt(cliente, storeDoor.transform);
             StartCoroutine(Actor(cliente).FaceTowards(storeOutside.position, 0.5f));
             HoldLookAt(cassiera, storeDoor.transform);
-            yield return Enter(giustino, Gait.Jog);
-            LockFront(false);                                                   // ora si può uscire
+            // appena il papà si allontana si può uscire (la scelta comincia subito)
+            LockFront(false);
+            queue = false;
+            bool dadIn = false;
+            StartCoroutine(Then(Enter(giustino, Gait.Jog), () => dadIn = true));
             Objective(T("obiettivi", "resta", "Il papà ha detto di non muoverti"));
+            bool wentOut = false;
+            IEnumerator Watch(float seconds)
+            {
+                // la scelta, mentre succede tutto il resto: se esce e si allontana troppo, è finita
+                for (float t = 0f; ; t += Time.deltaTime)
+                {
+                    if (!IsInside(player.position))
+                    {
+                        if (!wentOut) { wentOut = true; Say("cap3.forse", Speakers.Figliolo, "Forse dovrei... forse non dovrei..."); }
+                        if (Flat(player.position, entranceOutside.position) > creakDistance) { doomed = true; yield break; }
+                    }
+                    if (t >= seconds) yield break;
+                    yield return null;
+                }
+            }
+            while (!dadIn && !doomed) yield return Watch(0.1f);
+            if (doomed) { yield return Doom(); yield break; }
             // dal magazzino: colpi, strilli, il commesso che urla
             yield return new WaitForSeconds(1.4f);
             HorrorAudio.PlayAt(StationAudio.BackDoorBang(), storeInside.position, 1f, 0.7f, 30f);
             HorrorAudio.PlayAt(StationAudio.Screech(1), storeInside.position, 0.8f, 0.9f, 30f);
-            yield return new WaitForSeconds(0.9f);
+            yield return Watch(0.9f);
+            if (doomed) { yield return Doom(); yield break; }
             HorrorAudio.PlayAt(StationAudio.Scream(false), storeInside.position, 0.9f, 1.15f, 30f);
             HorrorAudio.PlayAt(StationAudio.Scream(true), cassiera.transform.position + Vector3.up * 1.5f, 0.8f, 1f, 30f);
 
-            // --- 5. la scelta: restare, scappare, o uscire e tornare
-            bool wentOut = false;
+            // --- 5. la scelta: restare, scappare, o uscire e tornare (finché è fuori si aspetta)
             for (float t = 0f; t < choiceSeconds || !IsInside(player.position); t += Time.deltaTime)
             {
-                if (!IsInside(player.position))
-                {
-                    if (!wentOut) { wentOut = true; Say("cap3.forse", Speakers.Figliolo, "Forse dovrei... forse non dovrei..."); }
-                    if (Flat(player.position, entranceOutside.position) > creakDistance) { yield return Doom(); yield break; }
-                }
+                yield return Watch(0f);
+                if (doomed) { yield return Doom(); yield break; }
                 yield return null;
             }
             if (wentOut)
@@ -380,6 +406,12 @@ namespace FantaLandia.Messa
         }
 
         // ------------------------------------------------------------------ pezzi
+
+        static IEnumerator Then(IEnumerator routine, System.Action done)
+        {
+            yield return routine;
+            done?.Invoke();
+        }
 
         /// <summary>Entra nel magazzino: la porta si apre, entra, la porta si richiude dietro di lui.</summary>
         IEnumerator Enter(CharacterMotor m, Gait gait)
