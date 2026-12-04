@@ -19,7 +19,7 @@ namespace FantaLandia.Messa
         {
             new Chapter { title = "La Chiesa", line = "Sabato mattina, la messa con la mamma.", scene = "Messa_Capitolo1" },
             new Chapter { title = "Capitolo 2", line = "A casa, in mezzo al grano.", scene = "Messa_Capitolo2" },
-            new Chapter { title = "Capitolo 3", line = "", scene = "" },
+            new Chapter { title = "Capitolo 3", line = "La stazione di servizio, di notte, sotto la pioggia.", scene = "Messa_Capitolo3" },
             new Chapter { title = "Capitolo 4", line = "", scene = "" },
         };
 

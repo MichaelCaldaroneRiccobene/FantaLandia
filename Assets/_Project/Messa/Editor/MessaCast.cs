@@ -24,6 +24,9 @@ namespace FantaLandia.Messa.EditorTools
                 ["marilu"] = Build(Marilu()),
                 ["jeff"] = Build(Jeff()),
                 ["giustino"] = Build(Giustino()),
+                ["cassiera"] = Build(Cassiera()),
+                ["commesso"] = Build(Commesso()),
+                ["cliente"] = Build(Cliente()),
                 ["earl"] = Build(Earl()),
                 ["peggy"] = Build(Peggy()),
                 ["pastore"] = Build(Pastore()),
@@ -134,7 +137,16 @@ namespace FantaLandia.Messa.EditorTools
             return s;
         }
 
-        public static Shape Earl()
+/// <summary>Capitolo 3: la ragazza alla cassa del minimarket (coda di cavallo, polo rossa della divisa).</summary>
+        public static Shape Cassiera() { var s = Adult("Messa_Cassiera", true, "#f0d0b8", "#3a2418", HairStyle.Ponytail, Top.TShirt, "#b3332e", Bottom.Jeans, "#2e3a52", Shoes.Sneakers, "#e8e8e8", 0f); s.displayName = "Cassiera"; return s; }
+
+        /// <summary>Capitolo 3: il commesso (ragazzo, cappellino all'indietro, la stessa polo della divisa).</summary>
+        public static Shape Commesso() { var s = Adult("Messa_Commesso", false, "#c8956c", "#2a1a10", HairStyle.Short, Top.TShirt, "#b3332e", Bottom.Jeans, "#3a4a66", Shoes.Sneakers, "#3a3a3a", 0.05f); s.displayName = "Commesso"; s.outfit.hat = Hat.CapBackwards; s.outfit.hatColor = C("#1e2a4a"); return s; }
+
+        /// <summary>Capitolo 3: l'uomo in fila davanti al papà (camionista: giacca di jeans, cappellino).</summary>
+        public static Shape Cliente() { var s = Adult("Messa_Cliente", false, "#d8ac88", "#6a6a6a", HairStyle.Short, Top.LongSleeve, "#5a7aa0", Bottom.Jeans, "#2e3a52", Shoes.HighTops, "#5a3a1a", 0.55f); s.displayName = "Cliente"; s.outfit.hat = Hat.Cap; s.outfit.hatColor = C("#c8c0a8"); return s; }
+
+                public static Shape Earl()
         {
             Shape s = Farmer(Adult("Messa_Earl", false, "#c89070", "#9a968c", HairStyle.Short, Top.Flannel, "#4a5a3a", Bottom.Jeans, "#3a4658", Shoes.HighTops, "#5a3a1a", 0.45f), "#1a1a1a", true, "#8a6a3a");
             s.displayName = "Earl"; s.beard = BeardStyle.Full;
