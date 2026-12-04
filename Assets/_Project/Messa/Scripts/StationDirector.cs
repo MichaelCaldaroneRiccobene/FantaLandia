@@ -42,6 +42,8 @@ namespace FantaLandia.Messa
 
         [Header("Cose")]
         public Transform radio;
+        public Transform[] groceries = new Transform[0];   // la spesa dell'uomo in fila (a ogni bip una va nel sacchetto)
+        public Transform bag, scanner;
         public Transform revolver;            // la pistola del papà (nascosta finché non la tira fuori)
         public Creature creatureTemplate;     // il modello delle creature (spento: la regia ne fa copie)
         public Material bloodMaterial;
@@ -69,8 +71,8 @@ namespace FantaLandia.Messa
         [Header("Apertura")]
         public bool showIntro = true;
         public float introSeconds = 13f;
-        public Vector3 introFrom = new Vector3(-18f, 20f, -34f), introTo = new Vector3(-4f, 8f, -18f);
-        public Vector3 introLook = new Vector3(9f, 2f, 3f);
+        public Vector3 introFrom = new Vector3(8.2f, 6.5f, -42f), introTo = new Vector3(8.2f, 4.6f, -30f);
+        public Vector3 introLook = new Vector3(8.2f, 2.2f, 0f);
 
         FirstPersonController fpc;
         Transform player;
@@ -681,19 +683,62 @@ namespace FantaLandia.Messa
             }
         }
 
-        /// <summary>La ragazza passa i prodotti dell'uomo davanti: un bip ogni tanto.</summary>
+        /// <summary>
+        /// La ragazza passa la spesa dell'uomo davanti: prende un prodotto, lo passa sullo scanner (bip) e lo mette nel
+        /// sacchetto. Finita la spesa, niente più bip.
+        /// </summary>
         IEnumerator Scanner()
         {
             var g = Gest(cassiera);
+            int next = 0, inBag = 0;
             while (scanning)
             {
-                yield return new WaitForSeconds(Random.Range(1.4f, 3.2f));
+                yield return new WaitForSeconds(Random.Range(1.2f, 2.6f));
                 if (!scanning) yield break;
-                Vector3 at = cassiera.transform.position + cassiera.transform.forward * 0.6f + Vector3.up * 1.05f;
-                if (g != null) g.Reach(at, 0.6f);
-                yield return new WaitForSeconds(0.35f);
-                HorrorAudio.PlayAt(StationAudio.Beep(), at, 0.35f, 1f, 10f);
+                Transform item = null;
+                while (next < groceries.Length && item == null) item = groceries[next++];
+                Vector3 scan = cassiera.transform.position + cassiera.transform.forward * 0.6f + Vector3.up * 1.05f;
+                if (item == null)
+                {
+                    if (groceries.Length > 0) yield break;                     // la spesa è finita
+                    if (g != null) g.Reach(scan, 0.6f);
+                    yield return new WaitForSeconds(0.35f);
+                    HorrorAudio.PlayAt(StationAudio.Beep(), scan, 0.35f, 1f, 10f);
+                    continue;
+                }
+                // lo prende
+                if (g != null) g.Reach(item.position + Vector3.up * 0.1f, 0.5f);
+                yield return new WaitForSeconds(0.3f);
+                // sopra lo scanner (sul bancone, sotto la mano)
+                Vector3 over = scanner != null ? scanner.position + Vector3.up * 0.03f : item.position + Vector3.up * 0.06f;
+                yield return Slide(item, over, Quaternion.Euler(0f, Random.Range(-30f, 30f), 0f), 0.3f, 0.08f);
+                if (g != null) g.Reach(over + Vector3.up * 0.1f, 0.5f);
+                HorrorAudio.PlayAt(StationAudio.Beep(), over, 0.35f, 1f, 10f);
+                yield return new WaitForSeconds(0.2f);
+                // nel sacchetto (un po' a caso, uno sull'altro)
+                Vector3 into = bag != null
+                    ? bag.position + new Vector3(Random.Range(-0.07f, 0.07f), 0.01f + (inBag / 3) * 0.06f, Random.Range(-0.07f, 0.07f))
+                    : item.position + Vector3.forward * 1.5f;
+                inBag++;
+                if (g != null) g.Reach(into + Vector3.up * 0.15f, 0.6f);
+                yield return Slide(item, into, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), 0.4f, 0.25f);
             }
+        }
+
+        /// <summary>Sposta un oggetto in un punto con un piccolo arco ('lift' = quanto si alza a metà strada).</summary>
+        static IEnumerator Slide(Transform t, Vector3 to, Quaternion rot, float seconds, float lift)
+        {
+            Vector3 from = t.position;
+            Quaternion r0 = t.rotation;
+            for (float k = 0f; k < 1f; k += Time.deltaTime / seconds)
+            {
+                float e = k * k * (3f - 2f * k);
+                t.position = Vector3.Lerp(from, to, e) + Vector3.up * Mathf.Sin(k * Mathf.PI) * lift;
+                t.rotation = Quaternion.Slerp(r0, rot, e);
+                yield return null;
+            }
+            t.position = to;
+            t.rotation = rot;
         }
 
         // ------------------------------------------------------------------ apertura

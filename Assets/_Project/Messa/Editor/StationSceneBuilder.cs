@@ -118,6 +118,12 @@ namespace FantaLandia.Messa.EditorTools
             dir.revolver = gun;
             dir.rain = rainFx;
             dir.bloodMaterial = MessaGrime.Blood();
+            dir.groceries = groceryItems.ToArray();
+            dir.bag = bagSpot;
+            dir.scanner = scannerSpot;
+            dir.introFrom = new Vector3(8.2f, 6.5f, -42f);          // davanti, dall'altra parte della strada
+            dir.introTo = new Vector3(8.2f, 4.6f, -30f);
+            dir.introLook = new Vector3(8.2f, 2.2f, 0f);
             var pts = Group("Punti della regia", world);
             Transform P(string name, Vector3 at) { var t = new GameObject(name).transform; t.SetParent(pts, false); t.position = at; return t; }
             dir.radio = P("La radio", new Vector3(15.5f, F0 + 1.12f, 7.5f));
@@ -463,6 +469,76 @@ namespace FantaLandia.Messa.EditorTools
         /// La cassa: bancone a L laminato col fronte a righe rosse, il registratore (tastiera, display verde, cassetto),
         /// lo scanner, le gomme e i biglietti; dietro il retrocassa con le sigarette, e la radio su una mensola.
         /// </summary>
+        static readonly List<Transform> groceryItems = new List<Transform>();
+        static Transform bagSpot, scannerSpot;
+
+        /// <summary>
+        /// La spesa dell'uomo in fila, sul bancone prima dello scanner (dalla parte del cliente): latte, cereali, due
+        /// scatolette, una bibita, le patatine, le sigarette, un rotolo di nastro. A ogni bip la ragazza ne passa uno nel
+        /// sacchetto di carta dopo il registratore.
+        /// </summary>
+        static void Groceries(Transform g, float ry)
+        {
+            groceryItems.Clear();
+            Transform Item(string name, float z, float x, float yaw)
+            {
+                var t = new GameObject("Spesa: " + name).transform;
+                t.SetParent(g, false);
+                t.position = new Vector3(x, ry, z);
+                t.rotation = Quaternion.Euler(0f, yaw, 0f);
+                groceryItems.Add(t);
+                return t;
+            }
+            // un pezzo dell'oggetto, in coordinate locali (base al centro)
+            void Part(Transform t, string name, Vector3 min, Vector3 max, Material m)
+            {
+                var go = B(name, t, t.TransformPoint(min), t.TransformPoint(max), m);
+                go.transform.rotation = t.rotation;
+                go.transform.localPosition = (min + max) * 0.5f;
+                go.transform.localScale = max - min;
+                go.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            var latte = Item("latte", 4.25f, 13.5f, 10f);
+            Part(latte, "Cartone", new Vector3(-0.045f, 0f, -0.045f), new Vector3(0.045f, 0.2f, 0.045f), Col("#e8e2d2"));
+            Part(latte, "Fascia blu", new Vector3(-0.046f, 0.06f, -0.046f), new Vector3(0.046f, 0.12f, 0.046f), Col("#2f6fb0"));
+            Part(latte, "Tetto", new Vector3(-0.03f, 0.2f, -0.045f), new Vector3(0.03f, 0.24f, 0.045f), Col("#e8e2d2"));
+            var cereali = Item("cereali", 4.55f, 13.72f, -8f);
+            Part(cereali, "Scatola", new Vector3(-0.1f, 0f, -0.03f), new Vector3(0.1f, 0.28f, 0.03f), Col("#e0b020"));
+            Part(cereali, "Ciotola disegnata", new Vector3(-0.05f, 0.06f, -0.032f), new Vector3(0.05f, 0.14f, 0.032f), Col("#c23b32"));
+            for (int i = 0; i < 2; i++)
+            {
+                var can = Item("scatoletta di fagioli", 4.85f + i * 0.1f, 13.45f, 0f);
+                Part(can, "Latta", new Vector3(-0.037f, 0f, -0.037f), new Vector3(0.037f, 0.11f, 0.037f), Col("#b8b8b8", 0.6f));
+                Part(can, "Etichetta", new Vector3(-0.038f, 0.015f, -0.038f), new Vector3(0.038f, 0.095f, 0.038f), Col("#d06a2a"));
+            }
+            var bibita = Item("bibita", 5.05f, 13.7f, 0f);
+            Part(bibita, "Bottiglia", new Vector3(-0.04f, 0f, -0.04f), new Vector3(0.04f, 0.24f, 0.04f), Col("#3a1a12", 0.6f));
+            Part(bibita, "Collo", new Vector3(-0.018f, 0.24f, -0.018f), new Vector3(0.018f, 0.31f, 0.018f), Col("#3a1a12", 0.6f));
+            Part(bibita, "Etichetta", new Vector3(-0.041f, 0.08f, -0.041f), new Vector3(0.041f, 0.15f, 0.041f), Col("#b8303a"));
+            var patatine = Item("patatine", 5.3f, 13.55f, 25f);
+            Part(patatine, "Busta", new Vector3(-0.09f, 0f, -0.035f), new Vector3(0.09f, 0.24f, 0.035f), Col("#3a8a3e"));
+            Part(patatine, "Piega", new Vector3(-0.09f, 0.24f, -0.01f), new Vector3(0.09f, 0.26f, 0.01f), Col("#3a8a3e"));
+            var sigarette = Item("sigarette", 4.4f, 13.82f, 35f);
+            Part(sigarette, "Pacchetto", new Vector3(-0.028f, 0f, -0.012f), new Vector3(0.028f, 0.085f, 0.012f), Col("#e8e2d2"));
+            Part(sigarette, "Fascia rossa", new Vector3(-0.029f, 0.05f, -0.013f), new Vector3(0.029f, 0.085f, 0.013f), Col("#c23b32"));
+            var nastro = Item("nastro adesivo", 5.4f, 13.82f, 0f);
+            Part(nastro, "Rotolo", new Vector3(-0.05f, 0f, -0.05f), new Vector3(0.05f, 0.045f, 0.05f), Col("#8a7a5a", 0.5f));
+            // il sacchetto di carta, aperto, dopo il registratore
+            var bag = new GameObject("Sacchetto di carta").transform;
+            bag.SetParent(g, false);
+            bag.position = new Vector3(13.6f, ry, 7.2f);
+            var paper = Col("#a8865a", 0.1f);
+            B("Fondo", bag, new Vector3(13.45f, ry, 7.05f), new Vector3(13.75f, ry + 0.01f, 7.35f), paper);
+            B("Lato", bag, new Vector3(13.45f, ry, 7.05f), new Vector3(13.46f, ry + 0.34f, 7.35f), paper);
+            B("Lato", bag, new Vector3(13.74f, ry, 7.05f), new Vector3(13.75f, ry + 0.34f, 7.35f), paper);
+            B("Lato", bag, new Vector3(13.45f, ry, 7.05f), new Vector3(13.75f, ry + 0.34f, 7.06f), paper);
+            B("Lato", bag, new Vector3(13.45f, ry, 7.34f), new Vector3(13.75f, ry + 0.34f, 7.35f), paper);
+            bagSpot = bag;
+            scannerSpot = new GameObject("Sopra lo scanner").transform;
+            scannerSpot.SetParent(g, false);
+            scannerSpot.position = new Vector3(CounterX - 0.1f, ry + 0.02f, 5.78f);
+        }
+
         static void Counter(Transform g, System.Random rng)
         {
             float cx0 = CounterX - 0.3f, cx1 = CounterX + 0.3f;
@@ -485,6 +561,7 @@ namespace FantaLandia.Messa.EditorTools
             B("Display verde", g, new Vector3(CounterX + 0.07f, ry + 0.2f, 6.4f), new Vector3(CounterX + 0.08f, ry + 0.27f, 6.6f), EditorAssetUtil.Emissive("Cap3 Display verde", new Color(0.3f, 1f, 0.4f), 1.5f));
             B("Scanner", g, new Vector3(CounterX - 0.25f, ry, 5.6f), new Vector3(CounterX + 0.05f, ry + 0.02f, 5.95f), Col("#1a2a30", 0.9f));
             B("Luce dello scanner", g, new Vector3(CounterX - 0.2f, ry + 0.02f, 5.7f), new Vector3(CounterX, ry + 0.025f, 5.85f), EditorAssetUtil.Emissive("Cap3 Rosso scanner", new Color(1f, 0.1f, 0.1f), 1.2f));
+            Groceries(Group("Spesa del cliente", g), ry);
             // le gomme da masticare e le caramelle sul piede del bancone
             for (int r = 0; r < 3; r++)
                 for (int c = 0; c < 6; c++)
