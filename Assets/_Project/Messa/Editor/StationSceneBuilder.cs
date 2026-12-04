@@ -124,7 +124,8 @@ namespace FantaLandia.Messa.EditorTools
             dir.kidStart = P("Il figliolo in fila", new Vector3(11.0f, F0, 3.25f));
             dir.dadRadio = P("Il papà si avvicina alla radio", new Vector3(12.75f, F0, 6.3f));
             dir.storeOutside = P("Davanti alla porta del magazzino", new Vector3(3.9f, F0, 6.5f));
-            dir.storeInside = P("Dietro il muretto del magazzino (da fuori non si vede)", new Vector3(6.3f, F0, 7.9f));
+            dir.storeInside = P("Dietro il muretto del magazzino (da fuori non si vede)", new Vector3(6.85f, F0, 7.75f));
+            dir.storeEnd = P("In fondo al magazzino: lì il papà spara (da fuori non si vede)", new Vector3(5.7f, F0, 8.3f));
             dir.storeDoorway = P("Appena dentro la porta del magazzino", new Vector3(3.9f, F0, 7.75f));
             dir.storeBlocker = PlayerWall(world, "Muro invisibile: il magazzino (solo per il figliolo)", new Vector3(3.3f, F0, 6.95f), new Vector3(4.5f, F0 + 2.3f, 7.4f));
             dir.backDoorInside = P("La porta sul retro (dentro)", new Vector3(1.4f, F0, 9.3f));

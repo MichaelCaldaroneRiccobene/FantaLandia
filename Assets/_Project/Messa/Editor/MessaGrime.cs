@@ -141,9 +141,12 @@ namespace FantaLandia.Messa.EditorTools
                     {
                         float d = Vector2.Distance(new Vector2(u, v), new Vector2(0.5f, 0.5f)) * 2f;
                         float n = Mathf.PerlinNoise(u * 5f + sx, v * 5f + sy) * 0.7f + Mathf.PerlinNoise(u * 17f + sy, v * 17f + sx) * 0.3f;
-                        a = Mathf.Clamp01((1f - d) * 1.6f + (n - 0.55f) * 1.4f);
+                        a = Mathf.Clamp01((1f - d) * 1.6f + (n - 0.55f) * 1.4f) * Mathf.Clamp01((1f - d) * 2.5f);
                         a *= a;
                     }
+                    // il bordo del quadrato sempre trasparente: niente riquadro visibile intorno alla macchia
+                    float edge = Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v));
+                    a *= Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(edge / 0.2f));
                     px[y * S + x] = new Color(color.r, color.g, color.b, Mathf.Clamp01(a) * color.a);
                 }
             tex.SetPixels(px);
@@ -158,7 +161,11 @@ namespace FantaLandia.Messa.EditorTools
             m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
             m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            m.SetFloat("_Smoothness", 0.1f);
+            m.SetFloat("_Smoothness", 0f);
+            m.SetFloat("_SpecularHighlights", 0f);
+            m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            m.SetFloat("_EnvironmentReflections", 0f);
+            m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             m.SetOverrideTag("RenderType", "Transparent");
             m.renderQueue = (int)RenderQueue.Transparent - 10;
             EditorUtility.SetDirty(m);

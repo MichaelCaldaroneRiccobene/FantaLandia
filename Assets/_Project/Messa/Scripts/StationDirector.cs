@@ -53,6 +53,7 @@ namespace FantaLandia.Messa
         public Transform kidStart;
         public Transform dadRadio;                      // dove si avvicina il papà per sentire la radio
         public Transform storeOutside, storeInside, backDoorInside;
+        public Transform storeEnd;                      // in fondo al magazzino, dietro il muretto: lì il papà spara
         public Transform storeDoorway;                  // appena dentro la porta del magazzino (da lì esce il commesso)
         public GameObject storeBlocker;                 // muro invisibile (solo per il figliolo) sulla porta del magazzino
         public Transform shieldPoint, clerkFall;
@@ -78,8 +79,8 @@ namespace FantaLandia.Messa
         float inside = 1f, fade = 1f, titleAlpha;
         string chapterTitle = "CAPITOLO 3", chapterSubtitle = "La stazione di servizio", endTitle, deathTitle;
         Font pixelFont;
-        bool queue, chatting, scanning, dead, doomed;
-        float nextDadTurn;
+        bool queue, chatting, scanning, dead, doomed, wentOut;
+        FaceAnimator dadFace;
         Transform gunHand;
         Vector3? gunAim;
         readonly List<Creature> creatures = new List<Creature>();
@@ -88,6 +89,8 @@ namespace FantaLandia.Messa
         static NpcActor Actor(CharacterMotor m) => m.GetComponent<NpcActor>();
         static Gestures Gest(CharacterMotor m) => m.GetComponentInChildren<Gestures>();
         bool IsInside(Vector3 p) => p.x > shop.x && p.x < shop.z && p.z > shop.y && p.z < shop.w;
+        /// <summary>Il figliolo è vicino al bancone (dove stava in fila)?</summary>
+        bool NearCounter(Vector3 p) => IsInside(p) && kidStart != null && Flat(p, kidStart.position) < 3f;
 
         void Start()
         {
@@ -109,6 +112,7 @@ namespace FantaLandia.Messa
             }
             if (revolver != null) revolver.gameObject.SetActive(false);
             if (creatureTemplate != null) creatureTemplate.gameObject.SetActive(false);
+            if (giustino != null) dadFace = giustino.GetComponentInChildren<FaceAnimator>();
             StartCoroutine(Main());
         }
 
@@ -222,57 +226,33 @@ namespace FantaLandia.Messa
             LockFront(false);
             queue = false;
             bool dadIn = false;
-            StartCoroutine(Then(Enter(giustino, Gait.Jog), () => dadIn = true));
+            StartCoroutine(Then(GoToBack(), () => dadIn = true));
             Objective(T("obiettivi", "resta", "Il papà ha detto di non muoverti"));
-            bool wentOut = false;
-            IEnumerator Watch(float seconds)
-            {
-                // la scelta, mentre succede tutto il resto: se esce e si allontana troppo, è finita
-                for (float t = 0f; ; t += Time.deltaTime)
-                {
-                    if (!IsInside(player.position))
-                    {
-                        if (!wentOut) { wentOut = true; Say("cap3.forse", Speakers.Figliolo, "Forse dovrei... forse non dovrei..."); }
-                        if (Flat(player.position, entranceOutside.position) > creakDistance) { doomed = true; yield break; }
-                    }
-                    if (t >= seconds) yield break;
-                    yield return null;
-                }
-            }
             while (!dadIn && !doomed) yield return Watch(0.1f);
             if (doomed) { yield return Doom(); yield break; }
-            // dal magazzino: colpi, strilli, il commesso che urla
-            yield return new WaitForSeconds(1.4f);
-            HorrorAudio.PlayAt(StationAudio.BackDoorBang(), storeInside.position, 1f, 0.7f, 30f);
-            HorrorAudio.PlayAt(StationAudio.Screech(1), storeInside.position, 0.8f, 0.9f, 30f);
-            yield return Watch(0.9f);
-            if (doomed) { yield return Doom(); yield break; }
-            HorrorAudio.PlayAt(StationAudio.Scream(false), storeInside.position, 0.9f, 1.15f, 30f);
-            HorrorAudio.PlayAt(StationAudio.Scream(true), cassiera.transform.position + Vector3.up * 1.5f, 0.8f, 1f, 30f);
 
-            // --- 5. la scelta: restare, scappare, o uscire e tornare (finché è fuori si aspetta)
-            for (float t = 0f; t < choiceSeconds || !IsInside(player.position); t += Time.deltaTime)
-            {
-                yield return Watch(0f);
-                if (doomed) { yield return Doom(); yield break; }
-                yield return null;
-            }
-            if (wentOut)
-            {
-                // tornato dentro prima dello scricchiolio: si blocca, e il papà esce dal magazzino
-                if (fpc != null) fpc.inputLocked = true;
-                LookAt(storeOutside.position + Vector3.up * 1.2f);
-                yield return new WaitForSeconds(1f);
-            }
-            LockFront(true);
-            Objective("");
-
-            // --- 6. il papà torna di corsa e si mette davanti al figliolo, col revolver puntato sulla porta del magazzino
-            if (fpc != null) fpc.inputLocked = true;
-            yield return Exit(giustino, shieldPoint.position, Gait.Sprint);
+            // in fondo al magazzino (dietro il muretto, non si vede): tira fuori il revolver e spara
             if (revolver != null) revolver.gameObject.SetActive(true);
             var dg = Gest(giustino);
             gunHand = dg != null ? dg.RightHand : null;
+            gunAim = (backDoorInside != null ? backDoorInside.position : storeInside.position) + Vector3.up * 0.3f;
+            if (dg != null) dg.AimAt(gunAim);
+            yield return Watch(0.45f);
+            if (doomed) { yield return Doom(); yield break; }
+            Gunshot(revolver != null ? revolver.position : giustino.transform.position + Vector3.up * 1.3f, 1f);
+            HorrorAudio.PlayAt(StationAudio.Screech(1), backDoorInside != null ? backDoorInside.position : storeInside.position, 0.9f, 0.85f, 30f);
+            HorrorAudio.PlayAt(StationAudio.Scream(true), cassiera.transform.position + Vector3.up * 1.5f, 0.8f, 1f, 30f);
+            yield return Watch(0.4f);
+            if (doomed) { yield return Doom(); yield break; }
+            if (dg != null) dg.AimAt(null);
+            gunAim = null;
+
+            // --- 5. il papà corre dal figliolo: se è vicino al bancone gli si mette accanto, sennò lo prende e ve lo trascina
+            yield return DadComes();
+            if (doomed) { yield return Doom(); yield break; }
+            Objective("");
+
+            // --- 6. il papà davanti al figliolo, col revolver puntato sulla porta del magazzino
             gunAim = storeOutside.position + Vector3.up * 0.4f;
             if (dg != null) dg.AimAt(gunAim);
             HoldLookAt(giustino, storeDoor.transform);
@@ -287,7 +267,7 @@ namespace FantaLandia.Messa
             // il commesso esce dalla porta all'indietro, cade sulla schiena; una creatura gli mangia la pancia
             yield return new WaitForSeconds(1f);
             storeDoor.locked = false;
-            storeDoor.Open(-1);
+            if (!storeDoor.IsOpen) storeDoor.Open(1);                              // è rimasta aperta dal papà
             Warp(commesso, storeDoorway.position);
             commesso.transform.rotation = Quaternion.LookRotation(Vector3.forward);   // guarda dentro il magazzino
             HorrorAudio.PlayAt(StationAudio.Scream(false), storeDoorway.position + Vector3.up * 1.5f, 1f, 1.1f, 30f);
@@ -307,7 +287,7 @@ namespace FantaLandia.Messa
             for (int i = 0; i < 2; i++)
             {
                 var c = Spawn(storeDoorway.position + new Vector3(Random.Range(-0.3f, 0.3f), 0f, 0f));
-                c.RunTo(Vector3.Lerp(storeOutside.position, shieldPoint.position, 0.75f) + new Vector3(0f, 0f, Random.Range(-0.6f, 0.6f)));
+                c.RunTo(Vector3.Lerp(storeOutside.position, giustino.transform.position, 0.75f) + new Vector3(0f, 0f, Random.Range(-0.6f, 0.6f)));
                 for (float t = 0f; t < 1.6f && Flat(c.transform.position, giustino.transform.position) > 3.2f; t += Time.deltaTime)
                 {
                     gunAim = c.transform.position + Vector3.up * 0.2f;
@@ -425,14 +405,118 @@ namespace FantaLandia.Messa
             storeDoor.locked = true;
         }
 
-        /// <summary>Esce dal magazzino (la porta si spalanca) e corre in un punto.</summary>
-        IEnumerator Exit(CharacterMotor m, Vector3 to, Gait gait)
+        /// <summary>
+        /// La scelta, mentre succede tutto il resto: se il figliolo esce dal negozio e si allontana troppo dall'entrata è
+        /// finita (doomed). Controlla per 'seconds' secondi (0 = una volta sola).
+        /// </summary>
+        IEnumerator Watch(float seconds)
         {
+            for (float t = 0f; ; t += Time.deltaTime)
+            {
+                if (!doomed && !IsInside(player.position))
+                {
+                    if (!wentOut) { wentOut = true; Say("cap3.forse", Speakers.Figliolo, "Forse dovrei... forse non dovrei..."); }
+                    if (Flat(player.position, entranceOutside.position) > creakDistance) { doomed = true; yield break; }
+                }
+                if (doomed || t >= seconds) yield break;
+                yield return null;
+            }
+        }
+
+        /// <summary>Il papà va nel magazzino: la porta resta aperta; va in fondo, dietro il muretto, e guarda la porta sul retro.</summary>
+        IEnumerator GoToBack()
+        {
+            yield return Actor(giustino).WalkTo(storeOutside.position, Gait.Jog, 15f);
             storeDoor.locked = false;
-            storeDoor.Open(-1);
-            HorrorAudio.PlayAt(ProceduralAudio.DoorShut(), storeDoor.transform.position, 0.7f, 0.8f, 20f);
-            yield return Actor(m).WalkTo(to, gait, 10f);
-            yield return Actor(m).FaceTowards(storeOutside.position, 0.25f);
+            storeDoor.Open(1);                                                       // verso dentro il magazzino, e resta aperta
+            storeDoor.noInteract = true;
+            Vector3 end = storeEnd != null ? storeEnd.position : storeInside.position;
+            yield return Actor(giustino).WalkTo(end, Gait.Jog, 10f);
+            if (backDoorInside != null) yield return Actor(giustino).FaceTowards(backDoorInside.position, 0.25f);
+        }
+
+        /// <summary>
+        /// Dopo lo sparo il papà corre dal figliolo. Se è vicino al bancone gli arriva accanto; se no (in giro per il negozio
+        /// o fuori dalla porta) lo prende per mano e lo trascina vicino al bancone. Poi si mette tra lui e il magazzino.
+        /// Finché non lo raggiunge la scelta resta aperta (se scappa lontano, doomed).
+        /// </summary>
+        IEnumerator DadComes()
+        {
+            storeDoor.noInteract = false;
+            giustino.SetSpeedCap(0f);
+            giustino.SetGait(Gait.Sprint);
+            HoldLookPlayer(giustino);
+            float repath = 0f;
+            for (float t = 0f; t < 25f; t += Time.deltaTime)
+            {
+                yield return Watch(0f);
+                if (doomed) { giustino.MoveTo(giustino.transform.position, false); yield break; }
+                // se il figliolo è fuori, il papà apre il portone
+                if (!IsInside(player.position) && !frontLeft.IsOpen) { frontLeft.locked = false; frontRight.locked = false; frontLeft.Open(1); frontRight.Open(-1); }
+                bool near = NearCounter(player.position);
+                Vector3 target = near ? ShieldSpot() : player.position;
+                if (Time.time > repath) { repath = Time.time + 0.2f; giustino.MoveTo(target, false); }
+                if (Flat(giustino.transform.position, player.position) < (near ? 1.9f : 1.3f)) break;
+                yield return null;
+            }
+            if (fpc != null) fpc.inputLocked = true;
+            var dg = Gest(giustino);
+            if (!NearCounter(player.position))
+            {
+                // lo prende per mano e lo trascina vicino al bancone
+                yield return Actor(giustino).FaceTowards(player.position, 0.15f);
+                if (dg != null) dg.Reach(player.position + Vector3.up * 0.9f, 0.6f);
+                Say("cap3.papa_prende", Speakers.Giustino, "Ti avevo detto di non muoverti!");
+                yield return new WaitForSeconds(0.45f);
+                Vector3 dest = kidStart.position;
+                var path = new List<Vector3>();
+                var nav = new UnityEngine.AI.NavMeshPath();
+                if (UnityEngine.AI.NavMesh.SamplePosition(player.position, out var from, 2.5f, UnityEngine.AI.NavMesh.AllAreas) &&
+                    UnityEngine.AI.NavMesh.CalculatePath(from.position, dest, UnityEngine.AI.NavMesh.AllAreas, nav) && nav.corners.Length > 1)
+                    for (int i = 1; i < nav.corners.Length; i++) path.Add(nav.corners[i]);
+                else
+                {
+                    if (!IsInside(player.position)) { path.Add(entranceOutside.position); path.Add(entranceInside.position); }
+                    path.Add(dest);
+                }
+                // il papà davanti, che tira; il figliolo dietro
+                giustino.SetSpeedCap(3.6f);
+                bool dragging = true;
+                IEnumerator Lead()
+                {
+                    while (dragging)
+                    {
+                        Vector3 ahead = player.position + (giustino.transform.position - player.position).normalized * 0.9f;
+                        int next = 0;
+                        for (int i = 0; i < path.Count; i++) if (Flat(player.position, path[i]) > 0.5f) { next = i; break; }
+                        Vector3 goal = path[next];
+                        Vector3 dir = goal - player.position; dir.y = 0f;
+                        if (dir.sqrMagnitude > 0.01f) ahead = player.position + dir.normalized * 1.0f;
+                        giustino.MoveTo(Flat(player.position, dest) < 1.2f ? dest + (dest - player.position).normalized * 0.6f : ahead, false);
+                        if (dg != null) dg.Reach(player.position + Vector3.up * 0.9f, 0.3f);
+                        yield return new WaitForSeconds(0.15f);
+                    }
+                }
+                StartCoroutine(Lead());
+                yield return Drag(path.ToArray());
+                dragging = false;
+                giustino.SetSpeedCap(0f);
+                LockFront(true);
+            }
+            else LockFront(true);
+            // tra il figliolo e il magazzino
+            giustino.SetGait(Gait.Sprint);
+            yield return Actor(giustino).WalkTo(ShieldSpot(), Gait.Sprint, 4f);
+            yield return Actor(giustino).FaceTowards(storeOutside.position, 0.25f);
+        }
+
+        /// <summary>Un passo davanti al figliolo, verso la porta del magazzino (sulla NavMesh).</summary>
+        Vector3 ShieldSpot()
+        {
+            Vector3 d = storeOutside.position - player.position; d.y = 0f;
+            Vector3 p = player.position + d.normalized * 1.2f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(p, out var hit, 1.5f, UnityEngine.AI.NavMesh.AllAreas)) p = hit.position;
+            return p;
         }
 
         /// <summary>La cassiera dietro il bancone, mentre il papà vi porta via: suppliche e urla, una dopo l'altra.</summary>
@@ -662,17 +746,10 @@ namespace FantaLandia.Messa
             rainSound.volume = 0.55f * Mathf.Lerp(0.55f, 1f, through) * GameSettings.Effects;
             rainFilter.cutoffFrequency = Mathf.Lerp(2000f, 22000f, through * through);
 
-            // in coda il papà non ti perde d'occhio: ti guarda, e se gli giri dietro si volta
-            if (queue && giustino != null)
-            {
-                HoldLookPlayer(giustino);
-                Vector3 to = player.position - giustino.transform.position; to.y = 0f;
-                if (Time.time > nextDadTurn && to.sqrMagnitude > 0.01f && Vector3.Angle(giustino.transform.forward, to) > 55f)
-                {
-                    nextDadTurn = Time.time + 0.8f;
-                    StartCoroutine(Actor(giustino).FaceTowards(player.position, 0.45f));
-                }
-            }
+            // in coda il papà non ti perde d'occhio: ti segue con gli occhi e la testa (fin dove si gira una testa),
+            // senza voltare il corpo
+            if (dadFace != null) dadFace.turnBody = !queue;
+            if (queue && giustino != null) HoldLookPlayer(giustino);
         }
 
         void LateUpdate()

@@ -137,7 +137,7 @@ Cassiera: Mike?! MIKE!
 CHIAVE: cap3.papa_resta
 TIPO: Principale
 SONO: Giustino, il figliolo
-CONTESTO: Si gira verso il figliolo, poi va nel magazzino (l'uomo in fila guarda verso il magazzino). Appena il papà si allontana il portone si può aprire. Dal magazzino colpi, strilli e urla.
+CONTESTO: Si gira verso il figliolo, poi va nel magazzino (l'uomo in fila guarda verso il magazzino) e lascia la porta aperta. Appena il papà si allontana il portone si può aprire. Va in fondo, dietro il muretto (non si vede), spara un colpo e corre dal figliolo.
 DIALOGO:
 Giustino → il figliolo: Resta qui. Non muoverti.
 
@@ -145,7 +145,7 @@ Giustino → il figliolo: Resta qui. Non muoverti.
 CHIAVE: cap3.forse
 TIPO: Principale
 SONO: il figliolo
-CONTESTO: Appena il figliolo esce dal negozio (la scelta: se si allontana troppo si sente lo scricchiolio e non si torna più).
+CONTESTO: Appena il figliolo esce dal negozio (la scelta: se si allontana troppo prima che il papà lo raggiunga si sente lo scricchiolio e non si torna più).
 DIALOGO:
 il figliolo: Forse dovrei... forse non dovrei...
 
@@ -154,11 +154,19 @@ il figliolo: Forse dovrei... forse non dovrei...
 LE CREATURE
 =====================================================================
 
+--- Il papà ti riprende ---
+CHIAVE: cap3.papa_prende
+TIPO: Principale
+SONO: Giustino, il figliolo
+CONTESTO: Dopo lo sparo nel magazzino il papà corre dal figliolo. Solo se NON è vicino al bancone (in giro per il negozio o fuori): lo prende per mano e lo trascina vicino al bancone.
+DIALOGO:
+Giustino → il figliolo: Ti avevo detto di non muoverti!
+
 --- Il papà torna ---
 CHIAVE: cap3.papa_dietro
 TIPO: Principale
 SONO: Giustino, il figliolo
-CONTESTO: Il papà esce di corsa dal magazzino col revolver e si mette davanti al figliolo. La ragazza e l'uomo si nascondono dietro il bancone.
+CONTESTO: Il papà, col revolver, si mette davanti al figliolo vicino al bancone, puntato sulla porta del magazzino. La ragazza e l'uomo si nascondono dietro il bancone.
 DIALOGO:
 Giustino → il figliolo: Dietro di me! Stai dietro di me!
 
