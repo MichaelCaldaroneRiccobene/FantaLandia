@@ -150,3 +150,187 @@ Cliente	Customer
 Militare	Soldier
 Siediti	Sit down
 Uomo in fila	Man in line
+# le scritte del mondo e dei dialoghi (per quando si cambia lingua a metà capitolo; le battute sono in Dialoghi_en)
+Siediti accanto alla mamma	Sit down next to Mom
+Siediti sul divano	Sit on the couch
+Bussa	Knock
+Il cancelletto è chiuso	The baby gate is closed
+Apri la porta	Open the door
+Chiudi la porta	Close the door
+Accendi la TV	Turn on the TV
+Spegni la TV	Turn off the TV
+Accendi la luce	Turn on the light
+Spegni la luce	Turn off the light
+Il papà ha detto di restare vicino a lui	Dad said to stay close to him
+Entra in casa	Go inside
+Gioca con Leone	Play with Leone
+Guarda i cartoni sul divano, o gira per casa	Watch cartoons on the couch, or wander around the house
+Aspetta in fila col papà	Wait in line with Dad
+Il papà ha detto di non muoverti	Dad said not to move
+Segui la mamma	Follow Mom
+Ascolta la messa	Listen to the mass
+Esci dalla chiesa	Leave the church
+Fine del capitolo 1	End of chapter 1
+Fine del capitolo 2	End of chapter 2
+Fine del capitolo 3	End of chapter 3
+Figlio... Seguimi.	Son... Follow me.
+Figlio, Muoviti!.	Son, hurry up!
+Dicono che oggi pomeriggio piove.	They say it's gonna rain this afternoon.
+Speriamo. Il mais ne ha bisogno.	Let's hope. The corn needs it.
+Avete visto il nuovo negozio sulla statale?	You seen the new store out on the highway?
+Non conviene andarci, troppo costoso.	Not worth it. Way too pricey.
+Non sento più quelli di Chicago, chissà cosa gli sarà successo.	Haven't heard from the folks in Chicago. Wonder what happened to them.
+Sarà il telefono. Qui funziona quando gli pare.	It's the phone. Out here it works when it feels like it.
+Mio nipote ha fatto il primo fuoricampo venerdi.	My grandson hit his first home run on Friday.
+Bravo ragazzo.	Good kid.
+Buongiorno, Marilù!	Morning, Marilù!
+Ciao, giovanotto.	Hey there, young man.
+Buongiorno a voi!	Good morning to you!
+Figlio, vieni. Siediti qui.	Son, come here. Sit down.
+Siediti, figlio!.	Sit down, son!
+Amici. Buongiorno.	Friends. Good morning.
+Vedo che anche oggi abbiamo fatto fatica ad alzarsi giusto?	I see we had a hard time getting out of bed again today, right?
+Traquilli oggi saro breve.	Relax, I'll keep it short today.
+Abbiamo ragione da credere, che il tempo sia arrivato.	We have reason to believe that the time has come.
+State in guardia.	Stay on your guard.
+E quando verrà il giorno, nessuno di noi resterà indietro.	And when the day comes, none of us will be left behind.
+Andate in pace. E tenete pronti i vostri cari.	Go in peace. And keep your loved ones ready.
+Vai a farti un giro, torno subito.	Go take a walk around, I'll be right back.
+Marilù! Come stai?	Marilù! How are you?
+Sempre in tensione, si tira avanti.	On edge, as always. Getting by.
+Giustino è sempre scontroso?	Is Giustino still grumpy?
+Secondo me dovresti lasciarlo al suo... destino.	If you ask me, you should leave him to his... fate.
+Non posso... un giorno cambierà idea.	I can't... one day he'll change his mind.
+Speriamo.	Let's hope so.
+Allora ci vediamo.	See you around, then.
+Andiamo, a casa.	Let's go. Home.
+Dai muoviti!	Come on, move it!
+Figlio! Vieni, andiamo.	Son! Come on, let's go.
+Messa	Mass
+Siediti ([interagisci])	Sit down ([interagisci])
+(Prova) [L]: salta la messa	(Test) [L]: skip the mass
+Alzati ([muoviti])	Stand up ([muoviti])
+Vai alla macchina	Go to the car
+Segui la mamma (Cose te lo devo dire io? Ritardato!)	Follow Mom (What, do I have to spell it out for you? Moron!)
+Siediti (Cazzo è una messa siediti)	Sit down (It's a fucking mass, sit down)
+Ascolta la messa (Nessun telefono, te la sorbisci tutta)	Listen to the mass (No phone, you're sitting through the whole thing)
+Esci dalla chiesa ( Dai andiamo via da questi Bifolchi)	Leave the church (Come on, let's get away from these hicks)
+Vai alla macchina ( Chop chop)	Go to the car (Chop chop)
+CAPITOLO 1	CHAPTER 1
+Ehi, campione!	Hey, champ!
+Leone hai visto chi è tornato?	Leone, look who's back!
+Gioca pure con il cane, io devo andare a parlare con papà di sopra.	Go play with the dog. I need to talk to your dad upstairs.
+Devi dirmi quando lo porti, non lo puoi portare di nascosto.	You have to tell me when you take him. You can't sneak him out.
+Non qui. Di sopra.	Not here. Upstairs.
+Ogni volta la stessa storia, Cazzo!.	Same fucking story every time!
+Uffa... Stupida palla, vado dentro.	Ugh... Stupid ball. I'm going inside.
+Minchia che nuvoloni... torno dentro.	Holy shit, look at those clouds... I'm going back in.
+Marilù! Marilù, apri!	Marilù! Marilù, open up!
+Ragazzo! Dov'è mamma?	Kid! Where's your mom?
+Figliolo, chi è?... Oh, sei tu, Jeff.	Son, who is it?... Oh, it's you, Jeff.
+Dov'è Marilù? Devo parlarle, subito.	Where's Marilù? I need to talk to her, right now.
+Che diavolo succede, Jeff?	What the hell is going on, Jeff?
+Che succede?	What's going on?
+Dobbiamo andare, il pastore a chiamato... è successo Marilù, è successo!.	We have to go, the pastor called... it happened, Marilù, it happened!
+Cosa!?	What!?
+Dobbiamo andare, Il pastore l'aveva detto.	We have to go. The pastor said so.
+Vado a preparare la roba per me e per il figlio.	I'm going to pack our things, mine and the boy's.
+Giustino... se vuoi venire anche tu... vieni, ma non intralciarci.	Giustino... if you want to come too... come, but don't get in our way.
+Jeff Jeff Jeff... che stai dicendo?!	Jeff, Jeff, Jeff... what are you saying?!
+Sta succedendo Giustino, tranquillo noi siamo pronti!.	It's happening, Giustino. Relax, we're ready!
+NO!... è una pazzia dai!... Vi sta solo prendendo per il culo!.	NO!... come on, this is insane!... He's just fucking with you!
+Non c'è tempo, ho vieni o rimani indietro.	There's no time. Either you come, or you stay behind.
+Vattene da casa mia!.	Get out of my house!
+No!, Marilù è tuo figlio vengono con me!.	No! Marilù and your son are coming with me!
+CAZZO JEFF! VATTENE DA CASA MIA! PORCA PUTTANA!	FUCK, JEFF! GET OUT OF MY HOUSE! GODDAMMIT!
+Hey... Calmati.	Hey... Calm down.
+CAZZO NON MI DIRE DI CALMARMI STRONZO DI MERDA!	DON'T YOU FUCKING TELL ME TO CALM DOWN, YOU PIECE OF SHIT!
+Giustino... adra tutto bene se vieni con noi.	Giustino... everything will be fine if you come with us.
+Giustino... Tesoro, guardami.	Giustino... Honey, look at me.
+Va tutto bene. Posa la pistola.	It's okay. Put the gun down.
+CAZZO NON VA TUTTO BENE! TU è QUELLA TUA STUBIDA CHIESA!	IT'S NOT FUCKING OKAY! YOU AND YOUR STUPID CHURCH!
+HAI ROVINATO QUESTA FAMIGLIA PER ANNI!	YOU'VE BEEN RUINING THIS FAMILY FOR YEARS!
+ORA VATTENE CAZZO!!	NOW GET THE FUCK OUT!!
+Possiamo parlarne, posa la pistola.	We can talk about this. Put the gun down.
+Giustino, so che non ci credi ma sta succedendo noi....	Giustino, I know you don't believe it, but it's happening, we...
+CAZZO BASTA! BASTA!!.	FUCKING ENOUGH! ENOUGH!!
+SEI UN PEZZO DI MERDA!, VUOI MUORIRE BRUTTO COGLIONE?!!!	YOU PIECE OF SHIT! YOU WANNA DIE, YOU FUCKING ASSHOLE?!!!
+Andiamo... adiamo via da qui.	Come on... let's get out of here.
+Casa	Home
+Prendi la palla e giocaci con Leone  ([interagisci])	Pick up the ball and play with Leone  ([interagisci])
+Leone vuole giocare: prendi la palla dalla sua bocca  ([interagisci])	Leone wants to play: take the ball from his mouth  ([interagisci])
+Lanciala dove guardi  ([interagisci])	Throw it where you're looking  ([interagisci])
+Siediti sul divano ([interagisci])	Sit on the couch ([interagisci])
+Gioca con Leone (Ohh, ma quanto e carino <3)	Play with Leone (Aww, isn't he cute <3)
+Entra in casa (Non entrate in quella casa.. Cit)	Go inside (Don't go into that house... quote)
+Guarda i cartoni sul divano, o gira per casa (Guarda i cartoni lobotomizzato del cazzo!)	Watch cartoons on the couch, or wander around the house (Watch your cartoons, you lobotomized fuck!)
+Qualcuno bussa alla porta (Che famo i maleducati?)	Someone's knocking at the door (What, we're gonna be rude?)
+Sto fuori ancora un po	I'll stay out a little longer
+Meglio restare in casa	Better stay inside
+Prendi la palla	Pick up the ball
+Prendi la palla dalla bocca	Take the ball from his mouth
+Apri il cassetto	Open the drawer
+Chiudi il cassetto	Close the drawer
+CAPITOLO 2	CHAPTER 2
+La casa dolce casa	Home sweet home
+Non ci vengo con te!.	I'm not going with you!
+Dai devi fare solo finta di essere la mia ragazza, drink gratis!.	Come on, you just have to pretend to be my girlfriend. Free drinks!
+No! No! NO! Se poi pensano sia vero?.	No! No! NO! What if they think it's real?
+Chiessene ti mollo appena finisce la festa.	Who cares? I'll dump you as soon as the party's over.
+Sono io che ti mollo stronzo.	I'm the one dumping you, asshole.
+Dovrebbe andare, drink gratis sono rari.	You should go. Free drinks are hard to come by.
+Visto lo dice anche un saggio.	See? Even a wise man says so.
+Cazzo era?.	What the fuck was that?
+Non ci distraiamo ci vieni quindi?.	Don't change the subject. So, you coming?
+Vai ha controllare che non siano topi, che solo al pensiero.	Go check it's not rats. Just thinking about it...
+Ok ok ma tu vieni alla festa.	Okay, okay, but you're coming to the party.
+Ci penso.	I'll think about it.
+Controlla bene, non voglio trovare sorprese!.	Check properly, I don't want any surprises!
+Vado, vado...	Going, going...
+Interrompiamo la programmazione per un'edizione straordinaria.	We interrupt our programming for a special report.
+Un... un... Mostro è comparso a Chicago.	A... a... monster has appeared in Chicago.
+Non sappiamo come sia possibile, ma le autorità dicono di allontanarsi subito da Chicago.	We don't know how this is possible, but the authorities are urging everyone to leave Chicago immediately.
+Ripeto allontanatevi subito da.....	I repeat, get away from.....
+No... no... no....	No... no... no...
+CAZZO!!!	FUCK!!!
+Resta qui!.	Stay here!
+Forse dovrei... forse non dovrei...	Maybe I should... maybe I shouldn't...
+Ti avevo detto di non muoverti!	I told you not to move!
+Dietro di me! Stai dietro di me!	Behind me! Stay behind me!
+Andiamo, via!	Come on, go!
+MERDA!	SHIT!
+Non avvicinatevi!!	Stay back!!
+Aspetta in fila col papà ( Quindi ne parliamo di cosa è successo?)	Wait in line with Dad (So, are we gonna talk about what happened?)
+Il papà ha detto di non muoverti (Scusa... ma ora non puoi tipo scappare?)	Dad said not to move (Sorry... but can't you, like, run away now?)
+Meglio di no	Better not
+È chiusa	It's locked
+Solo personale	Staff only
+CAPITOLO 3	CHAPTER 3
+La stazione	The Gas Station
+Dai... dai, cazzo...	Come on... come on, dammit...
+Cazzo cazzo cazzo!	Fuck, fuck, fuck!
+Cos'era...?	What was that...?
+Non... non guardare!.	Don't... don't look!
+Figliolo... guarda a me.	Son... look at me.
+Io... io ho sbagliato...	I... I was wrong...
+La mamma ora è in un posto... migliore.	Mom is in a... better place now.
+Io... non... voglio che....	I... don't... want them to...
+Chiudi gli occhi, figliolo. Chiudi gli occhi.	Close your eyes, son. Close your eyes.
+No DIO no... Dio, non ci riesco...	No, GOD, no... God, I can't do it...
+Io... io....	I... I...
+Scusami... scusami, figliolo...	I'm sorry... I'm so sorry, son...
+Ho fatto tutto sbagliato. Tutto.	I got everything wrong. Everything.
+Ti voglio bene. Ti voglio tanto bene.	I love you. I love you so much.
+Senti...?	You hear that...?
+Sono i soldati... sono i soldati! Siamo salvi, figliolo! Siamo salvi!	It's the soldiers... it's the army! We're saved, son! We're saved!
+Grazie... grazie. Dio vi benedica...	Thank you... thank you. God bless you...
+Mi dispiace.	I'm sorry.
+Cosa...	What...
+Papà...	Dad...
+Due civili. Neutralizzati.	Two civilians. Neutralized.
+Ricevuto. Procedete come da ordini. Bruciate tutto.	Copy that. Proceed as ordered. Burn everything.
+Ricevuto.	Copy.
+CAPITOLO 4	CHAPTER 4
+La strada	The Road
+Grazie per aver giocato.	Thank you for playing.
+La storia continuerà?.	To be continued?
