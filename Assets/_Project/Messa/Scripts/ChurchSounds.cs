@@ -23,7 +23,8 @@ namespace FantaLandia.Messa
         public AudioClip[] pebbles;          // il sasso calciato
 
         [Header("La macchina")]
-        public AudioClip carDoor;
+        public AudioClip carDoor;            // la portiera che si chiude
+        public AudioClip carDoorOpen;        // la portiera che si apre
         public AudioClip keys;               // le chiavi della mamma
 
         [Header("In chiesa")]
@@ -54,6 +55,7 @@ namespace FantaLandia.Messa
         public static AudioClip Bird() => Or(Pick(I?.birds), () => ChurchAudio.Chirp(Random.Range(0, 6)));
         public static AudioClip Pebble() => Or(Pick(I?.pebbles), ChurchAudio.Pebble);
         public static AudioClip CarDoor() => Or(I?.carDoor, ChurchAudio.CarDoor);
+        public static AudioClip CarDoorOpen() => Or(I?.carDoorOpen, () => CarDoor());
         public static AudioClip Keys() => Or(I?.keys, ChurchAudio.Keys);
         public static AudioClip Organ() => Or(I?.organ, ChurchAudio.Organ);
         public static AudioClip Murmur() => Or(I?.murmur, ChurchAudio.Murmur);

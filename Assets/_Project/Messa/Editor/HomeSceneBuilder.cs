@@ -788,7 +788,7 @@ namespace FantaLandia.Messa.EditorTools
             var s = new GameObject("Suoni registrati (casa)").AddComponent<HomeSounds>();
             s.brake = Rec("frenata");
             s.handBrake = Rec("freno a mano");
-            s.carDoor = Rec("portiera");
+            s.carDoor = Rec("portiera") ?? Rec("chiudere portiera macchina");
             s.engine = Rec("motore");
             s.driveAway = Rec("macchina che parte");
             s.wind = Rec("vento");

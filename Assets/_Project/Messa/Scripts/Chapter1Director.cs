@@ -201,9 +201,9 @@ namespace FantaLandia.Messa
             else LookAtChurch();
 
             // --- 1. il posteggio: portiere, schermo che si apre
-            HorrorAudio.Play2D(ChurchSounds.CarDoor(), 0.7f);
-            yield return new WaitForSeconds(0.45f);
-            HorrorAudio.Play2D(ChurchSounds.CarDoor(), 0.6f, 1.1f);
+            HorrorAudio.Play2D(ChurchSounds.CarDoorOpen(), 0.7f);           // si scende: la portiera si apre...
+            yield return new WaitForSeconds(0.9f);
+            HorrorAudio.Play2D(ChurchSounds.CarDoor(), 0.6f);               // ...e si chiude
             for (float t = 1f; t > 0f; t -= Time.deltaTime / 2.5f) { fade = t; yield return null; }
             fade = 0f;
             if (fpc != null) fpc.inputLocked = false;
@@ -288,7 +288,7 @@ namespace FantaLandia.Messa
                 yield return null;
             }
             if (fpc != null) fpc.inputLocked = true;
-            HorrorAudio.Play2D(ChurchSounds.CarDoor(), 0.7f);
+            HorrorAudio.Play2D(ChurchSounds.CarDoorOpen(), 0.7f);           // alla fine apre la portiera per salire
             for (float t = 0f; t < 1f; t += Time.deltaTime / 1.5f) { fade = t; yield return null; }
             fade = 1f;
             SaveGame.ChapterFinished(1);                         // "Continua" porterà al capitolo 2

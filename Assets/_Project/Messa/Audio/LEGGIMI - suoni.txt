@@ -26,33 +26,41 @@ STATO
 ---------------------------------------------------------------------
 
 FILE                 STATO        DOVE / QUANDO
-campane a festa      GENERATO     Dal campanile, appena scendi dalla macchina
+campane a festa      REGISTRATO     Dal campanile, appena scendi dalla macchina
                                   (chiamano alla messa) e a fine messa.
 campana rintocco     GENERATO     (pronto per un rintocco singolo)
-insetti              GENERATO     Loop, fuori: cicale e grilli d'estate.
+insetti              REGISTRATO     Loop, fuori: cicale e grilli d'estate.
                                   In chiesa non si sentono.
 ronzio               REGISTRATO   Loop, i pali della luce vicino al posteggio.
                                   Ora usa "ronzio" di Guys Night (Horror/Audio).
-chiavi               GENERATO     La mamma arriva alla macchina e tira fuori
+chiavi               REGISTRATO     La mamma arriva alla macchina e tira fuori
                                   le chiavi.
-tosse 1, 2, 3...     GENERATO     In chiesa durante la messa, ogni tanto; e nei
+tosse 1, 2, 3...     REGISTRATO     In chiesa durante la messa, ogni tanto; e nei
                                   silenzi del pastore.
-starnuto             GENERATO     In chiesa, raro (al massimo due volte).
+starnuto             REGISTRATO     In chiesa, raro (al massimo due volte).
 panca 1, 2, 3...     REGISTRATO   Quando ti siedi o ti alzi, quando si siede la
                                   mamma, e ogni tanto dai fedeli seduti.
                                   Ora usa "legno che scricchiola" della casa di
                                   Guys Night, un po' più acuto (legno più piccolo).
 tenda 1, 2, 3...     GENERATO     Quando qualcuno passa tra le tende dell'ingresso.
 organo               GENERATO     Loop, la musica d'organo in chiesa.
-brusio               GENERATO     Loop, la gente che chiacchiera (fuori, dopo
+brusio               REGISTRATO     Loop, la gente che chiacchiera (fuori, dopo
                                   la messa, nei gruppetti).
-risata               GENERATO     La gente ride alla battuta del pastore.
-applauso             GENERATO     L'applauso a fine sermone.
-vento                GENERATO     Loop, fuori, sempre.
-uccello 1, 2, 3...   GENERATO     I cinguettii degli stormi.
-portiera             GENERATO     La portiera della macchina, all'inizio e alla fine.
-sasso 1, 2, 3...     GENERATO     Il sasso calciato.
+risata               REGISTRATO     La gente ride alla battuta del pastore.
+applauso             REGISTRATO     L'applauso a fine sermone.
+vento                REGISTRATO     Loop, fuori, sempre.
+uccello 1, 2, 3...   REGISTRATO     I cinguettii degli stormi.
+portiera             REGISTRATO     La portiera della macchina, all'inizio e alla fine.
+sasso 1, 2, 3...     REGISTRATO     Il sasso calciato.
 apertura capitolo    GENERATO     La musica sotto il titolo "CAPITOLO 1".
+
+
+ARRIVATI (cartella "Part 1"): i file si chiamano un po' diversamente, il gioco li
+trova lo stesso. campane = campane a festa; corvi = uccello (i corvi al posto dei
+cinguettii); Hit Rock 2 = sasso; risata folla = risata; applauso folla = applauso;
+aprire portiera macchina / chiudere portiera macchina = la portiera che si apre e
+che si chiude (si apre quando si scende e quando si risale, si chiude dopo essere
+scesi). Mancano ancora: organo, tenda, campana rintocco, apertura capitolo.
 
 
 ---------------------------------------------------------------------

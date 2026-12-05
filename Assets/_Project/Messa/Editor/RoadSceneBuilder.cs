@@ -720,7 +720,7 @@ namespace FantaLandia.Messa.EditorTools
             s.truck = Rec("camion");
             s.helicopter = Rec("elicottero");
             s.radio = Recs("radio militare");
-            s.carDoor = Rec("portiera");
+            s.carDoor = Rec("portiera aperta") ?? Rec("aprire portiera macchina") ?? Rec("portiera");
             s.tension = Rec("tensione strada") ?? Rec("tensione");
             s.rescue = Rec("salvezza");
             s.dread = Rec("dopo lo sparo");

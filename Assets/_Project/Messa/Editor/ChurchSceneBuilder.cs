@@ -265,18 +265,21 @@ namespace FantaLandia.Messa.EditorTools
         {
             var s = new GameObject("Suoni registrati (chiesa)").AddComponent<ChurchSounds>();
             s.bellToll = Rec("campana rintocco");
-            s.bellPeal = Rec("campane a festa");
+            s.bellPeal = Rec("campane a festa") ?? Rec("campane");
             s.wind = Rec("vento");
             s.insects = Rec("insetti");
             s.poleBuzz = Rec("ronzio") ?? AssetDatabase.LoadAssetAtPath<AudioClip>(Recorded + "/ronzio.ogg");
             s.birds = Recs("uccello");
+            if (s.birds.Length == 0) s.birds = Recs("corvi");
             s.pebbles = Recs("sasso");
-            s.carDoor = Rec("portiera");
+            if (s.pebbles.Length == 0) s.pebbles = Recs("hit rock");
+            s.carDoor = Rec("portiera") ?? Rec("chiudere portiera macchina");
+            s.carDoorOpen = Rec("portiera aperta") ?? Rec("aprire portiera macchina");
             s.keys = Rec("chiavi");
             s.organ = Rec("organo");
             s.murmur = Rec("brusio");
-            s.laughter = Rec("risata");
-            s.applause = Rec("applauso");
+            s.laughter = Rec("risata") ?? Rec("risata folla");
+            s.applause = Rec("applauso") ?? Rec("applauso folla");
             s.coughs = Recs("tosse");
             s.sneeze = Rec("starnuto");
             s.pewCreaks = Recs("panca");
@@ -285,7 +288,7 @@ namespace FantaLandia.Messa.EditorTools
                     .Select(n => AssetDatabase.LoadAssetAtPath<AudioClip>($"{Recorded}/{n}.ogg")).Where(c => c != null).ToArray();
             s.curtains = Recs("tenda");
             s.chapterIntro = Rec("apertura capitolo");
-            int found = new Object[] { s.bellToll, s.bellPeal, s.wind, s.insects, s.carDoor, s.keys, s.organ, s.murmur, s.laughter, s.applause, s.sneeze, s.chapterIntro }
+            int found = new Object[] { s.bellToll, s.bellPeal, s.wind, s.insects, s.carDoor, s.carDoorOpen, s.keys, s.organ, s.murmur, s.laughter, s.applause, s.sneeze, s.chapterIntro }
                 .Count(o => o != null) + s.birds.Length + s.pebbles.Length + s.coughs.Length + s.curtains.Length;
             Debug.Log($"[La messa] Suoni registrati trovati in {MessaAudio}: {found} (gli altri sono segnaposto generati)");
         }
