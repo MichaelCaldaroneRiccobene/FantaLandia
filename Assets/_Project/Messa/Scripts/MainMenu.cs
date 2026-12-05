@@ -31,6 +31,9 @@ namespace FantaLandia.Messa
         public Camera cam;
         public RectTransform leftPage, rightPage;
         public Font handFont, titleFont;
+        [Tooltip("Il logo 641: compare da solo sul nero all'avvio del gioco, prima del menu (solo la prima volta)")]
+        public Texture2D logo;
+        static bool logoShown;
         [Tooltip("Il titolo del gioco sull'etichetta (da decidere)")]
         public string gameTitle = "FAMILY TIME";
 
@@ -82,7 +85,8 @@ namespace FantaLandia.Messa
             fadeImg.rectTransform.offsetMin = fadeImg.rectTransform.offsetMax = Vector2.zero;
             fadeImg.color = Color.black;
             fadeImg.raycastTarget = false;
-            StartCoroutine(Fade(1f, 0f, 1.2f));
+            if (logo != null && !logoShown) StartCoroutine(Splash(c.transform));
+            else StartCoroutine(Fade(1f, 0f, 1.2f));
             cur = 0;
             music = gameObject.AddComponent<AudioSource>();
             music.clip = ChurchAudio.MenuMusic();
@@ -90,6 +94,36 @@ namespace FantaLandia.Messa
             music.spatialBlend = 0f;
             music.volume = 0f;
             music.Play();
+        }
+
+        /// <summary>
+        /// All'avvio del gioco: solo il logo sul nero (compare in 1 s, resta 2 s, sparisce in 0.8 s), poi si apre il menu.
+        /// Intanto niente comandi e niente musica.
+        /// </summary>
+        IEnumerator Splash(Transform canvas)
+        {
+            logoShown = true;
+            busy = true;
+            musicFade = 0f;
+            var img = new GameObject("Logo 641", typeof(RectTransform)).AddComponent<RawImage>();
+            img.transform.SetParent(canvas, false);
+            img.texture = logo;
+            img.raycastTarget = false;
+            var rt = img.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            float h = Screen.height * 0.42f;
+            rt.sizeDelta = new Vector2(h * logo.width / (float)logo.height, h);
+            img.color = new Color(1f, 1f, 1f, 0f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 1f) { img.color = new Color(1f, 1f, 1f, t * t * (3f - 2f * t)); yield return null; }
+            img.color = Color.white;
+            yield return new WaitForSecondsRealtime(2f);
+            for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.8f) { img.color = new Color(1f, 1f, 1f, 1f - t); yield return null; }
+            Destroy(img.gameObject);
+            yield return new WaitForSecondsRealtime(0.3f);
+            musicFade = 1f;
+            busy = false;
+            yield return Fade(1f, 0f, 1.2f);
         }
 
         IEnumerator Fade(float from, float to, float seconds)

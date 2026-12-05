@@ -62,6 +62,7 @@ namespace FantaLandia.Messa.EditorTools
 
             var menu = new GameObject("Menu principale").AddComponent<MainMenu>();
             menu.gameTitle = "FAMILY TIME";
+            menu.logo = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Horror/UI/Logo641.png");   // il logo prima del menu
             menu.cam = cam;
             menu.leftPage = pages[0];
             menu.rightPage = pages[1];
