@@ -253,6 +253,9 @@ namespace FantaLandia.Messa.EditorTools
             lib.grassRun = Clips($"{steps}/Footsteps_Grass/Footsteps_Grass_Run");
             lib.gravelWalk = Clips($"{steps}/Footsteps_Gravel/Footsteps_Gravel_Walk");
             lib.gravelRun = Clips($"{steps}/Footsteps_Gravel/Footsteps_Gravel_Run");
+            // il cigolio delle porte (registrato per Family Time): basso
+            var creak = Rec("cigolio porta");
+            if (creak != null) { lib.doorCreak = creak; lib.doorCreakVolume = 0.4f; }
         }
 
         internal const string MessaAudio = "Assets/_Project/Messa/Audio", Recorded = "Assets/_Project/Horror/Audio/Gioco";

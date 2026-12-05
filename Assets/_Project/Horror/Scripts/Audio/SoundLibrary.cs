@@ -26,6 +26,8 @@ namespace FantaLandia.Horror.Audio
 
         [Header("Porte e colpi")]
         public AudioClip doorCreak;
+        [Tooltip("Quanto forte il cigolio delle porte (1 = normale)")]
+        public float doorCreakVolume = 1f;
         public AudioClip knock;          // bussare normale (alla porta di Tom)
         public AudioClip knockHard;      // bussare forte, disperato (il fattorino)
         public AudioClip punches;        // pugni su una porta incastrata (Tom)

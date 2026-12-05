@@ -169,7 +169,8 @@ tensione               GENERATO     Da quando il papà prende il revolver: parte
   NON SERVONO (li fa già il gioco)
 ---------------------------------------------------------------------
 
-porte e cancello       Cigolii e colpi delle porte di Guys Night.
+porte e cancello       Il cigolio è "cigolio porta" (cartella Part 2), basso; vale per
+                       tutte le porte di tutti i capitoli.
 passi                  I passi di Guys Night (erba, ghiaia, legno, piastrelle).
 cartone in TV          "Lucia e il buio" di Guys Night (musica e voci).
 
