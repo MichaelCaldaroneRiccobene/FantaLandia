@@ -78,6 +78,7 @@ namespace FantaLandia.Messa
         FirstPersonController fpc;
         Transform player;
         AudioSource rainSound, radioSound;
+        float rockTime;
         AudioLowPassFilter rainFilter;
         float inside = 1f, fade = 1f, titleAlpha;
         string chapterTitle = "CAPITOLO 3", chapterSubtitle = "La stazione di servizio", endTitle, deathTitle;
@@ -193,7 +194,7 @@ namespace FantaLandia.Messa
             // --- 3. la radio: edizione straordinaria, 5 secondi dopo che il commesso si è avviato
             yield return new WaitForSeconds(5f);
             scanning = false;                             // la spesa si ferma dov'è: la ragazza alza il volume
-            if (radioSound != null) radioSound.Stop();
+            if (radioSound != null) { rockTime = radioSound.time; radioSound.Stop(); }   // dove si è interrotta la musica
             HorrorAudio.PlayAt(StationSounds.NewsSting(), radio.position, 0.6f, 1f, 12f);
             var g = Gest(cassiera);
             if (g != null) g.Reach(radio.position, 1.2f);                        // alza il volume
@@ -210,7 +211,7 @@ namespace FantaLandia.Messa
                 "radio|Da ieri sera non riusciamo più a metterci in contatto con l'area di Chicago.\n" +
                 "radio|Le autorità chiedono di restare in casa e di non avvicinarsi alla città. L'esercito ha chiuso le strade a nord e a est.\n" +
                 "radio|Alcuni testimoni parlano di... di qualcosa di enorme. Restate sintonizzati.");
-            if (radioSound != null) { radioSound.clip = StationSounds.RadioStatic(); radioSound.volume = 0.08f * GameSettings.Effects; radioSound.Play(); }
+            if (radioSound != null) StartCoroutine(RadioAfterNews());
             // il papà capisce: si blocca e guarda nel vuoto
             var voidPoint = new GameObject("Il vuoto (dove guarda il papà)").transform;
             voidPoint.position = giustino.transform.position + giustino.transform.forward * 2.5f + Vector3.up * 0.6f;
@@ -345,8 +346,11 @@ namespace FantaLandia.Messa
             StartCoroutine(Actor(giustino).WalkTo(carDriver.position, Gait.Sprint, 10f));
             yield return Drag(carCorner != null ? new[] { carCorner.position, carPassenger.position } : new[] { carPassenger.position });
 
-            // arrivati alla macchina: nero, e il capitolo finisce (il cuore e il respiro sfumano col nero)
+            // arrivati alla macchina: nero, e il capitolo finisce (il cuore e il respiro sfumano col nero; la musica
+            // della radio, se c'è ancora, si abbassa piano fino al capitolo dopo)
             escaped = true;
+            escapedRadio = true;
+            StartCoroutine(FadeOut(radioSound, 6f));
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.8f) { fade = t; yield return null; }
             fade = 1f;
             yield return new WaitForSeconds(1f);
@@ -392,6 +396,31 @@ namespace FantaLandia.Messa
         }
 
         // ------------------------------------------------------------------ pezzi
+
+        /// <summary>Finito il notiziario: la radio resta sulla statica per 6 secondi, poi riprende la musica da dove si era interrotta.</summary>
+        IEnumerator RadioAfterNews()
+        {
+            var rock = radioSound.clip;
+            radioSound.clip = StationSounds.RadioStatic();
+            radioSound.volume = 0.08f * GameSettings.Effects;
+            radioSound.Play();
+            yield return new WaitForSeconds(6f);
+            if (radioSound == null || escapedRadio) yield break;
+            radioSound.Stop();
+            radioSound.clip = StationSounds.RockRadio();
+            if (radioSound.clip != null) radioSound.time = Mathf.Repeat(rockTime, radioSound.clip.length);
+            radioSound.volume = 0.35f * GameSettings.Music;
+            radioSound.Play();
+        }
+        bool escapedRadio;
+
+        static IEnumerator FadeOut(AudioSource s, float seconds)
+        {
+            if (s == null) yield break;
+            float from = s.volume;
+            for (float t = 0f; t < 1f && s != null; t += Time.deltaTime / seconds) { s.volume = Mathf.Lerp(from, 0f, t); yield return null; }
+            if (s != null) s.Stop();
+        }
 
         /// <summary>Dopo 'delay' secondi di notiziario il papà, piano, fa qualche passo verso la radio.</summary>
         IEnumerator DadToRadio(float delay)
@@ -775,7 +804,7 @@ namespace FantaLandia.Messa
             if (fpc == null || fpc.cam == null) yield break;
             Transform cam = fpc.cam.transform;
             fpc.enabled = false;
-            var music = HorrorAudio.CreateLoop(transform, StationSounds.ChapterIntro(), 0.8f * GameSettings.Music, false);
+            var music = HorrorAudio.CreateLoop(transform, StationSounds.ChapterIntro(), 0.64f * GameSettings.Music, false);   // -20%
             music.loop = false;
             music.Play();
             fade = 1f;
@@ -791,7 +820,7 @@ namespace FantaLandia.Messa
             }
             titleAlpha = 0f;
             fade = 1f;
-            for (float t = 0f; t < 0.6f && music.volume > 0f; t += Time.deltaTime) { music.volume = Mathf.Lerp(0.8f * GameSettings.Music, 0f, t / 0.6f); yield return null; }
+            for (float t = 0f; t < 0.6f && music.volume > 0f; t += Time.deltaTime) { music.volume = Mathf.Lerp(0.64f * GameSettings.Music, 0f, t / 0.6f); yield return null; }
             music.Stop();
             fpc.enabled = true;
             yield return new WaitForSeconds(0.3f);

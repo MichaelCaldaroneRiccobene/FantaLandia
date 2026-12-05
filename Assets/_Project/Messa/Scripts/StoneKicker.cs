@@ -26,6 +26,7 @@ namespace FantaLandia.Messa
         ProceduralBodyAnimator body;
         float kickU = -1f;          // < 0: non sta calciando
         Rigidbody kicked;
+        float nextRoll;
         bool hit;
 
         void Start()
@@ -81,6 +82,18 @@ namespace FantaLandia.Messa
                     MessaFx.Bits(kicked.position, new Color(0.42f, 0.4f, 0.37f), new Color(0.66f, 0.63f, 0.58f), 6, 1.1f, 0.5f, 0.025f, 1f, look * 1.6f);
                 }
                 if (kickU >= 1f) kickU = -1f;
+            }
+            // il sasso che rotola: lo stesso suono, più basso e più acuto, a scatti finché si muove per terra
+            if (kicked != null && Time.time > nextRoll)
+            {
+                float v = kicked.linearVelocity.magnitude;
+                bool ground = Physics.Raycast(kicked.position + Vector3.up * 0.05f, Vector3.down, 0.2f, ~(1 << 2), QueryTriggerInteraction.Ignore);
+                if (hit && kickU < 0f && v > 0.35f && ground)
+                {
+                    HorrorAudio.PlayAt(ChurchSounds.Pebble(), kicked.position, Mathf.Clamp(0.06f + v * 0.04f, 0.06f, 0.16f), Random.Range(1.35f, 1.75f), 8f);
+                    nextRoll = Time.time + Mathf.Clamp(0.55f / v, 0.08f, 0.35f);
+                }
+                else nextRoll = Time.time + 0.05f;
             }
             if (body != null) body.externalKick = kickU >= 0f ? kickU : 0f;
         }

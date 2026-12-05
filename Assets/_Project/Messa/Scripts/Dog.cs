@@ -104,11 +104,17 @@ namespace FantaLandia.Messa
             BallBrought?.Invoke();
         }
 
+        float lastBarkPitch = 1f;
+
         public void Bark(float volume = 0.8f)
         {
             AudioClip c = barks != null && barks.Length > 0 ? barks[Random.Range(0, barks.Length)] : HomeSounds.Bark();
             Vector3 at = head != null ? head.position : transform.position + Vector3.up * 0.5f;
-            HorrorAudio.PlayAt(c, at, volume, Random.Range(0.95f, 1.08f), 30f);
+            // ogni "bau" un po' diverso: il tono cambia ogni volta (mai uguale al precedente)
+            float pitch = Random.Range(0.86f, 1.16f);
+            if (Mathf.Abs(pitch - lastBarkPitch) < 0.06f) pitch = lastBarkPitch + (pitch > lastBarkPitch ? 0.08f : -0.08f);
+            lastBarkPitch = Mathf.Clamp(pitch, 0.84f, 1.18f);
+            HorrorAudio.PlayAt(c, at, volume, lastBarkPitch, 30f);
             barkOpen = 1f; // la bocca si apre col "bau"
         }
 

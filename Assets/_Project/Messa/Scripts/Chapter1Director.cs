@@ -112,6 +112,7 @@ namespace FantaLandia.Messa
         float organOutside = 1f; // 0 dentro, 1 fuori (morbido)
         float organLevel = 0.55f;
         Transform player;
+        AudioSource insects;
         AudioSource organ;
         float fade = 1f;
         string endTitle;
@@ -152,14 +153,13 @@ namespace FantaLandia.Messa
                         buzz.Play();
                         OutdoorSounds.Register(buzz, 0.18f);
                     }
-            var wind = HorrorAudio.CreateLoop(transform, ChurchSounds.Wind(), 0.22f * GameSettings.Effects, false);
+            var wind = HorrorAudio.CreateLoop(transform, ChurchSounds.Wind(), 0.286f * GameSettings.Effects, false);   // +30%
             wind.Play();
-            OutdoorSounds.Register(wind, 0.22f);
+            OutdoorSounds.Register(wind, 0.286f);
             // gli insetti d'estate: si sentono fuori (in chiesa no)
-            var insects = HorrorAudio.CreateLoop(transform, ChurchSounds.Insects(), 0.14f * GameSettings.Effects, false);
+            insects = HorrorAudio.CreateLoop(transform, ChurchSounds.Insects(), 0.14f * GameSettings.Effects, false);
             insects.timeSamples = Random.Range(0, insects.clip.samples);
-            insects.Play();
-            OutdoorSounds.Register(insects, 0.14f);
+            OutdoorSounds.Register(insects, 0.14f);      // partono quando ci si può muovere (Main)
             if (organ != null) organFilter = organ.gameObject.AddComponent<AudioLowPassFilter>();
             // il brusio dei gruppetti fuori (parte a zero: cresce quando la gente esce e si raduna)
             chatter = new AudioSource[chatterSpots.Length];
@@ -207,6 +207,7 @@ namespace FantaLandia.Messa
             for (float t = 1f; t > 0f; t -= Time.deltaTime / 2.5f) { fade = t; yield return null; }
             fade = 0f;
             if (fpc != null) fpc.inputLocked = false;
+            if (insects != null && !insects.isPlaying) insects.Play();         // i grilli: da quando ci si muove
 
             Bells(true);                       // le campane chiamano alla messa
             Say("cap1.seguimi", Speakers.Marilu, "Dai, seguimi, andiamo.");
@@ -652,10 +653,13 @@ namespace FantaLandia.Messa
         IEnumerator Sermon()
         {
             Vector3 pulpit = Eye(pastor);
-            foreach (string raw in sermon.Split('\n'))
+            string[] all = sermon.Split('\n');
+            for (int li = 0; li < all.Length; li++)
             {
                 if (skipMass) yield break;
-                string line = raw.Trim();
+                string line = all[li].Trim();
+                // se dopo c'è la risata, parte appena il pastore ha finito la battuta (niente attesa)
+                bool laughNext = li + 1 < all.Length && all[li + 1].Trim().StartsWith("@risata");
                 if (line.Length == 0) continue;
                 if (line.StartsWith("@risata")) { Crowd(ChurchSounds.Laughter(), 0.8f); yield return Wait(3.4f); continue; }
                 if (line.StartsWith("@applauso")) { Crowd(ChurchSounds.Applause(), 0.75f); Gestures.ApplaudFor(4.5f); yield return Wait(4.6f); continue; }
@@ -684,7 +688,7 @@ namespace FantaLandia.Messa
                 NpcSpeaker.NextLookAt = lookAt;
                 DialogueSystem.Bark(who, line, at);
                 NpcSpeaker.NextLookAt = null;
-                yield return Wait(MessaTalk.Wait(who.id, line, 2.6f + line.Length * 0.055f));
+                yield return Wait(MessaTalk.Wait(who.id, line, laughNext ? 0.4f + line.Length * 0.03f : 2.6f + line.Length * 0.055f));
             }
         }
 
@@ -704,11 +708,21 @@ namespace FantaLandia.Messa
         /// <summary>Lo scricchiolio di una panca (legno più piccolo della casa: un po' più acuto).</summary>
         static void Creak(Vector3 at, float volume) => HorrorAudio.PlayAt(ChurchSounds.PewCreak(), at + Vector3.up * 0.4f, volume, Random.Range(1.1f, 1.35f), 16f);
 
+        /// <summary>Un punto lontano a destra o a sinistra del figliolo (tosse e starnuti: bassi e lontani, di lato).</summary>
+        Vector3 FarSide()
+        {
+            Transform cam = fpc != null && fpc.cam != null ? fpc.cam.transform : transform;
+            Vector3 right = cam.right; right.y = 0f; right.Normalize();
+            Vector3 fwd = cam.forward; fwd.y = 0f; fwd.Normalize();
+            float side = Random.value < 0.5f ? -1f : 1f;
+            return cam.position + right * side * Random.Range(7f, 11f) + fwd * Random.Range(-3f, 5f);
+        }
+
         IEnumerator CoughLater(float delay)
         {
             yield return new WaitForSeconds(delay);
             var m = RandomSeated();
-            if (m != null) HorrorAudio.PlayAt(ChurchSounds.Cough(), Eye(m), 0.5f, Random.Range(0.92f, 1.08f), 30f);
+            if (m != null) HorrorAudio.PlayAt(ChurchSounds.Cough(), FarSide(), 0.22f, Random.Range(0.92f, 1.08f), 30f);
         }
 
         CharacterMotor RandomSeated()
@@ -737,8 +751,8 @@ namespace FantaLandia.Messa
                 if (m == null) continue;
                 float roll = Random.value;
                 if (roll < 0.62f) Creak(m.transform.position, Random.Range(0.25f, 0.4f));
-                else if (roll < 0.93f || sneezes >= 2) HorrorAudio.PlayAt(ChurchSounds.Cough(), Eye(m), Random.Range(0.3f, 0.45f), Random.Range(0.92f, 1.08f), 30f);
-                else { sneezes++; HorrorAudio.PlayAt(ChurchSounds.Sneeze(), Eye(m), 0.45f, Random.Range(0.95f, 1.1f), 30f); }
+                else if (roll < 0.93f || sneezes >= 2) HorrorAudio.PlayAt(ChurchSounds.Cough(), FarSide(), Random.Range(0.14f, 0.22f), Random.Range(0.92f, 1.08f), 30f);
+                else { sneezes++; HorrorAudio.PlayAt(ChurchSounds.Sneeze(), FarSide(), 0.2f, Random.Range(0.95f, 1.1f), 30f); }
             }
         }
 

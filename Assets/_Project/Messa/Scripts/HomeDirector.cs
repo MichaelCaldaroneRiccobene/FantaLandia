@@ -138,8 +138,7 @@ namespace FantaLandia.Messa
             wind = HorrorAudio.CreateLoop(transform, HomeSounds.Wind(), windVolume * GameSettings.Effects, false);
             wind.Play();
             insects = HorrorAudio.CreateLoop(transform, HomeSounds.Insects(), insectsVolume * GameSettings.Effects, false);
-            insects.timeSamples = Random.Range(0, insects.clip.samples);
-            insects.Play();
+            insects.timeSamples = Random.Range(0, insects.clip.samples);      // partono quando ci si può muovere
             rain = HorrorAudio.CreateLoop(transform, HomeSounds.Rain(), 0f, false);
 
             // il cielo si può scurire senza toccare il materiale salvato (se ne usa una copia)
@@ -203,6 +202,7 @@ namespace FantaLandia.Messa
             for (float t = 1f; t > 0f; t -= Time.deltaTime / 2.2f) { fade = t; yield return null; }
             fade = 0f;
             if (fpc != null) fpc.inputLocked = false;
+            if (insects != null && !insects.isPlaying) insects.Play();         // i grilli: da quando ci si muove
             Objective("");
 
             // la mamma è già al cancello e lo chiude (alto quanto il figliolo: oltre non si vede); il papà è davanti al
@@ -257,7 +257,7 @@ namespace FantaLandia.Messa
 
             // --- 3. il gioco della palla con Leone (il cane gliela porta in bocca); da qui parte il minuto
             float playStart = Time.time;
-            StartCoroutine(Storm(0.75f, playSeconds));
+            StartCoroutine(Storm(0.92f, playSeconds));                           // prima della pioggia il cielo si copre quasi tutto
             // niente borbottii da sopra (tolti: si sente solo la casa)
             Objective(T("obiettivi", "gioca", "Gioca con Leone"));
 
@@ -508,12 +508,12 @@ namespace FantaLandia.Messa
                 float k = Mathf.Pow(10f, u - 1f);                              // 0.1 → 1, esponenziale
                 car.localScale = fullScale * k;
                 car.position = Vector3.Lerp(start, end, 1f - (1f - u) * (1f - u));   // rallenta arrivando
-                engine.volume = Mathf.Lerp(0.05f, 0.7f, u) * GameSettings.Effects;
+                engine.volume = Mathf.Lerp(0.015f, 0.21f, u) * GameSettings.Effects;     // -70%
                 yield return null;
             }
             car.localScale = fullScale;
             car.position = end;
-            for (float t = 0f; t < 1.5f; t += Time.deltaTime) { engine.volume = Mathf.Lerp(0.7f, 0f, t / 1.5f) * GameSettings.Effects; yield return null; }
+            for (float t = 0f; t < 1.5f; t += Time.deltaTime) { engine.volume = Mathf.Lerp(0.21f, 0f, t / 1.5f) * GameSettings.Effects; yield return null; }
             engine.Stop();
         }
 
@@ -1170,7 +1170,8 @@ namespace FantaLandia.Messa
             if (rain != null)
             {
                 // a porta chiusa si sente lo stesso, un po' più piano e attutita (il tetto e i vetri)
-                rain.volume = 0.45f * rainLevel * Mathf.Lerp(0.55f, 1f, through) * GameSettings.Effects;
+                // in casa +20% (a porta chiusa e a porta aperta)
+                rain.volume = 0.45f * rainLevel * Mathf.Lerp(0.55f, 1f, through) * (1f + 0.2f * inside) * GameSettings.Effects;
                 if (rainFilter == null) rainFilter = rain.gameObject.AddComponent<AudioLowPassFilter>();
                 rainFilter.cutoffFrequency = Mathf.Lerp(2200f, 22000f, through * through);
             }
