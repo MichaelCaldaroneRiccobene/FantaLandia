@@ -432,7 +432,8 @@ namespace FantaLandia.Messa
             RifleShot(executioner);
             DadDies();
             HoldLook(Motor(executioner), null);
-            ringing = HorrorAudio.CreateLoop(transform, HomeSounds.Ringing(), 0.3f * GameSettings.Effects, false);
+            // il ronzio nelle orecchie dopo lo sparo al papà (lo stesso del capitolo 2): forte, poi un po' meno, e resta
+            ringing = HorrorAudio.CreateLoop(transform, HomeSounds.Ringing(), 0.6f * GameSettings.Effects, false);
             ringing.bypassListenerEffects = true;
             ringing.Play();
             dreadLoop = HorrorAudio.CreateLoop(transform, RoadSounds.Dread(), 0f, false);
@@ -448,7 +449,7 @@ namespace FantaLandia.Messa
                 float e = Mathf.SmoothStep(0f, 1f, t / 3.2f);
                 executioner.Aim(Vector3.Lerp(from, to, e));
                 LookAtSmooth(Vector3.Lerp(Eyes(giustino).position, executioner.muzzle != null ? executioner.muzzle.position : Eyes(Motor(executioner)).position, Mathf.SmoothStep(0f, 1f, (t - 0.6f) / 2f)), 3f);
-                if (ringing != null) ringing.volume = Mathf.Lerp(0.3f, 0.08f, t / 3.2f) * GameSettings.Effects;
+                if (ringing != null) ringing.volume = Mathf.Lerp(0.6f, 0.3f, t / 3.2f) * GameSettings.Effects;
                 yield return null;
             }
             for (float t = 0f; t < 3.4f; t += Time.deltaTime)
@@ -457,7 +458,8 @@ namespace FantaLandia.Messa
                 LookAtSmooth(executioner.muzzle != null ? executioner.muzzle.position : Eyes(Motor(executioner)).position, 3f);
                 yield return null;
             }
-            // lo sparo: nero, e niente più
+            // lo sparo: nero, e niente più (anche il ronzio si interrompe di botto)
+            if (ringing != null) { ringing.Stop(); ringing = null; }
             fade = 1f;
             over = true;
             AudioListener.volume = 0f;

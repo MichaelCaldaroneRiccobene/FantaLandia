@@ -714,11 +714,11 @@ namespace FantaLandia.Messa.EditorTools
             s.hoodThump = Rec("colpo sul cofano");
             s.cock = Rec("cane del revolver");
             s.dryFire = Rec("clic a vuoto");
-            s.rifle = Rec("fucile");
+            s.rifle = Rec("fucile") ?? Rec("fucile sparo");
             s.flamethrower = Rec("lanciafiamme");
             s.fire = Rec("fuoco");
-            s.truck = Rec("camion");
-            s.helicopter = Rec("elicottero");
+            s.truck = Rec("camion") ?? Rec("motore camion");
+            s.helicopter = Rec("elicottero") ?? Gn("elicottero");                     // se non c'è, quello di Guys Night
             s.radio = Recs("radio militare");
             s.carDoor = Rec("portiera aperta") ?? Rec("aprire portiera macchina") ?? Rec("portiera");
             s.tension = Rec("tensione strada") ?? Rec("tensione");

@@ -327,13 +327,13 @@ clic a vuoto           GENERATO     Il grilletto a vuoto: il tamburo è vuoto.
                                     Si sente tre volte.
 
 I MILITARI
-elicottero             GENERATO     Loop. Le pale sopra la nebbia, lontane, poi
+elicottero             REGISTRATO   (quello di Guys Night) Loop. Le pale sopra la nebbia, lontane, poi
                                     più vicine.
-camion                 GENERATO     Loop. I due camion militari che arrivano e
+camion                 REGISTRATO     Loop. I due camion militari che arrivano e
                                     restano accesi (diesel grosso).
-lanciafiamme           GENERATO     Loop. Il getto di fuoco (ruggito di gas).
-fuoco                  GENERATO     Loop. Il fuoco per terra che crepita.
-fucile                 GENERATO     Lo sparo del fucile (con l'eco sui campi).
+lanciafiamme           REGISTRATO     Loop. Il getto di fuoco (ruggito di gas).
+fuoco                  REGISTRATO     Loop. Il fuoco per terra che crepita.
+fucile                 REGISTRATO     Lo sparo del fucile (con l'eco sui campi).
 radio militare 1, 2... GENERATO     La radio dei militari (fruscio, voci
                                     incomprensibili), alla fine nel nero.
 portiera               CAPITOLO 1   Il militare apre la portiera del papà.
@@ -351,6 +351,14 @@ salvezza               GENERATO     Arrivano i militari: musica viva, di
                                     guarda il figliolo.
 dopo lo sparo          GENERATO     Loop. Il bordone grave dopo lo sparo al papà,
                                     fino alla fine.
+
+
+ARRIVATI (cartella "Part 4"), il gioco li trova coi loro nomi: Motore camion = camion;
+fucile sparo = fucile; fuoco; lanciafiamme. L'elicottero è quello di Guys Night
+(Horror/Audio/Gioco/elicottero.ogg). Mancano ancora: motore che si spegne, spia della
+benzina, motorino, pioggia sul tetto, unghie, colpo sul cofano, cane del revolver, clic
+a vuoto, radio militare, tensione strada, salvezza, dopo lo sparo (e strillo, anche per
+il capitolo 3).
 
 
 ---------------------------------------------------------------------
