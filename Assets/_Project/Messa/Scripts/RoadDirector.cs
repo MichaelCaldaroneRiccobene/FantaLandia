@@ -82,6 +82,7 @@ namespace FantaLandia.Messa
         Vector3? gunAim;
         bool handsOnWheel = true, rightHandBusy, leftHandBusy, doorOpen, hugging, dadDead, over;
         Vector3 hugLean;
+        float turn;                                       // quanto il papà si gira col busto verso il figliolo (col revolver)
         readonly List<Creature> creatures = new List<Creature>();
         readonly List<FireFx> fires = new List<FireFx>();
         readonly List<Vector4> screenBlood = new List<Vector4>();   // x, y, size, rotazione (in proporzione allo schermo)
@@ -271,6 +272,7 @@ namespace FantaLandia.Messa
             yield return new WaitForSeconds(1.5f);
             // lo tira fuori, piano, e lo tiene in grembo
             leftHandBusy = true;                                                         // il revolver nella mano sinistra
+            rightHandBusy = true;                                                        // e la destra lascia il volante
             if (revolver != null) revolver.gameObject.SetActive(true);
             gunHand = dadRig != null ? dadRig.Joint(BodyPart.HandL) : null;
             gunAim = dadLap.position;
@@ -554,6 +556,7 @@ namespace FantaLandia.Messa
             revolver.SetPositionAndRotation(floorPoint.position, r1);
             HorrorAudio.PlayAt(ProceduralAudio.Thud(), floorPoint.position, 0.6f, 1.6f, 5f);
             leftHandBusy = false;
+            rightHandBusy = false;
         }
 
         /// <summary>Una creatura salta in un punto (con un arco), e lì resta girata così.</summary>
@@ -827,13 +830,21 @@ namespace FantaLandia.Messa
                 if (!leftHandBusy) dadAnim.SetExternalHandIK(-1, wheelLeft.position, Vector3.down + giustino.transform.right * -0.6f - fwd * 0.3f, 1f);
                 if (!rightHandBusy) dadAnim.SetExternalHandIK(1, wheelRight.position, Vector3.down + giustino.transform.right * 0.6f - fwd * 0.3f, 1f);
             }
+            // col revolver in mano si gira sul sedile verso il figliolo (così il braccio non gli entra nel petto)
+            turn = Mathf.MoveTowards(turn, gunHand != null && !dadDead ? 1f : 0f, Time.deltaTime * 0.8f);
+            if (!dadDead)
+            {
+                var body = giustino.transform.Find("Modello");
+                if (body != null) body.localRotation = Quaternion.Euler(0f, 38f * Mathf.SmoothStep(0f, 1f, turn), 0f);
+            }
             // il revolver nella mano sinistra: il braccio attraversa il petto, la canna verso il punto (a una spanna dalla faccia del figliolo)
             if (dadAnim != null && dadAnim.enabled && gunHand != null && gunAim.HasValue && dadRig != null)
             {
                 Transform chest = dadRig.Joint(BodyPart.Chest);
                 if (chest != null)
                 {
-                    Vector3 r = giustino.transform.right;
+                    var body = giustino.transform.Find("Modello");
+                    Vector3 r = body != null ? body.right : giustino.transform.right;
                     Vector3 shoulder = chest.position - r * 0.17f + Vector3.up * 0.12f;
                     Vector3 d = (gunAim.Value - shoulder).normalized;
                     Vector3 wrist = shoulder + d * 0.4f;

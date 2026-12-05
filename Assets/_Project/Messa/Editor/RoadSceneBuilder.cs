@@ -35,6 +35,7 @@ namespace FantaLandia.Messa.EditorTools
         const string ScenePath = Folder + "/Scenes/Messa_Capitolo4.unity";
         const float RoadZ0 = -1.75f, RoadZ1 = 5.35f, RoadMid = 1.8f;      // la macchina sta nella corsia di destra (z = 0)
         const float SeatH = 0.53f;
+        const float CarScale = 1.5f;
 
         static Material asphalt, grass, lineMat, gravel, wood, olive, oliveDark, canvas, rubber, steel, blackMetal, lens, mask, vest, tank, glassDark;
         static Material beamMat, flameMat, smokeMat;
@@ -127,9 +128,9 @@ namespace FantaLandia.Messa.EditorTools
             };
             Transform[] carPosts =
             {
-                P("Militare 1: alla portiera del papà", new Vector3(-0.6f, 0f, 1.3f), 165f),
-                P("Militare 2: al finestrino del figliolo", new Vector3(-0.15f, 0f, -1.6f), 0f),
-                P("Militare 3: davanti al cofano", new Vector3(4.3f, 0f, 0.3f), -90f),
+                P("Militare 1: alla portiera del papà", new Vector3(-0.9f, 0f, 1.95f), 165f),
+                P("Militare 2: al finestrino del figliolo", new Vector3(-0.2f, 0f, -2.05f), 0f),
+                P("Militare 3: davanti al cofano", new Vector3(5.3f, 0f, 0.3f), -90f),
                 P("Lanciafiamme davanti: in attesa", new Vector3(6f, 0f, 2.8f), -120f),
                 P("Lanciafiamme dietro: in attesa", new Vector3(-5.2f, 0f, 1.6f), 90f),
             };
@@ -149,7 +150,7 @@ namespace FantaLandia.Messa.EditorTools
             rainFx.dropMaterial = ChurchSceneBuilder.ParticleMat("Cap2 Goccia di pioggia", Texture2D.whiteTexture);
             rainFx.splashMaterial = fx.softMaterial;
             rainFx.heavy = true;
-            rainFx.noRain = new Collider[] { NoRainBox(world, "Dentro la macchina (niente pioggia)", new Vector3(-2.3f, 0.2f, -0.95f), new Vector3(2.3f, 1.45f, 0.95f)) };
+            rainFx.noRain = new Collider[] { NoRainBox(world, "Dentro la macchina (niente pioggia)", new Vector3(-2.3f, 0.2f, -0.95f) * CarScale, new Vector3(2.3f, 1.45f, 0.95f) * CarScale) };
 
             BuildNavMesh();
             Sounds(world);
@@ -189,6 +190,15 @@ namespace FantaLandia.Messa.EditorTools
             dir.helicopterPath0 = heli0;
             dir.helicopterPath1 = heli1;
             dir.carObstacle = obstacle;
+
+            // solo in questa scena la macchina è una volta e mezza più grande (il papà e il figliolo ci stanno seduti
+            // davvero): tutto quello che sta dentro (sedili, punti, luci, superfici) si ingrandisce con lei. I sedili
+            // poi salgono di 25 cm, all'altezza del cuscino.
+            carGo.transform.localScale = Vector3.one * CarScale;
+            foreach (var seat in new[] { kidSeat.transform, dadSeat })
+                seat.position += Vector3.up * 0.25f;
+            dad.transform.position = dadSeat.position;
+            if (fpc != null) fpc.transform.position = kidSeat.transform.position;
 
             new GameObject("Impostazioni").AddComponent<SettingsApplier>();
             ChurchSceneBuilder.Footsteps();
