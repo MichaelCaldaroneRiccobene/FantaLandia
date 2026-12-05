@@ -225,7 +225,7 @@ namespace FantaLandia.Messa
             Objective(T("obiettivi", "siediti", "Siediti accanto alla mamma"));
             while (fpc != null && !fpc.IsSeated) yield return null;
             fpc.canStandUp = false;
-            Hint("salta_messa", "(Prova) [L]: salta la messa", 5f);
+            // (niente più "salta la messa": la messa si ascolta tutta)
             yield return Wait(4f);
 
             // --- 5. il sermone
@@ -586,7 +586,7 @@ namespace FantaLandia.Messa
         void Update()
         {
             if (player == null) return;
-            if (!skipMass && fpc != null && fpc.IsSeated && SkipKey()) skipMass = true;
+            // (il tasto L per saltare la messa è stato tolto)
             // la panca scricchiola quando il figliolo si siede e quando si alza
             if (fpc != null && fpc.IsSeated != wasSeated)
             {
