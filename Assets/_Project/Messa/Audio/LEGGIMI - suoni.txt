@@ -325,7 +325,8 @@ portiera               CAPITOLO 1   Il militare apre la portiera del papà.
 MUSICA
 apertura strada        CAPITOLO 1   Il titolo "CAPITOLO 4" sul nero. Se non c'è usa
                                     "apertura capitolo".
-tensione strada        CAPITOLO 2   Il papà col revolver: cresce fino al clic,
+tensione strada        CAPITOLO 2   Da quando il papà perde la testa ("Non guardare
+                                    fuori") al revolver: cresce fino al clic,
                                     dove si interrompe di colpo (lungo almeno 40
                                     secondi). Se non c'è usa "tensione".
 salvezza               GENERATO     Arrivano i militari: musica viva, di

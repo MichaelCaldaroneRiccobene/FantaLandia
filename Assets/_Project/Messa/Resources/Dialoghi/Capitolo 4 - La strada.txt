@@ -121,7 +121,7 @@ Giustino: No... no, no...
 CHIAVE: cap4.scusa
 TIPO: Principale
 SONO: Giustino
-CONTESTO: Lascia cadere il revolver e abbraccia il figliolo. Si possono aggiungere o togliere righe.
+CONTESTO: Lascia cadere il revolver, si prende la testa tra le mani e la scuote piano (no... no...). Si possono aggiungere o togliere righe.
 DIALOGO:
 Giustino: Scusami... scusami, figliolo...
 Giustino: Ho fatto tutto sbagliato. Tutto.
@@ -136,7 +136,7 @@ I MILITARI
 CHIAVE: cap4.senti
 TIPO: Principale
 SONO: Giustino
-CONTESTO: Si stacca dall'abbraccio: si sente l'elicottero, poi arriva il faro dal cielo.
+CONTESTO: Toglie le mani dalla testa e alza gli occhi: si sente l'elicottero, poi arriva il faro dal cielo.
 DIALOGO:
 Giustino: Senti...?
 

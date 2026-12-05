@@ -22,9 +22,9 @@ namespace FantaLandia.Messa
     ///     alla nebbia, i fari accesi, la pioggia sul tetto. Il papà gira la chiave: niente. Batte sul volante;
     ///  2. lo scricchiolio: sagome che attraversano i fari, unghie sul tetto, una creatura salta sul cofano e ti guarda,
     ///     un'altra si attacca al tuo finestrino;
-    ///  3. il papà tira fuori il revolver. Ti fa guardare lui, ti parla, punta, non ci riesce, riprova, arma il cane:
+    ///  3. il papà comincia a perdere la testa (parte la musica che cresce fino al clic) e tira fuori il revolver. Ti fa guardare lui, ti parla, punta, non ci riesce, riprova, arma il cane:
     ///     clic. Il tamburo è vuoto (i sei colpi sono finiti tra il capitolo 2 e il 3). Clic, clic;
-    ///  4. lascia cadere il revolver, ti abbraccia, ti chiede scusa;
+    ///  4. lascia cadere il revolver, si prende la testa tra le mani e la scuote piano, ti chiede scusa;
     ///  5. l'elicottero, il faro dal cielo, i camion: i militari bruciano le creature col lanciafiamme, sparano alle
     ///     altre. Il fuoco tutto intorno alla macchina. La musica della salvezza;
     ///  6. i militari arrivano alla macchina. Uno apre la portiera del papà: "Grazie…". Ti guarda. La musica si
@@ -81,7 +81,8 @@ namespace FantaLandia.Messa
         Transform gunHand;
         Vector3? gunAim;
         bool handsOnWheel = true, rightHandBusy, leftHandBusy, doorOpen, hugging, dadDead, over;
-        Vector3 hugLean;
+        float tension;                                    // quanto è forte la musica della tensione (0-1, oltre 1 il culmine)
+        bool tensionCut;
         float turn;                                       // quanto il papà si gira col busto verso il figliolo (col revolver)
         readonly List<Creature> creatures = new List<Creature>();
         readonly List<FireFx> fires = new List<FireFx>();
@@ -268,6 +269,13 @@ namespace FantaLandia.Messa
 
             // --- 3. il revolver
             HoldLook(giustino, null);
+            // comincia a perdere la testa: parte la musica, che cresce fino al clic
+            music = HorrorAudio.CreateLoop(transform, RoadSounds.Tension(), 0f, false);
+            music.loop = false;
+            music.time = Mathf.Min(8f, music.clip.length * 0.2f);          // l'inizio del pezzo è quasi muto
+            music.Play();
+            tension = 0.35f;
+            StartCoroutine(TensionMusic());
             yield return Line("cap4.non_guardare", Speakers.Giustino, "Non guardare fuori. Non guardare.");
             yield return new WaitForSeconds(1.5f);
             // lo tira fuori, piano, e lo tiene in grembo
@@ -276,9 +284,7 @@ namespace FantaLandia.Messa
             if (revolver != null) revolver.gameObject.SetActive(true);
             gunHand = dadRig != null ? dadRig.Joint(BodyPart.HandL) : null;
             gunAim = dadLap.position;
-            music = HorrorAudio.CreateLoop(transform, RoadSounds.Tension(), 0.85f * GameSettings.Music, false);
-            music.loop = false;
-            music.Play();
+            tension = 0.5f;
             yield return new WaitForSeconds(2.5f);
             // ti fa guardare lui
             if (fpc != null) fpc.inputLocked = true;
@@ -286,6 +292,7 @@ namespace FantaLandia.Messa
             Transform dadEyes = Eyes(giustino);
             for (float t = 0f; t < 1.2f; t += Time.deltaTime) { LookAtSmooth(dadEyes.position, 5f); yield return null; }
             StartCoroutine(KeepLooking(dadEyes, () => !hugging && gunHand != null));
+            tension = 0.65f;
             yield return Script("cap4.discorso",
                 "giustino>figliolo|Figliolo... guardami. Guarda me.\n" +
                 "giustino>figliolo|Li hai visti, cosa fanno. Al ragazzo del negozio...\n" +
@@ -293,20 +300,24 @@ namespace FantaLandia.Messa
                 "giustino>figliolo|La mamma aveva ragione. Aveva ragione, e io l'ho...\n" +
                 "giustino>figliolo|Chiudi gli occhi, figliolo. Chiudi gli occhi.");
             fear = 0.8f;
+            tension = 0.8f;
             // la prima volta: punta, trema, non ci riesce
             yield return AimAtKid(2.8f, 3.5f);
             yield return Line("cap4.non_ci_riesco", Speakers.Giustino, "Non ci riesco... Dio, non ci riesco...");
             gunAim = dadLap.position;
             yield return new WaitForSeconds(2.2f);
             // la seconda: arma il cane
+            tension = 0.92f;
             Say("cap4.perdonami", Speakers.Giustino, "Perdonami.");
             yield return AimAtKid(1.6f, 2.2f);
             HorrorAudio.PlayAt(RoadSounds.Cock(), revolver.position, 0.8f, 1f, 5f);
             fear = 1f;
+            tension = 1.15f;                                                            // il culmine
             yield return AimAtKid(0f, 3.2f);
             // clic. La musica si interrompe di colpo
             HorrorAudio.PlayAt(RoadSounds.DryFire(), revolver.position, 1f, 1f, 6f);
-            if (music != null) music.Stop();
+            tensionCut = true;
+            if (music != null) { music.Stop(); music.volume = 0f; }
             blinkAt = Time.time;
             shake = 0.35f;
             yield return AimAtKid(0f, 1.8f);
@@ -318,19 +329,15 @@ namespace FantaLandia.Messa
             Say("cap4.vuoto", Speakers.Giustino, "No... no, no...");
             yield return AimAtKid(0f, 1.2f);
 
-            // --- 4. lo lascia cadere; l'abbraccio
+            // --- 4. lo lascia cadere; le mani sulla testa, le scuse
             gunHand = null;
             gunAim = null;
             StartCoroutine(DropGun());
             fear = 0.75f;
             yield return new WaitForSeconds(0.9f);
+            // si prende la testa tra le mani e la scuote piano: no... no...
             hugging = true;
-            for (float t = 0f; t < 1.4f; t += Time.deltaTime)
-            {
-                hugLean = Vector3.Lerp(Vector3.zero, new Vector3(0f, -0.05f, -0.22f), t / 1.4f);
-                LookAtSmooth(Chest(giustino) + Vector3.up * 0.08f, 3f);
-                yield return null;
-            }
+            StartCoroutine(HeadNo());
             StartCoroutine(HugView());
             yield return Script("cap4.scusa",
                 "giustino|Scusami... scusami, figliolo...\n" +
@@ -346,7 +353,6 @@ namespace FantaLandia.Messa
             StartCoroutine(Fade(heli, 0.9f, 7f));
             yield return new WaitForSeconds(3f);
             hugging = false;
-            hugLean = Vector3.zero;
             HoldLookAt(giustino, hoodPoint);
             Say("cap4.senti", Speakers.Giustino, "Senti...?");
             if (helicopterLight != null) { helicopterLight.gameObject.SetActive(true); StartCoroutine(Searchlight()); }
@@ -531,12 +537,50 @@ namespace FantaLandia.Messa
             while (until()) { if (fpc != null && fpc.inputLocked) LookAtSmooth(at.position, 3f); yield return null; }
         }
 
-        /// <summary>Durante l'abbraccio: la vista affondata nella spalla del papà, che respira e trema.</summary>
+        /// <summary>Mentre si scusa il figliolo lo guarda (la regia tiene lo sguardo sulla sua faccia).</summary>
         IEnumerator HugView()
         {
+            Transform eyes = Eyes(giustino);
             while (hugging)
             {
-                LookAtSmooth(Chest(giustino) + Vector3.up * (0.1f + Mathf.Sin(Time.time * 1.6f) * 0.03f), 2f);
+                if (fpc != null && fpc.inputLocked) LookAtSmooth(eyes.position + Vector3.down * 0.1f, 2f);
+                yield return null;
+            }
+        }
+
+        /// <summary>
+        /// La testa che fa no, piano piano: lo sguardo del papà segue un punto davanti e un po' in basso che va da una
+        /// parte all'altra (la testa lo insegue con calma).
+        /// </summary>
+        IEnumerator HeadNo()
+        {
+            var target = new GameObject("Il papà scuote la testa (dove guarda)").transform;
+            HoldLookAt(giustino, target);
+            Transform eyes = Eyes(giustino);
+            for (float t = 0f; hugging; t += Time.deltaTime)
+            {
+                Vector3 fwd = giustino.transform.forward, right = giustino.transform.right;
+                float side = Mathf.Sin(t * 2f * Mathf.PI / 2.6f);                     // un no ogni due secondi e mezzo
+                target.position = eyes.position + fwd * 0.9f + right * side * 0.45f + Vector3.down * 0.45f;
+                yield return null;
+            }
+            Destroy(target.gameObject);
+        }
+
+        /// <summary>La musica della tensione: segue 'tension' (la alza la regia passo per passo) fino al clic.</summary>
+        IEnumerator TensionMusic()
+        {
+            while (music != null && !tensionCut)
+            {
+                if (!music.isPlaying)
+                {
+                    // il pezzo è finito prima del clic: si ricomincia dalla parte più forte
+                    music.time = Mathf.Max(0f, music.clip.length - 8f);
+                    music.Play();
+                }
+                float to = Mathf.Clamp01(tension) * 0.95f * GameSettings.Music;
+                music.volume = Mathf.MoveTowards(music.volume, to, Time.deltaTime * 0.25f);
+                music.pitch = 1f + Mathf.Max(0f, tension - 1f) * 0.25f;            // al culmine sale di un filo
                 yield return null;
             }
         }
@@ -852,15 +896,17 @@ namespace FantaLandia.Messa
                     dadAnim.SetExternalHandIK(-1, wrist, -r + Vector3.down * 0.7f, 1f, palm);
                 }
             }
-            // l'abbraccio: si piega verso il figliolo, un braccio dietro la schiena, una mano sulla testa
-            if (dadAnim != null && dadAnim.enabled && hugging)
+            // le scuse: le mani sulla testa (ai lati, sopra le orecchie), i gomiti in fuori
+            if (dadAnim != null && dadAnim.enabled && hugging && dadRig != null)
             {
-                var model = giustino.transform.Find("Modello");
-                if (model != null) model.localPosition = Vector3.Lerp(model.localPosition, giustino.transform.InverseTransformVector(hugLean), Time.deltaTime * 3f);
-                Vector3 kidBack = cam.position - player.forward * 0.15f + Vector3.down * 0.35f - player.right * 0.12f;
-                Vector3 kidHead = cam.position + Vector3.up * 0.1f - player.forward * 0.05f;
-                dadAnim.SetExternalHandIK(1, kidBack, Vector3.down + player.forward * 0.4f, 1f);
-                dadAnim.SetExternalHandIK(-1, kidHead, Vector3.down - player.forward * 0.3f, 1f);
+                Transform head = dadRig.Joint(BodyPart.Head);
+                if (head != null)
+                {
+                    Vector3 r = giustino.transform.right, f = giustino.transform.forward;
+                    Vector3 top = head.position + Vector3.up * 0.12f;
+                    dadAnim.SetExternalHandIK(1, top + r * 0.13f - f * 0.02f, r * 1f + Vector3.down * 0.3f + f * 0.3f, 1f);
+                    dadAnim.SetExternalHandIK(-1, top - r * 0.13f - f * 0.02f, -r * 1f + Vector3.down * 0.3f + f * 0.3f, 1f);
+                }
             }
             else if (dadAnim != null && dadAnim.enabled && !dadDead)
             {
