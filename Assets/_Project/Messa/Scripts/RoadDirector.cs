@@ -930,7 +930,10 @@ namespace FantaLandia.Messa
                 if (gunAim.HasValue)
                 {
                     Vector3 d = (gunAim.Value - hand).normalized;
-                    revolver.SetPositionAndRotation(hand + d * 0.06f, Quaternion.LookRotation(d, Vector3.up));
+                    // il calcio nel palmo (il palmo è circa 6 cm oltre il polso): il perno del revolver sta sopra il calcio
+                    Quaternion rot = Quaternion.LookRotation(d, Vector3.up);
+                    Vector3 palm = hand + d * 0.06f;
+                    revolver.SetPositionAndRotation(palm + rot * new Vector3(0f, 0.05f, 0.02f), rot);
                 }
             }
         }

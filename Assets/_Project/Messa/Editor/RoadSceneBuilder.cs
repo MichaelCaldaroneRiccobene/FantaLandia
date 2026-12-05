@@ -198,6 +198,8 @@ namespace FantaLandia.Messa.EditorTools
             foreach (var seat in new[] { kidSeat.transform, dadSeat })
                 seat.position += Vector3.up * 0.25f;
             dad.transform.position = dadSeat.position;
+            var kp = kidSeat.transform.position; kp.x = 0.1f;                  // il figliolo un po' più avanti sul sedile
+            kidSeat.transform.position = kp;
             if (fpc != null) fpc.transform.position = kidSeat.transform.position;
 
             new GameObject("Impostazioni").AddComponent<SettingsApplier>();
@@ -297,8 +299,8 @@ namespace FantaLandia.Messa.EditorTools
             RenderSettings.ambientGroundColor = new Color(0.02f, 0.02f, 0.02f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = new Color(0.075f, 0.08f, 0.09f);
-            RenderSettings.fogDensity = 0.055f;
+            RenderSettings.fogColor = new Color(0.1f, 0.105f, 0.115f);
+            RenderSettings.fogDensity = 0.11f;                                  // nebbia fitta: dopo una decina di metri non si vede più niente
             DynamicGI.UpdateEnvironment();
         }
 
@@ -384,7 +386,11 @@ namespace FantaLandia.Messa.EditorTools
         {
             var dash = PointLight(parent, "Luce dei quadranti", new Vector3(0.36f, 0.86f, 0.3f), 1.4f, 0.35f, new Color(0.6f, 0.9f, 0.7f), false);
             dash.transform.SetParent(parent, true);
-            var fill = PointLight(parent, "Buio dell'abitacolo (luce di riempimento)", new Vector3(-0.2f, 1.2f, 0f), 2.6f, 0.18f, new Color(0.45f, 0.55f, 0.75f), false);
+            // la plafoniera sul cielo dell'auto, accesa: una lucina calda (la luce viene da lì, non dal nulla)
+            var lampMat = EditorAssetUtil.Emissive("Cap4 Plafoniera accesa", new Color(1f, 0.78f, 0.5f), 1.6f);
+            B("Plafoniera (cornice)", parent, new Vector3(-0.29f, 1.262f, -0.09f), new Vector3(-0.11f, 1.282f, 0.09f), blackMetal);
+            B("Plafoniera (vetrino)", parent, new Vector3(-0.27f, 1.255f, -0.07f), new Vector3(-0.13f, 1.263f, 0.07f), lampMat);
+            var fill = PointLight(parent, "Luce della plafoniera", new Vector3(-0.2f, 1.2f, 0f), 2.4f, 0.22f, new Color(1f, 0.74f, 0.45f), false);
             fill.transform.SetParent(parent, true);
         }
 
