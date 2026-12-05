@@ -294,7 +294,7 @@ namespace FantaLandia.Messa
             SaveGame.ChapterFinished(1);                         // "Continua" porterà al capitolo 2
             endTitle = T("titoli", "fine", "Fine del capitolo 1");
             yield return new WaitForSeconds(4.5f);
-            SaveGame.BackToMenu();
+            SaveGame.NextChapter(1);                               // subito il capitolo 2, senza passare dal menu
         }
 
         IEnumerator Beckon()

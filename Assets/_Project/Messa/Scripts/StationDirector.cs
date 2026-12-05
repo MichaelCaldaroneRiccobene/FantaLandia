@@ -353,7 +353,7 @@ namespace FantaLandia.Messa
             SaveGame.ChapterFinished(Chapter);
             endTitle = T("titoli", "fine", "Fine del capitolo 3");
             yield return new WaitForSeconds(4.5f);
-            SaveGame.BackToMenu();
+            SaveGame.NextChapter(Chapter);                         // subito il capitolo dopo, senza passare dal menu
         }
 
         // ------------------------------------------------------------------ la fuga sbagliata

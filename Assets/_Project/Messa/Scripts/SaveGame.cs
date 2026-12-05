@@ -74,6 +74,12 @@ namespace FantaLandia.Messa
             return true;
         }
 
+        /// <summary>Finito un capitolo si passa subito al successivo (se c'è), senza tornare al menu.</summary>
+        public static void NextChapter(int finished)
+        {
+            if (!Load(finished + 1)) BackToMenu();
+        }
+
         public static void BackToMenu()
         {
             if (Application.CanStreamedLevelBeLoaded(MenuScene)) SceneManager.LoadScene(MenuScene);
