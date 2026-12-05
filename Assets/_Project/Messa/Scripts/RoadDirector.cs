@@ -33,6 +33,7 @@ namespace FantaLandia.Messa
     ///     "Grazie per aver giocato." "La storia continuerà."
     /// Le battute sono nel file Dialoghi/Capitolo 4 - La strada.txt (chiavi cap4.*).
     /// </summary>
+    [DefaultExecutionOrder(250)]                       // LateUpdate dopo l'animazione del corpo: il revolver segue la mano di questo fotogramma
     public class RoadDirector : MonoBehaviour
     {
         public const int Chapter = 4;
@@ -926,16 +927,29 @@ namespace FantaLandia.Messa
             shake = Mathf.MoveTowards(shake, 0f, Time.deltaTime * 1.6f);
             if (gunHand != null && revolver != null && revolver.gameObject.activeInHierarchy)
             {
-                Vector3 hand = gunHand.position;
                 if (gunAim.HasValue)
                 {
-                    Vector3 d = (gunAim.Value - hand).normalized;
-                    // il calcio nel palmo (il palmo è circa 6 cm oltre il polso): il perno del revolver sta sopra il calcio
+                    // il calcio dentro la mano: il centro della mano (dei suoi pezzi, comunque sia girata), e il
+                    // revolver puntato; il calcio del revolver sta 5 cm sotto e 2 dietro il suo perno
+                    Vector3 palm = HandCenter();
+                    Vector3 d = (gunAim.Value - palm).normalized;
                     Quaternion rot = Quaternion.LookRotation(d, Vector3.up);
-                    Vector3 palm = hand + d * 0.06f;
                     revolver.SetPositionAndRotation(palm + rot * new Vector3(0f, 0.05f, 0.02f), rot);
                 }
             }
+        }
+
+        Renderer[] handParts;
+
+        /// <summary>Il centro della mano che tiene il revolver (la media dei centri dei suoi pezzi).</summary>
+        Vector3 HandCenter()
+        {
+            if (handParts == null || handParts.Length == 0) handParts = gunHand.GetComponentsInChildren<Renderer>();
+            if (handParts.Length == 0) return gunHand.position;
+            Vector3 c = Vector3.zero;
+            int n = 0;
+            foreach (var r in handParts) if (r != null && !r.transform.IsChildOf(revolver)) { c += r.bounds.center; n++; }
+            return n > 0 ? c / n : gunHand.position;
         }
 
         // ------------------------------------------------------------------ la paura
