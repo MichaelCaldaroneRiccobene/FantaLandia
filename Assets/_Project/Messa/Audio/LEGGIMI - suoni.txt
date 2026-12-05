@@ -205,7 +205,7 @@ Se il file non c'è, il gioco usa il segnaposto generato dal codice.
 ---------------------------------------------------------------------
 
 FILE                   STATO        DOVE / QUANDO
-pioggia forte          GENERATO     Loop. Fuori battente; dentro il negozio si
+pioggia forte          REGISTRATO     Loop. Fuori battente; dentro il negozio si
                                     sente attutita (il gioco la filtra da solo),
                                     e più forte quando il portone è aperto.
 ronzio neon            REGISTRATO   Loop, mono. I neon e i lampioni che
@@ -214,7 +214,7 @@ ronzio neon            REGISTRATO   Loop, mono. I neon e i lampioni che
                                     di Guys Night.
 
 LA CASSA E LA RADIO
-rock alla radio        GENERATO     Loop, mono. La radio sul bancone mentre si
+rock alla radio        REGISTRATO     Loop, mono. La radio sul bancone mentre si
                                     aspetta in coda (piano, un po' gracchiante).
 edizione straordinaria GENERATO     La sigla che interrompe il rock, prima della
                                     notizia (2-3 secondi).
@@ -223,21 +223,21 @@ voce della radio       MANCA        Il giornalista che legge tutto il notiziario
                                     secondi; il testo è nei dialoghi,
                                     cap3.radio). Mono, con l'effetto radio.
                                     Senza file ci sono solo i sottotitoli.
-radio disturbata       GENERATO     Loop. Dopo la notizia la radio resta accesa
+radio disturbata       REGISTRATO     Loop. Dopo la notizia la radio resta accesa
                                     sul fruscio, bassissima.
-bip della cassa        GENERATO     Lo scanner: ogni prodotto dell'uomo in fila.
+bip della cassa        REGISTRATO     Lo scanner: ogni prodotto dell'uomo in fila.
                                     Corto; più varianti vanno bene.
 
 IL MAGAZZINO E LE CREATURE
-porta che sbatte       GENERATO     La porta sul retro che sbatte col vento (la
+porta che sbatte       REGISTRATO     La porta sul retro che sbatte col vento (la
                                     sentono i cassieri), e i colpi dal magazzino.
                                     Più varianti vanno bene.
-scricchiolio           GENERATO     Loop. Le creature: dal magazzino quando il
+scricchiolio           REGISTRATO     Loop. Le creature: dal magazzino quando il
                                     commesso urla, e se scappi lontano (sale
                                     finché non arriva l'onda di creature).
 strillo 1, 2, 3...     GENERATO     Le creature: quando corrono, saltano, e
                                     quando il papà le colpisce.
-morso                  MANCA        La creatura che salta sulla pancia del
+morso                  REGISTRATO        La creatura che salta sulla pancia del
                                     commesso e morde (carne, schiocchi umidi).
                                     Senza file c'è solo l'urlo.
 caduta                 GENERATO     Il commesso che cade sulla schiena fuori dal
@@ -245,10 +245,10 @@ caduta                 GENERATO     Il commesso che cade sulla schiena fuori dal
                                     se c'è già, lo usa anche qui).
 
 LE PERSONE
-urlo donna 1, 2...     GENERATO     La cassiera: quando il commesso urla, allo
+urlo donna 1, 2...     REGISTRATO     La cassiera: quando il commesso urla, allo
                                     sparo nel magazzino, quando si nasconde, e
                                     quando il papà vi porta via.
-urlo uomo 1, 2...      GENERATO     Il commesso nel magazzino e quando viene
+urlo uomo 1, 2...      REGISTRATO     Il commesso nel magazzino e quando viene
                                     morso.
 
 MUSICA
@@ -256,6 +256,12 @@ apertura stazione      CAPITOLO 1   La musica dell'apertura (la stazione dalla
                                     strada) col titolo "CAPITOLO 3". Se non c'è
                                     usa "apertura capitolo" (quella del
                                     capitolo 1).
+
+
+ARRIVATI (cartella "Part 3"), il gioco li trova coi loro nomi: Musica radio = rock
+alla radio; Urla donna = urlo donna; Urla uomo = urlo uomo; morso mostro = morso.
+Pioggia forte e scricchiolio valgono anche per il capitolo 4. Mancano ancora:
+edizione straordinaria, strillo (e, se vuoi, apertura stazione).
 
 
 ---------------------------------------------------------------------

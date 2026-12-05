@@ -490,7 +490,7 @@ namespace FantaLandia.Messa.EditorTools
             s.transform.SetParent(world, false);
             s.rain = Rec("pioggia forte");
             s.neonBuzz = Rec("ronzio neon") ?? AssetDatabase.LoadAssetAtPath<AudioClip>(ChurchSceneBuilder.Recorded + "/ronzio.ogg");
-            s.radioRock = Rec("rock alla radio");
+            s.radioRock = Rec("rock alla radio") ?? Rec("musica radio");
             s.newsSting = Rec("edizione straordinaria");
             s.radioVoice = Rec("voce della radio");
             s.radioStatic = Rec("radio disturbata");
@@ -498,10 +498,12 @@ namespace FantaLandia.Messa.EditorTools
             s.backDoorBangs = Recs("porta che sbatte");
             s.creak = Rec("scricchiolio");
             s.screeches = Recs("strillo");
-            s.bite = Rec("morso");
+            s.bite = Rec("morso") ?? Rec("morso mostro");
             s.bodyFall = Rec("caduta") ?? Rec("caduta corpo");
             s.femaleScreams = Recs("urlo donna");
+            if (s.femaleScreams.Length == 0) s.femaleScreams = Recs("urla donna");
             s.maleScreams = Recs("urlo uomo");
+            if (s.maleScreams.Length == 0) s.maleScreams = Recs("urla uomo");
             s.chapterIntro = Rec("apertura stazione") ?? Rec("apertura capitolo");
             int found = new Object[] { s.rain, s.neonBuzz, s.radioRock, s.newsSting, s.radioVoice, s.radioStatic, s.creak, s.bite, s.bodyFall, s.chapterIntro }
                 .Count(o => o != null) + s.beeps.Length + s.backDoorBangs.Length + s.screeches.Length + s.femaleScreams.Length + s.maleScreams.Length;
