@@ -102,21 +102,20 @@ FILE                   STATO        DOVE / QUANDO
 frenata                GENERATO     All'inizio sul nero (si arriva alla fattoria) e
                                     quando la macchina di Jeff si ferma al cancello.
 freno a mano           GENERATO     All'inizio, sul nero, dopo la frenata.
-portiera               CAPITOLO 1   All'inizio (si scende), quando scende Jeff, e alla
-                                    fine (il papà ti mette in macchina).
+portiera               CAPITOLO 1   All'inizio (si scende) e quando scende Jeff. Usa
+                                    "chiudere portiera macchina" del capitolo 1.
 motore (loop)          GENERATO     La macchina di Jeff che arriva da lontano lungo la
                                     strada (cresce di volume in 10 secondi).
-macchina che parte     GENERATO     La fine: il motore che si accende e la macchina che
-                                    se ne va (sul nero).
+macchina che parte     NON SERVE    (tolta: il capitolo finisce appena è nero)
 
 
 ---------------------------------------------------------------------
   FUORI
 ---------------------------------------------------------------------
 
-vento (loop)           CAPITOLO 1   Sempre; più forte quando arriva il temporale,
+vento (loop)           REGISTRATO   (quello del capitolo 1) Sempre; più forte quando arriva il temporale,
                                     attutito in casa.
-insetti (loop)         CAPITOLO 1   Cicale e grilli mentre giochi col cane; tacciono
+insetti (loop)         REGISTRATO   (quello del capitolo 1) Cicale e grilli mentre giochi col cane; tacciono
                                     man mano che il cielo si copre.
 pioggia (loop)         GENERATO     La pioggia leggera dopo l'arrivo di Jeff. In casa a
                                     porta chiusa si sente attutita, a porta aperta forte.
@@ -135,18 +134,14 @@ palla 1, 2, 3...       GENERATO     La palla da tennis che rimbalza (erba, ghiai
   IN CASA
 ---------------------------------------------------------------------
 
-borbottii 1, 2, 3...   GENERATO     I genitori che litigano di sopra, dietro la porta
-                                    chiusa: voci attutite, non si capiscono le parole.
-                                    Dalla finestra di sopra, ogni 5-11 secondi, da quando
-                                    salgono a quando bussa Jeff. Meglio 5-6 frasi diverse
-                                    (una voce d'uomo e una di donna che si alternano;
-                                    le ultime un po' più alte).
+borbottii              NON SERVE    (tolti: i genitori di sopra non si sentono)
 bussare forte 1, 2...  REGISTRATO   Jeff che bussa violentemente al portone.
                                     Ora usa "bussare_forte" di Guys Night.
 cassetto aperto        GENERATO     Il cassetto del revolver che si apre (lo apri tu, o
                                     il papà quando va a prendere la pistola).
 cassetto chiuso        GENERATO     Il cassetto che si chiude.
-revolver               GENERATO     Lo sparo (tre colpi: uno a Jeff, due alla mamma).
+revolver               GENERATO     Lo sparo (due colpi: uno a Jeff, uno alla mamma). Vale
+                                    anche per il capitolo 3.
 caduta                 GENERATO     Un corpo che cade a terra (Jeff, la mamma).
 respiro (loop)         REGISTRATO   Il respiro affannato del figliolo, dopo gli spari fino
                                     alla fine. Ora usa "respiro" di Guys Night.
