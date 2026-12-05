@@ -62,7 +62,7 @@ TIPO: Principale
 SONO: Marilù, il figliolo
 CONTESTO: Appena scesi dalla macchina, nel posteggio. La mamma si avvia verso la chiesa e ti chiama.
 DIALOGO:
-Marilù → il figliolo: Dai, seguimi, andiamo.
+Marilù → il figliolo: Figlio... Seguimi.
 
 --- Se resti indietro (varianti) ---
 CHIAVE: cap1.non_restare_indietro
@@ -70,7 +70,7 @@ TIPO: Varianti
 SONO: Marilù, il figliolo
 CONTESTO: Camminando verso la chiesa sul marciapiede. Se il figliolo resta troppo indietro, la mamma si ferma, si gira e lo chiama (al massimo ogni 9 secondi). Si può aggiungere una riga per ogni variante.
 DIALOGO:
-Marilù → il figliolo: Figliolo, dai! Non restare indietro.
+Marilù → il figliolo: Figlio, Muoviti!.
 
 
 =====================================================================
@@ -83,13 +83,13 @@ TIPO: Ambiente
 SONO: Hank, Walt, Doris
 CONTESTO: Davanti alla chiesa a fumare, prima della messa. Si sentono quando il figliolo passa vicino (una battuta ogni 4-7 secondi, poi ricominciano da capo).
 DIALOGO:
-Hank → Walt: Dicono che martedì piove.
+Hank → Walt: Dicono che oggi pomeriggio piove.
 Walt → Hank: Speriamo. Il mais ne ha bisogno.
 Doris → Walt: Avete visto il nuovo negozio sulla statale?
-Walt → Doris: Prezzi da città, Doris.
+Walt → Doris: Non conviene andarci, troppo costoso.
 Hank → Walt: Non sento più quelli di Chicago, chissà cosa gli sarà successo.
 Walt → Hank: Sarà il telefono. Qui funziona quando gli pare.
-Doris → Hank: Mio nipote ha fatto il primo fuoricampo sabato.
+Doris → Hank: Mio nipote ha fatto il primo fuoricampo venerdi.
 Hank → Doris: Bravo ragazzo.
 
 --- 2. Passano il figliolo e la mamma ---
@@ -98,9 +98,9 @@ TIPO: Secondario
 SONO: Hank, Marilù (Walt e Doris guardano chi parla)
 CONTESTO: Davanti alla chiesa a fumare; il figliolo e la mamma passano vicino andando verso la porta. Succede una volta sola.
 DIALOGO:
-Hank → il figliolo: Buongiorno, Marilù! Ciao, giovanotto.
+Hank → Marilù: Buongiorno, Marilù!
+Hank → il figliolo: Ciao, giovanotto.
 Marilù → Hank: Buongiorno a voi!
-
 
 =====================================================================
 IN CHIESA
@@ -112,7 +112,7 @@ TIPO: Principale
 SONO: Marilù, il figliolo
 CONTESTO: Dentro la chiesa. La mamma è in piedi davanti al suo posto, nell'ultima fila, seria. Lo dice quando il figliolo passa la seconda tenda o le arriva vicino.
 DIALOGO:
-Marilù → il figliolo: Figliolo, vieni. Siediti qui.
+Marilù → il figliolo: Figlio, vieni. Siediti qui.
 
 --- Se non ti siedi (varianti) ---
 CHIAVE: cap1.siediti_ancora
@@ -120,7 +120,7 @@ TIPO: Varianti
 SONO: Marilù, il figliolo
 CONTESTO: Il figliolo non si siede: la mamma lo ripete ogni 14 secondi.
 DIALOGO:
-Marilù → il figliolo: Siediti, figliolo.
+Marilù → il figliolo: Siediti, figlio!.
 
 --- Il sermone ---
 CHIAVE: cap1.sermone
@@ -128,13 +128,13 @@ TIPO: Sermone
 SONO: Pastore, Marilù (e tutti i fedeli, che guardano il pastore)
 CONTESTO: Il figliolo è seduto in fondo accanto alla mamma. Il pastore parla dal pulpito, giù in fondo alla conca. La gente ride, applaude, sta in silenzio. (Per le prove, L salta la messa.)
 DIALOGO:
-Pastore: Fratelli, sorelle. Buongiorno.
-Pastore: Vedo facce stanche stamattina. Il raccolto non aspetta, vero Harold?
+Pastore: Amici. Buongiorno.
+Pastore: Vedo che anche oggi abbiamo fatto fatica ad alzarsi giusto?
 (la gente ride)
-Pastore: Ma la domenica è nostra. La domenica si scende.
-Pastore: Ogni settimana qualcuno di noi fa un passo in giù. Più vicino. Più al sicuro.
+Pastore: Traquilli oggi saro breve.
+Pastore: Abbiamo ragione da credere, che il tempo sia arrivato.
 (silenzio 3 secondi)
-Pastore: Chi ama, prepara. Chi ama, protegge. Chi ama non aspetta che sia troppo tardi.
+Pastore: State in guardia.
 Marilù: Amen.
 Pastore: E quando verrà il giorno, nessuno di noi resterà indietro.
 (applauso)
@@ -152,7 +152,7 @@ TIPO: Principale
 SONO: Marilù, il figliolo
 CONTESTO: Usciti dalla chiesa. La mamma si ferma sul prato ad aspettare i suoi amici. Lo dice solo se il figliolo è vicino.
 DIALOGO:
-Marilù → il figliolo: Aspetta qui con me, figliolo.
+Marilù → il figliolo: Vai a farti un giro, torno subito.
 
 --- La mamma chiacchiera con gli amici ---
 CHIAVE: cap1.posteggio
@@ -160,13 +160,13 @@ TIPO: Secondario
 SONO: Marilù, Jeff, Earl, Peggy (in cerchio; chi ascolta guarda chi parla)
 CONTESTO: Sul prato davanti alla chiesa, in cerchio. Il figliolo può ascoltare o andarsene in giro: la chiacchierata va avanti lo stesso.
 DIALOGO:
-Jeff → Marilù: Marilù! Che bella messa, eh?
-Marilù → Jeff: Bellissima. Il pastore oggi era ispirato.
-Peggy → il figliolo: E il tuo ometto si è comportato benissimo.
-Earl → Marilù: Giustino non viene mai, eh?
-Marilù → Earl: Lo conosci. Ha la fattoria.
-Jeff: Prima o poi verrà anche lui.
-Peggy → Marilù: Allora ci vediamo domenica.
+Jeff → Marilù: Marilù! Come stai?
+Marilù → Jeff: Sempre in tensione, si tira avanti.
+Peggy → il figliolo: Giustino è sempre scontroso?
+Earl → Marilù: Secondo me dovresti lasciarlo al suo... destino.
+Marilù → Earl: Non posso... un giorno cambierà idea.
+Jeff: Speriamo.
+Peggy → Marilù: Allora ci vediamo.
 
 --- Si torna a casa ---
 CHIAVE: cap1.andiamo_a_casa
@@ -174,7 +174,7 @@ TIPO: Principale
 SONO: Marilù, il figliolo
 CONTESTO: Finite le chiacchiere, la mamma si gira verso il figliolo e va alla macchina.
 DIALOGO:
-Marilù → il figliolo: Andiamo, figliolo. A casa.
+Marilù → il figliolo: Andiamo, a casa.
 
 --- La mamma ti chiama dalla macchina (varianti) ---
 CHIAVE: cap1.richiamo_macchina
@@ -182,8 +182,8 @@ TIPO: Varianti
 SONO: Marilù, il figliolo
 CONTESTO: La mamma è arrivata alla macchina e il figliolo non arriva: ogni 6-8 secondi si gira, fa il gesto "vieni" e dice una di queste.
 DIALOGO:
-Marilù → il figliolo: Dai, figliolo, che si fa tardi!
-Marilù → il figliolo: Figliolo! Vieni, andiamo.
+Marilù → il figliolo: Dai muoviti!
+Marilù → il figliolo: Figlio! Vieni, andiamo.
 
 
 =====================================================================
@@ -198,11 +198,11 @@ TESTI:
 # il titolo del foglietto
 titolo = Messa
 # dentro la chiesa, per sedersi
-siediti = Siediti accanto alla mamma  ([interagisci])
+siediti = Siediti ([interagisci])
 # seduti, solo per le prove
 salta_messa = (Prova) [L]: salta la messa
 # finita la messa
-alzati = Alzati ed esci con la mamma  ([muoviti])
+alzati = Alzati ([muoviti])
 # alla fine, verso la macchina
 macchina = Vai alla macchina
 # guardando un sasso (prima c'è il tasto, per esempio "Clic sinistro: ")
@@ -214,15 +214,15 @@ TIPO: Testi
 CONTESTO: Il "da fare" scritto sul quaderno di pausa (Esc). Cambia man mano che si va avanti; quelli fatti finiscono barrati.
 TESTI:
 # appena scesi dalla macchina
-segui = Segui la mamma in chiesa
+segui = Segui la mamma (Cose te lo devo dire io? Ritardato!)
 # entrati in chiesa
-siediti = Siediti accanto alla mamma
+siediti = Siediti (Cazzo è una messa siediti)
 # durante la messa
-messa = Ascolta la messa
+messa = Ascolta la messa (Nessun telefono, te la sorbisci tutta)
 # finita la messa
-esci = Esci dalla chiesa con la mamma
+esci = Esci dalla chiesa ( Dai andiamo via da questi Bifolchi)
 # alla fine
-macchina = Vai alla macchina con la mamma
+macchina = Vai alla macchina ( Chop chop)
 
 --- Titoli ---
 CHIAVE: cap1.titoli
@@ -231,4 +231,4 @@ CONTESTO: Le scritte grandi: all'inizio sopra la chiesa (con la musica) e alla f
 TESTI:
 capitolo = CAPITOLO 1
 sottotitolo = La Chiesa
-fine = Fine del capitolo 1
+fine = ...

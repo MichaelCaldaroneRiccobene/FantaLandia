@@ -52,13 +52,13 @@ TIPO: Secondario
 SONO: Cassiera, Commesso, Cliente
 CONTESTO: Mentre si aspetta in coda. Sopra le loro teste, una battuta dopo l'altra, e poi da capo. La ragazza intanto passa i prodotti dell'uomo (bip).
 DIALOGO:
-Cassiera → Commesso: Te l'ho detto, sabato prossimo chiudo io. Tu apri.
-Commesso → Cassiera: Sabato prossimo c'è la partita, Sue. Lo sai.
-Cassiera → Commesso: La partita la senti alla radio, come tutti.
-Commesso → Cassiera: E il sabato dopo chiudo io. Giuro.
-Cassiera → Cliente: Sono diciotto e quaranta.
-Cliente → Cassiera: Con 'sta pioggia sulla strada non si vede niente.
-Commesso → Cliente: Ieri sera è venuto giù il cartello. Il vento.
+Cassiera → Commesso: Non ci vengo con te!.
+Commesso → Cassiera: Dai devi fare solo finta di essere la mia ragazza, drink gratis!.
+Cassiera → Commesso: No! No! NO! Se poi pensano sia vero?.
+Commesso → Cassiera: Chiessene ti mollo appena finisce la festa.
+Cassiera → Commesso: Sono io che ti mollo stronzo.
+Cliente → Cassiera: Dovrebbe andare, drink gratis sono rari.
+Commesso → Cliente: Visto lo dice anche un saggio.
 
 --- Discutono su chi deve andare ---
 CHIAVE: cap3.discussione
@@ -66,11 +66,11 @@ TIPO: Principale
 SONO: Cassiera, Commesso
 CONTESTO: Dal magazzino si sente la porta sul retro che sbatte. I due cassieri discutono (da amici) su chi deve andare a chiuderla.
 DIALOGO:
-Cassiera → Commesso: Hai sentito? È la porta del retro.
-Commesso → Cassiera: È il vento. Ci vado dopo.
-Cassiera → Commesso: Dopo si allaga il magazzino, Mike.
-Commesso → Cassiera: Ci sono andato io anche l'ultima volta!
-Cassiera → Commesso: E io ho pulito il bagno. Due volte.
+Cassiera → Commesso: Cazzo era?.
+Commesso → Cassiera: Non ci distraiamo ci vieni quindi?.
+Cassiera → Commesso: Vai ha controllare che non siano topi, che solo al pensiero.
+Commesso → Cassiera: Ok ok ma tu vieni alla festa.
+Cassiera → Commesso: Ci penso.
 
 --- La porta del retro ---
 CHIAVE: cap3.retro
@@ -78,7 +78,7 @@ TIPO: Principale
 SONO: Cassiera, Commesso
 CONTESTO: Dopo la discussione: lo manda lei.
 DIALOGO:
-Cassiera → Commesso: Mike, la porta del retro! Vai a chiuderla, sennò si allaga tutto.
+Cassiera → Commesso: Controlla bene, non voglio trovare sorprese!.
 
 --- Il commesso va ---
 CHIAVE: cap3.vado
@@ -100,9 +100,9 @@ SONO: Radio
 CONTESTO: Il rock si interrompe, la sigla, la ragazza alza il volume. Tutti guardano la radio.
 DIALOGO:
 Radio: Interrompiamo la programmazione per un'edizione straordinaria.
-Radio: Da ieri sera non riusciamo più a metterci in contatto con l'area di Chicago.
-Radio: Le autorità chiedono di restare in casa e di non avvicinarsi alla città. L'esercito ha chiuso le strade a nord e a est.
-Radio: Alcuni testimoni parlano di... di qualcosa di enorme. Restate sintonizzati.
+Radio: Un... un... Mostro è comparso a Chicago.
+Radio: Non sappiamo come sia possibile, ma le autorità dicono di allontanarsi subito da Chicago.
+Radio: Ripeto allontanatevi subito da.....
 
 --- Il papà capisce ---
 CHIAVE: cap3.papa_capisce
@@ -110,7 +110,7 @@ TIPO: Principale
 SONO: Giustino
 CONTESTO: Si blocca, guarda nel vuoto, sottovoce. Capisce che la mamma aveva ragione.
 DIALOGO:
-Giustino: No... non può essere...
+Giustino: No... no... no....
 
 
 =====================================================================
@@ -123,7 +123,7 @@ TIPO: Principale
 SONO: Commesso
 CONTESTO: Dal magazzino, dopo rumori e uno scricchiolio. Poi urla.
 DIALOGO:
-Commesso: Ehi! Che cos'è?! Che cos'è quel...
+Commesso: CAZZO!!!
 
 --- La cassiera lo chiama ---
 CHIAVE: cap3.cassiera_mike
@@ -139,7 +139,7 @@ TIPO: Principale
 SONO: Giustino, il figliolo
 CONTESTO: Si gira verso il figliolo, poi va nel magazzino (l'uomo in fila guarda verso il magazzino) e lascia la porta aperta. Appena il papà si allontana il portone si può aprire. Va in fondo, dietro il muretto (non si vede), spara un colpo e corre dal figliolo.
 DIALOGO:
-Giustino → il figliolo: Resta qui. Non muoverti.
+Giustino → il figliolo: Resta qui!.
 
 --- Il figliolo esce ---
 CHIAVE: cap3.forse
@@ -184,7 +184,7 @@ TIPO: Principale
 SONO: Giustino
 CONTESTO: Il papà trascina via il figliolo verso l'uscita.
 DIALOGO:
-Giustino: Via! Andiamo, via!
+Giustino: Andiamo, via!
 
 --- La cassiera vi supplica ---
 CHIAVE: cap3.cassiera_aiuto
@@ -192,10 +192,10 @@ TIPO: Principale
 SONO: Cassiera, Cliente
 CONTESTO: Il papà trascina via il figliolo (che non si volta: si sentono soltanto). La ragazza e l'uomo, nascosti dietro il bancone, supplicano e urlano. Si possono aggiungere o togliere righe.
 DIALOGO:
-Cassiera: Aspettate! Non lasciateci qui!
-Cassiera: Vi prego! VI PREGO!
-Cliente: Portateci con voi!
-Cassiera: Non andate via... non andate via...
+Cassiera: MERDA!
+Cassiera: Mike NOOOO!!!
+Cliente: .....
+Cassiera: Non avvicinatevi!! 
 
 
 =====================================================================
@@ -207,15 +207,15 @@ CHIAVE: cap3.obiettivi
 TIPO: Testi
 CONTESTO: Il "da fare" scritto sul quaderno di pausa (Esc).
 TESTI:
-coda = Aspetta in fila col papà
-resta = Il papà ha detto di non muoverti
+coda = Aspetta in fila col papà ( Quindi ne parliamo di cosa è successo?)
+resta = Il papà ha detto di non muoverti (Scusa... ma ora non puoi tipo scappare?)
 
 --- Scritte sulle porte ---
 CHIAVE: cap3.testi
 TIPO: Testi
 CONTESTO: Quello che compare se provi ad aprire una porta chiusa.
 TESTI:
-resta_col_papa = Il papà ha detto di restare vicino a lui
+resta_col_papa = Meglio di no
 chiusa = È chiusa
 solo_personale = Solo personale
 
@@ -225,5 +225,5 @@ TIPO: Testi
 CONTESTO: Le scritte grandi: all'inizio sull'apertura e alla fine.
 TESTI:
 capitolo = CAPITOLO 3
-sottotitolo = La stazione di servizio
-fine = Fine del capitolo 3
+sottotitolo = La stazione
+fine = 

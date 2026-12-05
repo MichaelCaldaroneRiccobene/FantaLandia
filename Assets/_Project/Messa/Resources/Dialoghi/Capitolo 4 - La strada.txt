@@ -50,7 +50,7 @@ TIPO: Principale
 SONO: Giustino
 CONTESTO: Il papà gira la chiave: il motorino gira a vuoto. Tra il primo e il secondo tentativo.
 DIALOGO:
-Giustino: Dai... dai, ti prego...
+Giustino: Dai... dai, cazzo...
 
 --- Il volante ---
 CHIAVE: cap4.maledizione
@@ -58,7 +58,7 @@ TIPO: Principale
 SONO: Giustino
 CONTESTO: Batte tre volte le mani sul volante.
 DIALOGO:
-Giustino: Maledizione!
+Giustino: Cazzo cazzo cazzo!
 
 --- Le sagome ---
 CHIAVE: cap4.cosa
@@ -74,7 +74,7 @@ TIPO: Principale
 SONO: Giustino
 CONTESTO: Dopo la creatura sul cofano e quella al finestrino del figliolo. Subito dopo tira fuori il revolver.
 DIALOGO:
-Giustino: Non guardare fuori. Non guardare.
+Giustino: Non... non guardare!.
 
 
 =====================================================================
@@ -87,10 +87,10 @@ TIPO: Principale
 SONO: Giustino, il figliolo
 CONTESTO: Col revolver in grembo, ti fa girare verso di lui. Poi punta il revolver alla testa del figliolo. Si possono aggiungere o togliere righe.
 DIALOGO:
-Giustino → il figliolo: Figliolo... guardami. Guarda me.
-Giustino → il figliolo: Li hai visti, cosa fanno. Al ragazzo del negozio...
-Giustino → il figliolo: Non lo lascerò fare a te. Non a te.
-Giustino → il figliolo: La mamma aveva ragione. Aveva ragione, e io l'ho...
+Giustino → il figliolo: Figliolo... guarda a me.
+Giustino → il figliolo: Io... io ho sbagliato...
+Giustino → il figliolo: La mamma ora è in un posto... migliore.
+Giustino → il figliolo: Io... non... voglio che....
 Giustino → il figliolo: Chiudi gli occhi, figliolo. Chiudi gli occhi.
 
 --- La prima volta ---
@@ -99,7 +99,7 @@ TIPO: Principale
 SONO: Giustino
 CONTESTO: Punta, trema, abbassa il revolver.
 DIALOGO:
-Giustino: Non ci riesco... Dio, non ci riesco...
+Giustino: No DIO no... Dio, non ci riesco...
 
 --- La seconda volta ---
 CHIAVE: cap4.perdonami
@@ -107,7 +107,7 @@ TIPO: Principale
 SONO: Giustino
 CONTESTO: Rialza il revolver, arma il cane. Poi: clic. Il tamburo è vuoto.
 DIALOGO:
-Giustino: Perdonami.
+Giustino: Io... io....
 
 --- Vuoto ---
 CHIAVE: cap4.vuoto
@@ -186,9 +186,8 @@ TIPO: Principale
 SONO: Militare
 CONTESTO: Dopo lo sparo, schermo nero: si sente attutito, da lontano. Si possono aggiungere o togliere righe.
 DIALOGO:
-Militare: Falco due. Settore sette, veicolo civile.
 Militare: Due civili. Neutralizzati.
-Militare: Ricevuto, Falco due. Procedete come da ordini. Bruciate tutto.
+Militare: Ricevuto. Procedete come da ordini. Bruciate tutto.
 Militare: Ricevuto.
 
 
@@ -204,4 +203,4 @@ TESTI:
 capitolo = CAPITOLO 4
 sottotitolo = La strada
 grazie = Grazie per aver giocato.
-continua = La storia continuerà.
+continua = La storia continuerà?.
