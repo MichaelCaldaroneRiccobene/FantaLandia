@@ -196,7 +196,7 @@ namespace FantaLandia.Messa.EditorTools
             doorMat = Flat("Telai", "#3a3d42", 0.4f);
             roofMat = Tex("Tetto", "#7a7670", ProceduralTextures.Kind.Concrete, 2f, 0.1f, 0.15f);
             asphalt = Tex("Asfalto bagnato", "#3a3a3e", ProceduralTextures.Kind.Asphalt, 3f, 0.55f, 0.12f);
-            asphaltDark = Tex("Asfalto della strada", "#2f2f33", ProceduralTextures.Kind.Asphalt, 3f, 0.6f, 0.12f);
+            asphaltDark = Tex("Asfalto della strada", "#1f1f22", ProceduralTextures.Kind.Asphalt, 3f, 0.22f, 0.12f);   // scura e poco lucida: di notte la strada non brilla
             lineMat = Flat("Strisce", "#d8c060", 0.5f);
             grassMat = Tex("Campi di notte", "#3e4c2e", ProceduralTextures.Kind.Grass, 4f, 0.1f, 0.2f);
             concrete = Tex("Cemento", "#a29d92", ProceduralTextures.Kind.Concrete, 1.5f, 0.3f, 0.15f);

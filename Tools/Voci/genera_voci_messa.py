@@ -67,6 +67,8 @@ EN = {
     "radio":    gv.EN_VOICES["radio"],
 }
 
+VOLUME = 1.2                                          # +20% (le voci si sentivano poco)
+
 ALIASES = {"mamma": "marilu", "madre": "marilu", "papa": "giustino", "padre": "giustino",
            "protagonista": "figliolo", "giocatore": "figliolo", "bambino": "figliolo"}
 
@@ -152,6 +154,7 @@ def run(args, lang):
                 tempo = speed
             filters = gv.clean_chain(pitch, tempo)
             if extra: filters.append(extra)
+            filters += [f"volume={VOLUME}", "alimiter=limit=0.97:level=false"]   # un po' più forti delle voci di Guys Night
             gv.encode(wav, filters, dst, pitch, tempo, extra)
         made += 1
         print(f"[{lang} {made}] {speaker}: {shown}")

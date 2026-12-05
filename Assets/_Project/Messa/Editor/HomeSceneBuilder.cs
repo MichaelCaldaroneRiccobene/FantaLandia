@@ -506,7 +506,7 @@ namespace FantaLandia.Messa.EditorTools
             Put(kit, "Frigo", 8.9f, zi0 + 0.35f, 0f);
             Put(kit, "Bancone lavello", 10.3f, zi0 + 0.3f, 0f);
             Put(kit, "Fornello", 11.65f, zi0 + 0.3f, 0f);   // lascia 15 cm prima del bancone d'angolo: lo sportello non si taglia
-            CornerCounter(kit, xi1 - 0.62f, zi0, xi1, zi0 + 2.0f);       // il bancone d'angolo: ante chiuse, niente cassetti che sporgono
+            // (il bancone d'angolo accanto al fornello è stato tolto)
             Put(kit, "Isola cucina", 10.3f, 2.5f, 180f);
             // la pattumiera della cucina (piccola, accanto al frigo)
             Vol(kit, "Pattumiera", 8.25f, zi0 + 0.05f, 8.57f, zi0 + 0.37f, 0f, 0.45f, Flat("Pattumiera", "#8a8f94", 0.4f));
@@ -1071,14 +1071,14 @@ namespace FantaLandia.Messa.EditorTools
             flyer.position = new Vector3(9.05f, F0 + 1.35f, zi0 + 0.705f);
             NoCol(Box("Foglio", flyer, new Vector3(-0.11f, -0.15f, 0f), new Vector3(0.11f, 0.15f, 0.004f), paper));
             NoCol(Box("Calamita", flyer, new Vector3(-0.02f, 0.12f, 0.004f), new Vector3(0.02f, 0.15f, 0.015f), red));
-            Writing(flyer, "MESSA DELLA\nDOMENICA\n\nPREPARATEVI.\nIL TEMPO\nE' VICINO", new Vector3(0f, 0f, 0.006f), Quaternion.Euler(0f, 180f, 0f), 0.0045f, ink);
+            // niente scritte sul volantino (si vede solo il foglio)
 
             // il calendario sul muro est della cucina: luglio, tutte le domeniche cerchiate di rosso
             var cal = Group("Calendario (le domeniche segnate)", g);
             cal.position = new Vector3(xi1 - 0.005f, F0 + 1.55f, 3.25f);
             cal.rotation = Quaternion.Euler(0f, 90f, 0f);
             NoCol(Box("Foglio", cal, new Vector3(-0.18f, -0.25f, -0.004f), new Vector3(0.18f, 0.25f, 0f), paper));
-            Writing(cal, "LUGLIO", new Vector3(0f, 0.2f, -0.006f), Quaternion.identity, 0.006f, ink);
+            // niente scritta del mese sul calendario
             for (int w = 0; w < 5; w++)
                 for (int d = 0; d < 7; d++)
                 {

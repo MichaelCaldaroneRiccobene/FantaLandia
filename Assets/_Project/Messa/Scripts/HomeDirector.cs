@@ -258,8 +258,7 @@ namespace FantaLandia.Messa
             // --- 3. il gioco della palla con Leone (il cane gliela porta in bocca); da qui parte il minuto
             float playStart = Time.time;
             StartCoroutine(Storm(0.75f, playSeconds));
-            mumbling = true;
-            StartCoroutine(Mumbles());
+            // niente borbottii da sopra (tolti: si sente solo la casa)
             Objective(T("obiettivi", "gioca", "Gioca con Leone"));
 
             // un minuto di gioco da quando si è chiusa la porta: intanto, piano piano, si formano i nuvoloni grigi
@@ -282,7 +281,7 @@ namespace FantaLandia.Messa
                 if (leone != null) leone.GoToKennel();
             }
             if (ball != null) ball.canTake = false;
-            if (leone != null) leone.playing = false;
+            if (leone != null) { leone.playing = false; leone.GoToKennel(); }   // quando si torna a casa Leone va sempre a cuccia
             if (frontDoor != null) frontDoor.locked = false;
             Objective(T("obiettivi", "entra", "Entra in casa"));
             Hint("entra", "Entra in casa", 6f);
@@ -482,16 +481,9 @@ namespace FantaLandia.Messa
             yield return new WaitForSeconds(0.8f);
             for (float t = 0f; t < 1f; t += Time.deltaTime / 1.8f) { fade = t; yield return null; }
             fade = 1f;
-            yield return new WaitForSeconds(1.2f);
-            HorrorAudio.Play2D(HomeSounds.CarDoor(), 0.7f);
-            yield return new WaitForSeconds(0.9f);
-            HorrorAudio.Play2D(HomeSounds.CarDoor(), 0.65f, 1.08f);
-            yield return new WaitForSeconds(0.8f);
-            HorrorAudio.Play2D(HomeSounds.DriveAway(), 0.7f);
-            yield return new WaitForSeconds(6f);
+            // appena è nero il capitolo finisce (niente portiere né macchina che parte): subito il capitolo 3
             SaveGame.ChapterFinished(Chapter);
-            endTitle = T("titoli", "fine", "Fine del capitolo 2");
-            yield return new WaitForSeconds(4.5f);
+            yield return new WaitForSeconds(0.3f);
             SaveGame.NextChapter(Chapter);                         // subito il capitolo dopo, senza passare dal menu
         }
 
