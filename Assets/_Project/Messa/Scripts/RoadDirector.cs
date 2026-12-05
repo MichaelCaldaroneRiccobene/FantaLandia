@@ -80,7 +80,7 @@ namespace FantaLandia.Messa
         Font pixelFont;
         Transform gunHand;
         Vector3? gunAim;
-        bool handsOnWheel = true, rightHandBusy, doorOpen, hugging, dadDead, over;
+        bool handsOnWheel = true, rightHandBusy, leftHandBusy, doorOpen, hugging, dadDead, over;
         Vector3 hugLean;
         readonly List<Creature> creatures = new List<Creature>();
         readonly List<FireFx> fires = new List<FireFx>();
@@ -140,6 +140,9 @@ namespace FantaLandia.Messa
             yield return null;
             yield return null;
             // al loro posto: il papà al volante, il figliolo seduto accanto (succede nel nero)
+            // dritto sul sedile (l'agente all'inizio lo poggia sulla NavMesh: lo spegniamo e lo rimettiamo al suo posto)
+            if (giustino.Agent != null && giustino.Agent.enabled) giustino.Agent.enabled = false;
+            giustino.transform.SetPositionAndRotation(dadSeat.position, dadSeat.rotation);
             giustino.SitDown(dadSeat.position, dadSeat.rotation, 0.53f);
             if (fpc != null && kidSeat != null) fpc.SitOn(kidSeat);
 
@@ -163,6 +166,7 @@ namespace FantaLandia.Messa
             intro.Stop();
             foreach (var h in headlights) if (h != null) h.enabled = true;
             LookAt(hoodPoint.position + Vector3.right * 6f + Vector3.up * 0.4f);
+            if (fpc != null) fpc.inputLocked = false;                                   // ci si può guardare intorno da subito
             for (float t = 1f; t > 0f; t -= Time.deltaTime / 3f) { fade = t; yield return null; }
             fade = 0f;
 
@@ -266,10 +270,9 @@ namespace FantaLandia.Messa
             yield return Line("cap4.non_guardare", Speakers.Giustino, "Non guardare fuori. Non guardare.");
             yield return new WaitForSeconds(1.5f);
             // lo tira fuori, piano, e lo tiene in grembo
-            rightHandBusy = true;
+            leftHandBusy = true;                                                         // il revolver nella mano sinistra
             if (revolver != null) revolver.gameObject.SetActive(true);
-            var dg = Gest(giustino);
-            gunHand = dg != null ? dg.RightHand : null;
+            gunHand = dadRig != null ? dadRig.Joint(BodyPart.HandL) : null;
             gunAim = dadLap.position;
             music = HorrorAudio.CreateLoop(transform, RoadSounds.Tension(), 0.85f * GameSettings.Music, false);
             music.loop = false;
@@ -402,6 +405,8 @@ namespace FantaLandia.Messa
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.8f) { car.ApriPortiera(0, t); yield return null; }
             car.ApriPortiera(0, 1f);
             doorOpen = true;
+            // fa un passo indietro (la portiera aperta, lui un po' più in là: si vede tutto, non entra nella macchina)
+            StartCoroutine(StepBack(Motor(executioner), 0.75f, 0.9f));
             HoldLookAt(giustino, Eyes(Motor(executioner)));
             yield return Line("cap4.grazie", Speakers.Giustino, "Grazie... grazie. Dio vi benedica...");
             // ti guarda
@@ -548,7 +553,7 @@ namespace FantaLandia.Messa
             }
             revolver.SetPositionAndRotation(floorPoint.position, r1);
             HorrorAudio.PlayAt(ProceduralAudio.Thud(), floorPoint.position, 0.6f, 1.6f, 5f);
-            rightHandBusy = false;
+            leftHandBusy = false;
         }
 
         /// <summary>Una creatura salta in un punto (con un arco), e lì resta girata così.</summary>
@@ -666,6 +671,20 @@ namespace FantaLandia.Messa
                 t += w;
             }
             s.Lower();
+        }
+
+        /// <summary>Indietreggia di qualche passo senza girarsi (guardando la macchina).</summary>
+        IEnumerator StepBack(CharacterMotor m, float distance, float seconds)
+        {
+            if (m == null) yield break;
+            Vector3 back = -m.transform.forward; back.y = 0f; back.Normalize();
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                Vector3 step = back * (distance / seconds) * Time.deltaTime;
+                if (m.Agent != null && m.Agent.enabled) m.Agent.Move(step); else m.transform.position += step;
+                m.MoveTo(m.transform.position, false);
+                yield return null;
+            }
         }
 
         IEnumerator WalkAndFace(SoldierGear s, Transform post)
@@ -805,21 +824,21 @@ namespace FantaLandia.Messa
             if (dadAnim != null && dadAnim.enabled && handsOnWheel && !hugging)
             {
                 Vector3 fwd = giustino.transform.forward;
-                dadAnim.SetExternalHandIK(-1, wheelLeft.position, Vector3.down + giustino.transform.right * -0.6f - fwd * 0.3f, 1f);
+                if (!leftHandBusy) dadAnim.SetExternalHandIK(-1, wheelLeft.position, Vector3.down + giustino.transform.right * -0.6f - fwd * 0.3f, 1f);
                 if (!rightHandBusy) dadAnim.SetExternalHandIK(1, wheelRight.position, Vector3.down + giustino.transform.right * 0.6f - fwd * 0.3f, 1f);
             }
-            // il revolver in mano: il braccio piegato, la canna verso il punto (a una spanna dalla faccia del figliolo)
+            // il revolver nella mano sinistra: il braccio attraversa il petto, la canna verso il punto (a una spanna dalla faccia del figliolo)
             if (dadAnim != null && dadAnim.enabled && gunHand != null && gunAim.HasValue && dadRig != null)
             {
                 Transform chest = dadRig.Joint(BodyPart.Chest);
                 if (chest != null)
                 {
                     Vector3 r = giustino.transform.right;
-                    Vector3 shoulder = chest.position + r * 0.17f + Vector3.up * 0.12f;
+                    Vector3 shoulder = chest.position - r * 0.17f + Vector3.up * 0.12f;
                     Vector3 d = (gunAim.Value - shoulder).normalized;
-                    Vector3 wrist = shoulder + d * 0.3f;
-                    Quaternion palm = Quaternion.LookRotation(d, Vector3.up) * Quaternion.Euler(0f, 0f, -90f);
-                    dadAnim.SetExternalHandIK(1, wrist, r + Vector3.down * 0.7f, 1f, palm);
+                    Vector3 wrist = shoulder + d * 0.4f;
+                    Quaternion palm = Quaternion.LookRotation(d, Vector3.up) * Quaternion.Euler(0f, 0f, 90f);
+                    dadAnim.SetExternalHandIK(-1, wrist, -r + Vector3.down * 0.7f, 1f, palm);
                 }
             }
             // l'abbraccio: si piega verso il figliolo, un braccio dietro la schiena, una mano sulla testa

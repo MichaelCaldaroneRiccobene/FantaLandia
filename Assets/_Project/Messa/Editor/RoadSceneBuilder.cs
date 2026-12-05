@@ -355,14 +355,15 @@ namespace FantaLandia.Messa.EditorTools
             {
                 var l = new GameObject("Faro").AddComponent<Light>();
                 l.transform.SetParent(parent, false);
-                l.transform.SetPositionAndRotation(new Vector3(2.26f, 0.66f, z), Quaternion.Euler(4f, 90f, 0f));
+                // davanti alla lente (dentro la carrozzeria la macchina stessa le farebbe ombra e un faro resterebbe spento)
+                l.transform.SetPositionAndRotation(new Vector3(2.42f, 0.66f, z), Quaternion.Euler(4f, 90f, 0f));
                 l.type = LightType.Spot;
                 l.spotAngle = 52f;
                 l.innerSpotAngle = 30f;
                 l.range = 38f;
                 l.intensity = 7f;
                 l.color = new Color(1f, 0.93f, 0.78f);
-                l.shadows = LightShadows.Soft;
+                l.shadows = LightShadows.None;
                 LightBeam.Make(l.transform, 16f, 4.2f, beamMat, 0.09f);
                 list.Add(l);
             }
@@ -387,6 +388,7 @@ namespace FantaLandia.Messa.EditorTools
                 go.transform.SetParent(g, false);
                 go.transform.SetPositionAndRotation(c, Quaternion.Euler(euler));
                 go.AddComponent<BoxCollider>().size = size;
+                go.layer = HorrorTestSceneBuilder.DoorLayer;      // fuori dalla NavMesh (sennò il papà finiva seduto sul tetto)
             }
             S("Cielo", new Vector3(-0.25f, 1.29f, 0f), new Vector3(1.9f, 0.02f, 1.4f), Vector3.zero);
             S("Parabrezza", new Vector3(0.53f, 1.075f, 0f), new Vector3(0.69f, 0.02f, 1.4f), new Vector3(0f, 0f, -34.4f));
