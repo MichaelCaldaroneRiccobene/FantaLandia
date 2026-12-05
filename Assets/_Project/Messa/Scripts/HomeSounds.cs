@@ -56,7 +56,8 @@ namespace FantaLandia.Messa
         public static AudioClip Wind() => Or(I?.wind, ChurchSounds.Wind);
         public static AudioClip Insects() => Or(I?.insects, ChurchSounds.Insects);
         public static AudioClip Rain() => Or(I?.rain, () => HomeAudio.Rain(false));
-        public static AudioClip Thunder(int variant) => Or(Pick(I?.thunders), () => HomeAudio.Thunder(variant));
+        /// <summary>Il tuono: la variante 0 è quello vicino e forte, la 1 quello lontano (nell'ordine dei file: pesante, leggero).</summary>
+        public static AudioClip Thunder(int variant) => Or(I != null && I.thunders != null && I.thunders.Length > 0 ? I.thunders[Mathf.Abs(variant) % I.thunders.Length] : null, () => HomeAudio.Thunder(variant));
         public static AudioClip Bark() => Or(Pick(I?.barks), () => HomeAudio.Bark(Random.Range(0, 4)));
         public static AudioClip BallBounce() => Or(Pick(I?.ballBounces), HomeAudio.BallBounce);
         public static AudioClip Mumble(int variant) => Or(I != null && I.mumbles != null && I.mumbles.Length > 0 ? I.mumbles[variant % I.mumbles.Length] : null, () => HomeAudio.Mumble(variant % 6));

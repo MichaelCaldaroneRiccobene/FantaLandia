@@ -101,10 +101,10 @@ STATO
 FILE                   STATO        DOVE / QUANDO
 frenata                GENERATO     All'inizio sul nero (si arriva alla fattoria) e
                                     quando la macchina di Jeff si ferma al cancello.
-freno a mano           GENERATO     All'inizio, sul nero, dopo la frenata.
+freno a mano           REGISTRATO     All'inizio, sul nero, dopo la frenata.
 portiera               CAPITOLO 1   All'inizio (si scende) e quando scende Jeff. Usa
                                     "chiudere portiera macchina" del capitolo 1.
-motore (loop)          GENERATO     La macchina di Jeff che arriva da lontano lungo la
+motore (loop)          REGISTRATO     La macchina di Jeff che arriva da lontano lungo la
                                     strada (cresce di volume in 10 secondi).
 macchina che parte     NON SERVE    (tolta: il capitolo finisce appena è nero)
 
@@ -117,13 +117,13 @@ vento (loop)           REGISTRATO   (quello del capitolo 1) Sempre; più forte q
                                     attutito in casa.
 insetti (loop)         REGISTRATO   (quello del capitolo 1) Cicale e grilli mentre giochi col cane; tacciono
                                     man mano che il cielo si copre.
-pioggia (loop)         GENERATO     La pioggia leggera dopo l'arrivo di Jeff. In casa a
+pioggia (loop)         REGISTRATO     La pioggia leggera dopo l'arrivo di Jeff. In casa a
                                     porta chiusa si sente attutita, a porta aperta forte.
-tuono 1, 2, 3...       GENERATO     Uno lontano quando il cielo è coperto (fine del gioco
+tuono 1, 2, 3...       REGISTRATO     Uno lontano quando il cielo è coperto (fine del gioco
                                     col cane), uno vicino e forte quando arriva Jeff, poi
                                     ogni tanto; e dopo ognuno dei 4 fulmini durante i
                                     dialoghi.
-abbaio 1, 2, 3...      GENERATO     Leone: quando corre a prendere la palla, quando la
+abbaio 1, 2, 3...      REGISTRATO     Leone: quando corre a prendere la palla, quando la
                                     palla finisce oltre il recinto (abbaia al recinto),
                                     quando ti porta la palla e ti chiede di giocare (un
                                     "bau" soffocato), e dopo gli spari contro la porta.
@@ -140,12 +140,12 @@ bussare forte 1, 2...  REGISTRATO   Jeff che bussa violentemente al portone.
 cassetto aperto        GENERATO     Il cassetto del revolver che si apre (lo apri tu, o
                                     il papà quando va a prendere la pistola).
 cassetto chiuso        GENERATO     Il cassetto che si chiude.
-revolver               GENERATO     Lo sparo (due colpi: uno a Jeff, uno alla mamma). Vale
+revolver               REGISTRATO   Lo sparo (due colpi: uno a Jeff, uno alla mamma). Vale
                                     anche per il capitolo 3.
-caduta                 GENERATO     Un corpo che cade a terra (Jeff, la mamma).
+caduta                 REGISTRATO   Un corpo che cade a terra (Jeff, la mamma).
 respiro (loop)         REGISTRATO   Il respiro affannato del figliolo, dopo gli spari fino
                                     alla fine. Ora usa "respiro" di Guys Night.
-fischio                GENERATO     Il fischio nelle orecchie dopo il primo sparo: forte,
+fischio                REGISTRATO   Il fischio nelle orecchie dopo il primo sparo: forte,
                                     poi sfuma in una decina di secondi.
 battito (loop)         REGISTRATO   Il cuore del figliolo: sale quando vede la pistola,
                                     fortissimo dopo gli spari. Ora usa "battito" di
@@ -172,6 +172,13 @@ tensione               GENERATO     Da quando il papà prende il revolver: parte
 porte e cancello       Cigolii e colpi delle porte di Guys Night.
 passi                  I passi di Guys Night (erba, ghiaia, legno, piastrelle).
 cartone in TV          "Lucia e il buio" di Guys Night (musica e voci).
+
+
+ARRIVATI (cartella "Part 2"), il gioco li trova coi loro nomi: motore loop = motore;
+pioggia leggera = pioggia; tuono pesante (vicino) e tuono leggero (lontano) = tuono;
+revolver sparo = revolver (anche capitolo 3); caduta corpo = caduta; Ronzio dopo
+sparo = fischio. Mancano ancora: frenata, palla, cassetto aperto, cassetto chiuso,
+tensione (e, se vuoi, apertura casa).
 
 
 ---------------------------------------------------------------------

@@ -789,12 +789,14 @@ namespace FantaLandia.Messa.EditorTools
             s.brake = Rec("frenata");
             s.handBrake = Rec("freno a mano");
             s.carDoor = Rec("portiera") ?? Rec("chiudere portiera macchina");
-            s.engine = Rec("motore");
+            s.engine = Rec("motore") ?? Rec("motore loop");
             s.driveAway = Rec("macchina che parte");
             s.wind = Rec("vento");
             s.insects = Rec("insetti");
-            s.rain = Rec("pioggia");
+            s.rain = Rec("pioggia") ?? Rec("pioggia leggera");
             s.thunders = Recs("tuono");
+            // i tuoni registrati: prima quello forte (vicino), poi quello leggero (lontano)
+            if (s.thunders.Length == 0) s.thunders = new[] { Rec("tuono pesante"), Rec("tuono leggero") }.Where(c => c != null).ToArray();
             s.barks = Recs("abbaio");
             s.ballBounces = Recs("palla");
             s.mumbles = Recs("borbottii");
@@ -802,11 +804,11 @@ namespace FantaLandia.Messa.EditorTools
             if (s.knocks.Length == 0 && Gn("bussare_forte") != null) s.knocks = new[] { Gn("bussare_forte") };
             s.drawerOpen = Rec("cassetto aperto");
             s.drawerClose = Rec("cassetto chiuso");
-            s.gunshot = Rec("revolver");
-            s.bodyFall = Rec("caduta");
+            s.gunshot = Rec("revolver") ?? Rec("revolver sparo");
+            s.bodyFall = Rec("caduta") ?? Rec("caduta corpo");
             s.heartbeat = Rec("battito") ?? Gn("battito");
             s.breathing = Rec("respiro") ?? Gn("respiro");
-            s.ringing = Rec("fischio");
+            s.ringing = Rec("fischio") ?? Rec("ronzio dopo sparo");
             s.chapterIntro = Rec("apertura casa") ?? Rec("apertura capitolo");
             s.tension = Rec("tensione");
             int found = new Object[] { s.brake, s.handBrake, s.carDoor, s.engine, s.driveAway, s.wind, s.insects, s.rain, s.drawerOpen, s.drawerClose, s.gunshot, s.bodyFall, s.chapterIntro, s.tension }

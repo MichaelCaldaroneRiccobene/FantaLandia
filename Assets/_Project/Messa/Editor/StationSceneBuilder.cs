@@ -124,7 +124,7 @@ namespace FantaLandia.Messa.EditorTools
             var snd = new GameObject("Suoni registrati (paura)").AddComponent<HomeSounds>();
             snd.transform.SetParent(world, false);
             AudioClip Gn(string n) => AssetDatabase.LoadAssetAtPath<AudioClip>($"{ChurchSceneBuilder.Recorded}/{n}.ogg");
-            snd.gunshot = ChurchSceneBuilder.Rec("revolver");
+            snd.gunshot = ChurchSceneBuilder.Rec("revolver") ?? ChurchSceneBuilder.Rec("revolver sparo");
             snd.heartbeat = ChurchSceneBuilder.Rec("battito") ?? Gn("battito");
             snd.breathing = ChurchSceneBuilder.Rec("respiro") ?? Gn("respiro");
             Sounds(world);
@@ -499,7 +499,7 @@ namespace FantaLandia.Messa.EditorTools
             s.creak = Rec("scricchiolio");
             s.screeches = Recs("strillo");
             s.bite = Rec("morso");
-            s.bodyFall = Rec("caduta");
+            s.bodyFall = Rec("caduta") ?? Rec("caduta corpo");
             s.femaleScreams = Recs("urlo donna");
             s.maleScreams = Recs("urlo uomo");
             s.chapterIntro = Rec("apertura stazione") ?? Rec("apertura capitolo");

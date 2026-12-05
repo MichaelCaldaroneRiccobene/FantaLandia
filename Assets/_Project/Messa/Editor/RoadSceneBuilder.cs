@@ -696,7 +696,7 @@ namespace FantaLandia.Messa.EditorTools
             fear.transform.SetParent(world, false);
             fear.heartbeat = Rec("battito") ?? Gn("battito");
             fear.breathing = Rec("respiro") ?? Gn("respiro");
-            fear.ringing = Rec("fischio");
+            fear.ringing = Rec("fischio") ?? Rec("ronzio dopo sparo");
             fear.tension = Rec("tensione");
             fear.handBrake = Rec("freno a mano");
             var station = new GameObject("Suoni registrati (pioggia e creature)").AddComponent<StationSounds>();
