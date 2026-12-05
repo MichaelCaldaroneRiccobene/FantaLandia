@@ -1,0 +1,247 @@
+#####################################################################
+#   VERSIONE INGLESE — CHAPTER 2 - HOME
+#####################################################################
+#
+# Questi sono i dialoghi in INGLESE (si usano quando nel gioco la lingua è
+# English). Il file italiano è in Resources/Dialoghi, con le stesse CHIAVI.
+#
+# Si modifica come quello italiano, col Blocco note. Si traduce SOLO il testo
+# dopo i due punti (le battute) o dopo l'uguale (le scritte). Restano uguali:
+#   - le CHIAVI e i TIPI;
+#   - i nomi dei personaggi (Marilù, Giustino, il figliolo...);
+#   - le azioni tra parentesi quadre: [interagisci] [muoviti] [L]...
+#   - nel sermone le righe (la gente ride) (applauso) (silenzio 3 secondi).
+# I promemoria (SONO, CONTESTO) restano in italiano.
+#
+# ATTENZIONE: Tools/Lingue/dialoghi_messa_en.py riscrive questo file da capo
+# (dalle traduzioni scritte nello script). Se lo rilanci, le modifiche fatte
+# qui a mano si perdono: mettile anche nello script.
+#
+#####################################################################
+
+=====================================================================
+L'ARRIVO E I GENITORI
+=====================================================================
+
+--- Il papà saluta il figliolo ---
+CHIAVE: cap2.papa_saluta
+TIPO: Principale
+SONO: Giustino, il figliolo
+CONTESTO: Appena scesi dalla macchina. Il papà gli viene incontro, sorride e gli scompiglia i capelli.
+DIALOGO:
+Giustino → il figliolo: Hey, champ!
+
+--- Il papà accarezza Leone ---
+CHIAVE: cap2.papa_cane
+TIPO: Secondario
+SONO: Giustino
+CONTESTO: Subito dopo, il cane gli corre incontro e lui lo accarezza.
+DIALOGO:
+Giustino: Leone, look who's back!
+
+--- La mamma manda il figliolo a giocare ---
+CHIAVE: cap2.mamma_gioca
+TIPO: Principale
+SONO: Marilù, il figliolo
+CONTESTO: Davanti al portone. Il papà la guarda a braccia conserte, severo.
+DIALOGO:
+Marilù → il figliolo: Go play with the dog. I need to talk to your dad upstairs.
+
+--- Litigano mentre entrano ---
+CHIAVE: cap2.litigio
+TIPO: Secondario
+SONO: Giustino, Marilù
+CONTESTO: Entrano in casa e salgono; si sente appena, poi la porta si chiude. Da lì in poi da sopra arrivano solo borbottii (suoni, non parole).
+DIALOGO:
+Giustino → Marilù: You have to tell me when you take him. You can't sneak him out.
+Marilù → Giustino: Not here. Upstairs.
+Giustino → Marilù: Same fucking story every time!
+
+
+=====================================================================
+IL GIOCO CON LEONE
+=====================================================================
+
+--- La palla oltre il recinto ---
+CHIAVE: cap2.palla_persa
+TIPO: Principale
+SONO: il figliolo
+CONTESTO: La palla è finita oltre la recinzione; Leone abbaia e se ne torna in cuccia.
+DIALOGO:
+il figliolo: Ugh... Stupid ball. I'm going inside.
+
+--- Arrivano i nuvoloni ---
+CHIAVE: cap2.nuvoloni
+TIPO: Principale
+SONO: il figliolo
+CONTESTO: Si continua a giocare; il cielo si chiude, un tuono lontano.
+DIALOGO:
+il figliolo: Holy shit, look at those clouds... I'm going back in.
+
+
+=====================================================================
+JEFF ALLA PORTA
+=====================================================================
+
+--- Jeff bussa ---
+CHIAVE: cap2.jeff_bussa
+TIPO: Principale
+SONO: Jeff
+CONTESTO: Dopo un minuto e mezzo in casa: frenata, cancello, tuoni, pioggia leggera. Jeff bussa violentemente al portone.
+DIALOGO:
+Jeff: Marilù! Marilù, open up!
+
+--- Se apre il figliolo ---
+CHIAVE: cap2.jeff_figliolo
+TIPO: Principale
+SONO: Jeff, il figliolo
+CONTESTO: Il figliolo ha aperto il portone.
+DIALOGO:
+Jeff → il figliolo: Kid! Where's your mom?
+
+--- Il papà scende (ha aperto il figliolo) ---
+CHIAVE: cap2.papa_scende_figliolo
+TIPO: Principale
+
+SONO: Giustino, il figliolo, Jeff
+CONTESTO: Il figliolo ha aperto il portone. Il papà compare di sopra e scende le scale: a metà strada chiede chi è, poi riconosce Jeff.
+DIALOGO:
+Giustino → il figliolo: Son, who is it?... Oh, it's you, Jeff.
+Jeff → Giustino: Where's Marilù? I need to talk to her, right now.
+
+--- Il papà apre (il figliolo è rimasto sul divano) ---
+CHIAVE: cap2.papa_apre
+TIPO: Principale
+SONO: Giustino, Jeff
+CONTESTO: Nessuno apre: scende il papà e apre lui.
+DIALOGO:
+Giustino → Jeff: What the hell is going on, Jeff?
+Jeff → Giustino: Where's Marilù? I need to talk to her, right now.
+
+--- La mamma scende ---
+CHIAVE: cap2.mamma_scende
+TIPO: Principale
+SONO: Marilù, Jeff, Giustino
+CONTESTO: La mamma scende le scale. Poi torna di sopra a preparare la roba.
+DIALOGO:
+Marilù → Jeff: What's going on?
+Jeff → Marilù: We have to go, the pastor called... it happened, Marilù, it happened!
+Giustino → Jeff: What!?
+Marilù → Giustino: We have to go. The pastor said so.
+Marilù → Giustino: I'm going to pack our things, mine and the boy's.
+Marilù → Giustino: Giustino... if you want to come too... come, but don't get in our way.
+
+=====================================================================
+IL PAPÀ E JEFF
+=====================================================================
+
+--- Il papà prova a ragionare ---
+CHIAVE: cap2.ragionare
+TIPO: Principale
+SONO: Giustino, Jeff
+CONTESTO: Jeff aspetta sulla porta e guarda l'orologio. Il papà parla con calma, poi capisce che non si può ragionare: la voce gli si alza, smette di guardarlo negli occhi.
+DIALOGO:
+Giustino → Jeff: Jeff, Jeff, Jeff... what are you saying?!
+Jeff → Giustino: It's happening, Giustino. Relax, we're ready!
+Giustino → Jeff: NO!... come on, this is insane!... He's just fucking with you!
+Jeff → Giustino: There's no time. Either you come, or you stay behind.
+Giustino → Jeff: Get out of my house!
+Jeff → Giustino: No! Marilù and your son are coming with me!
+
+--- La pistola ---
+CHIAVE: cap2.pistola
+TIPO: Principale
+SONO: Giustino, Jeff
+CONTESTO: Il papà ha preso il revolver dal mobile della cucina e lo punta contro Jeff. Il papà urla; Jeff gli risponde con calma.
+DIALOGO:
+Giustino → Jeff: FUCK, JEFF! GET OUT OF MY HOUSE! GODDAMMIT!
+Jeff → Giustino: Hey... Calm down.
+Giustino → Jeff: DON'T YOU FUCKING TELL ME TO CALM DOWN, YOU PIECE OF SHIT!
+Jeff → Giustino: Giustino... everything will be fine if you come with us.
+
+--- La mamma scende e cerca di calmarlo ---
+CHIAVE: cap2.mamma_calma
+TIPO: Principale
+SONO: Marilù, Giustino, Jeff
+CONTESTO: La mamma sente le urla e scende. Lei e Jeff parlano piano, calmi, e gli chiedono di posare la pistola. Dopo l'ultima battuta il papà fa un paio di passi indietro e spara a Jeff.
+DIALOGO:
+Marilù → Giustino: Giustino... Honey, look at me.
+Marilù → Giustino: It's okay. Put the gun down.
+Giustino → Marilù: IT'S NOT FUCKING OKAY! YOU AND YOUR STUPID CHURCH!
+Giustino → Marilù: YOU'VE BEEN RUINING THIS FAMILY FOR YEARS!
+Giustino → Marilù: NOW GET THE FUCK OUT!!
+Jeff → Giustino: We can talk about this. Put the gun down.
+Marilù → Giustino: Giustino, I know you don't believe it, but it's happening, we...
+Giustino → Marilù: FUCKING ENOUGH! ENOUGH!!
+
+--- La mamma gli urla contro ---
+CHIAVE: cap2.mamma_insulta
+TIPO: Principale
+SONO: Marilù, Giustino
+CONTESTO: Subito dopo lo sparo a Jeff. La mamma urla; non finisce la frase: il papà le spara (un colpo).
+DIALOGO:
+Marilù → Giustino: YOU PIECE OF SHIT! YOU WANNA DIE, YOU FUCKING ASSHOLE?!!!
+
+--- La fine ---
+CHIAVE: cap2.fine
+TIPO: Principale
+SONO: Giustino, il figliolo
+CONTESTO: Il figliolo è paralizzato. Il papà va da lui e lo prende. Poi nero, portiere, la macchina parte.
+DIALOGO:
+Giustino → il figliolo: Come on... let's get out of here.
+
+
+=====================================================================
+SCRITTE A SCHERMO
+=====================================================================
+
+--- Aiuti a schermo ---
+CHIAVE: cap2.aiuti
+TIPO: Testi
+CONTESTO: Il foglietto in alto a sinistra con il consiglio su cosa fare.
+TESTI:
+titolo = Home
+# appena il papà ha salutato: la palla è per terra
+palla_terra = Pick up the ball and play with Leone  ([interagisci])
+# se non l'hai presa, Leone te la porta in bocca
+palla = Leone wants to play: take the ball from his mouth  ([interagisci])
+lancia = Throw it where you're looking  ([interagisci])
+entra = Go inside
+divano = Sit on the couch ([interagisci])
+
+--- Obiettivi del quaderno ---
+CHIAVE: cap2.obiettivi
+TIPO: Testi
+CONTESTO: Il "da fare" scritto sul quaderno di pausa (Esc).
+TESTI:
+gioca = Play with Leone (Aww, isn't he cute <3)
+entra = Go inside (Don't go into that house... quote)
+cartoni = Watch cartoons on the couch, or wander around the house (Watch your cartoons, you lobotomized fuck!)
+porta = Someone's knocking at the door (What, we're gonna be rude?)
+
+--- Scritte sulle porte ---
+CHIAVE: cap2.testi
+TIPO: Testi
+CONTESTO: Quello che compare se provi ad aprire una porta chiusa, e le scritte sotto il mirino (palla, cassetto, divano).
+TESTI:
+# mentre giochi col cane
+gioca_fuori = I'll stay out a little longer
+# una volta entrato in casa
+resta_dentro = Better stay inside
+# il cancelletto delle scale
+cancelletto = The baby gate is closed
+# le scritte del mirino
+prendi_palla = Pick up the ball
+palla_bocca = Take the ball from his mouth
+apri_cassetto = Open the drawer
+chiudi_cassetto = Close the drawer
+siediti_divano = Sit on the couch
+
+--- Titoli ---
+CHIAVE: cap2.titoli
+TIPO: Testi
+CONTESTO: Le scritte grandi: all'inizio sul nero e alla fine del capitolo.
+TESTI:
+capitolo = CHAPTER 2
+sottotitolo = Home sweet home
+fine =

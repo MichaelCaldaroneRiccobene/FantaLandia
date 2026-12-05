@@ -76,17 +76,29 @@ namespace FantaLandia.Messa
     /// </summary>
     public static class Dialogues
     {
-        static Dictionary<string, DialogueScene> map;
+        static Dictionary<string, DialogueScene> map, mapEn;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetCache() => map = null;
+        static void ResetCache() { map = null; mapEn = null; }
 
+        /// <summary>
+        /// I file italiani (Resources/Dialoghi) e quelli inglesi (Resources/Dialoghi_en, stesse chiavi). In inglese si
+        /// usa la scena inglese; se manca, quella italiana.
+        /// </summary>
         static void Load()
         {
-            if (map != null) return;
-            map = new Dictionary<string, DialogueScene>();
-            foreach (var t in Resources.LoadAll<TextAsset>("Dialoghi"))
-                foreach (var s in Parse(t.text)) map[s.key] = s;
+            if (map == null)
+            {
+                map = new Dictionary<string, DialogueScene>();
+                foreach (var t in Resources.LoadAll<TextAsset>("Dialoghi"))
+                    foreach (var s in Parse(t.text)) map[s.key] = s;
+            }
+            if (mapEn == null)
+            {
+                mapEn = new Dictionary<string, DialogueScene>();
+                foreach (var t in Resources.LoadAll<TextAsset>("Dialoghi_en"))
+                    foreach (var s in Parse(t.text)) mapEn[s.key] = s;
+            }
         }
 
         static string Plain(string s)
@@ -169,7 +181,12 @@ namespace FantaLandia.Messa
             return list;
         }
 
-        public static DialogueScene Get(string key) { Load(); return map.TryGetValue(key, out var s) && s.lines.Count > 0 ? s : null; }
+        public static DialogueScene Get(string key)
+        {
+            Load();
+            if (FantaLandia.Horror.UI.Loc.English && mapEn.TryGetValue(key, out var e) && e.lines.Count > 0) return e;
+            return map.TryGetValue(key, out var s) && s.lines.Count > 0 ? s : null;
+        }
 
         /// <summary>
         /// La scena come copione di righe ("id&gt;chi|testo", "@risata", "@applauso", "@silenzio 3"), quello che leggono

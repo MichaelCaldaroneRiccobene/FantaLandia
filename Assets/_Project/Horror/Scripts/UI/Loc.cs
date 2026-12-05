@@ -27,17 +27,21 @@ namespace FantaLandia.Horror.UI
         static void Load()
         {
             en = new Dictionary<string, string>();
-            var asset = Resources.Load<TextAsset>("Lingue/en");
-            if (asset == null) return;
-            foreach (var raw in asset.text.Split('\n'))
-            {
-                string line = raw.TrimEnd('\r');
-                if (line.Length == 0 || line.StartsWith("#")) continue;
-                int tab = line.IndexOf('\t');
-                if (tab <= 0) continue;
-                string it = line.Substring(0, tab).Replace("\\n", "\n"), tr = line.Substring(tab + 1).Replace("\\n", "\n");
-                en[it] = tr;
-            }
+            // tutte le tabelle inglesi in Resources/Lingue: prima "en" (Guys Night), poi le altre ("en_messa": Family
+            // Time), che vincono se una frase è in tutte e due
+            var assets = new List<TextAsset>(Resources.LoadAll<TextAsset>("Lingue"));
+            assets.RemoveAll(a => a == null || !a.name.StartsWith("en"));
+            assets.Sort((x, y) => string.CompareOrdinal(x.name, y.name));
+            foreach (var asset in assets)
+                foreach (var raw in asset.text.Split('\n'))
+                {
+                    string line = raw.TrimEnd('\r');
+                    if (line.Length == 0 || line.StartsWith("#")) continue;
+                    int tab = line.IndexOf('\t');
+                    if (tab <= 0) continue;
+                    string it = line.Substring(0, tab).Replace("\\n", "\n"), tr = line.Substring(tab + 1).Replace("\\n", "\n");
+                    en[it] = tr;
+                }
         }
     }
 }

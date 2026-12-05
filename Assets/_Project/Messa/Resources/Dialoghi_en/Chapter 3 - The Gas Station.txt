@@ -1,0 +1,206 @@
+#####################################################################
+#   VERSIONE INGLESE — CHAPTER 3 - THE GAS STATION
+#####################################################################
+#
+# Questi sono i dialoghi in INGLESE (si usano quando nel gioco la lingua è
+# English). Il file italiano è in Resources/Dialoghi, con le stesse CHIAVI.
+#
+# Si modifica come quello italiano, col Blocco note. Si traduce SOLO il testo
+# dopo i due punti (le battute) o dopo l'uguale (le scritte). Restano uguali:
+#   - le CHIAVI e i TIPI;
+#   - i nomi dei personaggi (Marilù, Giustino, il figliolo...);
+#   - le azioni tra parentesi quadre: [interagisci] [muoviti] [L]...
+#   - nel sermone le righe (la gente ride) (applauso) (silenzio 3 secondi).
+# I promemoria (SONO, CONTESTO) restano in italiano.
+#
+# ATTENZIONE: Tools/Lingue/dialoghi_messa_en.py riscrive questo file da capo
+# (dalle traduzioni scritte nello script). Se lo rilanci, le modifiche fatte
+# qui a mano si perdono: mettile anche nello script.
+#
+#####################################################################
+
+=====================================================================
+IN CODA
+=====================================================================
+
+--- Le chiacchiere alla cassa ---
+CHIAVE: cap3.chiacchiere
+TIPO: Secondario
+SONO: Cassiera, Commesso, Cliente
+CONTESTO: Mentre si aspetta in coda. Sopra le loro teste, una battuta dopo l'altra, e poi da capo. La ragazza intanto passa i prodotti dell'uomo (bip).
+DIALOGO:
+Cassiera → Commesso: I'm not going with you!
+Commesso → Cassiera: Come on, you just have to pretend to be my girlfriend. Free drinks!
+Cassiera → Commesso: No! No! NO! What if they think it's real?
+Commesso → Cassiera: Who cares? I'll dump you as soon as the party's over.
+Cassiera → Commesso: I'm the one dumping you, asshole.
+Cliente → Cassiera: You should go. Free drinks are hard to come by.
+Commesso → Cliente: See? Even a wise man says so.
+
+--- Discutono su chi deve andare ---
+CHIAVE: cap3.discussione
+TIPO: Principale
+SONO: Cassiera, Commesso
+CONTESTO: Dal magazzino si sente la porta sul retro che sbatte. I due cassieri discutono (da amici) su chi deve andare a chiuderla.
+DIALOGO:
+Cassiera → Commesso: What the fuck was that?
+Commesso → Cassiera: Don't change the subject. So, you coming?
+Cassiera → Commesso: Go check it's not rats. Just thinking about it...
+Commesso → Cassiera: Okay, okay, but you're coming to the party.
+Cassiera → Commesso: I'll think about it.
+
+--- La porta del retro ---
+CHIAVE: cap3.retro
+TIPO: Principale
+SONO: Cassiera, Commesso
+CONTESTO: Dopo la discussione: lo manda lei.
+DIALOGO:
+Cassiera → Commesso: Check properly, I don't want any surprises!
+
+--- Il commesso va ---
+CHIAVE: cap3.vado
+TIPO: Principale
+SONO: Commesso
+CONTESTO: Va nel magazzino; la porta si chiude dietro di lui.
+DIALOGO:
+Commesso: Going, going...
+
+
+=====================================================================
+LA RADIO
+=====================================================================
+
+--- L'edizione straordinaria ---
+CHIAVE: cap3.radio
+TIPO: Principale
+SONO: Radio
+CONTESTO: Il rock si interrompe, la sigla, la ragazza alza il volume. Tutti guardano la radio.
+DIALOGO:
+Radio: We interrupt our programming for a special report.
+Radio: A... a... monster has appeared in Chicago.
+Radio: We don't know how this is possible, but the authorities are urging everyone to leave Chicago immediately.
+Radio: I repeat, get away from.....
+
+--- Il papà capisce ---
+CHIAVE: cap3.papa_capisce
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Si blocca, guarda nel vuoto, sottovoce. Capisce che la mamma aveva ragione.
+DIALOGO:
+Giustino: No... no... no...
+
+
+=====================================================================
+IL MAGAZZINO
+=====================================================================
+
+--- Il commesso nel magazzino ---
+CHIAVE: cap3.commesso_rumori
+TIPO: Principale
+SONO: Commesso
+CONTESTO: Dal magazzino, dopo rumori e uno scricchiolio. Poi urla.
+DIALOGO:
+Commesso: FUCK!!!
+
+--- La cassiera lo chiama ---
+CHIAVE: cap3.cassiera_mike
+TIPO: Principale
+SONO: Cassiera
+CONTESTO: Subito dopo l'urlo.
+DIALOGO:
+Cassiera: Mike?! MIKE!
+
+--- Il papà va a vedere ---
+CHIAVE: cap3.papa_resta
+TIPO: Principale
+SONO: Giustino, il figliolo
+CONTESTO: Si gira verso il figliolo, poi va nel magazzino (l'uomo in fila guarda verso il magazzino) e lascia la porta aperta. Appena il papà si allontana il portone si può aprire. Va in fondo, dietro il muretto (non si vede), spara un colpo e corre dal figliolo.
+DIALOGO:
+Giustino → il figliolo: Stay here!
+
+--- Il figliolo esce ---
+CHIAVE: cap3.forse
+TIPO: Principale
+SONO: il figliolo
+CONTESTO: Appena il figliolo esce dal negozio (la scelta: se si allontana troppo prima che il papà lo raggiunga si sente lo scricchiolio e non si torna più).
+DIALOGO:
+il figliolo: Maybe I should... maybe I shouldn't...
+
+
+=====================================================================
+LE CREATURE
+=====================================================================
+
+--- Il papà ti riprende ---
+CHIAVE: cap3.papa_prende
+TIPO: Principale
+SONO: Giustino, il figliolo
+CONTESTO: Dopo lo sparo nel magazzino il papà corre dal figliolo. Solo se NON è vicino al bancone (in giro per il negozio o fuori): lo prende per mano e lo trascina vicino al bancone.
+DIALOGO:
+Giustino → il figliolo: I told you not to move!
+
+--- Il papà torna ---
+CHIAVE: cap3.papa_dietro
+TIPO: Principale
+SONO: Giustino, il figliolo
+CONTESTO: Il papà, col revolver, si mette davanti al figliolo vicino al bancone, puntato sulla porta del magazzino. La ragazza e l'uomo si nascondono dietro il bancone.
+DIALOGO:
+Giustino → il figliolo: Behind me! Stay behind me!
+
+--- Il commesso ---
+CHIAVE: cap3.commesso_no
+TIPO: Principale
+SONO: Commesso
+CONTESTO: Esce dalla porta del magazzino all'indietro e cade sulla schiena; una creatura gli salta sulla pancia. Poi ne escono altre due e il papà le abbatte (primo e secondo colpo).
+DIALOGO:
+Commesso: No...
+
+--- Via ---
+CHIAVE: cap3.papa_via
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Il papà trascina via il figliolo verso l'uscita.
+DIALOGO:
+Giustino: Come on, go!
+
+--- La cassiera vi supplica ---
+CHIAVE: cap3.cassiera_aiuto
+TIPO: Principale
+SONO: Cassiera, Cliente
+CONTESTO: Il papà trascina via il figliolo (che non si volta: si sentono soltanto). La ragazza e l'uomo, nascosti dietro il bancone, supplicano e urlano. Si possono aggiungere o togliere righe.
+DIALOGO:
+Cassiera: SHIT!
+Cassiera: Mike NOOOO!!!
+Cliente: .....
+Cassiera: Stay back!!
+
+
+=====================================================================
+SCRITTE A SCHERMO
+=====================================================================
+
+--- Obiettivi del quaderno ---
+CHIAVE: cap3.obiettivi
+TIPO: Testi
+CONTESTO: Il "da fare" scritto sul quaderno di pausa (Esc).
+TESTI:
+coda = Wait in line with Dad (So, are we gonna talk about what happened?)
+resta = Dad said not to move (Sorry... but can't you, like, run away now?)
+
+--- Scritte sulle porte ---
+CHIAVE: cap3.testi
+TIPO: Testi
+CONTESTO: Quello che compare se provi ad aprire una porta chiusa.
+TESTI:
+resta_col_papa = Better not
+chiusa = It's locked
+solo_personale = Staff only
+
+--- Titoli ---
+CHIAVE: cap3.titoli
+TIPO: Testi
+CONTESTO: Le scritte grandi: all'inizio sull'apertura e alla fine.
+TESTI:
+capitolo = CHAPTER 3
+sottotitolo = The Gas Station
+fine =

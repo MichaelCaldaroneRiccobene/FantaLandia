@@ -2,6 +2,9 @@
 #   DIALOGHI — CAPITOLO 4: LA STRADA
 #####################################################################
 #
+# LA VERSIONE INGLESE di questo file è in Resources/Dialoghi_en (stesse CHIAVI).
+# Se cambi una battuta qui, cambiala anche lì e rifai le voci: Tools/Voci/LEGGIMI.md.
+#
 # Questo file si apre e si modifica col Blocco note. Il gioco lo legge
 # a ogni partita: salvi, premi Play, e vedi i dialoghi nuovi (non serve
 # rigenerare la scena).

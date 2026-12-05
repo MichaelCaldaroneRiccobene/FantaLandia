@@ -1,0 +1,185 @@
+#####################################################################
+#   VERSIONE INGLESE — CHAPTER 4 - THE ROAD
+#####################################################################
+#
+# Questi sono i dialoghi in INGLESE (si usano quando nel gioco la lingua è
+# English). Il file italiano è in Resources/Dialoghi, con le stesse CHIAVI.
+#
+# Si modifica come quello italiano, col Blocco note. Si traduce SOLO il testo
+# dopo i due punti (le battute) o dopo l'uguale (le scritte). Restano uguali:
+#   - le CHIAVI e i TIPI;
+#   - i nomi dei personaggi (Marilù, Giustino, il figliolo...);
+#   - le azioni tra parentesi quadre: [interagisci] [muoviti] [L]...
+#   - nel sermone le righe (la gente ride) (applauso) (silenzio 3 secondi).
+# I promemoria (SONO, CONTESTO) restano in italiano.
+#
+# ATTENZIONE: Tools/Lingue/dialoghi_messa_en.py riscrive questo file da capo
+# (dalle traduzioni scritte nello script). Se lo rilanci, le modifiche fatte
+# qui a mano si perdono: mettile anche nello script.
+#
+#####################################################################
+
+=====================================================================
+LA MACCHINA FERMA
+=====================================================================
+
+--- La chiave ---
+CHIAVE: cap4.dai
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Il papà gira la chiave: il motorino gira a vuoto. Tra il primo e il secondo tentativo.
+DIALOGO:
+Giustino: Come on... come on, dammit...
+
+--- Il volante ---
+CHIAVE: cap4.maledizione
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Batte tre volte le mani sul volante.
+DIALOGO:
+Giustino: Fuck, fuck, fuck!
+
+--- Le sagome ---
+CHIAVE: cap4.cosa
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Qualcosa attraversa la luce dei fari, nella nebbia.
+DIALOGO:
+Giustino: What was that...?
+
+--- Non guardare ---
+CHIAVE: cap4.non_guardare
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Dopo la creatura sul cofano e quella al finestrino del figliolo. Subito dopo tira fuori il revolver.
+DIALOGO:
+Giustino: Don't... don't look!
+
+
+=====================================================================
+IL REVOLVER
+=====================================================================
+
+--- Il discorso ---
+CHIAVE: cap4.discorso
+TIPO: Principale
+SONO: Giustino, il figliolo
+CONTESTO: Col revolver in grembo, ti fa girare verso di lui. Poi punta il revolver alla testa del figliolo. Si possono aggiungere o togliere righe.
+DIALOGO:
+Giustino → il figliolo: Son... look at me.
+Giustino → il figliolo: I... I was wrong...
+Giustino → il figliolo: Mom is in a... better place now.
+Giustino → il figliolo: I... don't... want them to...
+Giustino → il figliolo: Close your eyes, son. Close your eyes.
+
+--- La prima volta ---
+CHIAVE: cap4.non_ci_riesco
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Punta, trema, abbassa il revolver.
+DIALOGO:
+Giustino: No, GOD, no... God, I can't do it...
+
+--- La seconda volta ---
+CHIAVE: cap4.perdonami
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Rialza il revolver, arma il cane. Poi: clic. Il tamburo è vuoto.
+DIALOGO:
+Giustino: I... I...
+
+--- Vuoto ---
+CHIAVE: cap4.vuoto
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Dopo i tre clic a vuoto.
+DIALOGO:
+Giustino: No... no, no...
+
+--- Le scuse ---
+CHIAVE: cap4.scusa
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Lascia cadere il revolver, si prende la testa tra le mani e la scuote piano (no... no...). Si possono aggiungere o togliere righe.
+DIALOGO:
+Giustino: I'm sorry... I'm so sorry, son...
+Giustino: I got everything wrong. Everything.
+Giustino: I love you. I love you so much.
+
+
+=====================================================================
+I MILITARI
+=====================================================================
+
+--- L'elicottero ---
+CHIAVE: cap4.senti
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Toglie le mani dalla testa e alza gli occhi: si sente l'elicottero, poi arriva il faro dal cielo.
+DIALOGO:
+Giustino: You hear that...?
+
+--- Salvi ---
+CHIAVE: cap4.soldati
+TIPO: Principale
+SONO: Giustino
+CONTESTO: I militari scendono dai camion e bruciano le creature.
+DIALOGO:
+Giustino: It's the soldiers... it's the army! We're saved, son! We're saved!
+
+--- Grazie ---
+CHIAVE: cap4.grazie
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Il militare apre la portiera del papà.
+DIALOGO:
+Giustino: Thank you... thank you. God bless you...
+
+--- Mi dispiace ---
+CHIAVE: cap4.mi_dispiace
+TIPO: Principale
+SONO: Militare
+CONTESTO: Il militare guarda il figliolo; la musica si interrompe. Poi spara.
+DIALOGO:
+Militare: I'm sorry.
+
+--- Cosa ---
+CHIAVE: cap4.cosa_fate
+TIPO: Principale
+SONO: Giustino
+CONTESTO: Non finisce la frase: lo sparo.
+DIALOGO:
+Giustino: What...
+
+--- Papà ---
+CHIAVE: cap4.papa
+TIPO: Principale
+SONO: il figliolo
+CONTESTO: Il papà è morto. Il fucile si gira piano verso il figliolo.
+DIALOGO:
+il figliolo: Dad...
+
+--- La radio, nel nero ---
+CHIAVE: cap4.radio
+TIPO: Principale
+SONO: Militare
+CONTESTO: Dopo lo sparo, schermo nero: si sente attutito, da lontano. Si possono aggiungere o togliere righe.
+DIALOGO:
+Militare: Two civilians. Neutralized.
+Militare: Copy that. Proceed as ordered. Burn everything.
+Militare: Copy.
+
+
+=====================================================================
+SCRITTE A SCHERMO
+=====================================================================
+
+--- Titoli ---
+CHIAVE: cap4.titoli
+TIPO: Testi
+CONTESTO: Le scritte grandi: all'inizio sul nero, e alla fine del gioco.
+TESTI:
+capitolo = CHAPTER 4
+sottotitolo = The Road
+grazie = Thank you for playing.
+continua = To be continued?

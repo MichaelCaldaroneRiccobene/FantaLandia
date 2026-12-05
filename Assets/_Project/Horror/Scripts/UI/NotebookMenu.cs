@@ -643,8 +643,8 @@ namespace FantaLandia.Horror.UI
         {
             var L = leftContent;
             float x = Col(TextLeft, false);
-            Fit(Text(L, string.IsNullOrEmpty(diaryTitle) ? "I miei appunti" : diaryTitle, 50f, Ink, x, OnLine(3, 50f), PageW - (x - LeftX) - 30f, 64f), 30f);
-            if (!string.IsNullOrEmpty(diarySubtitle)) Text(L, diarySubtitle, 25f, Pencil, x, OnLine(5, 25f), 400f, 34f);
+            Fit(Text(L, Loc.T(string.IsNullOrEmpty(diaryTitle) ? "I miei appunti" : diaryTitle), 50f, Ink, x, OnLine(3, 50f), PageW - (x - LeftX) - 30f, 64f), 30f);
+            if (!string.IsNullOrEmpty(diarySubtitle)) Text(L, Loc.T(diarySubtitle), 25f, Pencil, x, OnLine(5, 25f), 400f, 34f);
             Text(L, Loc.T("da fare:"), 25f, Pencil, x, OnLine(8, 25f), 300f, 34f);
             int line = 10;
             if (!string.IsNullOrEmpty(lastObjective))

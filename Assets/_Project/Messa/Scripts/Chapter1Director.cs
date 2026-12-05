@@ -684,7 +684,7 @@ namespace FantaLandia.Messa
                 NpcSpeaker.NextLookAt = lookAt;
                 DialogueSystem.Bark(who, line, at);
                 NpcSpeaker.NextLookAt = null;
-                yield return Wait(2.6f + line.Length * 0.055f);
+                yield return Wait(MessaTalk.Wait(who.id, line, 2.6f + line.Length * 0.055f));
             }
         }
 
@@ -765,7 +765,7 @@ namespace FantaLandia.Messa
                 NpcSpeaker.NextLookAt = lookAt;
                 DialogueSystem.Bark(Speakers.Find(id), text, at, true);
                 NpcSpeaker.NextLookAt = null;
-                yield return new WaitForSeconds(0.8f + text.Length * 0.045f); // botta e risposta, niente pause morte
+                yield return new WaitForSeconds(MessaTalk.Wait(id, text, 0.8f + text.Length * 0.045f)); // botta e risposta, niente pause morte
             }
         }
 

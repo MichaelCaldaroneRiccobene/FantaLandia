@@ -554,7 +554,7 @@ namespace FantaLandia.Messa
                 var sp = NpcSpeaker.Find(id);
                 DialogueSystem.Bark(Speakers.Find(id), text, sp != null ? sp.EyePoint : (Vector3?)null, false);
                 if (first) { first = false; HorrorAudio.PlayAt(StationSounds.Scream(true), cassiera.transform.position + Vector3.up * 1.2f, 0.7f, 1.1f, 30f); }
-                yield return new WaitForSeconds(0.6f + text.Length * 0.045f);
+                yield return new WaitForSeconds(MessaTalk.Wait(id, text, 0.6f + text.Length * 0.045f));
             }
             HorrorAudio.PlayAt(StationSounds.Scream(true), cassiera.transform.position + Vector3.up * 1.2f, 0.9f, 1f, 40f);
         }
@@ -702,7 +702,7 @@ namespace FantaLandia.Messa
                     NpcSpeaker.NextLookAt = look;
                     DialogueSystem.Bark(Speakers.Find(id), text, sp != null ? sp.EyePoint : (Vector3?)null, true);
                     NpcSpeaker.NextLookAt = null;
-                    yield return new WaitForSeconds(1.6f + text.Length * 0.05f);
+                    yield return new WaitForSeconds(MessaTalk.Wait(id, text, 1.6f + text.Length * 0.05f));
                 }
                 yield return new WaitForSeconds(4f);
             }
@@ -902,7 +902,7 @@ namespace FantaLandia.Messa
             var l = Dialogues.Pick(key);
             Say(key, who, text);
             string said = l != null ? l.text : text;
-            yield return new WaitForSeconds(0.35f + said.Length * 0.042f);
+            yield return new WaitForSeconds(MessaTalk.Wait(l != null ? l.speaker : who.id, said, 0.35f + said.Length * 0.042f));
         }
 
         IEnumerator Script(string key, string fallback)
@@ -921,7 +921,7 @@ namespace FantaLandia.Messa
                 NpcSpeaker.NextLookAt = look;
                 DialogueSystem.Bark(Speakers.Find(id), text, at, false);
                 NpcSpeaker.NextLookAt = null;
-                yield return new WaitForSeconds(0.5f + text.Length * 0.045f);
+                yield return new WaitForSeconds(MessaTalk.Wait(id, text, 0.5f + text.Length * 0.045f));
             }
         }
 

@@ -56,7 +56,7 @@ namespace FantaLandia.Horror.UI
             Subtitles = PlayerPrefs.GetInt("fl_subs", 1) == 1;
             SpokenVoices = PlayerPrefs.GetInt("fl_spoken", 1) == 1;
             TextSize = PlayerPrefs.GetInt("fl_text", 1);
-            Language = PlayerPrefs.GetString("fl_lang", "en");
+            Language = PlayerPrefs.GetString("fl_lang", Application.systemLanguage == SystemLanguage.Italian ? "it" : "en");   // la prima volta: la lingua del computer
             Retro = PlayerPrefs.GetInt("fl_retro", 1) == 1;
             Ambient = PlayerPrefs.GetFloat("fl_ambient", 1f);
             BackgroundAudio = PlayerPrefs.GetInt("fl_bgaudio", 0) == 1;

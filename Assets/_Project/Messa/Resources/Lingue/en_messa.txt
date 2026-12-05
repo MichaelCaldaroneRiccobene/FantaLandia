@@ -1,0 +1,152 @@
+# italiano<TAB>inglese — le scritte di Family Time (menu, quaderno, nomi). Le battute sono in Resources/Dialoghi_en.
+# Si aggiunge una riga per frase: il testo italiano esatto, un TAB, la traduzione.
+ cambia	 change
+ conferma    	 confirm    
+ indietro	 back
+ o clic: conferma    	 or click: confirm    
+ o mouse: scegli    	 or mouse: choose    
+ scegli    	 choose    
+ schede	 tabs
+Accovacciati	Crouch
+Ambiente (uccelli, vento)	Ambience (birds, wind)
+Apri il quaderno	Open the notebook
+Arriva presto.	Coming soon.
+Audio	Audio
+Calcia il sasso	Kick the stone
+Camera che ondeggia	Head bob
+Campo visivo	Field of view
+Capitoli	Chapters
+Capitolo {0}	Chapter {0}
+Chiudi il quaderno?	Close the notebook?
+Ci sei arrivato: riprendi da qui.	You got this far: pick up from here.
+Comandi	Controls
+Continua	Continue
+Corri	Run
+Dispositivo	Device
+Effetti	Effects
+Effetto retrò	Retro effect
+Erba e fiori	Grass and flowers
+Eri arrivato al capitolo {0}.	You got as far as chapter {0}.
+Esci	Quit
+Finito. Puoi rigiocarlo dall'inizio.	Finished. You can replay it from the start.
+Gioca questo capitolo	Play this chapter
+Gioco	Game
+Gioco · Audio · Video · Comandi	Game · Audio · Video · Controls
+Grandezza del testo	Text size
+Guarda	Look
+Il capitolo {0} arriva presto.	Chapter {0} is coming soon.
+Impostazioni	Settings
+Interagisci / siediti	Interact / sit down
+Inverti l'asse verticale	Invert vertical axis
+Invio	Enter
+Levetta	Stick
+Levetta destra	Right stick
+Levetta sinistra	Left stick
+Limite fotogrammi	Frame limit
+Lingua	Language
+Lo sblocchi giocando.	Unlock it by playing.
+Luminosità	Brightness
+Muoviti	Move
+Musica	Music
+Nei Comandi: tastiera e mouse, e il controller.	In Controls: keyboard and mouse, and the controller.
+Nuova partita	New game
+Nuvole	Clouds
+Ombre	Shadows
+Qualità generale	Overall quality
+Questo capitolo arriva presto.	This chapter is coming soon.
+Rigioca un capitolo che hai già giocato.	Replay a chapter you've already played.
+Riparti dall'inizio del capitolo {0}.	Start again from the beginning of chapter {0}.
+Ripristina i comandi	Reset controls
+Risoluzione	Resolution
+Sabato mattina. La mamma ti aspetta in macchina.	Saturday morning. Mom is waiting for you in the car.
+Schermo	Screen
+Sensibilità del mouse	Mouse sensitivity
+Sensibilità delle levette	Stick sensitivity
+Sfocatura in movimento	Motion blur
+Si ricomincia dal capitolo 1.	You start again from chapter 1.
+Sicuro? I capitoli giocati restano sbloccati.	Are you sure? Chapters you've played stay unlocked.
+Sincronia verticale	V-sync
+Sottotitoli	Subtitles
+Suono a finestra non attiva	Sound when the window is inactive
+Un quaderno nuovo, ancora tutto bianco.	A brand new notebook, still blank.
+Vibrazione	Vibration
+Video	Video
+Voci	Voices
+Voci parlate	Spoken voices
+Volume generale	Master volume
+Zona morta	Dead zone
+alta	high
+alte	high
+bassa	low
+basse	low
+finestra	windowed
+grande	large
+intero	fullscreen
+leggere	light
+media	medium
+medie	medium
+medio	medium
+piccolo	small
+piene	full
+poca	little
+tanta	lots
+spente	off
+ultra	ultra
+premi un pulsante…	press a button…
+premi un tasto…	press a key…
+sei qui	you are here
+senza bordi	borderless
+senza limite	unlimited
+sì	yes
+no	no
+tastiera e mouse	keyboard and mouse
+controller	controller
+{0} di {1} sbloccati.	{0} of {1} unlocked.
+← Indietro	← Back
+✓ finito	✓ finished
+La Chiesa	The Church
+Sabato mattina, la messa con la mamma.	Saturday morning, mass with Mom.
+Capitolo 2	Chapter 2
+A casa, in mezzo al grano.	At home, in the middle of the wheat.
+Capitolo 3	Chapter 3
+La stazione di servizio, di notte, sotto la pioggia.	The gas station, at night, in the rain.
+Capitolo 4	Chapter 4
+La strada, senza benzina, nella nebbia.	The road, out of gas, in the fog.
+I miei appunti	My notes
+Sabato mattina · Capitolo 1	Saturday morning · Chapter 1
+A casa · Capitolo 2	At home · Chapter 2
+La stazione di servizio · Capitolo 3	The gas station · Chapter 3
+La strada · Capitolo 4	The road · Chapter 4
+Grandezza testo	Text size
+Inverti asse verticale	Invert vertical axis
+English	English
+Italiano	Italiano
+Menu principale	Main menu
+Qualità	Quality
+Ricomincia il capitolo	Restart the chapter
+Sensibilità levette	Stick sensitivity
+Sfocatura	Motion blur
+Suono in sottofondo	Background sound
+nessuno	none
+muoviti	move
+guardati intorno	look around
+corri	run
+abbassati	crouch
+interagisci, siediti	interact, sit down
+calcia il sasso	kick the stone
+salta una battuta	skip a line
+il quaderno	the notebook
+Levetta sin.	Left stick
+Levetta des.	Right stick
+Spazio	Space
+i tasti si cambiano dal menu principale	keys can be changed from the main menu
+Figliolo	Kid
+Pastore	Pastor
+Fedele	Churchgoer
+Fedela	Churchgoer
+Cassiera	Cashier
+Commesso	Clerk
+Cliente	Customer
+Militare	Soldier
+Siediti	Sit down
+Uomo in fila	Man in line

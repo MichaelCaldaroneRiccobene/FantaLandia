@@ -1,0 +1,201 @@
+#####################################################################
+#   VERSIONE INGLESE — CHAPTER 1 - THE CHURCH
+#####################################################################
+#
+# Questi sono i dialoghi in INGLESE (si usano quando nel gioco la lingua è
+# English). Il file italiano è in Resources/Dialoghi, con le stesse CHIAVI.
+#
+# Si modifica come quello italiano, col Blocco note. Si traduce SOLO il testo
+# dopo i due punti (le battute) o dopo l'uguale (le scritte). Restano uguali:
+#   - le CHIAVI e i TIPI;
+#   - i nomi dei personaggi (Marilù, Giustino, il figliolo...);
+#   - le azioni tra parentesi quadre: [interagisci] [muoviti] [L]...
+#   - nel sermone le righe (la gente ride) (applauso) (silenzio 3 secondi).
+# I promemoria (SONO, CONTESTO) restano in italiano.
+#
+# ATTENZIONE: Tools/Lingue/dialoghi_messa_en.py riscrive questo file da capo
+# (dalle traduzioni scritte nello script). Se lo rilanci, le modifiche fatte
+# qui a mano si perdono: mettile anche nello script.
+#
+#####################################################################
+
+=====================================================================
+ARRIVO AL POSTEGGIO
+=====================================================================
+
+--- La mamma ti dice di seguirla ---
+CHIAVE: cap1.seguimi
+TIPO: Principale
+SONO: Marilù, il figliolo
+CONTESTO: Appena scesi dalla macchina, nel posteggio. La mamma si avvia verso la chiesa e ti chiama.
+DIALOGO:
+Marilù → il figliolo: Son... Follow me.
+
+--- Se resti indietro (varianti) ---
+CHIAVE: cap1.non_restare_indietro
+TIPO: Varianti
+SONO: Marilù, il figliolo
+CONTESTO: Camminando verso la chiesa sul marciapiede. Se il figliolo resta troppo indietro, la mamma si ferma, si gira e lo chiama (al massimo ogni 9 secondi). Si può aggiungere una riga per ogni variante.
+DIALOGO:
+Marilù → il figliolo: Son, hurry up!
+
+
+=====================================================================
+FUMATORI DAVANTI ALLA CHIESA
+=====================================================================
+
+--- 1. Chiacchierano tra loro ---
+CHIAVE: cap1.fumatori
+TIPO: Ambiente
+SONO: Hank, Walt, Doris
+CONTESTO: Davanti alla chiesa a fumare, prima della messa. Si sentono quando il figliolo passa vicino (una battuta ogni 4-7 secondi, poi ricominciano da capo).
+DIALOGO:
+Hank → Walt: They say it's gonna rain this afternoon.
+Walt → Hank: Let's hope. The corn needs it.
+Doris → Walt: You seen the new store out on the highway?
+Walt → Doris: Not worth it. Way too pricey.
+Hank → Walt: Haven't heard from the folks in Chicago. Wonder what happened to them.
+Walt → Hank: It's the phone. Out here it works when it feels like it.
+Doris → Hank: My grandson hit his first home run on Friday.
+Hank → Doris: Good kid.
+
+--- 2. Passano il figliolo e la mamma ---
+CHIAVE: cap1.saluto_fumatori
+TIPO: Secondario
+SONO: Hank, Marilù (Walt e Doris guardano chi parla)
+CONTESTO: Davanti alla chiesa a fumare; il figliolo e la mamma passano vicino andando verso la porta. Succede una volta sola.
+DIALOGO:
+Hank → Marilù: Morning, Marilù!
+Hank → il figliolo: Hey there, young man.
+Marilù → Hank: Good morning to you!
+
+=====================================================================
+IN CHIESA
+=====================================================================
+
+--- La mamma ti dice di sederti (la prima volta) ---
+CHIAVE: cap1.siediti_prima
+TIPO: Principale
+SONO: Marilù, il figliolo
+CONTESTO: Dentro la chiesa. La mamma è in piedi davanti al suo posto, nell'ultima fila, seria. Lo dice quando il figliolo passa la seconda tenda o le arriva vicino.
+DIALOGO:
+Marilù → il figliolo: Son, come here. Sit down.
+
+--- Se non ti siedi (varianti) ---
+CHIAVE: cap1.siediti_ancora
+TIPO: Varianti
+SONO: Marilù, il figliolo
+CONTESTO: Il figliolo non si siede: la mamma lo ripete ogni 14 secondi.
+DIALOGO:
+Marilù → il figliolo: Sit down, son!
+
+--- Il sermone ---
+CHIAVE: cap1.sermone
+TIPO: Sermone
+SONO: Pastore, Marilù (e tutti i fedeli, che guardano il pastore)
+CONTESTO: Il figliolo è seduto in fondo accanto alla mamma. Il pastore parla dal pulpito, giù in fondo alla conca. La gente ride, applaude, sta in silenzio. (Per le prove, L salta la messa.)
+DIALOGO:
+Pastore: Friends. Good morning.
+Pastore: I see we had a hard time getting out of bed again today, right?
+(la gente ride)
+Pastore: Relax, I'll keep it short today.
+Pastore: We have reason to believe that the time has come.
+(silenzio 3 secondi)
+Pastore: Stay on your guard.
+Marilù: Amen.
+Pastore: And when the day comes, none of us will be left behind.
+(applauso)
+Pastore: Go in peace. And keep your loved ones ready.
+Marilù: Amen.
+
+
+=====================================================================
+DOPO LA MESSA
+=====================================================================
+
+--- La mamma ti dice di aspettarla ---
+CHIAVE: cap1.aspetta_fuori
+TIPO: Principale
+SONO: Marilù, il figliolo
+CONTESTO: Usciti dalla chiesa. La mamma si ferma sul prato ad aspettare i suoi amici. Lo dice solo se il figliolo è vicino.
+DIALOGO:
+Marilù → il figliolo: Go take a walk around, I'll be right back.
+
+--- La mamma chiacchiera con gli amici ---
+CHIAVE: cap1.posteggio
+TIPO: Secondario
+SONO: Marilù, Jeff, Earl, Peggy (in cerchio; chi ascolta guarda chi parla)
+CONTESTO: Sul prato davanti alla chiesa, in cerchio. Il figliolo può ascoltare o andarsene in giro: la chiacchierata va avanti lo stesso.
+DIALOGO:
+Jeff → Marilù: Marilù! How are you?
+Marilù → Jeff: On edge, as always. Getting by.
+Peggy → il figliolo: Is Giustino still grumpy?
+Earl → Marilù: If you ask me, you should leave him to his... fate.
+Marilù → Earl: I can't... one day he'll change his mind.
+Jeff: Let's hope so.
+Peggy → Marilù: See you around, then.
+
+--- Si torna a casa ---
+CHIAVE: cap1.andiamo_a_casa
+TIPO: Principale
+SONO: Marilù, il figliolo
+CONTESTO: Finite le chiacchiere, la mamma si gira verso il figliolo e va alla macchina.
+DIALOGO:
+Marilù → il figliolo: Let's go. Home.
+
+--- La mamma ti chiama dalla macchina (varianti) ---
+CHIAVE: cap1.richiamo_macchina
+TIPO: Varianti
+SONO: Marilù, il figliolo
+CONTESTO: La mamma è arrivata alla macchina e il figliolo non arriva: ogni 6-8 secondi si gira, fa il gesto "vieni" e dice una di queste.
+DIALOGO:
+Marilù → il figliolo: Come on, move it!
+Marilù → il figliolo: Son! Come on, let's go.
+
+
+=====================================================================
+TESTI A SCHERMO (non sono battute)
+=====================================================================
+
+--- Aiuti a schermo ---
+CHIAVE: cap1.aiuti
+TIPO: Testi
+CONTESTO: Il foglietto in alto a sinistra con il consiglio su cosa fare, e la scritta quando guardi un sasso da calciare.
+TESTI:
+# il titolo del foglietto
+titolo = Mass
+# dentro la chiesa, per sedersi
+siediti = Sit down ([interagisci])
+# seduti, solo per le prove
+salta_messa = (Test) [L]: skip the mass
+# finita la messa
+alzati = Stand up ([muoviti])
+# alla fine, verso la macchina
+macchina = Go to the car
+# guardando un sasso (prima c'è il tasto, per esempio "Clic sinistro: ")
+calcia = kick the stone
+
+--- Obiettivi del quaderno ---
+CHIAVE: cap1.obiettivi
+TIPO: Testi
+CONTESTO: Il "da fare" scritto sul quaderno di pausa (Esc). Cambia man mano che si va avanti; quelli fatti finiscono barrati.
+TESTI:
+# appena scesi dalla macchina
+segui = Follow Mom (What, do I have to spell it out for you? Moron!)
+# entrati in chiesa
+siediti = Sit down (It's a fucking mass, sit down)
+# durante la messa
+messa = Listen to the mass (No phone, you're sitting through the whole thing)
+# finita la messa
+esci = Leave the church (Come on, let's get away from these hicks)
+# alla fine
+macchina = Go to the car (Chop chop)
+
+--- Titoli ---
+CHIAVE: cap1.titoli
+TIPO: Testi
+CONTESTO: Le scritte grandi: all'inizio sopra la chiesa (con la musica) e alla fine del capitolo.
+TESTI:
+capitolo = CHAPTER 1
+sottotitolo = The Church
+fine = ...

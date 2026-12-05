@@ -1030,7 +1030,7 @@ namespace FantaLandia.Messa
             var l = Dialogues.Pick(key);
             Say(key, who, text);
             string said = l != null ? l.text : text;
-            yield return new WaitForSeconds(0.6f + said.Length * 0.05f);
+            yield return new WaitForSeconds(MessaTalk.Wait(l != null ? l.speaker : who.id, said, 0.6f + said.Length * 0.05f));
         }
 
         IEnumerator Script(string key, string fallback)
@@ -1048,7 +1048,7 @@ namespace FantaLandia.Messa
                 NpcSpeaker.NextLookAt = look;
                 DialogueSystem.Bark(Speakers.Find(id), text, sp != null ? sp.EyePoint : (Vector3?)null, false);
                 NpcSpeaker.NextLookAt = null;
-                yield return new WaitForSeconds(0.9f + text.Length * 0.055f);
+                yield return new WaitForSeconds(MessaTalk.Wait(id, text, 0.9f + text.Length * 0.055f));
             }
         }
 

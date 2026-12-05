@@ -132,7 +132,7 @@ namespace FantaLandia.Messa
                 for (int i = 0; i < SaveGame.Chapters.Length; i++)
                 {
                     bool open = i < SaveGame.Reached;
-                    l.Add(("c" + i, (i + 1) + ". " + (open ? SaveGame.Chapters[i].title : "? ? ?"), !open));
+                    l.Add(("c" + i, (i + 1) + ". " + (open ? Loc.T(SaveGame.Chapters[i].title) : "? ? ?"), !open));
                 }
                 l.Add(("back", "← Indietro", false));
             }
@@ -176,6 +176,7 @@ namespace FantaLandia.Messa
             switch (sec)
             {
                 case 0:
+                    r.Add(Choice("Lingua", new[] { "Italiano", "English" }, () => GameSettings.Language == "en" ? 1 : 0, v => { GameSettings.Language = v == 1 ? "en" : "it"; dirty = true; }));
                     r.Add(YesNo("Sottotitoli", () => GameSettings.Subtitles, v => GameSettings.Subtitles = v));
                     r.Add(Choice("Grandezza del testo", new[] { "piccolo", "medio", "grande" }, () => GameSettings.TextSize, v => GameSettings.TextSize = v));
                     r.Add(YesNo("Voci parlate", () => GameSettings.SpokenVoices, v => GameSettings.SpokenVoices = v));
@@ -261,7 +262,7 @@ namespace FantaLandia.Messa
                 switch (k)
                 {
                     case "cont":
-                        if (!StartChapter(SaveGame.Current)) note = "Il capitolo " + SaveGame.Current + " arriva presto.";
+                        if (!StartChapter(SaveGame.Current)) note = string.Format(Loc.T("Il capitolo {0} arriva presto."), SaveGame.Current);
                         break;
                     case "new":
                         if (SaveGame.HasSave && ask != "new") ask = "new";
@@ -279,7 +280,7 @@ namespace FantaLandia.Messa
             else if (view == View.Chapters)
             {
                 int n = i + 1;
-                if (!StartChapter(n)) note = "Il capitolo " + n + " arriva presto.";
+                if (!StartChapter(n)) note = string.Format(Loc.T("Il capitolo {0} arriva presto."), n);
             }
             else { sec = i; rightPane = true; rcur = 0; }
             dirty = true;
@@ -513,7 +514,7 @@ namespace FantaLandia.Messa
                 var lab = Img(L, null, new Color(0.11f, 0.11f, 0.13f), X0 - 10f, 110f, 560f, 92f);
                 lab.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 2.5f);
                 Txt(L, gameTitle, 30f, new Color(0.96f, 0.95f, 0.9f), X0 + 4f, 128f, 530f, 60f, TextAlignmentOptions.Center, title);
-                Txt(L, SaveGame.HasSave ? "Eri arrivato al capitolo " + SaveGame.Current + "." : "Un quaderno nuovo, ancora tutto bianco.", 40f, Pencil, X0, 250f, 700f, 60f);
+                Txt(L, SaveGame.HasSave ? string.Format(Loc.T("Eri arrivato al capitolo {0}."), SaveGame.Current) : "Un quaderno nuovo, ancora tutto bianco.", 40f, Pencil, X0, 250f, 700f, 60f);
                 y = 350f;
             }
             else
@@ -529,7 +530,7 @@ namespace FantaLandia.Messa
                 var row = Slot(L, X0 - 20f, y, 740f, 84f);
                 leftRows.Add((row, i));
                 if (on) Highlight(L, X0 - 16f, y + 14f, 720f, 62f, !rightPane);
-                string lbl = (on && !rightPane ? "<color=#CC3D38>→</color> " : "") + it.label;
+                string lbl = (on && !rightPane ? "<color=#CC3D38>→</color> " : "") + Loc.T(it.label);
                 var t = Txt(L, lbl, 58f, it.off ? Grey : Ink, X0, y, 600f, 84f);
                 if (it.off) t.fontStyle = FontStyles.Strikethrough;
                 if (view == View.Chapters && i < SaveGame.Chapters.Length)
@@ -578,7 +579,7 @@ namespace FantaLandia.Messa
                         Txt(R, "Continua", 40f, Pencil, X0, 110f, 600f, 60f);
                         Txt(R, c.title, 80f, Ink, X0, 170f, 700f, 100f);
                         Txt(R, c.line, 46f, Ink, X0, 290f, 700f, 60f);
-                        Txt(R, SaveGame.Available(SaveGame.Current) ? "Riparti dall'inizio del capitolo " + SaveGame.Current + "." : "Questo capitolo arriva presto.", 38f, Pencil, X0, 370f, 700f, 60f);
+                        Txt(R, SaveGame.Available(SaveGame.Current) ? string.Format(Loc.T("Riparti dall'inizio del capitolo {0}."), SaveGame.Current) : "Questo capitolo arriva presto.", 38f, Pencil, X0, 370f, 700f, 60f);
                         break;
                     case "new":
                         Txt(R, "Nuova partita", 40f, Pencil, X0, 110f, 600f, 60f);
@@ -593,7 +594,7 @@ namespace FantaLandia.Messa
                     case "chap":
                         Txt(R, "Capitoli", 40f, Pencil, X0, 110f, 600f, 60f);
                         Txt(R, "Rigioca un capitolo che hai già giocato.", 48f, Ink, X0, 180f, 700f, 70f);
-                        Txt(R, SaveGame.Reached + " di " + SaveGame.Chapters.Length + " sbloccati.", 40f, Pencil, X0, 260f, 700f, 60f);
+                        Txt(R, string.Format(Loc.T("{0} di {1} sbloccati."), SaveGame.Reached, SaveGame.Chapters.Length), 40f, Pencil, X0, 260f, 700f, 60f);
                         break;
                     case "set":
                         Txt(R, "Impostazioni", 40f, Pencil, X0, 110f, 600f, 60f);
@@ -614,7 +615,7 @@ namespace FantaLandia.Messa
                 int i = Mathf.Clamp(cur, 0, SaveGame.Chapters.Length - 1);
                 var c = SaveGame.Chapters[i];
                 bool open = i < SaveGame.Reached;
-                Txt(R, "Capitolo " + (i + 1), 40f, Pencil, X0, 110f, 600f, 60f);
+                Txt(R, string.Format(Loc.T("Capitolo {0}"), i + 1), 40f, Pencil, X0, 110f, 600f, 60f);
                 if (open)
                 {
                     Txt(R, c.title, 80f, Ink, X0, 170f, 700f, 100f);
@@ -674,7 +675,7 @@ namespace FantaLandia.Messa
                 rightRows.Add((slot, i));
                 bool on = rightPane && i == rcur;
                 if (on) Highlight(R, X0 - 16f, y + 10f, XR - X0 + 24f, rowH - 14f, true);
-                Txt(R, (on ? "<color=#CC3D38>→</color> " : "") + r.label, rows.Count > 10 ? 40f : 44f, Ink, X0, y, 480f, rowH);
+                Txt(R, (on ? "<color=#CC3D38>→</color> " : "") + Loc.T(r.label), rows.Count > 10 ? 40f : 44f, Ink, X0, y, 480f, rowH);
                 DrawValue(R, r, y + (rowH - 60f) * 0.5f);
                 y += rowH;
             }
@@ -769,7 +770,7 @@ namespace FantaLandia.Messa
         float Measure(string s, float size)
         {
             var probe = Txt(rightPage, s, size, Color.clear, 0f, 0f, 1000f, 80f);
-            float w = probe.GetPreferredValues(s).x;
+            float w = probe.GetPreferredValues(Loc.T(s)).x;
             Destroy(probe.gameObject);
             return w;
         }
@@ -781,7 +782,7 @@ namespace FantaLandia.Messa
             t.transform.SetParent(parent, false);
             var f = font ?? hand;
             if (f != null) t.font = f;
-            t.text = s;
+            t.text = Loc.T(s);                                   // la lingua scelta (Resources/Lingue/en_messa)
             t.fontSize = size;
             t.color = color;
             t.alignment = align;
